@@ -10,7 +10,7 @@ domain: strategic-direction
 privacy_tier: tier-0-public
 dependencies: "zero personal-intelligence dependency"
 origin: hermes
-maturity: seed
+maturity: active
 saying: "Direct the work; do not become every specialist."
 compatible_participants: [hermes, antigravity, ivan-bezich]
 origin_project: davinci-portable-runtime
