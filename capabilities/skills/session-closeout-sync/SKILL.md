@@ -3,7 +3,7 @@ name: session-closeout-sync
 capability_id: cap-session-closeout-sync
 description: >-
   Use when checkpoint fires; run closeout pillars and receipt.
-version: "0.3.3"
+version: "0.3.4"
 author: ivan-bezich
 license: MIT
 platforms: ['windows']
@@ -62,6 +62,7 @@ Keeps cross-participant state consistent whenever work happens directly in Antig
 - **Do NOT run full production closeout** (no GitHub push, no Notion mirror, no `continuity/current-state.yaml` churn) for:
   - Pure Q&A or exploratory chats with no files/decisions changed.
   - Upstream ideation inside an optional external `mode: private-vault` repo (e.g., `seed-vault` raw/concept drafts). Those stay strictly local-only: run `seed.py index`, `seed.py lint`, local `git commit`, and `seed.py backup` only.
+- **Lightweight Closure on Skip:** Even when full production closeout is skipped, end any finished task or closeout request with an explicit **Safe-to-Archive verdict** (observed state only; never invent gaps) and the **3-way User Choice** (Archive/close, Stay in session, or `/hand-off` bundle).
 
 ---
 
@@ -80,6 +81,7 @@ Before committing or pushing, run a fast deterministic quality & privacy gate (b
 0. **`DEC-06` Fresh-Context Reviewer Check (Step 0 of `INSPECT`):** Verify that the QA reviewer is a fresh session, subagent, or participant distinct from the `COREpump` builder, and stamp your own `reviewer_session_id` (`!= builder_session_id`) into `corestream_state` during `INSPECT`. If running in the same session as the `COREpump` builder, emit `[DEC-06 Warning: Same-Session Self-Review]` and request either a fresh reviewer subagent or explicit Commander waiver (`dec06_waiver: "commander-approved"`) before certifying.
 1. **`INSPECT`:** Verify rendered output against Gate-2/task acceptance criteria and the `corestream_state` `artifact_pointer`; confirm `0` Tier-2 secrets in `git diff`, `0` Tier-1 content in Tier-0 public targets, and `0` push/Notion exposure of `mode: private-vault` repos (`seed-vault`).
 2. **`REFINE`:** Fix any bounded audit defect now and re-run `R0` verification (structural build failures bounce back to Phase 3 `COREpump`; architectural flaws bounce to Phase 2 `COREpulse`). Route any *new* feature ideas to `seed-vault` via `seed.py new` (`LAW-03` Scope Protection) — never expand scope during closeout.
+   - **Observed-Only Gaps & Follow-Up Backlog Capture:** Surface only real, observed gaps or follow-ups—never invent blockers or hypothetical tasks. Record any real actionable MOVE follow-up in `continuity/items/OI-*.yaml` + `continuity/current-state.yaml` (and run `compile_mission_control.py`), or route exploratory/concept ideas to `seed-vault` via `seed.py new`.
 
 ### `VNV` Pre-Commit Gate (added to `INSPECT → REFINE`)
 Before any commit or push, run deterministic validation:
@@ -141,3 +143,8 @@ Before executing irreversible external actions (`git push`, Notion writes, or mu
   - **Notion:** `<pages updated @ sha | queued via Sync-Needed: notion | skipped (no mapped changes)>`
   - **VNV Gate:** `<verify_move_contracts.py --strict passed | N violations found>`
   - **Next Session:** `<resume from basepoint SHA | blocked on critical OI-NNN>`
+  - **Safe-to-Archive Verdict:** `<SAFE TO ARCHIVE — nothing else remains on this topic | BLOCKED / OPEN — list exact real observed blockers only; never invent gaps>`
+  - **Next Action (Choose One):**
+    1. **Archive / close the session**
+    2. **Stay in session** (continue on a related or new topic)
+    3. **Generate a `/hand-off` bundle** for a fresh session (invokes `hand-off`)
