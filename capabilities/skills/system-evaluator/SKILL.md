@@ -70,7 +70,7 @@ When a prior baseline exists, compute the `Delta` (`after - before`) for each di
 
 ### Station B — `007` Cold-Boot Navigation Test
 - Invoke a **fresh, read-only `research` subagent** with **zero prior conversation context**.
-- Direct it to read only canonical entrypoints (`README.md`, `docs/architecture/MOVE_2_0_SYSTEM_MANUAL.md`, `continuity/current-state.yaml`, `capabilities/registry.yaml` — or the target org's `AGENTS.md`, `workspace.yaml`, and `continuity/`).
+- Direct it to read only canonical entrypoints (`README.md`, `docs/architecture/MOVE_2_0_SYSTEM_MANUAL.md`, `continuity/current-state.yaml`, compiled `continuity/views/mission-control-snapshot.json`, `capabilities/registry.yaml` — or the target org's `AGENTS.md`, `workspace.yaml`, and `continuity/`).
 - Verify it can accurately identify:
   1. Active approved decisions and constitutional rules.
   2. Current open items and blockers.
@@ -84,6 +84,7 @@ When a prior baseline exists, compute the `Delta` (`after - before`) for each di
 ### Station D — Target-Specific `R0` / Workspace Checks
 - **For MOVE Common (`C:\src\move\`):**
   - Run `python "C:\src\move\scripts\verify_move_contracts.py" --root "C:\src\move" --strict` (must exit `0`).
+  - Run `python "C:\src\move\scripts\compile_mission_control.py" --root "C:\src\move" --verify` (must exit `0`) and confirm `continuity/views/mission-control-snapshot.json` is valid.
   - Verify `capabilities/registry.yaml` ↔ `SKILL.md` parity and `continuity/receipts/RECEIPT_*.md` compliance.
 - **For Onboarded Organizations:**
   - Validate `workspace.yaml` against `config/schema/workspace.schema.json`.

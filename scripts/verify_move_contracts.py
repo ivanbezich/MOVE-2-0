@@ -270,6 +270,56 @@ def check_continuity_contracts(root: Path, errors: list[str]) -> None:
                     f"[Check 6/DEC-06] {item_path}: CLOSED item requires distinct builder_session_id != reviewer_session_id (or explicit dec06_waiver)"
                 )
 
+    # M08 Mission Control Layer 1 items & append-only events validation
+    work_item_schema_path = root / "config" / "schema" / "work-item.schema.json"
+    event_schema_path = root / "config" / "schema" / "continuity-event.schema.json"
+    items_dir = root / "continuity" / "items"
+    if items_dir.is_dir() and work_item_schema_path.is_file():
+        work_item_schema = json.loads(work_item_schema_path.read_text(encoding="utf-8"))
+        for item_yaml in sorted(items_dir.glob("*.yaml")):
+            try:
+                item_data = yaml.safe_load(item_yaml.read_text(encoding="utf-8"))
+                jsonschema.validate(instance=item_data, schema=work_item_schema)
+            except Exception as exc:
+                errors.append(f"[Check 6/MC] Invalid work item {item_yaml}: {exc}")
+                continue
+            if str(item_data.get("gate_status", "")).upper() == "CLOSED":
+                b_id = item_data.get("builder_session_id")
+                r_id = item_data.get("reviewer_session_id")
+                if not b_id or not r_id or b_id == r_id:
+                    errors.append(
+                        f"[Check 6/DEC-06] {item_yaml}: CLOSED work item requires distinct builder_session_id != reviewer_session_id"
+                    )
+
+    events_path = root / "continuity" / "events.jsonl"
+    if events_path.is_file() and event_schema_path.is_file():
+        event_schema = json.loads(event_schema_path.read_text(encoding="utf-8"))
+        last_version_by_item: dict[str, int] = {}
+        seen_keys: set[str] = set()
+        for line_no, raw in enumerate(events_path.read_text(encoding="utf-8").splitlines(), start=1):
+            stripped = raw.strip()
+            if not stripped:
+                continue
+            try:
+                evt = json.loads(stripped)
+                jsonschema.validate(instance=evt, schema=event_schema)
+            except Exception as exc:
+                errors.append(f"[Check 6/MC] Invalid event at {events_path}:{line_no}: {exc}")
+                continue
+            ikey = evt.get("idempotency_key")
+            if ikey in seen_keys:
+                errors.append(f"[Check 6/MC] Duplicate idempotency_key '{ikey}' at {events_path}:{line_no}")
+            seen_keys.add(str(ikey))
+            item_id = str(evt.get("item_id"))
+            new_ver = evt.get("new_state", {}).get("version")
+            if isinstance(new_ver, int):
+                prev_ver = last_version_by_item.get(item_id, 0)
+                if new_ver < prev_ver:
+                    errors.append(
+                        f"[Check 6/MC] Non-monotonic version for '{item_id}' at {events_path}:{line_no}: {new_ver} < {prev_ver}"
+                    )
+                last_version_by_item[item_id] = new_ver
+
 
 def check_registry_parity(root: Path, errors: list[str]) -> None:
     reg_path = root / "capabilities" / "registry.yaml"

@@ -1,0 +1,20 @@
+item_id: M08-mission-control-and-continuity
+layer: layer-1
+workspace_id: move-common
+plane: engine
+privacy_tier: tier-0-public
+title: Mission Control and Continuity Data Plane (Layer 1)
+lane: done
+phase: EVOLVE
+gate_status: CLOSED
+wip_weight: 0
+accountable_role: COREpump
+needs_ivan: false
+builder_session_id: c3432913-f19e-4b9a-b3e9-4f7f66def38a
+reviewer_session_id: c4a6d418-869d-4298-a62e-32cdb33494ff
+blueprint_ref: docs/blueprints/BLUEPRINT_M08-mission-control-and-continuity.md
+receipt_ref: null
+depends_on:
+- M07-system-evaluator-and-live-eval
+updated_at: '2026-12-12T15:04:31Z'
+version: 3

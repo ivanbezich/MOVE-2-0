@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://move.local/config/schema/work-item.schema.json",
+  "title": "MOVE 2.0 Mission Control Work Item Schema",
+  "type": "object",
+  "required": [
+    "item_id",
+    "layer",
+    "workspace_id",
+    "plane",
+    "privacy_tier",
+    "title",
+    "lane",
+    "phase",
+    "gate_status",
+    "wip_weight",
+    "accountable_role",
+    "needs_ivan",
+    "builder_session_id",
+    "reviewer_session_id",
+    "blueprint_ref",
+    "receipt_ref",
+    "depends_on",
+    "updated_at",
+    "version"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "item_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "layer": {
+      "type": ["string", "integer"],
+      "enum": ["layer-1", "layer-2", 1, 2]
+    },
+    "workspace_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "plane": {
+      "type": "string",
+      "enum": ["engine", "personal", "organization"]
+    },
+    "privacy_tier": {
+      "type": "string",
+      "enum": ["tier-0-public", "tier-1-personal-private"]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "lane": {
+      "type": "string",
+      "enum": ["backlog", "ready", "in-progress", "review", "done", "blocked"]
+    },
+    "phase": {
+      "type": "string",
+      "enum": ["CONCEIVE", "ORGANIZE", "RENDER", "EVOLVE"]
+    },
+    "gate_status": {
+      "type": "string",
+      "enum": [
+        "PENDING",
+        "AWAITING_GATE_1",
+        "GATE_1_APPROVED",
+        "AWAITING_GATE_2",
+        "GATE_2_APPROVED",
+        "AWAITING_GATE_3",
+        "GATE_3_APPROVED",
+        "AWAITING_GATE_4",
+        "CLOSED",
+        "HALTED"
+      ]
+    },
+    "wip_weight": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "accountable_role": {
+      "type": "string",
+      "minLength": 1
+    },
+    "needs_ivan": {
+      "type": "boolean"
+    },
+    "builder_session_id": {
+      "type": ["string", "null"]
+    },
+    "reviewer_session_id": {
+      "type": ["string", "null"]
+    },
+    "blueprint_ref": {
+      "type": ["string", "null"]
+    },
+    "receipt_ref": {
+      "type": ["string", "null"]
+    },
+    "depends_on": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "updated_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    }
+  }
+}

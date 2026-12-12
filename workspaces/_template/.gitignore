@@ -1,0 +1,4 @@
+continuity/views/
+continuity/leases/
+scripts/__pycache__/
+.worktrees/

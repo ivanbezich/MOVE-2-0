@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://move.local/config/schema/continuity-event.schema.json",
+  "title": "MOVE 2.0 Continuity Append-Only Event Schema",
+  "type": "object",
+  "required": [
+    "event_id",
+    "timestamp",
+    "item_id",
+    "workspace_id",
+    "event_type",
+    "expected_prior_state",
+    "new_state",
+    "actor_role",
+    "harness",
+    "session_id",
+    "anchored_sha",
+    "idempotency_key",
+    "gate_authority"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "timestamp": {
+      "type": "string",
+      "minLength": 1
+    },
+    "item_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "workspace_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "created",
+        "claimed",
+        "released",
+        "transition",
+        "gate_approved",
+        "note",
+        "blocked",
+        "closed"
+      ]
+    },
+    "expected_prior_state": {
+      "type": ["object", "null"]
+    },
+    "new_state": {
+      "type": "object"
+    },
+    "actor_role": {
+      "type": "string",
+      "minLength": 1
+    },
+    "harness": {
+      "type": "string",
+      "enum": ["antigravity", "hermes", "human-ivan", "cli", "ci", "other"]
+    },
+    "session_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "anchored_sha": {
+      "type": ["string", "null"]
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 1
+    },
+    "gate_authority": {
+      "type": ["string", "null"]
+    }
+  }
+}

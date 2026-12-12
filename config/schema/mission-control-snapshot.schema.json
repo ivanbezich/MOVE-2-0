@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://move.local/config/schema/mission-control-snapshot.schema.json",
+  "title": "MOVE 2.0 Mission Control Snapshot Schema",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "compiled_at",
+    "source_repo",
+    "anchored_sha",
+    "projection_hash",
+    "wip_limits",
+    "wip_summary",
+    "wip_warnings",
+    "items",
+    "needs_ivan_queue",
+    "active_leases",
+    "health_checks"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "compiled_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_repo": {
+      "type": "string",
+      "minLength": 1
+    },
+    "anchored_sha": {
+      "type": ["string", "null"]
+    },
+    "projection_hash": {
+      "type": "string",
+      "minLength": 8
+    },
+    "wip_limits": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "wip_summary": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "wip_warnings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["lane", "current_wip", "soft_limit", "message"],
+        "properties": {
+          "lane": { "type": "string" },
+          "current_wip": { "type": "integer", "minimum": 0 },
+          "soft_limit": { "type": "integer", "minimum": 0 },
+          "message": { "type": "string" }
+        }
+      }
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "needs_ivan_queue": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "active_leases": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "health_checks": {
+      "type": "object",
+      "required": ["items_count", "events_count", "dec06_violations", "stale_leases"],
+      "properties": {
+        "items_count": { "type": "integer", "minimum": 0 },
+        "events_count": { "type": "integer", "minimum": 0 },
+        "dec06_violations": { "type": "array", "items": { "type": "string" } },
+        "stale_leases": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

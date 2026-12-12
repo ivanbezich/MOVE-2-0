@@ -1,0 +1,19 @@
+item_id: "OI-future-repos"
+layer: "layer-1"
+workspace_id: "move-common"
+plane: "organization"
+privacy_tier: "tier-0-public"
+title: "Provision mariangeles-bezich and opusmorph sibling repositories"
+lane: "backlog"
+phase: "CONCEIVE"
+gate_status: "PENDING"
+wip_weight: 0
+accountable_role: "davinci"
+needs_ivan: true
+builder_session_id: null
+reviewer_session_id: null
+blueprint_ref: null
+receipt_ref: null
+depends_on: []
+updated_at: "2026-12-12T08:45:00Z"
+version: 1

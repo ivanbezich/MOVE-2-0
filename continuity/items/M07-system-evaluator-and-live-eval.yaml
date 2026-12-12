@@ -1,0 +1,19 @@
+item_id: "M07-system-evaluator-and-live-eval"
+layer: "layer-1"
+workspace_id: "move-common"
+plane: "engine"
+privacy_tier: "tier-0-public"
+title: "Universal System Evaluator and Post-M06 Live Evaluation"
+lane: "done"
+phase: "EVOLVE"
+gate_status: "CLOSED"
+wip_weight: 0
+accountable_role: "system-evaluator"
+needs_ivan: false
+builder_session_id: "92fa383f-e541-4bfa-bdab-0caa1f1b5529"
+reviewer_session_id: "431caf77-bed2-4dfd-ac3a-f659daad34af"
+blueprint_ref: "docs/blueprints/BLUEPRINT_M07-system-evaluator-and-live-eval.md"
+receipt_ref: "continuity/receipts/RECEIPT_M07-system-evaluator-and-live-eval.md"
+depends_on: []
+updated_at: "2026-12-12T08:45:00Z"
+version: 2

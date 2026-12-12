@@ -61,6 +61,7 @@ def main() -> int:
         "workbench/inbox",
         "workbench/active",
         "workbench/outputs",
+        "continuity/items",
         "continuity/receipts",
     ]
     if args.type == "organization":
@@ -92,9 +93,11 @@ def main() -> int:
         for d in dirs:
             print(f"  - mkdir {dest / d}")
         print(f"  - write {dest / 'workspace.yaml'}")
+        print(f"  - write {dest / '.gitignore'}")
         print(f"  - write {dest / 'AGENTS.md'}")
         print(f"  - write {dest / 'manifest.yaml'}")
         print(f"  - write {dest / 'continuity' / 'current-state.yaml'}")
+        print(f"  - write {dest / 'continuity' / 'events.jsonl'}")
         return 0
 
     for d in dirs:
@@ -109,7 +112,7 @@ def main() -> int:
         encoding="utf-8",
     )
 
-    for rel in ("AGENTS.md", "manifest.yaml", "continuity/current-state.yaml"):
+    for rel in (".gitignore", "AGENTS.md", "manifest.yaml", "continuity/current-state.yaml", "continuity/events.jsonl"):
         src = template_dir / rel
         out = dest / rel
         out.parent.mkdir(parents=True, exist_ok=True)
