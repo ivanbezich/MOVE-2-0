@@ -61,6 +61,9 @@ open_items:
   - id: "OI-hermes-harvest-and-reinstall"
     priority: "P1-high"
     summary: "Review C:/src/users/ivan-bezich/workbench/inbox/HERMES_HARVEST_BRIEF.md (Solution Architect + Ivan sign-off) and execute Hermes clean native-CLI reinstall, WhatsApp WinError 5 fix, and M2-4b re-test."
+  - id: "OI-move-maintenance-visualizer"
+    priority: "P2-medium"
+    summary: "Build a simple read-only sidecar web visualizer for MOVE system maintenance over Git/Mission Control JSON (local + Cloudflare Pages/Tunnel ready; vendor-free, full interactive web app deferred until task-management and anti-fragmentation rules are in place)."
 
 permitted_next:
   - "OI-galileo-holon-gdrive-index is CLOSED (GALILEO Holon v1 + Drive-tiered knowledge index operational; bind local MOVE_PERSONAL_GDRIVE_TIER0_FOLDER_ID / MOVE_PERSONAL_GDRIVE_TIER1_FOLDER_ID env vars when ready). Any successor milestone, live GitHub origin/gh setup, repo provisioning (opusmorph, mariangeles-bezich), or legacy porting requires a separate mandate from Ivan."
