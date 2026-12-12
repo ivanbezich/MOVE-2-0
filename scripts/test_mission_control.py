@@ -29,6 +29,7 @@ class TestMissionControl(unittest.TestCase):
             "work-item.schema.json",
             "continuity-event.schema.json",
             "mission-control-snapshot.schema.json",
+            "sprint.schema.json",
         ):
             shutil.copy2(
                 MOVE_ROOT / "config" / "schema" / schema_name,
@@ -329,6 +330,70 @@ class TestMissionControl(unittest.TestCase):
 
         verify_res = self._run_compile("--verify")
         self.assertEqual(verify_res.returncode, 0, verify_res.stderr)
+
+    def test_sprints_optional_and_hash_backwards_compatible(self) -> None:
+        # Compile with no sprints directory -> sprints == [] and hash matches baseline
+        res1 = self._run_compile("--format", "json")
+        self.assertEqual(res1.returncode, 0, res1.stderr)
+        snap_path = self.tmp / "continuity" / "views" / "mission-control-snapshot.json"
+        snap1 = json.loads(snap_path.read_text(encoding="utf-8"))
+        self.assertEqual(snap1["sprints"], [])
+        hash_without_sprints = snap1["projection_hash"]
+
+        # Create empty continuity/sprints/ -> hash must remain identical
+        sprints_dir = self.tmp / "continuity" / "sprints"
+        sprints_dir.mkdir(parents=True, exist_ok=True)
+        res2 = self._run_compile("--format", "json")
+        self.assertEqual(res2.returncode, 0, res2.stderr)
+        snap2 = json.loads(snap_path.read_text(encoding="utf-8"))
+        self.assertEqual(snap2["projection_hash"], hash_without_sprints)
+
+        # Add valid sprint YAML and optional sprint_id on work item
+        (sprints_dir / "SPRINT-2026-W50.yaml").write_text(
+            yaml.safe_dump(
+                {
+                    "sprint_id": "SPRINT-2026-W50",
+                    "title": "Visualizer MVP",
+                    "goal": "Ship localhost visualizer",
+                    "status": "active",
+                    "start_date": "2026-12-07",
+                    "end_date": "2026-12-20",
+                    "workspace_id": "move-common",
+                },
+                sort_keys=False,
+            ),
+            encoding="utf-8",
+        )
+        self._write_item(
+            item_id="M99-test-item",
+            lane="review",
+            phase="RENDER",
+            gate_status="AWAITING_GATE_3",
+            wip_weight=1,
+            builder_session_id="builder-sess-001",
+            reviewer_session_id=None,
+            sprint_id="SPRINT-2026-W50",
+            version=1,
+        )
+        res3 = self._run_compile("--format", "all")
+        self.assertEqual(res3.returncode, 0, res3.stderr)
+        snap3 = json.loads(snap_path.read_text(encoding="utf-8"))
+        self.assertEqual(len(snap3["sprints"]), 1)
+        self.assertEqual(snap3["sprints"][0]["sprint_id"], "SPRINT-2026-W50")
+        self.assertEqual(snap3["items"][0]["sprint_id"], "SPRINT-2026-W50")
+        self.assertNotEqual(snap3["projection_hash"], hash_without_sprints)
+
+        verify_ok = self._run_compile("--verify")
+        self.assertEqual(verify_ok.returncode, 0, verify_ok.stderr)
+
+        # Invalid sprint YAML must fail --verify
+        (sprints_dir / "BAD-SPRINT.yaml").write_text(
+            yaml.safe_dump({"sprint_id": "BAD-SPRINT", "status": "unknown"}, sort_keys=False),
+            encoding="utf-8",
+        )
+        verify_bad = self._run_compile("--verify")
+        self.assertNotEqual(verify_bad.returncode, 0)
+        self.assertIn("Sprint 'BAD-SPRINT' schema invalid", verify_bad.stderr)
 
 
 if __name__ == "__main__":

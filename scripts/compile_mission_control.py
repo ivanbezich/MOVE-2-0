@@ -65,6 +65,18 @@ def load_items(root: Path) -> list[dict[str, Any]]:
     return items
 
 
+def load_sprints(root: Path) -> list[dict[str, Any]]:
+    sprints_dir = root / "continuity" / "sprints"
+    if not sprints_dir.is_dir():
+        return []
+    sprints: list[dict[str, Any]] = []
+    for path in sorted(sprints_dir.glob("*.yaml")):
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        if isinstance(data, dict):
+            sprints.append(data)
+    return sprints
+
+
 def load_events(root: Path) -> list[dict[str, Any]]:
     events_path = root / "continuity" / "events.jsonl"
     if not events_path.is_file():
@@ -103,8 +115,9 @@ def compute_projection_hash(
     current_state: dict[str, Any],
     receipts: list[str],
     active_leases: list[dict[str, Any]],
+    sprints: list[dict[str, Any]] | None = None,
 ) -> str:
-    canonical = {
+    canonical: dict[str, Any] = {
         "items": items,
         "events": events,
         "as_of_checkpoint": current_state.get("as_of_checkpoint"),
@@ -116,6 +129,8 @@ def compute_projection_hash(
             for l in active_leases
         ],
     }
+    if sprints:
+        canonical["sprints"] = sprints
     blob = json.dumps(canonical, sort_keys=True, separators=(",", ":")).encode("utf-8")
     return hashlib.sha256(blob).hexdigest()[:16]
 
@@ -123,6 +138,7 @@ def compute_projection_hash(
 def build_snapshot(root: Path, now: datetime | None = None) -> dict[str, Any]:
     now_dt = now or datetime.now(timezone.utc)
     items = load_items(root)
+    sprints = load_sprints(root)
     events = load_events(root)
     active_leases, stale_leases = load_leases(root, now_dt)
 
@@ -174,7 +190,7 @@ def build_snapshot(root: Path, now: datetime | None = None) -> dict[str, Any]:
                 }
             )
 
-    projection_hash = compute_projection_hash(items, events, current_state, receipts, active_leases)
+    projection_hash = compute_projection_hash(items, events, current_state, receipts, active_leases, sprints=sprints)
 
     return {
         "schema_version": "1.0",
@@ -186,6 +202,7 @@ def build_snapshot(root: Path, now: datetime | None = None) -> dict[str, Any]:
         "wip_summary": wip_summary,
         "wip_warnings": wip_warnings,
         "items": items,
+        "sprints": sprints,
         "needs_ivan_queue": needs_ivan_queue,
         "active_leases": active_leases,
         "health_checks": {
@@ -272,6 +289,15 @@ def verify_mission_control(root: Path) -> tuple[bool, list[str]]:
             jsonschema.validate(instance=evt, schema=event_schema)
         except jsonschema.ValidationError as exc:
             errors.append(f"Event '{evt.get('event_id')}' schema invalid: {exc.message}")
+
+    sprint_schema_path = schema_dir / "sprint.schema.json"
+    if sprint_schema_path.is_file():
+        sprint_schema = json.loads(sprint_schema_path.read_text(encoding="utf-8"))
+        for sprint in load_sprints(root):
+            try:
+                jsonschema.validate(instance=sprint, schema=sprint_schema)
+            except jsonschema.ValidationError as exc:
+                errors.append(f"Sprint '{sprint.get('sprint_id')}' schema invalid: {exc.message}")
 
     snapshot_path = root / "continuity" / "views" / "mission-control-snapshot.json"
     if not snapshot_path.is_file():

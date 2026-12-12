@@ -2,3 +2,11 @@ continuity/views/
 continuity/leases/
 scripts/__pycache__/
 .worktrees/
+workbench/active/outbox/
+workbench/active/sessions/
+apps/visualizer/backend/.venv/
+**/__pycache__/
+*.tsbuildinfo
+apps/visualizer/backend/.pytest_cache/
+apps/visualizer/frontend/node_modules/
+apps/visualizer/frontend/dist/

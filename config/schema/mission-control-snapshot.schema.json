@@ -71,6 +71,12 @@
         "type": "object"
       }
     },
+    "sprints": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
     "needs_ivan_queue": {
       "type": "array",
       "items": {

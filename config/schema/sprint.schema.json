@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://move.local/config/schema/sprint.schema.json",
+  "title": "MOVE 2.0 Sprint Schema",
+  "type": "object",
+  "required": ["sprint_id", "title", "status", "start_date", "end_date"],
+  "additionalProperties": true,
+  "properties": {
+    "sprint_id": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$" },
+    "title": { "type": "string", "minLength": 1 },
+    "goal": { "type": "string" },
+    "status": { "type": "string", "enum": ["planned", "active", "completed", "archived"] },
+    "start_date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "end_date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "workspace_id": { "type": "string" }
+  }
+}
