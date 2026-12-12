@@ -23,17 +23,59 @@ def render_template(text: str, mapping: dict[str, str]) -> str:
     return text
 
 
+def load_acl(owners: list[str] | None, acl_file: str | None) -> dict[str, object] | None:
+    """Build declarative acl metadata from --owner and/or --acl-file."""
+    acl: dict[str, object] = {}
+    if acl_file:
+        acl_path = Path(acl_file)
+        raw = yaml.safe_load(acl_path.read_text(encoding="utf-8"))
+        if not isinstance(raw, dict):
+            raise ValueError(f"--acl-file must parse to a mapping/object: {acl_path}")
+        acl.update(raw)
+
+    if owners:
+        existing_owners = list(acl.get("owners", [])) if isinstance(acl.get("owners"), list) else []
+        for owner in owners:
+            if owner and owner not in existing_owners:
+                existing_owners.append(owner)
+        acl["owners"] = existing_owners
+
+    return acl if acl else None
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Provision a MOVE 2.0 user or organization workspace.")
     parser.add_argument("--type", required=True, choices=["user", "organization"], help="Workspace type")
     parser.add_argument("--id", required=True, help="Workspace slug (lowercase alphanumeric + hyphens)")
     parser.add_argument("--display-name", required=True, help="Human-readable display name")
-    parser.add_argument("--dest", required=True, help="Destination directory path")
+    parser.add_argument(
+        "--workspace",
+        "--dest",
+        dest="dest",
+        required=True,
+        help="Destination workspace directory path (--dest is a backward-compatible alias)",
+    )
     parser.add_argument(
         "--privacy-tier",
         default="tier-1-personal-private",
-        choices=["tier-0-public", "tier-1-personal-private"],
+        choices=["tier-0-public", "tier-1-personal-private", "tier-1-org-private"],
         help="Isolation privacy tier (default: tier-1-personal-private)",
+    )
+    parser.add_argument(
+        "--owner",
+        action="append",
+        default=[],
+        help="Declarative ACL owner ID (repeatable)",
+    )
+    parser.add_argument(
+        "--acl-file",
+        default=None,
+        help="Optional JSON/YAML file containing declarative acl (owners, members, roles)",
+    )
+    parser.add_argument(
+        "--register-descriptor",
+        action="store_true",
+        help="Also write workspaces/descriptors/<id>.yaml in MOVE Common",
     )
     parser.add_argument("--dry-run", action="store_true", help="Validate and print plan without writing files")
     args = parser.parse_args()
@@ -69,7 +111,13 @@ def main() -> int:
         roots["data_rooms"] = "data-rooms/"
         dirs.extend(["operations", "data-rooms"])
 
-    workspace_data = {
+    drive_folders: dict[str, str] = {"tier0_public": "${MOVE_GDRIVE_TIER0_FOLDER_ID}"}
+    if args.privacy_tier == "tier-1-org-private":
+        drive_folders["tier1_org_private"] = "${MOVE_GDRIVE_TIER1_ORG_FOLDER_ID}"
+    else:
+        drive_folders["tier1_personal_private"] = "${MOVE_GDRIVE_TIER1_FOLDER_ID}"
+
+    workspace_data: dict[str, object] = {
         "workspace_id": args.id,
         "workspace_type": args.type,
         "display_name": args.display_name,
@@ -78,8 +126,25 @@ def main() -> int:
         "workbench_write": "autonomous",
         "secret_env_path": "${MOVE_WORKSPACE_ENV_PATH}",
         "roots": roots,
+        "knowledge_index": {
+            "drive_folders": drive_folders,
+            "index_path": "workbench/active/galileo-index.json",
+        },
     }
+    try:
+        acl_data = load_acl(args.owner, args.acl_file)
+    except Exception as exc:
+        print(f"ERROR: Failed to load ACL: {exc}", file=sys.stderr)
+        return 2
+    if acl_data is not None:
+        workspace_data["acl"] = acl_data
+
     jsonschema.validate(instance=workspace_data, schema=schema)
+
+    descriptor_path = MOVE_ROOT / "workspaces" / "descriptors" / f"{args.id}.yaml"
+    descriptor_data = dict(workspace_data)
+    descriptor_data["external_repo_path"] = dest.as_posix().rstrip("/") + "/"
+    jsonschema.validate(instance=descriptor_data, schema=schema)
 
     mapping = {
         "WORKSPACE_ID": args.id,
@@ -98,6 +163,8 @@ def main() -> int:
         print(f"  - write {dest / 'manifest.yaml'}")
         print(f"  - write {dest / 'continuity' / 'current-state.yaml'}")
         print(f"  - write {dest / 'continuity' / 'events.jsonl'}")
+        if args.register_descriptor:
+            print(f"  - write {descriptor_path}")
         return 0
 
     for d in dirs:
@@ -117,6 +184,13 @@ def main() -> int:
         out = dest / rel
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(render_template(src.read_text(encoding="utf-8"), mapping), encoding="utf-8")
+
+    if args.register_descriptor:
+        descriptor_path.parent.mkdir(parents=True, exist_ok=True)
+        descriptor_path.write_text(
+            yaml.safe_dump(descriptor_data, sort_keys=False, allow_unicode=True),
+            encoding="utf-8",
+        )
 
     verify_script = MOVE_ROOT / "scripts" / "verify_move_contracts.py"
     res = subprocess.run(

@@ -32,7 +32,7 @@
     },
     "isolation_tier": {
       "type": "string",
-      "enum": ["tier-0-public", "tier-1-personal-private"]
+      "enum": ["tier-0-public", "tier-1-personal-private", "tier-1-org-private"]
     },
     "profile_write": {
       "const": "approval_required"
@@ -64,6 +64,29 @@
         "data_rooms": { "type": "string", "minLength": 1 }
       }
     },
+    "acl": {
+      "type": "object",
+      "required": ["owners"],
+      "additionalProperties": false,
+      "properties": {
+        "owners": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "members": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "roles": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
     "knowledge_index": {
       "type": "object",
       "required": ["drive_folders", "index_path"],
@@ -71,7 +94,7 @@
       "properties": {
         "drive_folders": {
           "type": "object",
-          "required": ["tier0_public", "tier1_personal_private"],
+          "required": ["tier0_public"],
           "additionalProperties": false,
           "properties": {
             "tier0_public": {
@@ -79,6 +102,10 @@
               "pattern": "^\\$\\{[A-Z0-9_]+\\}$"
             },
             "tier1_personal_private": {
+              "type": "string",
+              "pattern": "^\\$\\{[A-Z0-9_]+\\}$"
+            },
+            "tier1_org_private": {
               "type": "string",
               "pattern": "^\\$\\{[A-Z0-9_]+\\}$"
             }

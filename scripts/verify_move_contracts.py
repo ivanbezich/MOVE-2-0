@@ -26,10 +26,13 @@ REQUIRED_FILES = [
     "capabilities/skills/galileo/SKILL.md",
     "workspaces/_template/workspace.yaml",
     "workspaces/_template/profile/.gitkeep",
+    "workspaces/_template/profile/identity/.gitkeep",
+    "workspaces/_template/profile/memory/.gitkeep",
     "workspaces/_template/skills/.gitkeep",
     "workspaces/_template/workbench/inbox/.gitkeep",
     "workspaces/_template/workbench/active/.gitkeep",
     "workspaces/_template/workbench/outputs/.gitkeep",
+    "workspaces/_template/continuity/receipts/.gitkeep",
     "workspaces/descriptors/ivan-bezich.yaml",
     "workspaces/descriptors/opusmorph.yaml",
     "continuity/current-state.yaml",
@@ -139,9 +142,15 @@ def check_workspace_schemas(root: Path, sibling_users_root: Path, errors: list[s
 
     targets: list[Path] = [
         root / "workspaces" / "_template" / "workspace.yaml",
-        root / "workspaces" / "descriptors" / "ivan-bezich.yaml",
-        root / "workspaces" / "descriptors" / "opusmorph.yaml",
     ]
+    descriptors_dir = root / "workspaces" / "descriptors"
+    if descriptors_dir.is_dir():
+        descriptor_files = sorted(descriptors_dir.glob("*.yaml"))
+        if not descriptor_files:
+            errors.append(f"[Check 5] No workspace descriptors found in {descriptors_dir}")
+        targets.extend(descriptor_files)
+    else:
+        errors.append(f"[Check 5] Missing descriptors directory: {descriptors_dir}")
     if sibling_users_root.is_dir():
         ivan_ws = sibling_users_root / "ivan-bezich" / "workspace.yaml"
         if ivan_ws.is_file():
@@ -396,13 +405,13 @@ def check_galileo_knowledge_index(root: Path, errors: list[str]) -> None:
         )
     for entry in data.get("entries", []):
         eid = entry.get("entry_id", "<unknown>")
-        if entry.get("privacy_tier") == "tier-1-personal-private":
+        if entry.get("privacy_tier") in ("tier-1-personal-private", "tier-1-org-private"):
             errors.append(
-                f"[Check 10/GALILEO] {index_path}: tier-1-personal-private entry '{eid}' forbidden in MOVE Common"
+                f"[Check 10/GALILEO] {index_path}: {entry.get('privacy_tier')} entry '{eid}' forbidden in MOVE Common"
             )
-        if entry.get("drive_folder_tier") == "tier-1-personal-private":
+        if entry.get("drive_folder_tier") in ("tier-1-personal-private", "tier-1-org-private"):
             errors.append(
-                f"[Check 10/GALILEO] {index_path}: tier-1-personal-private drive_folder_tier on '{eid}' forbidden in MOVE Common"
+                f"[Check 10/GALILEO] {index_path}: {entry.get('drive_folder_tier')} drive_folder_tier on '{eid}' forbidden in MOVE Common"
             )
 
 

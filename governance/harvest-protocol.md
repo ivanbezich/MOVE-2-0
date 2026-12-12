@@ -29,15 +29,19 @@ Ask (or have Hermes / Antigravity ask):
 
 ---
 
-## 3. Promotion Workflow & Harness Executors
+## 3. Promotion Workflow & GALILEO `006` Learning Path
 
+- **GALILEO `006` 3-Permission Boundary (Memory & Findings):**
+  1. `return_report` — Return evidence-backed findings or candidate lessons in-session without mutating durable memory.
+  2. `file_approved_finding` — Stage approved candidates in `workbench/inbox/` (`workbench_write: autonomous`) or a feature branch in `C:\src\move\`.
+  3. `adopt_as_authoritative` — Promote into `profile/memory/` or `profile/identity/` **only** after explicit Principal approval (`profile_write: approval_required`). Candidate lessons never silently mutate `profile/`.
 - **Harness Execution Mapping:**
   - **Antigravity:** Execute via `/learn` (`learning_proposal.md` -> Commander approval -> edit).
   - **Hermes:** Execute via `skill_manage` (draft/propose -> Commander approval -> patch/create).
 - **Update-First & Size Guard:** Prefer updating an existing skill or rule over creating a new one; if a target file approaches budget limits, split/extract into `references/` instead of bloating `SKILL.md`.
 - **Proposal-Before-Edit (Zero Silent Drift):** Present target file, classification (`skill | rule | prompt | template | memory`), and exact proposed diff for Commander approval before mutating `C:\src\move\capabilities\` or `profile/`.
 
-1. **Draft:** Stage candidate capability/memory updates in `C:\src\users\<user>\workbench\inbox\` (or directly on a feature branch in `C:\src\move\`).
-2. **Sanitize:** Verify privacy tier (`C:\src\move\governance\data-classification.md`) — strip project-specific secrets, private names, or client details so the capability is **tier-0-public** and **project-agnostic**.
+1. **Draft:** Stage candidate capability/memory updates in `workbench/inbox/` (e.g., `C:\src\users\<user>\workbench\inbox\`) or on a feature branch in `C:\src\move\`.
+2. **Sanitize:** Verify privacy tier (`C:\src\move\governance\data-classification.md`) — strip project-specific secrets, private names, or client details so `C:\src\move\` capabilities remain **tier-0-public** and **project-agnostic**.
 3. **Register:** Add or bump the entry in `C:\src\move\capabilities\registry.yaml` (`seed` → `active` → `hardened`).
 4. **Verify:** Run `python "C:\src\move\scripts\verify_move_contracts.py" --root "C:\src\move" --strict` before committing.

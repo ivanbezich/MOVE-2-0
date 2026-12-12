@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""Unit tests for scripts/provision_workspace.py."""
+
+from __future__ import annotations
+
+import json
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+import jsonschema
+import yaml
+
+SCRIPTS_DIR = Path(__file__).resolve().parent
+MOVE_ROOT = SCRIPTS_DIR.parent
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+
+import provision_workspace  # noqa: E402
+
+
+class TestProvisionWorkspace(unittest.TestCase):
+    """Isolated tempfile tests for workspace provisioning."""
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp_path = Path(self._tmp.name)
+        self.fake_move_root = self.tmp_path / "move"
+        (self.fake_move_root / "config" / "schema").mkdir(parents=True)
+        (self.fake_move_root / "workspaces" / "descriptors").mkdir(parents=True)
+
+        shutil.copy2(
+            MOVE_ROOT / "config" / "schema" / "workspace.schema.json",
+            self.fake_move_root / "config" / "schema" / "workspace.schema.json",
+        )
+        shutil.copytree(
+            MOVE_ROOT / "workspaces" / "_template",
+            self.fake_move_root / "workspaces" / "_template",
+        )
+        self.schema = json.loads(
+            (self.fake_move_root / "config" / "schema" / "workspace.schema.json").read_text(encoding="utf-8")
+        )
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def _run_main(self, argv: list[str]) -> int:
+        completed = mock.Mock(returncode=0, stdout="", stderr="")
+        with (
+            mock.patch.object(provision_workspace, "MOVE_ROOT", self.fake_move_root),
+            mock.patch.object(provision_workspace.subprocess, "run", return_value=completed),
+            mock.patch.object(sys, "argv", ["provision_workspace.py", *argv]),
+        ):
+            return provision_workspace.main()
+
+    def test_user_provisioning_with_dest_alias(self) -> None:
+        dest = self.tmp_path / "users" / "alice-dev"
+        rc = self._run_main([
+            "--type", "user",
+            "--id", "alice-dev",
+            "--display-name", "Alice Dev",
+            "--dest", str(dest),
+            "--privacy-tier", "tier-1-personal-private",
+        ])
+        self.assertEqual(rc, 0)
+        ws = yaml.safe_load((dest / "workspace.yaml").read_text(encoding="utf-8"))
+        jsonschema.validate(instance=ws, schema=self.schema)
+        self.assertEqual(ws["isolation_tier"], "tier-1-personal-private")
+        self.assertEqual(
+            ws["knowledge_index"]["drive_folders"],
+            {
+                "tier0_public": "${MOVE_GDRIVE_TIER0_FOLDER_ID}",
+                "tier1_personal_private": "${MOVE_GDRIVE_TIER1_FOLDER_ID}",
+            },
+        )
+        self.assertEqual(ws["knowledge_index"]["index_path"], "workbench/active/galileo-index.json")
+        self.assertTrue((dest / "profile" / "identity" / ".gitkeep").is_file())
+        self.assertTrue((dest / "profile" / "memory" / ".gitkeep").is_file())
+        self.assertTrue((dest / "continuity" / "receipts" / ".gitkeep").is_file())
+
+    def test_org_provisioning_tier1_org_private_acl_and_descriptor(self) -> None:
+        dest = self.tmp_path / "organizations" / "acme-org"
+        acl_file = self.tmp_path / "acl.json"
+        acl_file.write_text(
+            json.dumps({
+                "owners": ["ivan-bezich"],
+                "members": ["ops-lead"],
+                "roles": {"vp": ["ops-lead"]},
+            }),
+            encoding="utf-8",
+        )
+        rc = self._run_main([
+            "--type", "organization",
+            "--id", "acme-org",
+            "--display-name", "Acme Org",
+            "--workspace", str(dest),
+            "--privacy-tier", "tier-1-org-private",
+            "--owner", "co-owner",
+            "--acl-file", str(acl_file),
+            "--register-descriptor",
+        ])
+        self.assertEqual(rc, 0)
+        ws = yaml.safe_load((dest / "workspace.yaml").read_text(encoding="utf-8"))
+        jsonschema.validate(instance=ws, schema=self.schema)
+        self.assertEqual(ws["isolation_tier"], "tier-1-org-private")
+        self.assertEqual(ws["acl"]["owners"], ["ivan-bezich", "co-owner"])
+        self.assertEqual(ws["acl"]["members"], ["ops-lead"])
+        self.assertEqual(ws["acl"]["roles"], {"vp": ["ops-lead"]})
+        self.assertEqual(
+            ws["knowledge_index"]["drive_folders"],
+            {
+                "tier0_public": "${MOVE_GDRIVE_TIER0_FOLDER_ID}",
+                "tier1_org_private": "${MOVE_GDRIVE_TIER1_ORG_FOLDER_ID}",
+            },
+        )
+        self.assertTrue((dest / "operations" / ".gitkeep").is_file())
+        self.assertTrue((dest / "data-rooms" / ".gitkeep").is_file())
+
+        desc_path = self.fake_move_root / "workspaces" / "descriptors" / "acme-org.yaml"
+        self.assertTrue(desc_path.is_file())
+        desc = yaml.safe_load(desc_path.read_text(encoding="utf-8"))
+        jsonschema.validate(instance=desc, schema=self.schema)
+        self.assertTrue(desc["external_repo_path"].endswith("/"))
+
+    def test_dry_run_writes_nothing(self) -> None:
+        dest = self.tmp_path / "organizations" / "dry-org"
+        rc = self._run_main([
+            "--type", "organization",
+            "--id", "dry-org",
+            "--display-name", "Dry Org",
+            "--workspace", str(dest),
+            "--privacy-tier", "tier-1-org-private",
+            "--owner", "ivan-bezich",
+            "--register-descriptor",
+            "--dry-run",
+        ])
+        self.assertEqual(rc, 0)
+        self.assertFalse(dest.exists())
+        self.assertFalse((self.fake_move_root / "workspaces" / "descriptors" / "dry-org.yaml").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

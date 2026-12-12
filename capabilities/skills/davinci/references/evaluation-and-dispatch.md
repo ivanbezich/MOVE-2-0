@@ -36,7 +36,31 @@ Review evidence for:
 SCRIBA-CI or another verifier, if actually available, checks declared evidence, not professional judgment or launch authority. DAVINCI recommends launch/hold; Ivan approves the specified scope at the applicable gate. If a control was not exercised, report it unverified. A technically valid build is not automatically operationally accepted.
 
 ## Failure and oversight
-Failed verification blocks advancement; preserve the failed version and evidence. Do not automatically roll back unrelated work. Recovery needs explicit authorization or an already approved recovery procedure. Stop unsafe or unauthorized actions regardless of oversight level. Otherwise a disagreement does not itself suspend the lead's approved work: escalate to Ivan under the mandate's Level 1/2/3 rules.
+Failed verification blocks advancement; preserve the failed version and evidence. Do not automatically roll back unrelated work. Recovery needs explicit authorization or an already approved recovery procedure. Stop unsafe or unauthorized actions regardless of oversight level.
+
+### `Venture VP/PM` Post-Acceptance Oversight & Federated GM Boundary (`2A`)
+- **Mandate-Only Org DO (v1):** DAVINCI frames strategy, convenes the Council, enforces Gates 1–4, and exercises Level 1–3 oversight. Post-acceptance operational execution belongs to the **`Venture VP/PM`** (or designated delivery lead / `cap-product-manager`) under an approved mandate.
+- **Federated GM Hook (v2+):** Future multi-tier GM reporting cascades attach to the `Venture VP/PM` operational boundary without collapsing DAVINCI's gate sovereignty (`LAW-01`) or mixing org `tier-1-org-private` workspaces with a principal's private `profile/` Soul.
+- Otherwise a disagreement does not itself suspend the lead's approved work: escalate to Ivan under the mandate's Level 1/2/3 rules.
+
+## Deterministic `R0` CLI Invocation Examples
+All `R0` invocations run via the active harness shell tool using verified flags (never self-approving gates without `human-ivan` / valid `--receipt`):
+- **Claim / Transition / Release (`scripts/mc_transition.py`):**
+  ```powershell
+  python scripts/mc_transition.py claim --root C:\src\move --item-id OI-example --session-id sess-123 --harness antigravity --actor-role davinci
+  python scripts/mc_transition.py transition --root C:\src\move --item-id OI-example --session-id sess-123 --to-lane review --to-phase RENDER --expected-version 1 --idempotency-key key-001 --harness antigravity --actor-role davinci
+  python scripts/mc_transition.py release --root C:\src\move --item-id OI-example --session-id sess-123
+  ```
+- **GALILEO Index Query & Packet Emission (`scripts/galileo_index.py`):**
+  ```powershell
+  python scripts/galileo_index.py validate --index docs/knowledge/galileo-index.json
+  python scripts/galileo_index.py query --index docs/knowledge/galileo-index.json --status verified --tag governance
+  python scripts/galileo_index.py emit-packet --index docs/knowledge/galileo-index.json --packet-id PKT-001 --task-id OI-example --target-role technical-writer --out workbench/active/packet-001.json
+  ```
+- **Mandated Workspace Provisioning (`scripts/provision_workspace.py`):**
+  ```powershell
+  python scripts/provision_workspace.py --type organization --id example-org --display-name "Example Org" --workspace C:\src\organizations\example-org --privacy-tier tier-1-org-private --owner ivan-bezich --register-descriptor --dry-run
+  ```
 
 ## Provenance
 Local adaptation of MOVE working baseline v0.12 P-08, P-12–P-21, P-26 and v0.11 DAVINCI/architect approval rulings. The five-step dispatch procedure is explicit local operating guidance approved for this package; it is not evidence of MOVE promotion or a deployed enforcement system.

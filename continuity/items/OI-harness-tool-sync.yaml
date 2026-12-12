@@ -1,0 +1,21 @@
+item_id: "OI-harness-tool-sync"
+layer: "layer-1"
+workspace_id: "move-common"
+plane: "personal"
+privacy_tier: "tier-0-public"
+priority: "P2-medium"
+title: "Harness and tool sync via declarative manifest and thin R0 adapter across Antigravity, Hermes, and future plugged systems"
+lane: "backlog"
+phase: "CONCEIVE"
+gate_status: "PENDING"
+wip_weight: 0
+accountable_role: "davinci"
+needs_ivan: true
+builder_session_id: null
+reviewer_session_id: null
+blueprint_ref: null
+receipt_ref: null
+depends_on:
+  - "OI-davinci-holon-and-soul"
+updated_at: "2026-12-12T18:24:00Z"
+version: 1
