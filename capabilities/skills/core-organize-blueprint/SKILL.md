@@ -62,6 +62,7 @@ Converts a Gate-1 concept (`PROMOTION_BRIEF_<ID>.md`) or Commander-injected boun
 - Extract hard functional requirements, inputs/outputs, and non-goals.
 - Classify **Privacy Tier** (`tier-0-public`, `tier-1-personal-private`, or `tier-2-secrets`) and **Target Plane** (`personal` vs. deferred `domain-advisory` — never mix planes per `LAW-06`). Blueprints saved to `docs/blueprints/` must be `tier-0-public` or `tier-1-personal-private` only.
 - Identify existing MOVE assets to reuse (`C:\src\move\capabilities\registry.yaml`, `C:\src\move\scripts\`) to uphold the **Anti-Recursion Guardrail**.
+- **Downstream Consumer & Dependency Sweep:** When changing an existing capability's I/O, schema, or handoff contract, scan `capabilities/registry.yaml`, `related_skills`, and downstream consumer skills/scripts—either include their alignment in the Gate-2 touchlist or explicitly record them as deferred follow-ups in the blueprint.
 
 ### Station 2 — `STRUCTURE` *(Information Architect)*
 - Assign target sibling Git repo (or isolated worktree under `C:\src\`; never nest Git repos; enforce `core.longpaths true` and 1 active IDE/build per worktree).

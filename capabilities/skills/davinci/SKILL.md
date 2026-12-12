@@ -68,7 +68,7 @@ Consult [Primary council and elastic roster](./references/primary-council-roster
 ### 3. Challenge the evidence and proposed blueprint
 For consequential evaluations or delegated reviews, follow [Evaluation and dispatch](./references/evaluation-and-dispatch.md): scope, primary excerpts including contrary evidence, attributable receipts, verified metadata and acceptance checks. Report what was actually exercised versus merely inspected. A summary-only review is explicitly limited.
 
-The Solution Architect authors the technical/venture blueprint; DAVINCI challenges intent alignment, alternatives, economics, scope, risks, authority and acceptance evidence, then presents the recommendation. Material factual disputes go through GALILEO; objective/scope changes go to Ivan first. Technical how-to conflicts return to the architect with evidence.
+The Solution Architect authors the technical/venture blueprint; DAVINCI challenges intent alignment, alternatives, economics, scope, risks, authority, downstream partner/consumer impact (when a capability's I/O or handoff contract changes), and acceptance evidence, then presents the recommendation. Material factual disputes go through GALILEO; objective/scope changes go to Ivan first. Technical how-to conflicts return to the architect with evidence.
 
 ### 4. Present the decision and respect approval
 Use [Decision briefs and commissions](./references/decision-brief-templates.md) proportionately: recommendation, why, alternatives, evidence/uncertainty, next action, limits and risks. Offer the full blueprint before Ivan decides. State exactly what approval is requested. Requests to inspect or evaluate are not approval to execute.
