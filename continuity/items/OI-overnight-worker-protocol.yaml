@@ -1,0 +1,43 @@
+item_id: "OI-overnight-worker-protocol"
+layer: "layer-1"
+workspace_id: "move-common"
+plane: "engine"
+privacy_tier: "tier-0-public"
+priority: "P3-low"
+title: "Overnight Worker Protocol: file-based daytime-to-overnight handoff (queue-overnight / overnight-run / morning-sync) offloading bounded routine tasks to Hermes on a local model in an isolated .worktrees/overnight-worker branch"
+lane: "backlog"
+phase: "CONCEIVE"
+gate_status: "PENDING"
+wip_weight: 0
+accountable_role: "davinci"
+needs_ivan: true
+builder_session_id: null
+reviewer_session_id: null
+blueprint_ref: null
+receipt_ref: null
+depends_on: []
+related_items:
+  - "OI-harness-tool-sync"
+  - "OI-hermes-harvest-and-reinstall"
+  - "OI-move-maintenance-visualizer"
+  - "OI-backlog-intake-and-triage"
+concept_ref: "workbench/active/CONCEPT_OI-overnight-worker-protocol.md"
+settled_framing:
+  - "Goal: protect paid daytime quota by delegating bounded routine work (unit tests, docstrings, formatting, log summaries, dead-code audits) to Hermes overnight on local hardware."
+  - "Skill lives in capabilities/skills/overnight-sync/ with a registry entry (Check 8 parity); no .agent/ tree."
+  - "Default branch is master; Hermes works only in the .worktrees/overnight-worker worktree and never checks out, merges, or pushes in the main tree."
+  - "Single writer per file per branch: queue (workbench/active/OVERNIGHT_TASKS.md) on master by the daytime agent; report (workbench/outputs/MORNING_REPORT.md) on overnight-worker by Hermes."
+  - "MOVE sets task-size budgets only; model and endpoint selection stay harness-owned (009 / Rule 5)."
+  - "Dead-code audits and log summaries are report-only; no unattended deletions."
+open_questions:
+  - "Adopt as MOVE Common capability (recommended: maturity draft) vs incubate in C:/src/users/ivan-bezich/skills/ first."
+  - "Morning trigger: drop the proposed AGENTS.md Rule 9 (recommended) in favor of a session-start hook in core-gate-router / hermes-reconcile-sync."
+  - "Where personal tuning lives (budgets, schedule, Ollama endpoint): user workspace or Hermes config, not MOVE."
+  - "Default size budget (<=3 files, <=400 lines each, ~6k tokens): validate with scripts/benchmark_ollama.ps1."
+  - "Should hermes-reconcile-sync auto-invoke overnight-run? (recommended: no, for v0.1)."
+  - "Visualizer overlap (OI-move-maintenance-visualizer, CLOSED): reuse its Outbox + HermesAdapter (gitignored runtime outbox) as the dispatch channel instead of, or feeding, a separate OVERNIGHT_TASKS.md queue?"
+  - "Model overnight tasks as Mission Control work items (continuity/items + an 'overnight' sprint in continuity/sprints/, Hermes claiming via mc_transition.py leases/CAS) so they render on the board, vs lightweight markdown checklist; avoid two parallel task systems (anti-fragmentation)."
+  - "Morning-sync review surface: use the visualizer's sandboxed draft/git-diff viewer for master..overnight-worker review."
+  - "Intake path: align with OI-backlog-intake-and-triage rules once formalized."
+updated_at: "2026-12-12T19:45:45Z"
+version: 1

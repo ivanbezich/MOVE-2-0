@@ -77,6 +77,9 @@ open_items:
   - id: "OI-devops-capability"
     priority: "P2-medium"
     summary: "Add elastic cap-devops specialist for CI/CD workflows, reproducible app packaging, one-command launchers, artifact hygiene, and deploy/auth boundaries (pairs with OI-move-infra-layer0 for hosted/remote infra)."
+  - id: "OI-overnight-worker-protocol"
+    priority: "P3-low"
+    summary: "File-based Overnight Worker Protocol (cap-overnight-sync: queue-overnight / overnight-run / morning-sync) delegating bounded routine tasks to Hermes on a local model in an isolated .worktrees/overnight-worker branch. Proposal + audit in workbench/active/CONCEPT_OI-overnight-worker-protocol.md. Open: MOVE Common vs user-workspace incubation, morning trigger (no AGENTS.md rule), size budgets, and reuse of the visualizer Outbox/HermesAdapter + Mission Control items/sprints instead of a parallel markdown queue. Backlog only; parked for further discussion with Ivan."
 
 permitted_next:
   - "OI-move-maintenance-visualizer is CLOSED (local-first FastAPI BFF + React/Vite SPA under apps/visualizer/, Sprint YAML/compile_mission_control support, LAW-01 transitions, Outbox + Harness Adapters, sandboxed draft/diff review, SSE live sessions + Subagents Only drawer). Any successor milestone (e.g., OI-hermes-harvest-and-reinstall, OI-gdrive-organize-and-bind, OI-backlog-intake-and-triage, or OI-harness-tool-sync) requires a separate mandate from Ivan."
