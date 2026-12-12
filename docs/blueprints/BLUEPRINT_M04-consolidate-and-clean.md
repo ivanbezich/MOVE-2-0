@@ -1,14 +1,14 @@
 ---
 corestream_state:
   item_id: "M04-consolidate-and-clean"
-  phase: "RENDER"
-  subsystem: "COREpump"
-  gate_status: "AWAITING_GATE_3"
+  phase: "EVOLVE"
+  subsystem: "COREpurify"
+  gate_status: "CLOSED"
   privacy_tier: "tier-1-personal-private"
   active_agent: "antigravity"
   artifact_pointer: "docs/blueprints/BLUEPRINT_M04-consolidate-and-clean.md"
   builder_session_id: "14751f23-1955-4f47-893e-cf950eccc3d1"
-  reviewer_session_id: "pending-gate-2-fresh-reviewer"
+  reviewer_session_id: "a13a54b7-3d81-4c90-b9bb-824e6e373098"
 ---
 
 # Gate-2 Execution Blueprint — `M04-consolidate-and-clean`
