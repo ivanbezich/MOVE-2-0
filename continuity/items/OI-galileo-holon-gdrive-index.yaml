@@ -1,0 +1,20 @@
+item_id: "OI-galileo-holon-gdrive-index"
+layer: "layer-1"
+workspace_id: "move-common"
+plane: "engine"
+privacy_tier: "tier-0-public"
+title: "GALILEO Holon v1 & External Google Drive Knowledge Index"
+lane: "done"
+phase: "EVOLVE"
+gate_status: "CLOSED"
+wip_weight: 0
+accountable_role: "COREpurify"
+needs_ivan: false
+builder_session_id: "9a01eb97-522c-4bea-8cc0-124aafae7051"
+reviewer_session_id: "6dfd9ac0-a245-4552-8700-d32f550402d0"
+blueprint_ref: "docs/blueprints/BLUEPRINT_OI-galileo-holon-gdrive-index.md"
+receipt_ref: "continuity/receipts/RECEIPT_OI-galileo-holon-gdrive-index.md"
+depends_on:
+  - "M08-mission-control-and-continuity"
+updated_at: "2026-12-12T15:09:00Z"
+version: 1

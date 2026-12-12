@@ -63,6 +63,32 @@
         "operations": { "type": "string", "minLength": 1 },
         "data_rooms": { "type": "string", "minLength": 1 }
       }
+    },
+    "knowledge_index": {
+      "type": "object",
+      "required": ["drive_folders", "index_path"],
+      "additionalProperties": false,
+      "properties": {
+        "drive_folders": {
+          "type": "object",
+          "required": ["tier0_public", "tier1_personal_private"],
+          "additionalProperties": false,
+          "properties": {
+            "tier0_public": {
+              "type": "string",
+              "pattern": "^\\$\\{[A-Z0-9_]+\\}$"
+            },
+            "tier1_personal_private": {
+              "type": "string",
+              "pattern": "^\\$\\{[A-Z0-9_]+\\}$"
+            }
+          }
+        },
+        "index_path": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
     }
   }
 }

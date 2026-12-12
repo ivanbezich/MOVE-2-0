@@ -1,0 +1,432 @@
+#!/usr/bin/env python3
+"""Deterministic R0 CLI for GALILEO Knowledge Index & Citation Packets."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+import jsonschema
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_INDEX_SCHEMA = REPO_ROOT / "config" / "schema" / "knowledge-index.schema.json"
+DEFAULT_PACKET_SCHEMA = REPO_ROOT / "config" / "schema" / "citation-packet.schema.json"
+
+PRIVACY_TIERS = ("tier-0-public", "tier-1-personal-private")
+SOURCE_TYPES = ("gdrive_file", "web_reference", "repo_doc")
+STATUSES = ("verified", "stale", "contradicted")
+PERMISSIONS = ("return_report", "file_approved_finding", "adopt_as_authoritative")
+TARGET_ROLES = ("technical-writer", "folio", "scriba")
+
+
+def utc_now_iso() -> str:
+    """Return current UTC timestamp in ISO-8601 format."""
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def load_json(path: Path) -> Any:
+    """Load and parse a UTF-8 JSON file."""
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def save_json(path: Path, data: Any) -> None:
+    """Write JSON data cleanly with UTF-8 encoding and trailing newline."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+
+
+def split_csv(raw: str | None) -> list[str]:
+    """Split a comma-separated string into stripped non-empty items."""
+    if not raw:
+        return []
+    return [part.strip() for part in raw.split(",") if part.strip()]
+
+
+def validate_index_data(
+    data: Any,
+    schema_path: Path = DEFAULT_INDEX_SCHEMA,
+) -> list[str]:
+    """Validate a knowledge index dict against schema and semantic tier rules."""
+    errors: list[str] = []
+    if not schema_path.is_file():
+        return [f"Missing knowledge index schema: {schema_path}"]
+
+    schema = load_json(schema_path)
+    try:
+        jsonschema.validate(instance=data, schema=schema)
+    except jsonschema.ValidationError as exc:
+        errors.append(f"Schema validation error: {exc.message}")
+        return errors
+
+    index_tier = data.get("index_privacy_tier")
+    seen_ids: set[str] = set()
+    for idx, entry in enumerate(data.get("entries", [])):
+        eid = entry.get("entry_id", f"<index:{idx}>")
+        if eid in seen_ids:
+            errors.append(f"Duplicate entry_id: '{eid}'")
+        seen_ids.add(eid)
+
+        entry_tier = entry.get("privacy_tier")
+        if index_tier == "tier-0-public" and entry_tier != "tier-0-public":
+            errors.append(
+                f"Tier leak: entry '{eid}' has privacy_tier='{entry_tier}' in a 'tier-0-public' index"
+            )
+
+        stype = entry.get("source_type")
+        if stype == "gdrive_file":
+            dfid = str(entry.get("drive_file_id", "")).strip()
+            dftier = entry.get("drive_folder_tier")
+            if not dfid:
+                errors.append(f"Entry '{eid}' (gdrive_file) requires non-empty drive_file_id")
+            if index_tier == "tier-0-public" and dftier != "tier-0-public":
+                errors.append(
+                    f"Tier leak: gdrive_file '{eid}' has drive_folder_tier='{dftier}' in a 'tier-0-public' index"
+                )
+            if entry_tier == "tier-0-public" and dftier == "tier-1-personal-private":
+                errors.append(
+                    f"Tier mismatch: entry '{eid}' is 'tier-0-public' but points to 'tier-1-personal-private' folder"
+                )
+        elif stype == "web_reference":
+            url = str(entry.get("url", ""))
+            if not url.startswith("https://"):
+                errors.append(f"Entry '{eid}' (web_reference) requires https:// url")
+        elif stype == "repo_doc":
+            rpath = str(entry.get("repo_path", "")).strip()
+            if not rpath:
+                errors.append(f"Entry '{eid}' (repo_doc) requires non-empty repo_path")
+
+        if not str(entry.get("verified_excerpt", "")).strip():
+            errors.append(f"Entry '{eid}' requires non-empty verified_excerpt")
+
+    return errors
+
+
+def cmd_validate(args: argparse.Namespace) -> int:
+    index_path = Path(args.index)
+    if not index_path.is_file():
+        print(f"ERROR: Index file not found: {index_path}", file=sys.stderr)
+        return 1
+    try:
+        data = load_json(index_path)
+    except Exception as exc:
+        print(f"ERROR: Failed to parse JSON in {index_path}: {exc}", file=sys.stderr)
+        return 1
+
+    errors = validate_index_data(data, Path(args.schema))
+    if errors:
+        for err in errors:
+            print(f"ERROR: {err}", file=sys.stderr)
+        return 1
+
+    print(
+        f"VALID: {index_path} (entries={len(data.get('entries', []))}, tier={data.get('index_privacy_tier')})"
+    )
+    return 0
+
+
+def cmd_add_entry(args: argparse.Namespace) -> int:
+    index_path = Path(args.index)
+    if not index_path.is_file():
+        print(f"ERROR: Index file not found: {index_path}", file=sys.stderr)
+        return 1
+
+    data = load_json(index_path)
+    entry: dict[str, Any] = {
+        "entry_id": args.entry_id,
+        "source_type": args.source_type,
+        "privacy_tier": args.privacy_tier,
+        "status": args.status,
+        "title": args.title,
+        "accessed_date": args.accessed_date,
+        "verified_excerpt": args.verified_excerpt,
+        "added_by_permission": args.added_by_permission,
+    }
+
+    if args.source_type == "gdrive_file":
+        if args.drive_file_id is not None:
+            entry["drive_file_id"] = args.drive_file_id
+        if args.drive_folder_tier is not None:
+            entry["drive_folder_tier"] = args.drive_folder_tier
+    elif args.source_type == "web_reference":
+        if args.url is not None:
+            entry["url"] = args.url
+    elif args.source_type == "repo_doc":
+        if args.repo_path is not None:
+            entry["repo_path"] = args.repo_path
+
+    claims = split_csv(args.claims)
+    if claims:
+        entry["claims"] = claims
+    tags = split_csv(args.tags)
+    if tags:
+        entry["tags"] = tags
+    contradicts = split_csv(args.contradicts)
+    if contradicts:
+        entry["contradicts"] = contradicts
+    if args.superseded_by is not None:
+        entry["superseded_by"] = args.superseded_by
+    if args.conflict_notes is not None:
+        entry["conflict_notes"] = args.conflict_notes
+
+    data.setdefault("entries", []).append(entry)
+    data["updated_at"] = utc_now_iso()
+
+    errors = validate_index_data(data, Path(args.schema))
+    if errors:
+        for err in errors:
+            print(f"ERROR: {err}", file=sys.stderr)
+        return 1
+
+    save_json(index_path, data)
+    print(f"ADDED: {args.entry_id} -> {index_path}")
+    return 0
+
+
+def cmd_set_status(args: argparse.Namespace) -> int:
+    index_path = Path(args.index)
+    if not index_path.is_file():
+        print(f"ERROR: Index file not found: {index_path}", file=sys.stderr)
+        return 1
+
+    data = load_json(index_path)
+    target: dict[str, Any] | None = None
+    for entry in data.get("entries", []):
+        if entry.get("entry_id") == args.entry_id:
+            target = entry
+            break
+
+    if target is None:
+        print(f"ERROR: entry_id '{args.entry_id}' not found in {index_path}", file=sys.stderr)
+        return 1
+
+    target["status"] = args.status
+    if args.contradicts is not None:
+        target["contradicts"] = split_csv(args.contradicts)
+    if args.superseded_by is not None:
+        target["superseded_by"] = args.superseded_by
+    if args.conflict_notes is not None:
+        target["conflict_notes"] = args.conflict_notes
+
+    if args.status == "contradicted" and not target.get("contradicts"):
+        print(
+            "ERROR: Setting status='contradicted' requires non-empty --contradicts entry_ids",
+            file=sys.stderr,
+        )
+        return 1
+
+    data["updated_at"] = utc_now_iso()
+    errors = validate_index_data(data, Path(args.schema))
+    if errors:
+        for err in errors:
+            print(f"ERROR: {err}", file=sys.stderr)
+        return 1
+
+    save_json(index_path, data)
+    print(f"UPDATED: {args.entry_id} -> status={args.status}")
+    return 0
+
+
+def cmd_query(args: argparse.Namespace) -> int:
+    index_path = Path(args.index)
+    if not index_path.is_file():
+        print(f"ERROR: Index file not found: {index_path}", file=sys.stderr)
+        return 1
+
+    data = load_json(index_path)
+    results: list[dict[str, Any]] = []
+    for entry in data.get("entries", []):
+        if args.status and entry.get("status") != args.status:
+            continue
+        if args.source_type and entry.get("source_type") != args.source_type:
+            continue
+        if args.privacy_tier and entry.get("privacy_tier") != args.privacy_tier:
+            continue
+        if args.tag and args.tag not in entry.get("tags", []):
+            continue
+        results.append(entry)
+
+    print(json.dumps(results, indent=2))
+    return 0
+
+
+def build_citation_snapshot(entry: dict[str, Any]) -> dict[str, Any]:
+    """Project an index entry into a citation-packet citation object."""
+    snap: dict[str, Any] = {
+        "entry_id": entry["entry_id"],
+        "source_type": entry["source_type"],
+        "privacy_tier": entry["privacy_tier"],
+        "status": entry["status"],
+        "title": entry["title"],
+        "accessed_date": entry["accessed_date"],
+        "verified_excerpt": entry["verified_excerpt"],
+    }
+    for opt in ("drive_file_id", "drive_folder_tier", "url", "repo_path"):
+        if opt in entry:
+            snap[opt] = entry[opt]
+    return snap
+
+
+def cmd_emit_packet(args: argparse.Namespace) -> int:
+    index_path = Path(args.index)
+    if not index_path.is_file():
+        print(f"ERROR: Index file not found: {index_path}", file=sys.stderr)
+        return 1
+
+    data = load_json(index_path)
+    errors = validate_index_data(data, Path(args.index_schema))
+    if errors:
+        for err in errors:
+            print(f"ERROR: {err}", file=sys.stderr)
+        return 1
+
+    all_entries = data.get("entries", [])
+    requested_ids = split_csv(args.entry_ids)
+    if requested_ids:
+        by_id = {e["entry_id"]: e for e in all_entries}
+        missing = [eid for eid in requested_ids if eid not in by_id]
+        if missing:
+            print(f"ERROR: Requested entry_id(s) not found: {', '.join(missing)}", file=sys.stderr)
+            return 1
+        selected = [by_id[eid] for eid in requested_ids]
+    else:
+        selected = list(all_entries)
+
+    packet_tier = args.privacy_tier or data.get("index_privacy_tier", "tier-0-public")
+    if any(e.get("privacy_tier") == "tier-1-personal-private" for e in selected):
+        packet_tier = "tier-1-personal-private"
+
+    if args.target_role == "folio" and packet_tier != "tier-0-public":
+        print(
+            "ERROR: folio handoff requires privacy_tier='tier-0-public' (tier-1-personal-private entries barred)",
+            file=sys.stderr,
+        )
+        return 1
+
+    scriba_cert_required = True if args.target_role == "folio" else bool(args.scriba_cert_required)
+
+    conflicts: list[dict[str, Any]] = []
+    for entry in selected:
+        contradicts = entry.get("contradicts", [])
+        if contradicts or entry.get("status") == "contradicted":
+            conflict_obj: dict[str, Any] = {
+                "entry_id": entry["entry_id"],
+                "contradicts": list(contradicts),
+            }
+            if entry.get("conflict_notes") is not None:
+                conflict_obj["conflict_notes"] = entry["conflict_notes"]
+            conflicts.append(conflict_obj)
+
+    status = args.status
+    if status is None:
+        has_issues = bool(conflicts) or any(e.get("status") != "verified" for e in selected)
+        status = "needs_review" if has_issues else "ready"
+
+    packet: dict[str, Any] = {
+        "packet_id": args.packet_id,
+        "task_id": args.task_id,
+        "target_role": args.target_role,
+        "privacy_tier": packet_tier,
+        "status": status,
+        "scriba_cert_required": scriba_cert_required,
+        "generated_at": utc_now_iso(),
+        "citations": [build_citation_snapshot(e) for e in selected],
+        "conflicts": conflicts,
+        "gaps": split_csv(args.gaps),
+    }
+
+    packet_schema_path = Path(args.packet_schema)
+    if not packet_schema_path.is_file():
+        print(f"ERROR: Missing packet schema: {packet_schema_path}", file=sys.stderr)
+        return 1
+    packet_schema = load_json(packet_schema_path)
+    try:
+        jsonschema.validate(instance=packet, schema=packet_schema)
+    except jsonschema.ValidationError as exc:
+        print(f"ERROR: Packet schema validation failed: {exc.message}", file=sys.stderr)
+        return 1
+
+    if args.out:
+        save_json(Path(args.out), packet)
+    print(json.dumps(packet, indent=2))
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description="GALILEO Knowledge Index R0 CLI")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_val = sub.add_parser("validate", help="Validate a knowledge index JSON file")
+    p_val.add_argument("--index", required=True, help="Path to galileo-index.json")
+    p_val.add_argument("--schema", default=str(DEFAULT_INDEX_SCHEMA), help="Path to knowledge-index.schema.json")
+    p_val.set_defaults(func=cmd_validate)
+
+    p_add = sub.add_parser("add-entry", help="Add an entry to a knowledge index")
+    p_add.add_argument("--index", required=True)
+    p_add.add_argument("--schema", default=str(DEFAULT_INDEX_SCHEMA))
+    p_add.add_argument("--entry-id", required=True)
+    p_add.add_argument("--source-type", required=True, choices=SOURCE_TYPES)
+    p_add.add_argument("--privacy-tier", required=True, choices=PRIVACY_TIERS)
+    p_add.add_argument("--status", default="verified", choices=STATUSES)
+    p_add.add_argument("--title", required=True)
+    p_add.add_argument("--accessed-date", required=True)
+    p_add.add_argument("--verified-excerpt", required=True)
+    p_add.add_argument("--added-by-permission", default="return_report", choices=PERMISSIONS)
+    p_add.add_argument("--drive-file-id")
+    p_add.add_argument("--drive-folder-tier", choices=PRIVACY_TIERS)
+    p_add.add_argument("--url")
+    p_add.add_argument("--repo-path")
+    p_add.add_argument("--claims")
+    p_add.add_argument("--tags")
+    p_add.add_argument("--contradicts")
+    p_add.add_argument("--superseded-by")
+    p_add.add_argument("--conflict-notes")
+    p_add.set_defaults(func=cmd_add_entry)
+
+    p_set = sub.add_parser("set-status", help="Update entry status and contradiction metadata")
+    p_set.add_argument("--index", required=True)
+    p_set.add_argument("--schema", default=str(DEFAULT_INDEX_SCHEMA))
+    p_set.add_argument("--entry-id", required=True)
+    p_set.add_argument("--status", required=True, choices=STATUSES)
+    p_set.add_argument("--contradicts")
+    p_set.add_argument("--superseded-by")
+    p_set.add_argument("--conflict-notes")
+    p_set.set_defaults(func=cmd_set_status)
+
+    p_q = sub.add_parser("query", help="Query entries in a knowledge index")
+    p_q.add_argument("--index", required=True)
+    p_q.add_argument("--status", choices=STATUSES)
+    p_q.add_argument("--source-type", choices=SOURCE_TYPES)
+    p_q.add_argument("--privacy-tier", choices=PRIVACY_TIERS)
+    p_q.add_argument("--tag")
+    p_q.set_defaults(func=cmd_query)
+
+    p_pkt = sub.add_parser("emit-packet", help="Emit a validated writer citation-packet")
+    p_pkt.add_argument("--index", required=True)
+    p_pkt.add_argument("--index-schema", default=str(DEFAULT_INDEX_SCHEMA))
+    p_pkt.add_argument("--packet-schema", default=str(DEFAULT_PACKET_SCHEMA))
+    p_pkt.add_argument("--packet-id", required=True)
+    p_pkt.add_argument("--task-id", required=True)
+    p_pkt.add_argument("--target-role", required=True, choices=TARGET_ROLES)
+    p_pkt.add_argument("--entry-ids")
+    p_pkt.add_argument("--privacy-tier", choices=PRIVACY_TIERS)
+    p_pkt.add_argument("--status", choices=("ready", "needs_review", "blocked"))
+    p_pkt.add_argument("--scriba-cert-required", action="store_true")
+    p_pkt.add_argument("--gaps")
+    p_pkt.add_argument("--out")
+    p_pkt.set_defaults(func=cmd_emit_packet)
+
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

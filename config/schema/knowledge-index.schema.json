@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://move.local/config/schema/knowledge-index.schema.json",
+  "title": "GALILEO External & Repo Knowledge Index Schema",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "workspace_id",
+    "index_privacy_tier",
+    "updated_at",
+    "entries"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "workspace_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "index_privacy_tier": {
+      "type": "string",
+      "enum": ["tier-0-public", "tier-1-personal-private"]
+    },
+    "updated_at": {
+      "type": "string",
+      "minLength": 10
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/indexEntry"
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "index_privacy_tier": { "const": "tier-0-public" }
+        },
+        "required": ["index_privacy_tier"]
+      },
+      "then": {
+        "properties": {
+          "entries": {
+            "items": {
+              "properties": {
+                "privacy_tier": { "const": "tier-0-public" }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "indexEntry": {
+      "type": "object",
+      "required": [
+        "entry_id",
+        "source_type",
+        "privacy_tier",
+        "status",
+        "title",
+        "accessed_date",
+        "verified_excerpt",
+        "added_by_permission"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "entry_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "source_type": {
+          "type": "string",
+          "enum": ["gdrive_file", "web_reference", "repo_doc"]
+        },
+        "privacy_tier": {
+          "type": "string",
+          "enum": ["tier-0-public", "tier-1-personal-private"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["verified", "stale", "contradicted"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "accessed_date": {
+          "type": "string",
+          "minLength": 10
+        },
+        "verified_excerpt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "added_by_permission": {
+          "type": "string",
+          "enum": [
+            "return_report",
+            "file_approved_finding",
+            "adopt_as_authoritative"
+          ]
+        },
+        "drive_file_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "drive_folder_tier": {
+          "type": "string",
+          "enum": ["tier-0-public", "tier-1-personal-private"]
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://.+"
+        },
+        "repo_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "claims": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "contradicts": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          }
+        },
+        "superseded_by": {
+          "type": ["string", "null"],
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "conflict_notes": {
+          "type": ["string", "null"]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "source_type": { "const": "gdrive_file" } },
+            "required": ["source_type"]
+          },
+          "then": {
+            "required": ["drive_file_id", "drive_folder_tier"]
+          }
+        },
+        {
+          "if": {
+            "properties": { "source_type": { "const": "web_reference" } },
+            "required": ["source_type"]
+          },
+          "then": {
+            "required": ["url"]
+          }
+        },
+        {
+          "if": {
+            "properties": { "source_type": { "const": "repo_doc" } },
+            "required": ["source_type"]
+          },
+          "then": {
+            "required": ["repo_path"]
+          }
+        }
+      ]
+    }
+  }
+}

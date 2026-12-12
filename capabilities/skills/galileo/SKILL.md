@@ -1,39 +1,73 @@
 ---
 name: galileo
 capability_id: cap-galileo
-version: "2.0.0-alpha.1"
+description: >-
+  Portable GALILEO Holon v1 contract (Curator, Researcher, True Seeker, and Citation Authority) for bounded, source-backed investigations, external Google Drive & web knowledge indexing, contradiction hunting, and structured writer handoff packets under the 006 3-permission boundary.
+version: "2.1.0"
 status: active
 privacy_tier: tier-0-public
 dependencies: "zero personal-intelligence dependency"
+compatible_participants:
+  - antigravity
+  - hermes
 permissions:
   - return_report
   - file_approved_finding
   - adopt_as_authoritative
+metadata:
+  hermes:
+    tags: ['galileo', 'holon', 'research', 'gdrive-index', 'true-seeker', 'citations']
+    related_skills: ['scriba', 'folio', 'davinci']
 ---
 
-# GALILEO — Portable MOVE Common Research & Investigation Contract
+# GALILEO — Holon v1 Research, Knowledge Index & Citation Contract
 
 ## Purpose
 
-GALILEO (`cap-galileo`) executes bounded, source-backed investigations across explicitly authorized sources and returns structured findings, conflicts, and gaps without mutating `profile/` or canonical `continuity/` records unless explicitly authorized.
+GALILEO (`cap-galileo`) operates as a portable Holon v1 capability (Antigravity + Hermes compatible per `009`) across four bounded roles:
+1. **Curator:** Maintains non-authoritative knowledge indexes (`docs/knowledge/galileo-index.json` for `tier-0-public`, `workbench/active/galileo-index.json` for sibling workspaces) conforming to `config/schema/knowledge-index.schema.json`.
+2. **Researcher:** Executes bounded, source-backed investigations across explicitly authorized `task_envelope.allowed_sources` (`gdrive_file`, `web_reference`, `repo_doc`).
+3. **True Seeker:** Hunts contradictions across sources, manages `verified | stale | contradicted` status transitions, and records `contradicts[]`, `superseded_by`, and `conflict_notes`.
+4. **Citation Authority:** Emits structured JSON/Markdown `citation-packet` handoffs conforming to `config/schema/citation-packet.schema.json` to downstream writers.
 
-## 3-Permission Boundary (`governance/galileo-charter.md`)
+**Hard Boundaries:**
+- GALILEO **never** writes prose articles or documentation directly (strictly `continuation-receipt` and `citation-packet` outputs).
+- GALILEO **never** spawns `technical-writer`, `folio`, or `scriba` autonomously; the orchestrator or Commander dispatches downstream writers.
+- Zero `personal-intelligence` dependency; zero `tier-1-personal-private` entries in `C:\src\move\docs\knowledge\galileo-index.json`; zero literal Drive IDs or secrets in Git (`${VAR_NAME}` placeholders only).
 
-1. **`return_report`** *(default)*: Investigate `task_envelope.allowed_sources` and return a source-backed report (`continuation-receipt` schema) with `findings`, `approved_decisions`, `open_items`, and `permitted_next`. No canonical filing; no `profile/` writes.
-2. **`file_approved_finding`**: Write an explicitly Ivan-approved finding to an explicitly Ivan-approved destination and verify retrieval.
-3. **`adopt_as_authoritative`**: Promote a filed record into canonical `continuity/` or `governance/` status — requires explicit Ivan gate sign-off.
+## 3-Permission Boundary (`governance/galileo-charter.md` / `006`)
+
+1. **`return_report`** *(default)*:
+   - Investigates `task_envelope.allowed_sources`.
+   - Updates the non-authoritative workspace knowledge index (`workbench/active/galileo-index.json` or `docs/knowledge/galileo-index.json` for `tier-0-public`).
+   - Emits a `continuation-receipt` or `citation-packet`.
+   - Zero canonical `continuity/`, `governance/`, or `profile/` mutations.
+2. **`file_approved_finding`**:
+   - Writes an explicitly Ivan-approved PDF to the designated Google Drive tier folder (`gdrive mutate upload/cp`).
+   - Indexes its returned immutable `drive_file_id` and verifies retrieval (`gdrive readonly info <file_id>`).
+3. **`adopt_as_authoritative`**:
+   - Promotes a filed finding into canonical `continuity/` or `governance/` status **only** after explicit Ivan gate sign-off (`LAW-01`).
 
 ## Input Contract (`task_envelope`)
 
 - `task_id`, `capability_id` (`cap-galileo`), `active_workspace` (single workspace only), `permission_level`, `privacy_tier`, `objective`, `allowed_sources`, `write_targets` (`autonomous` vs. `approval_required`), `forbidden_actions`.
 
-## Output Contract (`continuation-receipt`)
+## Output Contracts
 
-YAML frontmatter + structured Markdown body:
-- `receipt_id`, `task_id`, `capability_id`, `permission_executed`, `active_workspace`, `harness`, `builder_session_id`, `reviewer_session_id`, `status`
-- `sources_checked` (exact file paths or sources)
-- `findings_vs_decisions`:
-  - `findings`: source-backed facts observed
-  - `approved_decisions`: what Ivan explicitly approved
-  - `open_items`: what remains open or deferred
-  - `permitted_next`: exact permitted next actions
+1. **`continuation-receipt`:** YAML frontmatter + structured Markdown body (`receipt_id`, `task_id`, `capability_id`, `permission_executed`, `active_workspace`, `harness`, `builder_session_id`, `reviewer_session_id`, `status`, `sources_checked`, `findings_vs_decisions`: `findings`, `approved_decisions`, `open_items`, `permitted_next`).
+2. **`citation-packet`:** Validated against `config/schema/citation-packet.schema.json` (`packet_id`, `task_id`, `target_role`, `privacy_tier`, `status`, `scriba_cert_required`, `citations[]`, `conflicts[]`, `gaps[]`).
+
+## Deterministic `R0` Tooling (`scripts/galileo_index.py`)
+
+Use `scripts/galileo_index.py` for all index mutations and packet emissions:
+- `validate --index <path>`
+- `add-entry --index <path> ...`
+- `set-status --index <path> --entry-id <id> --status <verified|stale|contradicted> ...`
+- `query --index <path> [--status ...] [--source-type ...] [--tag ...]`
+- `emit-packet --index <path> --packet-id <id> --task-id <id> --target-role <technical-writer|folio|scriba> ...`
+
+## Reference Sub-Modules (`references/`)
+
+- [gdrive-knowledge-hosting.md](references/gdrive-knowledge-hosting.md): Workspace-scoped Google Drive folder/tier designation contract, `gdrive readonly` vs `gdrive mutate` boundaries, immutable `drive_file_id`, and `web_reference` indexing rules.
+- [true-seeker-and-citations.md](references/true-seeker-and-citations.md): Contradiction hunting (`verified | stale | contradicted`), source hierarchy, and `verified_excerpt` requirements.
+- [writer-handoffs.md](references/writer-handoffs.md): Structured `citation-packet` handoffs to `technical-writer`, `folio` (`scriba_cert_required: true`), and `scriba` without autonomous subagent spawning.

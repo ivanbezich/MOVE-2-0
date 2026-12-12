@@ -12,3 +12,8 @@ roots:
   workbench_inbox: "workbench/inbox/"
   workbench_active: "workbench/active/"
   workbench_outputs: "workbench/outputs/"
+knowledge_index:
+  drive_folders:
+    tier0_public: "${MOVE_PERSONAL_GDRIVE_TIER0_FOLDER_ID}"
+    tier1_personal_private: "${MOVE_PERSONAL_GDRIVE_TIER1_FOLDER_ID}"
+  index_path: "workbench/active/galileo-index.json"

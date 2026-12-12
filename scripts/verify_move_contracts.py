@@ -374,6 +374,38 @@ def check_g4b_drift(root: Path, errors: list[str]) -> None:
                 errors.append(f"[Check 9/Drift] {md_path} contains banned v0.12 token '{token}'")
 
 
+def check_galileo_knowledge_index(root: Path, errors: list[str]) -> None:
+    index_path = root / "docs" / "knowledge" / "galileo-index.json"
+    if not index_path.is_file():
+        return
+    schema_path = root / "config" / "schema" / "knowledge-index.schema.json"
+    if not schema_path.is_file():
+        errors.append(f"[Check 10/GALILEO] Missing schema: {schema_path}")
+        return
+    try:
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        data = json.loads(index_path.read_text(encoding="utf-8"))
+        jsonschema.validate(instance=data, schema=schema)
+    except Exception as exc:
+        errors.append(f"[Check 10/GALILEO] Invalid {index_path}: {exc}")
+        return
+
+    if data.get("index_privacy_tier") != "tier-0-public":
+        errors.append(
+            f"[Check 10/GALILEO] {index_path}: index_privacy_tier must be 'tier-0-public' in MOVE Common"
+        )
+    for entry in data.get("entries", []):
+        eid = entry.get("entry_id", "<unknown>")
+        if entry.get("privacy_tier") == "tier-1-personal-private":
+            errors.append(
+                f"[Check 10/GALILEO] {index_path}: tier-1-personal-private entry '{eid}' forbidden in MOVE Common"
+            )
+        if entry.get("drive_folder_tier") == "tier-1-personal-private":
+            errors.append(
+                f"[Check 10/GALILEO] {index_path}: tier-1-personal-private drive_folder_tier on '{eid}' forbidden in MOVE Common"
+            )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Verify MOVE 2.0 contracts.")
     parser.add_argument("--root", required=True, help="Path to MOVE Common repo (e.g. C:\\src\\move)")
@@ -399,6 +431,7 @@ def main() -> int:
     check_continuity_contracts(root, errors)
     check_registry_parity(root, errors)
     check_g4b_drift(root, errors)
+    check_galileo_knowledge_index(root, errors)
 
     if errors:
         print("MOVE CONTRACT VERIFICATION FAILED:", file=sys.stderr)

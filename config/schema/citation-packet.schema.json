@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://move.local/config/schema/citation-packet.schema.json",
+  "title": "GALILEO Writer Handoff Citation Packet Schema",
+  "type": "object",
+  "required": [
+    "packet_id",
+    "task_id",
+    "target_role",
+    "privacy_tier",
+    "status",
+    "scriba_cert_required",
+    "citations",
+    "conflicts",
+    "gaps"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "packet_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "target_role": {
+      "type": "string",
+      "enum": ["technical-writer", "folio", "scriba"]
+    },
+    "privacy_tier": {
+      "type": "string",
+      "enum": ["tier-0-public", "tier-1-personal-private"]
+    },
+    "status": {
+      "type": "string",
+      "enum": ["ready", "needs_review", "blocked"]
+    },
+    "scriba_cert_required": {
+      "type": "boolean"
+    },
+    "generated_at": {
+      "type": "string",
+      "minLength": 10
+    },
+    "citations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "entry_id",
+          "source_type",
+          "privacy_tier",
+          "status",
+          "title",
+          "accessed_date",
+          "verified_excerpt"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "entry_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+          "source_type": { "type": "string", "enum": ["gdrive_file", "web_reference", "repo_doc"] },
+          "privacy_tier": { "type": "string", "enum": ["tier-0-public", "tier-1-personal-private"] },
+          "status": { "type": "string", "enum": ["verified", "stale", "contradicted"] },
+          "title": { "type": "string", "minLength": 1 },
+          "accessed_date": { "type": "string", "minLength": 10 },
+          "verified_excerpt": { "type": "string", "minLength": 1 },
+          "drive_file_id": { "type": "string", "minLength": 1 },
+          "drive_folder_tier": { "type": "string", "enum": ["tier-0-public", "tier-1-personal-private"] },
+          "url": { "type": "string", "pattern": "^https://.+" },
+          "repo_path": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["entry_id", "contradicts"],
+        "additionalProperties": false,
+        "properties": {
+          "entry_id": { "type": "string", "minLength": 1 },
+          "contradicts": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "conflict_notes": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "target_role": { "const": "folio" } },
+        "required": ["target_role"]
+      },
+      "then": {
+        "properties": {
+          "privacy_tier": { "const": "tier-0-public" },
+          "scriba_cert_required": { "const": true }
+        }
+      }
+    }
+  ]
+}
