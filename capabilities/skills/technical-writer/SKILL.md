@@ -28,7 +28,7 @@ compatible_participants:
 metadata:
   hermes:
     tags: ['technical-writer', 'documentation', 'diataxis', 'readme', 'system-manual']
-    related_skills: ['scriba', 'folio', 'systems-analyst', 'solution-architect']
+    related_skills: ['scriba', 'folio', 'galileo', 'systems-analyst', 'solution-architect']
 ---
 
 # Technical Writer (`cap-technical-writer`)
@@ -55,6 +55,7 @@ metadata:
 1. **Ground-Truth Synthesis Only:** Derive every file path, CLI flag, schema field, and capability ID directly from active repository files (`AGENTS.md`, `manifest.yaml`, `capabilities/registry.yaml`, `governance/*.md`, `scripts/`). Never invent unverified flags or metrics.
 2. **Diátaxis Clarity:** Keep Reference (exact contracts/schemas) distinct from How-To (task-oriented steps) and Explanation (architecture/axioms).
 3. **AI-Agnostic & Portable:** Use `${VAR_NAME}` placeholders only; never embed local secrets, `tier-1-personal-private` content, or `personal-intelligence` references in `tier-0-public` docs.
+4. **GALILEO `citation-packet` Consumption:** Internal repo/system documentation (`README.md`, `MOVE_2_0_SYSTEM_MANUAL.md`, Diátaxis guides) consumes GALILEO `citation-packet` bundles (`config/schema/citation-packet.schema.json`, `target_role: "technical-writer"`) and `galileo_index.py` citations when external or Drive-hosted references are cited, matching the target workspace/repo `privacy_tier`.
 
 ---
 

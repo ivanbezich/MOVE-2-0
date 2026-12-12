@@ -25,7 +25,7 @@ compatible_participants:
   - chatgpt
   - ollama-local
 tags: ['folio', 'publication', 'storyteller', 'devrel', 'tier-0-public']
-related_skills: ['scriba', 'technical-writer']
+related_skills: ['scriba', 'technical-writer', 'galileo']
 ---
 
 # `FOLIO` (`F.O.L.I.O.`) — Filtered Outward Literature, Insights & Overviews
@@ -44,6 +44,7 @@ related_skills: ['scriba', 'technical-writer']
    Inspect `C:\src\move\continuity\current-state.yaml`, `C:\src\move\continuity\receipts\`, and `C:\src\move\workspaces\` descriptors/manifests instead of scraping workspaces for missing documents.
 3. **Canonical Sources (MOVE 2.0):** Git (`C:\src\move\`), `continuity/` state & receipts, and approved Notion targets. External project docs (Drive, exports) enter only as explicit on-demand staged inputs—never always-on crawlers.
 4. **Compute & Privacy Routing (`009` & `P-02`):** The active harness decides model routing. Never prescribe models, providers, or `config/routing.yaml`; never route `tier-1-personal-private` inputs to AutoClaw or free/logging endpoints.
+5. **GALILEO `citation-packet` Consumption:** Outward public-layer manuals, whitepapers, and tutorials consume GALILEO `citation-packet` bundles (`config/schema/citation-packet.schema.json`, `target_role: "folio"`, `privacy_tier: "tier-0-public"`, `scriba_cert_required: true`) and verified `galileo_index.py` citations alongside `scriba-folio-ready` certification. Never cite `stale` or `contradicted` entries without resolving/disclosing per GALILEO.
 
 ---
 
