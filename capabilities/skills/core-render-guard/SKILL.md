@@ -1,0 +1,119 @@
+---
+name: core-render-guard
+capability_id: cap-core-render-guard
+description: >-
+  Executes C.O.R.E. Phase 3 (RENDER / COREpump) on the COREstream engine (canon v1.1.1) for MOVE. Use only after Commander Gate-2 sign-off on an Execution Blueprint to run STAGE -> SCAFFOLD -> FABRICATE (including AI_PROMPTER) -> SMOKE-TEST with blind blueprint adherence, Antigravity Pro IDE + R0-R3 tokenomics, max fractal depth 2, Scope Protection, and DEC-06 fresh-context Gate-3 handoff.
+version: "0.2.1"
+author: ivan-bezich
+license: MIT
+platforms: ['windows']
+domain: core-lifecycle
+privacy_tier: tier-0-public
+dependencies: "zero personal-intelligence dependency"
+origin: hermes
+maturity: active
+provenance:
+  created_by: ivan-bezich
+  created_at: "2026-11-30"
+  source_agent: ivan-bezich
+  source_tool: skill_manage
+  context: core-phase-3-render
+  imported_from: null
+compatible_participants:
+  - hermes
+  - ivan-bezich
+  - antigravity
+  - chatgpt
+  - ollama-local
+metadata:
+  hermes:
+    tags: ['core-render-guard', 'core-pump', 'render', 'phase-3', 'execution']
+    related_skills: ['core-organize-blueprint', 'session-closeout-sync']
+---
+
+# C.O.R.E. Phase 3 — `RENDER` Execution Guard (`COREpump`, Canon `v1.1.1`)
+
+> **Canon SoT:** `C:\src\move\governance\core-lifecycle.md`  
+> **Runtime Contract:** `subsystem: "COREpump"` | `orchestration_engine: "COREstream"` | **Max Fractal Depth:** `2` *(Macro C.O.R.E. → 4 Micro-stations; micro-stations never spawn sub-C.O.R.E. cycles)*  
+> **Default Builder:** **Antigravity Pro IDE** *(primary builder)* + **`R0–R3` support** (`R0` linters/tests, `R1` Tab/Supercomplete, `R2` `qwen3:4b`/`qwen3:8b`, `R3` Flash/Tier-0 failover; escalate to `R4` after 2 failures)  
+> **Telemetry Anchor (emit on entry & Gate 3 only):** `[COREpump | RENDER | Gate 3 Pending]`
+
+Enforces disciplined, boring, deterministic production execution of a Gate-2 Execution Blueprint. Hosts legacy `AI_PROMPTER` as an internal prompt-worker module when rendering prompt, skill, or template artifacts.
+
+---
+
+## 0. Hard Execution Rules
+
+1. **No Gate-2 Blueprint, No Code (`LAW-01`):** If no Commander-signed Gate-2 blueprint (`artifact_pointer` + `corestream_state`) exists, **HALT** and invoke `core-organize-blueprint` (Phase 2 / `COREpulse`).
+2. **Blind Execution Only:** Strictly forbidden to invent features, rename interfaces, mutate contracts, or expand scope beyond the Gate-2 file touchlist.
+3. **Max Fractal Depth = 2:** Execute `STAGE → SCAFFOLD → FABRICATE → SMOKE-TEST` as flat micro-stations only—never spawn nested C.O.R.E. sub-cycles.
+4. **Scope Protection (`LAW-03`):** Route any emergent idea immediately to the optional external `seed-vault` (if configured):
+   ```powershell
+   python <SEED_PIPELINE_DIR>/scripts/seed.py --vault <SEED_VAULT_DIR> new "<idea>" --spark sporadic
+   ```
+5. **Anti-Rework Rule (`LAW-04`):** After **2 consecutive failed attempts** on local `R2`/`R3`, **HALT** and emit the compact Handoff Packet below for `R4`/Commander — never thrash or silently mutate the blueprint.
+
+---
+
+## 1. Four-Station Micro-Loop (Adaptive Micro-Gates, Depth 2)
+
+### Station 1 — `STAGE` *(Build Engineer / Flight Controller)*
+- **Gate-2 Contract Verification (Mandatory Entry):**
+  1. Read the Gate-2 `corestream_state` YAML header from the handoff artifact.
+  2. Verify `artifact_pointer` resolves to the approved Execution Blueprint (e.g., `C:\src\move\docs\blueprints\BLUEPRINT_<ID>-<slug>.md`).
+  3. Confirm explicit **Commander Gate-2 sign-off** (`LAW-01`); if missing or unverified, **HALT** and return to `COREpulse`.
+- Verify target sibling repo or isolated Git worktree (`git config core.longpaths true`; strict 1 active IDE/build per worktree on Windows).
+- Run `python "C:\src\move\scripts\verify_move_contracts.py" --root "C:\src\move" --strict`.
+- Confirm `R0 → R3` (and `R4` escalation) compute route per active harness routing policy (`009` & `P-02`; Privacy Gate first).
+
+### Station 2 — `SCAFFOLD` *(Systems Integrator)*
+- Create directory skeletons, `AGENTS.md` / `manifest.yaml`, `${VAR_NAME}`-only templates (zero secrets), and `R0` lint/test harnesses matching the blueprint.
+
+### Station 3 — `FABRICATE` *(Production Builder)*
+- Implement files strictly matching the Gate-2 touchlist in small, verifiable increments (local micro-commits `$0`).
+- Execute with **Antigravity Pro IDE** + `R0` tools / `R1` Tab / `R2` local `qwen3:4b` or `qwen3:8b` / `R3` Flash/Tier-0 failover; escalate to `R4` Frontier only per blueprint or after 2 failed attempts (`LAW-04`).
+
+#### `AI_PROMPTER` Prompt-Worker Module *(Prompt / Skill / Template Artifacts)*
+When the Gate-2 touchlist includes a prompt, `SKILL.md`, or template artifact, `COREpump` runs `AI_PROMPTER` strictly as a deterministic compiler over the Gate-2 contract:
+- **Contract-Bound Inputs Only:** Derive role, constraints, I/O schema, `${VAR_NAME}` placeholders, and privacy tier verbatim from the blueprint's **Data Contracts / Interfaces** and **MVP Cutline**—zero invented goals, personas, or capabilities.
+- **Template Determinism:** Populate canonical section structure and frontmatter only; preserve existing unrelated conventions and enforce zero Tier-2 secrets or hardcoded credentials.
+- **No Scope Drift (`LAW-03`):** Any emergent prompt enhancement or extra behavior idea is cut out and logged to `seed-vault` (`seed.py new`), never added to the artifact.
+- **Deterministic Check:** Validate rendered markdown/YAML syntax and schema alignment via `R0` checks before advancing to `SMOKE-TEST`.
+
+### Station 4 — `SMOKE-TEST` *(Test Engineer / Conformance Auditor)*
+- Execute every `R0` verification command listed in the Gate-2 blueprint (tests, linters, `seed.py lint`, secret scan).
+- Inspect `git diff --stat` to confirm **zero unplanned files** and **zero Tier-2 secrets**.
+
+---
+
+## 2. Compact Handoff Packet (On 2-Failure HALT or Model Switch)
+
+```markdown
+### COREpump Handoff Packet (<2K tokens)
+- **Blueprint / OI:** `<ref>` | **Station:** `<STAGE|SCAFFOLD|FABRICATE|SMOKE-TEST>`
+- **Completed:** <verified files/checks>
+- **Blocker (2 attempts failed):** <exact error + what was tried>
+- **Next Action for R4 / Commander:** <1 concrete decision or fix needed>
+```
+
+---
+
+## 3. Gate 3 Handoff
+When all `R0` checks pass and `git diff --stat` matches the Gate-2 blueprint, emit `[COREpump | RENDER | Gate 3 Ready]` alongside:
+1. **`git diff --stat`** output confirming strict touchlist conformance.
+2. **`R0` verification output** (linters, tests, secret scan green).
+3. **Gate-3 `corestream_state` YAML block** for Phase 4 (`EVOLVE` / `COREpurify` via `session-closeout-sync`):
+
+```yaml
+corestream_state:
+  item_id: "<OI-XXX | SEED-XXX>"
+  phase: "RENDER"
+  subsystem: "COREpump"
+  gate_status: "AWAITING_GATE_3"
+  privacy_tier: "<tier-0-public | tier-1-personal-private>"
+  active_agent: "<antigravity | chatgpt-plus | hermes | ollama-local | copilot-tier0 | claude-cowork | codex | unassigned>"
+  artifact_pointer: "<repo-relative blueprint path, e.g. docs/blueprints/BLUEPRINT_<ID>-<slug>.md>"
+  builder_session_id: "<COREpump builder session/conversation ID>"
+```
+
+> **`DEC-06` Fresh-Context Handoff Requirement (Mandatory):** Pass **only** this Gate-3 handoff artifact (never raw builder chat history). Phase 4 (`COREpurify` / `session-closeout-sync`) **must** run in a fresh reviewer context separate from the `COREpump` builder to prevent self-certification bias, and remains **blocked** pending explicit Commander Gate-3 sign-off (`LAW-01`).

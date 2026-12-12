@@ -1,0 +1,140 @@
+---
+name: session-closeout-sync
+capability_id: cap-session-closeout-sync
+description: >-
+  Use when checkpoint fires; run closeout pillars and receipt.
+version: "0.3.3"
+author: ivan-bezich
+license: MIT
+platforms: ['windows']
+domain: session-closeout
+privacy_tier: tier-0-public
+dependencies: "zero personal-intelligence dependency"
+origin: hermes
+maturity: active
+provenance:
+  created_by: ivan-bezich
+  created_at: "2026-11-30"
+  source_agent: ivan-bezich
+  source_tool: skill_manage
+  context: corepurify-phase-4
+  imported_from: null
+compatible_participants:
+  - hermes
+  - ivan-bezich
+  - antigravity
+  - chatgpt
+  - ollama-local
+metadata:
+  hermes:
+    tags: ['session-closeout-sync', 'move', 'imported', 'autonomous-ai-agents', 'autonomous-ai-agents']
+    related_skills: []
+---
+
+# Session Closeout & Checkpoint Sync (`COREpurify` — Phase 4)
+
+> **Canon Version:** `v1.1.1` (`system: "C.O.R.E."`, `orchestration_engine: "COREstream"`, `subsystem: "COREpurify"`, `max_fractal_depth: 2`)  
+> **Canon SoT:** `C:\src\move\governance\core-lifecycle.md`  
+> **Boundary Rule (`DEC-06`):** Fresh-Context Gate Boundary — ingest only the Gate-3 artifact + `corestream_state` (never raw `COREpump` chat transcripts), and execute QA in a fresh reviewer context separate from the `COREpump` builder.  
+> **Telemetry Anchor (emit at Gate 4 transition only — `DEC-02`):** `[COREpurify | EVOLVE | Gate 4]`
+
+Keeps cross-participant state consistent whenever work happens directly in Antigravity or another tool without routing through Hermes — and ensures **no production milestone ends without `DEC-06` QA verification (`INSPECT → REFINE`) and a complete 4-pillar checkpoint (`CERTIFY → HARVEST`)**. Max fractal depth is **2** (`EVOLVE` executes only its 4 micro-stations `INSPECT → REFINE → CERTIFY → HARVEST` and never spawns nested sub-C.O.R.E. cycles).
+
+---
+
+## 0. Checkpoint Opportunity Gate (When to Trigger vs. When to Skip)
+
+**Do not wait for the user to ask "are we done?"** Propose and run this closeout immediately whenever **any** of these triggers occur:
+
+1. **Production Milestone Reached:** A repo, tool, script, skill, or verified deliverable was built, linted/tested, or committed — **even if the session started as brainstorming/ideation** (watch for silent *Concept → Production* crossings).
+2. **Open-Item Transition:** An `OI-*` item in `continuity/current-state.yaml` was completed, unblocked, or newly created.
+3. **Architecture / Contract Change:** `AGENTS.md`, `manifest.yaml`, `capabilities/`, `config/`, or `governance/` changed in `C:\src\move` or a sibling production repo.
+4. **Deterministic Signal (`R0`):** Run:
+   ```powershell
+   python "C:\src\move\scripts\verify_move_contracts.py" --root "C:\src\move" --strict
+   ```
+   And check `git -C "C:\src\move" status --short` for uncommitted edits or unpushed commits.
+
+### Station Separation
+`verify_move_contracts.py --strict` and `git status` are the R0 detection station: they verify contracts and report uncommitted/unpushed state. `session-closeout-sync` is the EVOLVE execution station: it runs the 4 pillars and closes the checkpoint. Never conflate detection with execution.
+
+### Explicit Skip Rule (Non-Production / Ideation Sessions)
+- **Do NOT run full production closeout** (no GitHub push, no Notion mirror, no `continuity/current-state.yaml` churn) for:
+  - Pure Q&A or exploratory chats with no files/decisions changed.
+  - Upstream ideation inside an optional external `mode: private-vault` repo (e.g., `seed-vault` raw/concept drafts). Those stay strictly local-only: run `seed.py index`, `seed.py lint`, local `git commit`, and `seed.py backup` only.
+
+---
+
+## 1. Pre-Flight Open-Items, `COREstream` State & Sync Bus Check (Start of Session / Phase 4 Entry)
+
+- Run `python "C:\src\move\scripts\verify_move_contracts.py" --root "C:\src\move" --strict` and `git -C "C:\src\move" status --short` to verify repo health and surface pending changes.
+- Read `C:\src\move\continuity\current-state.yaml` (and active `C:\src\users\<user>\workbench\` items if applicable) to check active `OI-*` / `M*` items relevant to the current task.
+- **`COREstream` State Consumption (Gate-3 Entry):** If entering Phase 4 (`EVOLVE` / `COREpurify`) from an upstream `COREpump` handoff, read the Gate-3 `corestream_state` YAML header in the active brief, execution blueprint, or handoff packet (`item_id`, `phase`, `subsystem`, `gate_status`, `privacy_tier`, `active_agent`, `artifact_pointer`). Ingest **only** the Gate-3 handoff artifact and `corestream_state` (never raw `COREpump` chat transcripts — `DEC-06`), and advance your working context to `phase: "EVOLVE"`, `subsystem: "COREpurify"`, `gate_status: "AWAITING_GATE_4"`.
+
+---
+
+## 1.5 Pre-Closeout QA Preamble (`INSPECT → REFINE` — `COREpurify` Stations 1–2)
+
+Before committing or pushing, run a fast deterministic quality & privacy gate (bounded to max fractal depth = 2; never spawn sub-C.O.R.E. cycles):
+0. **`DEC-06` Fresh-Context Reviewer Check (Step 0 of `INSPECT`):** Verify that the QA reviewer is a fresh session, subagent, or participant distinct from the `COREpump` builder, and stamp your own `reviewer_session_id` (`!= builder_session_id`) into `corestream_state` during `INSPECT`. If running in the same session as the `COREpump` builder, emit `[DEC-06 Warning: Same-Session Self-Review]` and request either a fresh reviewer subagent or explicit Commander waiver (`dec06_waiver: "commander-approved"`) before certifying.
+1. **`INSPECT`:** Verify rendered output against Gate-2/task acceptance criteria and the `corestream_state` `artifact_pointer`; confirm `0` Tier-2 secrets in `git diff`, `0` Tier-1 content in Tier-0 public targets, and `0` push/Notion exposure of `mode: private-vault` repos (`seed-vault`).
+2. **`REFINE`:** Fix any bounded audit defect now and re-run `R0` verification (structural build failures bounce back to Phase 3 `COREpump`; architectural flaws bounce to Phase 2 `COREpulse`). Route any *new* feature ideas to `seed-vault` via `seed.py new` (`LAW-03` Scope Protection) — never expand scope during closeout.
+
+### `VNV` Pre-Commit Gate (added to `INSPECT → REFINE`)
+Before any commit or push, run deterministic validation:
+1. **`verify_move_contracts`** — `python "C:\src\move\scripts\verify_move_contracts.py" --root "C:\src\move" --strict`. Confirms required files, zero forbidden `routing.yaml`, zero nested `.git`, zero active `personal-intelligence` references, valid workspace schemas, zero literal secrets, and valid `continuity/` contracts.
+2. **Capture findings** — Any `critical` discovery (privacy violation, contract failure, secret leak, or loop risk) is logged in `continuity/current-state.yaml` with priority `critical` **before** commit. Critical items block the closeout; they do not ride along silently.
+
+---
+
+## 2. Four-Pillar Checkpoint Execution (`CERTIFY → HARVEST` — All 4 Required Before Declaring "Done")
+
+Before executing irreversible external actions (`git push`, Notion writes, or mutating `profile/`), present a concise **Checkpoint Plan** and confirm with Ivan if not already authorized in-session (`profile_write: approval_required`).
+
+### Pillar A — Git (Commit + Trailers + Policy-Gated Push)
+1. Check `manifest.yaml` in every modified repo:
+   - **`mode: private-vault`** (e.g., `seed-vault`): **NEVER add a GitHub remote or push.** Local commit + encrypted bundle backup only.
+   - **Pushable repos** (`C:\src\move`, sibling user/project repos): Stage explicit file paths (`git add <file>`, never blind `git add -A` during concurrent work) and commit with MOVE trailers:
+     ```text
+     <type>(<scope>): <concise summary>
+
+     Agent: <participant>
+     Item: OI-NNN (<done|in-progress|new>)
+     Handoff-To: <next-participant-or-none>
+     Sync-Needed: notion   # include only if Notion MCP was unavailable
+     ```
+2. Push verified commits to `origin/main` (or note explicitly if waiting on remote creation / human approval).
+
+### Pillar B — Local Continuity (`C:\src\move\continuity\`) & `COREstream` Closure
+1. Update `C:\src\move\continuity\current-state.yaml` and write a receipt in `C:\src\move\continuity\receipts\RECEIPT_<ID>.md` (and stage user-specific deltas in `C:\src\users\<user>\workbench\` if applicable):
+   - Record `approved_decisions`, `open_items`, and `permitted_next` cleanly.
+   - **Critical issues discovered during closeout:** Add with priority `critical` and status `open` (or `blocked`). Critical items **block** closeout certification — they are recorded in the receipt and must be resolved or explicitly waived before the next session.
+   - **Tracker Decoupling (explicit rule):** `continuity/current-state.yaml` is the production state tracker for MOVE items only. Human-only commitments (calls, approvals, errands, personal fields) go to a separate human-owned tracker — not git-synced across AI participants, not churned by `session-closeout-sync`, not mirrored to Notion.
+2. **`COREstream` State Closure (Gate 4):** When closing an item governed by an active blueprint, brief, or handoff packet, update its `corestream_state` YAML header to `phase: "EVOLVE"`, `subsystem: "COREpurify"`, and `gate_status: "CLOSED"` (preserving `builder_session_id`, stamping `reviewer_session_id` `!= builder_session_id`, and keeping final `artifact_pointer`) at Gate 4.
+3. Archive processed `C:\src\users\<user>\workbench\inbox\` items to `workbench/outputs/` or an archive subfolder when applicable, and register any graduated skills/tools in `C:\src\move\capabilities\registry.yaml`.
+
+### Pillar C — Multi-AI Integration (AI-Agnostic Adoption)
+1. Verify any new/updated repo has an AI-agnostic `AGENTS.md` + `manifest.yaml` and uses **only `${VAR_NAME}` placeholders** (zero hardcoded secrets or IDE-specific lock-in) so Hermes, Antigravity, ChatGPT, Codex, Claude, Cursor, or Ollama can cold-boot into it.
+2. Run `python "C:\src\move\scripts\verify_move_contracts.py" --root "C:\src\move" --strict` to confirm all cross-agent contracts pass.
+
+### Pillar D — Notion Mirror (Optional / External)
+1. If Notion MCP is connected and mapped, surgically patch matched pages/databases and stamp the latest short commit SHA(s) (`move@<sha>`).
+2. If offline / no Notion MCP, confirm `Sync-Needed: notion` was included in the Git commit trailer when Notion sync is required.
+3. **Never** mirror `mode: private-vault` drafts or Tier-2 data to Notion.
+
+---
+
+## 3. Privacy Gate & Mandatory Completion Receipt
+
+- Confirm zero secrets exist in diffs and that Tier-1 private content is never included in Tier-0 public targets or free cloud prompts.
+- End every production closeout with a **Checkpoint Receipt** (never declare "done" with an unaccounted pillar):
+  - **Task:** `<OI-NNN | M-NNN | sprint/phase>` — what this closeout belongs to
+  - **Achieved:** `<what was completed, with commit/artifact pointer>`
+  - **Missing:** `<what was deferred, blocked, or needs human action>`
+  - **Critical Issues:** `<none | OI-NNN (critical) — blocks next session until resolved>`
+  - **Git:** `<repo@sha pushed | local-only | pending remote>`
+  - **Local Continuity:** `<continuity/current-state.yaml & continuity/receipts/ status>`
+  - **Multi-AI Integration:** `<AGENTS.md/registry synced + verify_move_contracts.py --strict passed>`
+  - **Notion:** `<pages updated @ sha | queued via Sync-Needed: notion | skipped (no mapped changes)>`
+  - **VNV Gate:** `<verify_move_contracts.py --strict passed | N violations found>`
+  - **Next Session:** `<resume from basepoint SHA | blocked on critical OI-NNN>`

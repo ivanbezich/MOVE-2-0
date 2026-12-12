@@ -1,0 +1,17 @@
+{
+  "folders": [
+    {
+      "name": "MOVE Common (C:\\src\\move)",
+      "path": "."
+    },
+    {
+      "name": "Personal Workspace (ivan-bezich)",
+      "path": "../users/ivan-bezich"
+    }
+  ],
+  "settings": {
+    "files.eol": "\n",
+    "files.trimTrailingWhitespace": true,
+    "git.ignoreLegacyWarning": true
+  }
+}
