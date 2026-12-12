@@ -64,7 +64,8 @@ This skill produces the verified briefing as an artifact so you can insert it in
 ### Phase 2 — Insert into Target Session (user-driven fresh context)
 
 1. The handoff package is written as an artifact you place into the target fresh session.
-2. **User check-in guardrail:** as soon as the new session starts, it **must pause and check in with you before continuing**. You get a chance to:
+2. **Present Booting Prompt on Screen:** Immediately after creating the handoff artifact, display a ready-to-copy booting prompt directly in chat so you can paste it into the new session without opening or summarizing the file manually.
+3. **User check-in guardrail:** as soon as the new session starts, it **must pause and check in with you before continuing**. You get a chance to:
    - Modify behavior
    - Adjust tone/soul
    - Tweak the payload
