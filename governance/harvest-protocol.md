@@ -13,6 +13,7 @@ Run a lightweight **5-minute harvest** whenever:
 - A project or major milestone wraps up.
 - You solve a recurring problem twice across different tools or sessions.
 - An AI participant discovers a sharp prompt pattern, workflow, script, or failure mode worth remembering.
+- The Commander corrects an agent ("no", "instead", "never") or resolves a non-trivial failure mid-session.
 
 ---
 
@@ -28,7 +29,13 @@ Ask (or have Hermes / Antigravity ask):
 
 ---
 
-## 3. Promotion Workflow
+## 3. Promotion Workflow & Harness Executors
+
+- **Harness Execution Mapping:**
+  - **Antigravity:** Execute via `/learn` (`learning_proposal.md` -> Commander approval -> edit).
+  - **Hermes:** Execute via `skill_manage` (draft/propose -> Commander approval -> patch/create).
+- **Update-First & Size Guard:** Prefer updating an existing skill or rule over creating a new one; if a target file approaches budget limits, split/extract into `references/` instead of bloating `SKILL.md`.
+- **Proposal-Before-Edit (Zero Silent Drift):** Present target file, classification (`skill | rule | prompt | template | memory`), and exact proposed diff for Commander approval before mutating `C:\src\move\capabilities\` or `profile/`.
 
 1. **Draft:** Stage candidate capability/memory updates in `C:\src\users\<user>\workbench\inbox\` (or directly on a feature branch in `C:\src\move\`).
 2. **Sanitize:** Verify privacy tier (`C:\src\move\governance\data-classification.md`) — strip project-specific secrets, private names, or client details so the capability is **tier-0-public** and **project-agnostic**.
