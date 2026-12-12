@@ -1,8 +1,8 @@
 schema_version: "1.0"
 as_of_checkpoint: "022-scriba-folio-fixes-pushed.md"
 active_blueprint: "c:/Workspace/move-2.0/docs/blueprints/BLUEPRINT_O03-galileo-007.md"
-phase: "RENDER"
-gate_status: "GATE_2_APPROVED_R01_R03_IN_PROGRESS"
+phase: "EVOLVE"
+gate_status: "AWAITING_GATE_4"
 
 approved_decisions:
   - id: "006"
@@ -10,7 +10,7 @@ approved_decisions:
   - id: "007"
     summary: "Fresh-session continuation approved as the first acceptance test for MOVE continuity: a fresh session receives only authorized project records (zero old chat) and must cite approved decisions, open items, and permitted next actions without inventing rulings or treating proposals as permission."
   - id: "009"
-    summary: "Active harness decides model routing (Hermes/Antigravity). MOVE 2.0 prescribes no model, provider, selection order, or fallback chain; config/routing.yaml is prohibited."
+    summary: "Active harness decides model routing (009-model-routing-deferred.md originally named Hermes, generalized per Ivan's O03-Gate-2 ruling to the active harness Antigravity/Hermes). MOVE 2.0 prescribes no model, provider, selection order, or fallback chain; config/routing.yaml is prohibited."
   - id: "011"
     summary: "C05 concept brief v0.1 accepted at Gate 1 (CONCEIVE complete)."
   - id: "017-018"
@@ -33,9 +33,8 @@ open_items:
     summary: "Bulk porting of legacy skills, connectors, daemons, vector DBs, and personal-intelligence feature branch merge/retirement remain unscheduled/pending separate mandate."
 
 permitted_next:
-  - "Complete R01-R03 build & deterministic R0 contract verification in C:/src/move/ and C:/src/users/ivan-bezich/."
-  - "Run M2-4a fresh-session continuation verification in a separate fresh Antigravity reviewer session (DEC-06: reviewer_session_id != builder_session_id)."
-  - "Present Phase-4 verification evidence to Ivan for Gate-3 sign-off."
+  - "Complete E03 Certify and E04 Harvest, then present Phase-4 evidence to Ivan for Gate-4 sign-off."
+  - "Run M2-4b Hermes fresh-session continuation test once the Hermes binary is repaired (currently DEFERRED)."
 
 prohibited_without_new_authorization:
   - "Do not modify C:/src/users/ivan-bezich/profile/ without explicit Ivan approval."
