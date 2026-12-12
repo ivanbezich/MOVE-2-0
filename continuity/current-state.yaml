@@ -58,6 +58,9 @@ open_items:
   - id: "OI-backlog-intake-and-triage"
     priority: "P2-medium"
     summary: "Formalize backlog intake (OI-* continuation vs S.E.E.D. seed idea) and queue reprioritization whenever new topics enter."
+  - id: "OI-hermes-harvest-and-reinstall"
+    priority: "P1-high"
+    summary: "Review C:/src/users/ivan-bezich/workbench/inbox/HERMES_HARVEST_BRIEF.md (Solution Architect + Ivan sign-off) and execute Hermes clean native-CLI reinstall, WhatsApp WinError 5 fix, and M2-4b re-test."
 
 permitted_next:
   - "OI-galileo-holon-gdrive-index is CLOSED (GALILEO Holon v1 + Drive-tiered knowledge index operational; bind local MOVE_PERSONAL_GDRIVE_TIER0_FOLDER_ID / MOVE_PERSONAL_GDRIVE_TIER1_FOLDER_ID env vars when ready). Any successor milestone, live GitHub origin/gh setup, repo provisioning (opusmorph, mariangeles-bezich), or legacy porting requires a separate mandate from Ivan."
