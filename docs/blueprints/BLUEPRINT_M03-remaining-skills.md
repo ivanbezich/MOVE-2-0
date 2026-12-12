@@ -1,14 +1,14 @@
 ---
 corestream_state:
   item_id: "M03-remaining-skills"
-  phase: "RENDER"
-  subsystem: "COREpump"
-  gate_status: "AWAITING_GATE_3"
+  phase: "EVOLVE"
+  subsystem: "COREpurify"
+  gate_status: "CLOSED"
   privacy_tier: "tier-1-personal-private"
   active_agent: "antigravity"
   artifact_pointer: "docs/blueprints/BLUEPRINT_M03-remaining-skills.md"
   builder_session_id: "57d68d00-de35-4a0a-b906-bac690e198e8"
-  reviewer_session_id: "pending-gate-2-fresh-reviewer"
+  reviewer_session_id: "25688ff4-b9d2-4b66-9ca1-959ea346a72e"
 ---
 
 # Gate-2 Execution Blueprint — `M03-remaining-skills`
@@ -159,4 +159,4 @@ git -C "C:\src\users\ivan-bezich" status
 ### `DEC-06` Builder != Fresh Reviewer Assignment
 - **Gate-2 Author (this blueprint):** Solution Architect subagent (`2a7e8982-900e-4b02-84b9-b6da5a23c85e`).
 - **Phase-3 Builder (`COREpump`):** `57d68d00-de35-4a0a-b906-bac690e198e8` (authorized by Ivan's Gate-2 sign-off).
-- **Phase-4 Fresh Reviewer (`COREpurify`):** `pending-gate-2-fresh-reviewer` — **MUST** be a separate, fresh session from the Phase-3 Builder (`builder_session_id != reviewer_session_id`), receiving only this blueprint, git diffs, and `R0` verification outputs.
+- **Phase-4 Fresh Reviewer (`COREpurify`):** `25688ff4-b9d2-4b66-9ca1-959ea346a72e` — separate fresh session (`builder_session_id != reviewer_session_id`), Gate-4 ACCEPTED.

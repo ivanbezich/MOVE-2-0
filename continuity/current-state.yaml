@@ -25,6 +25,8 @@ approved_decisions:
     summary: "Ivan signed off Macro-Gate 4 (E05) after E01/E03 fresh-reviewer ACCEPT (0dadc40e-7a9f-4a71-ba10-a8fc16337695), E02 traceability polish, and E04 Harvest; O03-galileo-007 is CLOSED (023)."
   - id: "M02-Gate-4"
     summary: "Ivan signed off Macro-Gate 4 for M02-agy-core-wiring: 15 core skills + galileo (16 total) in C:/src/move/capabilities/skills, registry.yaml, move.code-workspace, and C:/Users/Ivan/.gemini/config/skills.json wired to C:/src/move/capabilities/skills; DEC-06 Builder (f58fc435-b68b-43ae-955c-2bab157fc3ae) != Fresh Reviewer (c0005722-84a9-489e-9757-0228bf4ca389)."
+  - id: "M03-Gate-4"
+    summary: "Ivan signed off Macro-Gate 4 for M03-remaining-skills: 10 migrated/revised MOVE Common skills (26 total in C:/src/move/capabilities/skills and capabilities/registry.yaml), carrollton-permit-pipeline isolated in C:/src/users/ivan-bezich/skills/, 4 retired skills excluded; DEC-06 Builder (57d68d00-de35-4a0a-b906-bac690e198e8) != Fresh Reviewer (25688ff4-b9d2-4b66-9ca1-959ea346a72e)."
 
 open_items:
   - id: "M2-4b"
