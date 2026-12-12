@@ -25,7 +25,7 @@ compatible_participants:
   - chatgpt
   - ollama-local
 tags: ['import-skill', 'import', 'capability-engineering', 'move', 'provenance', 'registry']
-related_skills: ['core-conceive-spark', 'core-organize-blueprint', 'core-render-guard', 'notion-post-commit-sync']
+related_skills: ['core-conceive-spark', 'core-organize-blueprint', 'core-render-guard', 'scriba']
 ---
 
 # Import External Skill (MOVE 2.0)

@@ -25,7 +25,7 @@ compatible_participants:
   - chatgpt
   - ollama-local
 tags: ['hermes-reconcile-sync', 'reconcile', 'wake-sync', 'stateless']
-related_skills: ['session-closeout-sync', 'core-gate-router', 'core-conceive-spark', 'notion-post-commit-sync']
+related_skills: ['session-closeout-sync', 'core-gate-router', 'core-conceive-spark', 'scriba']
 ---
 
 # Hermes Reconcile-on-Wake Sync
@@ -48,6 +48,6 @@ Ensures Hermes behaves as a stateless reconciler over shared MOVE 2.0 Git, `cont
 5. **Curate & Sync (After Ivan Confirms):**
    - Promote approved `workbench/inbox/` items to `workbench/active/` or `workbench/outputs/` (never write `profile/` without explicit approval — `profile_write: approval_required`).
    - Update `C:\src\move\continuity\current-state.yaml` and write/update `C:\src\move\continuity\receipts\` when closing a milestone.
-   - Re-run `python "C:\src\move\scripts\verify_move_contracts.py" --root "C:\src\move" --strict` and run `C:\src\move\capabilities\skills\notion-post-commit-sync\SKILL.md` to mirror any updated milestones, `OI-*` items, or `Sync-Needed: notion` commits to Notion.
+   - Re-run `python "C:\src\move\scripts\verify_move_contracts.py" --root "C:\src\move" --strict` and invoke `C:\src\move\capabilities\skills\scriba\SKILL.md` to truth-check, emit projection deltas, or process `Sync-Needed` commits.
 6. **Isolation & Token Budget Guardrails:**
    - Keep the active user profile baseline compact and never merge cross-workspace profiles (`one active workspace per session`).

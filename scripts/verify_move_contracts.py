@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -55,6 +56,11 @@ PI_DEP_RE = re.compile(
 SECRET_PATTERNS = [
     re.compile(r"sk-[A-Za-z0-9]{20,}"),
     re.compile(r"ghp_[A-Za-z0-9]{20,}"),
+    re.compile(r"github_pat_[A-Za-z0-9_]{20,}"),
+    re.compile(r"gho_[A-Za-z0-9]{20,}"),
+    re.compile(r"ghs_[A-Za-z0-9]{20,}"),
+    re.compile(r"ghr_[A-Za-z0-9]{20,}"),
+    re.compile(r"https://[^@\s]+@github\.com"),
     re.compile(r"AIza[0-9A-Za-z\-_]{20,}"),
     re.compile(r"AKIA[0-9A-Z]{16}"),
     re.compile(r"xox[baprs]-[A-Za-z0-9\-]{10,}"),
@@ -136,11 +142,12 @@ def check_workspace_schemas(root: Path, sibling_users_root: Path, errors: list[s
         root / "workspaces" / "descriptors" / "ivan-bezich.yaml",
         root / "workspaces" / "descriptors" / "opusmorph.yaml",
     ]
-    ivan_ws = sibling_users_root / "ivan-bezich" / "workspace.yaml"
-    if ivan_ws.is_file():
-        targets.append(ivan_ws)
-    else:
-        errors.append(f"[Check 5] Missing sibling workspace manifest: {ivan_ws}")
+    if sibling_users_root.is_dir():
+        ivan_ws = sibling_users_root / "ivan-bezich" / "workspace.yaml"
+        if ivan_ws.is_file():
+            targets.append(ivan_ws)
+        else:
+            errors.append(f"[Check 5] Missing sibling workspace manifest: {ivan_ws}")
 
     for target in targets:
         if not target.is_file():
@@ -170,6 +177,42 @@ def check_secret_scan(dirs_to_check: list[Path], errors: list[str]) -> None:
             for pat in SECRET_PATTERNS:
                 if pat.search(text):
                     errors.append(f"[Check 5/SecretScan] Potential literal secret in {path}")
+
+
+def check_private_vault_remotes(root: Path, sibling_users_root: Path, errors: list[str]) -> None:
+    candidate_dirs: list[Path] = [root]
+    if root.parent.is_dir():
+        for entry in root.parent.iterdir():
+            if entry.is_dir() and (entry / "manifest.yaml").is_file() and entry not in candidate_dirs:
+                candidate_dirs.append(entry)
+    if sibling_users_root.is_dir():
+        for entry in sibling_users_root.iterdir():
+            if entry.is_dir() and (entry / "manifest.yaml").is_file() and entry not in candidate_dirs:
+                candidate_dirs.append(entry)
+
+    for repo_dir in candidate_dirs:
+        manifest_path = repo_dir / "manifest.yaml"
+        if not manifest_path.is_file():
+            continue
+        try:
+            manifest = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        if not isinstance(manifest, dict) or manifest.get("mode") != "private-vault":
+            continue
+        if not (repo_dir / ".git").exists():
+            continue
+        res = subprocess.run(
+            ["git", "-C", str(repo_dir), "remote"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        remotes = [r.strip() for r in res.stdout.splitlines() if r.strip()]
+        if remotes:
+            errors.append(
+                f"[Check 7/PrivateVault] Configured git remote forbidden on mode: private-vault repo {repo_dir}: {', '.join(remotes)}"
+            )
 
 
 def check_continuity_contracts(root: Path, errors: list[str]) -> None:
@@ -221,6 +264,7 @@ def main() -> int:
     check_personal_intelligence_refs(root, errors)
     check_workspace_schemas(root, sibling_users_root, errors)
     check_secret_scan([root, sibling_ivan], errors)
+    check_private_vault_remotes(root, sibling_users_root, errors)
     check_continuity_contracts(root, errors)
 
     if errors:

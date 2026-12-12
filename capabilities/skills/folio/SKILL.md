@@ -2,7 +2,7 @@
 name: folio
 capability_id: cap-folio
 description: >-
-  On-demand public-layer documenter and storyteller (FOLIO). Consumes only SCRIBA-certified/stamped inputs at baselines or releases, removes all private or project-sensitive data, enforces R0 Tier-0 leak checks via verify_move_contracts.py --strict, and stages a 3-artifact tier-0-public bundle under a mandatory Human Publish Gate.
+  On-demand public-layer documenter, storyteller, and DevRel publisher (FOLIO). Consumes only SCRIBA-certified/stamped inputs and release tags, removes all private or project-sensitive data, enforces R0 Tier-0 leak checks via verify_move_contracts.py --strict, and stages outward tier-0-public bundles and developer tutorials/quickstarts under a mandatory Human Publish Gate.
 version: "0.2.0"
 author: ivan-bezich
 license: MIT
@@ -24,14 +24,15 @@ compatible_participants:
   - antigravity
   - chatgpt
   - ollama-local
-tags: ['folio', 'publication', 'storyteller', 'tier-0-public', 'notion']
-related_skills: ['notion-post-commit-sync']
+tags: ['folio', 'publication', 'storyteller', 'devrel', 'tier-0-public']
+related_skills: ['scriba', 'technical-writer']
 ---
 
 # `FOLIO` (`F.O.L.I.O.`) — Filtered Outward Literature, Insights & Overviews
 
-> **Role:** Storyteller, presenter, public speaker, and data protector.  
-> **Trigger:** On-demand at a **baseline** or **new release** (or async-staged off-hours).  
+> **Role:** Storyteller, presenter, DevRel publisher, and data protector.  
+> **Trigger:** On-demand at a **baseline** or **new release** (consuming `SCRIBA` certs & `vX.Y.Z` release tags, or async-staged off-hours).  
+> **Split Trigger (DevRel):** `FOLIO` absorbs DevRel (developer tutorials, quickstarts, architectural overviews) for MOVE 2.0 while no public SDKs/APIs are active. If public SDKs/APIs launch later and require dedicated DevRel capacity, split `cap-devrel` into its own standalone capability.  
 > **Portability:** Project-agnostic; parameterize per project via MOVE 2.0 `continuity/` receipts, `workspaces/` descriptors, and `external_pointers`.
 
 ---
@@ -46,16 +47,18 @@ related_skills: ['notion-post-commit-sync']
 
 ---
 
-## 2. Outward `tier-0-public` Bundle (3 Deliverables)
+## 2. Outward `tier-0-public` Bundle & DevRel Deliverables
 
-Transform `SCRIBA`'s verified technical facts into clear, persuasive narratives with **zero** invented metrics, **zero** local paths, **zero** emails/secrets, and **zero** client/employer/internal-only identifiers:
+Transform `SCRIBA`'s verified technical facts and release tags into clear, persuasive narratives with **zero** invented metrics, **zero** local paths, **zero** emails/secrets, and **zero** client/employer/internal-only identifiers:
 
-1. **Executive Case Study / Showcase (`Notion` `plane: portfolio` or Markdown):**
+1. **Executive Case Study / Showcase (`plane: portfolio` or Markdown):**
    - *Hook & Problem* → *Architectural Inversion* → *Verified Outcomes Table* → *3-Minute Demo / Walkthrough*.
-2. **Sanitized Whitepaper / Architecture Brief (`Markdown`):**
+2. **Sanitized Whitepaper / Architecture Overview (`Markdown`):**
    - *Design Axioms* → *System Topology (redacted)* → *Key Trade-Offs (ADRs)* → *Empirical V&V Summary*.
 3. **Stakeholder / Recruiter 1-Pager (`Markdown`):**
    - *30-Second Pitch* → *3 Measurable Proof Points* → *Capabilities Demonstrated* → *Public Links Only*.
+4. **DevRel Tutorials & Quickstarts (`tier-0-public` Markdown):**
+   - Developer-facing quickstarts, onboarding walkthroughs, and architectural overviews derived from `technical-writer` + `SCRIBA`-certified release artifacts.
 
 ---
 

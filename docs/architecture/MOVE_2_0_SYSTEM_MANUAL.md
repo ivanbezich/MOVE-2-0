@@ -1,0 +1,87 @@
+---
+version: "2.0.0-alpha.1"
+status: "Canonical"
+privacy_tier: "tier-0-public"
+dependencies: "zero personal-intelligence dependency"
+---
+
+# MOVE 2.0 — Canonical System & Operations Manual
+
+> **Canonical Git SoT:** `C:\src\move\docs\architecture\MOVE_2_0_SYSTEM_MANUAL.md`  
+> **Synthesizes:** `AGENTS.md`, `manifest.yaml`, `governance/*.md`, `docs/architecture/CORE_COREstream_Engine_Whitepaper.md`, `templates/g4b/`, `capabilities/registry.yaml`, and the `C05`–`C08` concept/review foundation.
+
+---
+
+## 1. Purpose & Design Axioms
+
+**MOVE** (*Model for Virtuous Operational Evolution*) is a personal and multi-agent AI operating ecosystem designed to solve three recurring failure modes identified in the `C05`–`C08` foundation:
+
+1. **No Chat-History Reconstruction:** A fresh session must recover what was approved, what remains open, and what may be done next strictly from authorized Git records (`continuity/current-state.yaml`, `continuity/receipts/`, `governance/`, `docs/blueprints/`).
+2. **Boundary-Preserving Selective Evolution:** Private context (`tier-1-personal-private`) is never silently imported into shared methods (`tier-0-public`), and capabilities are evaluated and registered one at a time in `capabilities/registry.yaml`.
+3. **Readiness ≠ Approval (`LAW-01`):** A completed stage, green `R0` check, or returned report never grants gate approval. Commander sign-off is explicit at Macro-Gates 1–4.
+
+---
+
+## 2. Topology & Data Classification (`LAW-05` & `LAW-06`)
+
+All MOVE 2.0 repositories live as **independent sibling repositories** under `<SRC_ROOT>` (`C:\src\` on Windows; `~/src/` on Unix) with **zero nested `.git` directories** and **zero `personal-intelligence` dependency**:
+
+- **MOVE Common (`C:\src\move\`):** `tier-0-public` governance, schemas, capabilities, templates, and continuity records.
+- **User / Org Workspaces (`C:\src\users\<user>\`, `C:\src\organizations\<org>\`):** Isolated sibling repositories validated against `config/schema/workspace.schema.json`. Strictly **one active workspace per session**.
+- **Optional Private Vaults (`mode: private-vault`, e.g., `seed-vault`):** Strictly local-only; **never** configured with a `git remote`, pushed to GitHub, or mirrored externally.
+
+| Tier | Label | Rules |
+| :--- | :--- | :--- |
+| **Tier 0** | `tier-0-public` | Non-secret MOVE Common governance, schemas, capability contracts, templates, and descriptors. Safe for `C:\src\move\` Git history. |
+| **Tier 1** | `tier-1-personal-private` | Personal/org workspace profiles, continuity decisions, private tasks. **Barred from AutoClaw and free/logging endpoints.** |
+| **Tier 2** | `tier-2-secrets` | API keys, tokens, credentials, `.env` files. **Never stored in Git or `workspace.yaml`.** Use `${VAR_NAME}` placeholders only. |
+
+**Commercial Plane Isolation (`LAW-06`):** `personal` and `domain-advisory` / `opusmorph` planes never mix.
+
+---
+
+## 3. C.O.R.E. / `COREstream` Lifecycle Engine
+
+**C.O.R.E.** is the 4-phase lifecycle system orchestrated by **`COREstream`** across four depth-2 subsystems (`Max Fractal Depth = 2`; micro-stations never spawn nested C.O.R.E. cycles):
+
+| Phase | Subsystem | Micro-Stations | Gate & Primary Artifact |
+| :--- | :--- | :--- | :--- |
+| **1. `CONCEIVE`** | `COREspark` | `CLARIFY → SHAPE → FRAME → STABILIZE` | **Gate 1:** Inline Concept Brief or `PROMOTION_BRIEF_<ID>.md` |
+| **2. `ORGANIZE`** | `COREpulse` | `ANALYZE → STRUCTURE → BLUEPRINT → VALIDATE` | **Gate 2:** `docs/blueprints/BLUEPRINT_<ID>-<slug>.md` |
+| **3. `RENDER`** | `COREpump` | `STAGE → SCAFFOLD → FABRICATE → SMOKE-TEST` | **Gate 3:** Rendered artifacts + green `R0` + `git diff --stat` |
+| **4. `EVOLVE`** | `COREpurify` | `INSPECT → REFINE → CERTIFY → HARVEST` | **Gate 4:** Checkpoint Receipt + `CLOSED` state + `harvest-protocol.md` |
+
+### Governance Laws (`LAW-01`–`LAW-06`) & Key Decisions
+- **`LAW-01` (Gate Sovereignty):** Macro-Gates 1–4 require explicit Commander sign-off.
+- **`LAW-02` (Zero-Trust Inputs):** Verify repo/environment facts directly (`R0`).
+- **`LAW-03` (Scope Protection):** Emergent ideas during `RENDER`/`EVOLVE` are routed to `seed-vault` (`seed.py new`), never added to active scope.
+- **`LAW-04` (HALT & Anti-Rework):** After 2 consecutive failed fix attempts, `COREpump` halts and emits a `<2K` Handoff Packet.
+- **`DEC-06` (Fresh-Context Isolation):** `builder_session_id != reviewer_session_id` is mandatory; `COREpurify` inspects only the Gate-3 artifact and `corestream_state` (never raw builder chat).
+- **`009` & `P-02` (Harness-Owned Model Routing):** The active harness selects models; `config/routing.yaml` is prohibited.
+
+---
+
+## 4. Capability Architecture & Registry (`capabilities/registry.yaml`)
+
+C.O.R.E. defines **lifecycle states**; capabilities define **role responsibilities** invoked across those states:
+
+| Capability | ID | Responsibility |
+| :--- | :--- | :--- |
+| **`galileo`** | `cap-galileo` | Authorized research & memory stewardship (`return_report`, `file_approved_finding`, `adopt_as_authoritative`) |
+| **`davinci`** | `cap-davinci` | Strategic framing, decision synthesis, and expert routing |
+| **`product-manager`** | `cap-product-manager` | On-demand PRDs, user journeys, functional specs, acceptance criteria (*what & why*) |
+| **`systems-analyst`** | `cap-systems-analyst` | Technical requirements, I/O contracts, dependencies, `LAW-06` tier/plane, asset reuse scan |
+| **`solution-architect`** | `cap-solution-architect` | Technical architecture, trade-offs, and blueprint specification |
+| **`technical-writer`** | `cap-technical-writer` | Canonical internal/repo docs (`README.md`, system manuals, Diátaxis reference/how-to) |
+| **`scriba`** | `cap-scriba` | Git/GitHub Ops (`gh` CLI, PRs, `DEC-06` checks, CI, `vX.Y.Z` tags/releases, `LAW-05` `private-vault` ban), Git SoT truth-checking, `scriba-folio-ready` cert, generic projection deltas |
+| **`folio`** | `cap-folio` | Outward `tier-0-public` bundles & DevRel tutorials/quickstarts (consumes `scriba`-certified inputs only; explicit split trigger for `cap-devrel` if public SDKs/APIs launch) |
+
+**Author → Certifier → Publisher Chain:** `technical-writer` authors canonical docs → `scriba` truth-checks against Git SoT and stamps `scriba-folio-ready` → `folio` produces outward `tier-0-public` bundles and DevRel tutorials under `R0` leak checks and a mandatory Human Publish Gate.
+
+---
+
+## 5. Templates (`templates/g4b/`) & `R0` Verification
+
+- **G4b Blueprint Templates (`templates/g4b/`):** Holistic execution blueprints (`g4b-base.md`, `g4b-commercial-pod.md`, `g4b-digital-pod.md`, `g4b-physical-pod.md`, `g4b-move-2-0-davinci-refactor.md`) define actor-agnostic seat bindings (`[AI-AUTO]`, `[AI-ASSIST]`, `[HITL-GATE]`), 3-tier workflows, and V&V audit plans.
+- **Deterministic `R0` Gate (`scripts/verify_move_contracts.py`):** Verifies required files, absence of `config/routing.yaml`, zero nested `.git`, zero active `personal-intelligence` references, valid `workspace.schema.json` conformance, secret hygiene (`sk-`, `ghp_`, `github_pat_`, `gho_`, `ghs_`, `ghr_`, `https://[^@]+@github\.com`, `AIza`, `AKIA`, `xox*`, private keys), zero remotes on `mode: private-vault` repos, and `continuity/` contract integrity.
+- **GitHub CI & PR Gate (`.github/`):** `.github/workflows/move-contracts.yml` enforces `verify_move_contracts.py --root . --strict` on push/PR; `.github/pull_request_template.md` enforces `DEC-06` (`builder_session_id != reviewer_session_id`), `R0`, and privacy checks.

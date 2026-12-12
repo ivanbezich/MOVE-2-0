@@ -28,7 +28,7 @@ compatible_participants:
 metadata:
   hermes:
     tags: ['session-closeout-sync', 'move', 'imported', 'autonomous-ai-agents', 'autonomous-ai-agents']
-    related_skills: []
+    related_skills: ['scriba', 'core-render-verify', 'folio']
 ---
 
 # Session Closeout & Checkpoint Sync (`COREpurify` — Phase 4)
@@ -103,7 +103,7 @@ Before executing irreversible external actions (`git push`, Notion writes, or mu
      Handoff-To: <next-participant-or-none>
      Sync-Needed: notion   # include only if Notion MCP was unavailable
      ```
-2. Push verified commits to `origin/main` (or note explicitly if waiting on remote creation / human approval).
+2. Delegate remote `git push` to `origin/main`, PR creation, `DEC-06` review enforcement, and `vX.Y.Z` release tagging to **`scriba`** (`cap-scriba`, `C:\src\move\capabilities\skills\scriba\SKILL.md`), or note explicitly if waiting on remote creation / human approval. Default branch target is `main`.
 
 ### Pillar B — Local Continuity (`C:\src\move\continuity\`) & `COREstream` Closure
 1. Update `C:\src\move\continuity\current-state.yaml` and write a receipt in `C:\src\move\continuity\receipts\RECEIPT_<ID>.md` (and stage user-specific deltas in `C:\src\users\<user>\workbench\` if applicable):
@@ -117,10 +117,9 @@ Before executing irreversible external actions (`git push`, Notion writes, or mu
 1. Verify any new/updated repo has an AI-agnostic `AGENTS.md` + `manifest.yaml` and uses **only `${VAR_NAME}` placeholders** (zero hardcoded secrets or IDE-specific lock-in) so Hermes, Antigravity, ChatGPT, Codex, Claude, Cursor, or Ollama can cold-boot into it.
 2. Run `python "C:\src\move\scripts\verify_move_contracts.py" --root "C:\src\move" --strict` to confirm all cross-agent contracts pass.
 
-### Pillar D — Notion Mirror (Optional / External)
-1. If Notion MCP is connected and mapped, surgically patch matched pages/databases and stamp the latest short commit SHA(s) (`move@<sha>`).
-2. If offline / no Notion MCP, confirm `Sync-Needed: notion` was included in the Git commit trailer when Notion sync is required.
-3. **Never** mirror `mode: private-vault` drafts or Tier-2 data to Notion.
+### Pillar D — Projection & External Mirror (Optional / Delegated to `scriba`)
+1. Delegate external projection deltas (e.g., Notion or other presentation adapters) to **`scriba`** (`cap-scriba`), or include `Sync-Needed: <target>` in the Git commit trailer when offline.
+2. **Never** mirror `mode: private-vault` drafts or Tier-2 data to external targets.
 
 ---
 

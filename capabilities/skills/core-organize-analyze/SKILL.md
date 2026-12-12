@@ -1,7 +1,7 @@
 ---
 name: core-organize-analyze
 capability_id: cap-core-organize-analyze
-description: C.O.R.E. Phase 2 (COREpulse) Station 1 worker — Systems Analyst (ANALYZE). Callable by davinci or core-organize-blueprint to extract requirements, I/O, dependencies, non-goals, classify Privacy Tier & Target Plane (LAW-06), and scan MOVE assets for reuse.
+description: C.O.R.E. Phase 2 (COREpulse) Station 1 worker — invokes the standalone systems-analyst capability (ANALYZE). Callable by davinci or core-organize-blueprint to extract requirements, I/O, dependencies, non-goals, classify Privacy Tier & Target Plane (LAW-06), and scan MOVE assets for reuse.
 version: 0.1.0
 author: ivan-bezich
 license: MIT
@@ -34,6 +34,7 @@ metadata:
     - systems-analyst
     - davinci-worker
     related_skills:
+    - systems-analyst
     - davinci
     - core-organize-blueprint
     - core-organize-structure
@@ -44,14 +45,15 @@ saying: Scope the truth, classify the tier, reuse before reinventing.
 
 # C.O.R.E. ORGANIZE — Systems Analyst (`ANALYZE`)
 
-> **Station:** 1 of 4 (`COREpulse` Micro-Lifecycle) · **Role:** Systems Analyst (Micro-Conceive)  
+> **Station:** 1 of 4 (`COREpulse` Micro-Lifecycle) · **Role:** `systems-analyst` (`cap-systems-analyst`) in `COREpulse` `ANALYZE`  
 > **Depth Cap:** Max Fractal Depth = 2 (never spawn sub-C.O.R.E. cycles)
 
 ## DAVINCI Worker Contract
 
 - **Invoked by:** `davinci` (Strategic Director) or `core-organize-blueprint`
+- **Delegates to:** `systems-analyst` (`C:\src\move\capabilities\skills\systems-analyst\SKILL.md`) for role execution
 - **Execution Mode:** Read-only analysis (`R0` local search / `R3` read-only research)
-- **Inputs:** Gate-1 `PROMOTION_BRIEF_<ID>.md` (with `corestream_state`) OR Commander-scoped `OI-*` / bounded task
+- **Inputs:** Gate-1 `PROMOTION_BRIEF_<ID>.md` (with `corestream_state`) OR Commander-scoped `OI-*` / bounded task (and optional `product-manager` PRD)
 - **Output Handoff:** Structured **Analyze Brief** passed to `core-organize-structure` (Station 2)
 
 ## Procedure

@@ -1,6 +1,6 @@
 schema_version: "1.0"
 as_of_checkpoint: "023-o03-galileo-007-gate4-closed.md"
-active_blueprint: "docs/blueprints/BLUEPRINT_M02-agy-core-wiring.md"
+active_blueprint: "docs/blueprints/BLUEPRINT_M05-capability-realignment-and-docs.md"
 phase: "EVOLVE"
 gate_status: "CLOSED"
 
@@ -31,6 +31,8 @@ approved_decisions:
     summary: "Hermes fresh-session continuation test PASSED (session local-7cbc2510344c94a79ec682b9b05cd8358eb7cad95625af06f008a538ca96159e) after Hermes runtime repair and MOVE 2.0 wiring."
   - id: "M04-Gate-4"
     summary: "Ivan signed off Macro-Gate 4 for M04-consolidate-and-clean: Stage A archive in C:/src/move-archive/ (gho_ scrubbed, 74 commits on skill/move-workflow-diagrams preserved), MIGRATE_COMMON in C:/src/move/, distilled MIGRATE_PERSONAL in C:/src/users/ivan-bezich/ (all 8 hallucination traps resolved), and Stage B purge (personal-intelligence, move, =0.0.9, =0.9.54 deleted; move-2.0 deferred to post-window-switch due to active IDE lock); DEC-06 Builder (14751f23-1955-4f47-893e-cf950eccc3d1) != Fresh Reviewer (a13a54b7-3d81-4c90-b9bb-824e6e373098)."
+  - id: "M05-Gate-4"
+    summary: "Ivan signed off Macro-Gate 4 for M05-capability-realignment-and-docs: added product-manager, systems-analyst, technical-writer; refactored scriba (Git/GitHub Ops + Git SoT truth-check + certification + generic projection deltas, retiring notion-post-commit-sync); expanded folio (+DevRel); updated session-closeout-sync, core-organize-analyze, hermes-reconcile-sync, import-skill (29 active capabilities in registry.yaml); extended verify_move_contracts.py (github_pat_/gho_/ghs_/ghr_/remote creds/private-vault remote ban) + .github/ CI & PR template; created canonical README.md and docs/architecture/MOVE_2_0_SYSTEM_MANUAL.md; DEC-06 Builder (3ea45b0b-796c-40b7-b85a-e185ea67de41) != Fresh Reviewer (c48cd2fb-97d6-4a18-84da-b9693e68e967)."
 
 open_items:
   - id: "future-repos"
