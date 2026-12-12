@@ -39,5 +39,13 @@ open_questions:
   - "Model overnight tasks as Mission Control work items (continuity/items + an 'overnight' sprint in continuity/sprints/, Hermes claiming via mc_transition.py leases/CAS) so they render on the board, vs lightweight markdown checklist; avoid two parallel task systems (anti-fragmentation)."
   - "Morning-sync review surface: use the visualizer's sandboxed draft/git-diff viewer for master..overnight-worker review."
   - "Intake path: align with OI-backlog-intake-and-triage rules once formalized."
+execution_hints:
+  strength: "deep"
+  locality: "remote_private_tunneled"
+  scheduling: "cooldown_preferred"
+  autonomy: "report_only"
+  required_capabilities:
+    - "shell"
+    - "git_worktree"
 updated_at: "2026-12-12T19:45:45Z"
 version: 1

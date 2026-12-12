@@ -17,5 +17,12 @@ blueprint_ref: null
 receipt_ref: null
 depends_on:
   - "OI-galileo-holon-gdrive-index"
+execution_hints:
+  strength: "standard"
+  locality: "any_approved"
+  scheduling: "interactive"
+  autonomy: "gated_interactive"
+  required_capabilities:
+    - "gdrive"
 updated_at: "2026-12-12T15:18:00Z"
 version: 1

@@ -30,5 +30,13 @@ open_questions:
   - "Workspace name/location (e.g. C:/src/organizations/<name>/), declarative acl, and system-naming pass."
   - "Absorb or depend on OI-harness-tool-sync for harness access rules."
   - "Migrate move-cloud-node, opusmorph.com and cloud-account entries out of profile/resource-registry.yaml (profile_write approval required)."
+execution_hints:
+  strength: "frontier"
+  locality: "any_approved"
+  scheduling: "interactive"
+  autonomy: "gated_interactive"
+  required_capabilities:
+    - "shell"
+    - "browser"
 updated_at: "2026-12-12T19:11:22Z"
 version: 1

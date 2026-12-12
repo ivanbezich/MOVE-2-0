@@ -16,5 +16,13 @@ reviewer_session_id: null
 blueprint_ref: null
 receipt_ref: null
 depends_on: []
+execution_hints:
+  strength: "deep"
+  locality: "remote_private_tunneled"
+  scheduling: "deferrable"
+  autonomy: "gated_interactive"
+  required_capabilities:
+    - "shell"
+    - "git_worktree"
 updated_at: "2026-12-12T19:45:00Z"
 version: 1

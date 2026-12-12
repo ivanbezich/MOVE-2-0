@@ -17,5 +17,12 @@ blueprint_ref: null
 receipt_ref: null
 depends_on:
   - "OI-davinci-holon-and-soul"
+execution_hints:
+  strength: "deep"
+  locality: "remote_private_tunneled"
+  scheduling: "deferrable"
+  autonomy: "gated_interactive"
+  required_capabilities:
+    - "shell"
 updated_at: "2026-12-12T18:24:00Z"
 version: 1
