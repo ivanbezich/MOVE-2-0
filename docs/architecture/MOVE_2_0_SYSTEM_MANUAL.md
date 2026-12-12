@@ -75,6 +75,7 @@ C.O.R.E. defines **lifecycle states**; capabilities define **role responsibiliti
 | **`technical-writer`** | `cap-technical-writer` | Canonical internal/repo docs (`README.md`, system manuals, Diátaxis reference/how-to) |
 | **`scriba`** | `cap-scriba` | Git/GitHub Ops (`gh` CLI, PRs, `DEC-06` checks, CI, `vX.Y.Z` tags/releases, `LAW-05` `private-vault` ban), Git SoT truth-checking, `scriba-folio-ready` cert, generic projection deltas |
 | **`folio`** | `cap-folio` | Outward `tier-0-public` bundles & DevRel tutorials/quickstarts (consumes `scriba`-certified inputs only; explicit split trigger for `cap-devrel` if public SDKs/APIs launch) |
+| **`system-evaluator`** | `cap-system-evaluator` | Universal system & org readiness evaluator (5-dimension Before/After Scorecard, `007` Cold-Boot Test, bounded Live Role-Handoff Dry Run, target-specific `R0` checks) |
 
 **Author → Certifier → Publisher Chain:** `technical-writer` authors canonical docs → `scriba` truth-checks against Git SoT and stamps `scriba-folio-ready` → `folio` produces outward `tier-0-public` bundles and DevRel tutorials under `R0` leak checks and a mandatory Human Publish Gate.
 

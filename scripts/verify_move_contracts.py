@@ -238,6 +238,16 @@ def check_continuity_contracts(root: Path, errors: list[str]) -> None:
                         errors.append(
                             f"[Check 6] {receipt_path}: 'findings_vs_decisions.{key}' missing or empty"
                         )
+            if receipt_path.name != "RECEIPT_M01-galileo-007.md":
+                harvest_status = fm.get("harvest_status")
+                if harvest_status not in ("complete", "deferred", "none-needed"):
+                    errors.append(
+                        f"[Check 6] {receipt_path}: 'harvest_status' must be one of complete|deferred|none-needed"
+                    )
+                if not fm.get("lessons_learned"):
+                    errors.append(
+                        f"[Check 6] {receipt_path}: 'lessons_learned' missing or empty"
+                    )
         except Exception as exc:
             errors.append(f"[Check 6] Failed to parse {receipt_path}: {exc}")
 

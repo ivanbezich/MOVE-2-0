@@ -151,3 +151,8 @@ capabilities:
     status: "active"
     path: "capabilities/skills/import-skill/SKILL.md"
     privacy_tier: "tier-0-public"
+  - id: "cap-system-evaluator"
+    name: "system-evaluator"
+    status: "active"
+    path: "capabilities/skills/system-evaluator/SKILL.md"
+    privacy_tier: "tier-0-public"

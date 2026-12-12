@@ -1,6 +1,6 @@
 schema_version: "1.0"
 as_of_checkpoint: "023-o03-galileo-007-gate4-closed.md"
-active_blueprint: "docs/blueprints/BLUEPRINT_M06-move-tuneup-and-onboarding.md"
+active_blueprint: "docs/blueprints/BLUEPRINT_M07-system-evaluator-and-live-eval.md"
 phase: "EVOLVE"
 gate_status: "CLOSED"
 
@@ -35,6 +35,8 @@ approved_decisions:
     summary: "Ivan signed off Macro-Gate 4 for M05-capability-realignment-and-docs: added product-manager, systems-analyst, technical-writer; refactored scriba (Git/GitHub Ops + Git SoT truth-check + certification + generic projection deltas, retiring notion-post-commit-sync); expanded folio (+DevRel); updated session-closeout-sync, core-organize-analyze, hermes-reconcile-sync, import-skill (29 active capabilities in registry.yaml); extended verify_move_contracts.py (github_pat_/gho_/ghs_/ghr_/remote creds/private-vault remote ban) + .github/ CI & PR template; created canonical README.md and docs/architecture/MOVE_2_0_SYSTEM_MANUAL.md; DEC-06 Builder (3ea45b0b-796c-40b7-b85a-e185ea67de41) != Fresh Reviewer (c48cd2fb-97d6-4a18-84da-b9693e68e967)."
   - id: "M06-Gate-4"
     summary: "Ivan signed off Macro-Gate 4 for M06-move-tuneup-and-onboarding: realigned templates/g4b/ (deleted stale g4b-move-2-0-davinci-refactor.md, rewrote 4 templates to MOVE 2.0 hybrid org layout + built-in harvest-protocol.md continuous learning loop), updated workspace.schema.json + workspaces/_template/ + created scripts/provision_workspace.py, added config/schema/projection-delta.schema.json, hardened verify_move_contracts.py (hyphenated sk-, RECEIPT_* glob, DEC-06, registry parity, g4b drift scan), and cleaned 14 skills + MOVE_2_0_SYSTEM_MANUAL.md (tier-2-secrets, core-organize-plan->solution-architect, 009 neutrality, v1.1.3, related_skills); DEC-06 Builder (6fbd55ba-948d-4021-a9df-e967ba231968) != Fresh Reviewer (15f32c3d-58ee-4e69-8874-06eab84833b4)."
+  - id: "M07-Gate-4"
+    summary: "Ivan signed off Macro-Gate 4 for M07-system-evaluator-and-live-eval: created universal system-evaluator (cap-system-evaluator, 30 active capabilities in registry.yaml), enforced harvest_status and lessons_learned in session-closeout-sync and verify_move_contracts.py, documented in MOVE_2_0_SYSTEM_MANUAL.md, and ran post-M06 evaluation (43/50 vs 30/50 baseline, 007 Cold-Boot PASS, Live Role-Handoff Dry Run 6/6 PASS) in EVAL_M07-move-2-0-post-m06.md and RECEIPT_M07-system-evaluator-and-live-eval.md; DEC-06 Builder (92fa383f-e541-4bfa-bdab-0caa1f1b5529) != Fresh Reviewer (431caf77-bed2-4dfd-ac3a-f659daad34af)."
 
 open_items:
   - id: "future-repos"
@@ -43,7 +45,7 @@ open_items:
     summary: "Bulk porting of legacy skills, connectors, daemons, vector DBs, and personal-intelligence feature branch merge/retirement await separate mandates."
 
 permitted_next:
-  - "O03-galileo-007 is CLOSED and M2-4b Hermes live continuation PASSED. Any successor milestone, repo provisioning (opusmorph, mariangeles-bezich), or legacy porting requires a separate mandate from Ivan."
+  - "M07-system-evaluator-and-live-eval is CLOSED (43/50 post-M06 evaluation, 30 active capabilities). Any successor milestone, live GitHub origin/gh setup, repo provisioning (opusmorph, mariangeles-bezich), adapter implementation, or legacy porting requires a separate mandate from Ivan."
 
 prohibited_without_new_authorization:
   - "Do not modify C:/src/users/ivan-bezich/profile/ without explicit Ivan approval."
