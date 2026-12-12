@@ -1,0 +1,221 @@
+#!/usr/bin/env python3
+"""Deterministic R0 contract verifier for MOVE 2.0 (C:\\src\\move\\)."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+from typing import Any
+
+import jsonschema
+import yaml
+
+
+REQUIRED_FILES = [
+    "manifest.yaml",
+    "AGENTS.md",
+    "governance/core-lifecycle.md",
+    "governance/data-classification.md",
+    "governance/galileo-charter.md",
+    "config/schema/workspace.schema.json",
+    "capabilities/registry.yaml",
+    "capabilities/skills/galileo/SKILL.md",
+    "workspaces/_template/workspace.yaml",
+    "workspaces/_template/profile/.gitkeep",
+    "workspaces/_template/skills/.gitkeep",
+    "workspaces/_template/workbench/inbox/.gitkeep",
+    "workspaces/_template/workbench/active/.gitkeep",
+    "workspaces/_template/workbench/outputs/.gitkeep",
+    "workspaces/descriptors/ivan-bezich.yaml",
+    "workspaces/descriptors/opusmorph.yaml",
+    "continuity/current-state.yaml",
+]
+
+NEGATED_POLICY_RE = re.compile(
+    r"\b(zero|none|no|without|never|prohibit(?:ed)?|ban(?:ned)?|do\s+not|not)\b",
+    re.IGNORECASE,
+)
+
+PI_REF_RE = re.compile(r"personal[-_]intelligence", re.IGNORECASE)
+
+SECRET_PATTERNS = [
+    re.compile(r"sk-[A-Za-z0-9]{20,}"),
+    re.compile(r"ghp_[A-Za-z0-9]{20,}"),
+    re.compile(r"AIza[0-9A-Za-z\-_]{20,}"),
+    re.compile(r"AKIA[0-9A-Z]{16}"),
+    re.compile(r"xox[baprs]-[A-Za-z0-9\-]{10,}"),
+    re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
+]
+
+
+def parse_frontmatter(md_path: Path) -> dict[str, Any]:
+    text = md_path.read_text(encoding="utf-8")
+    if not text.startswith("---"):
+        raise ValueError(f"{md_path}: missing YAML frontmatter delimiter '---'")
+    parts = text.split("---", 2)
+    if len(parts) < 3:
+        raise ValueError(f"{md_path}: malformed YAML frontmatter")
+    data = yaml.safe_load(parts[1])
+    if not isinstance(data, dict):
+        raise ValueError(f"{md_path}: frontmatter did not parse to a mapping")
+    return data
+
+
+def check_required_files(root: Path, errors: list[str]) -> None:
+    for rel in REQUIRED_FILES:
+        if not (root / rel).is_file():
+            errors.append(f"[Check 1] Missing required file: {root / rel}")
+
+
+def check_forbidden_files(root: Path, errors: list[str]) -> None:
+    routing_yaml = root / "config" / "routing.yaml"
+    if routing_yaml.exists():
+        errors.append(f"[Check 2] Forbidden file exists: {routing_yaml}")
+
+
+def check_nested_git(dirs_to_check: list[Path], errors: list[str]) -> None:
+    for base in dirs_to_check:
+        if not base.exists():
+            continue
+        for git_entry in base.rglob(".git"):
+            if git_entry.parent.resolve() != base.resolve():
+                errors.append(f"[Check 3] Nested .git found: {git_entry}")
+
+
+def check_personal_intelligence_refs(root: Path, errors: list[str]) -> None:
+    self_path = Path(__file__).resolve()
+    for path in root.rglob("*"):
+        if not path.is_file():
+            continue
+        if ".git" in path.parts:
+            continue
+        if path.resolve() == self_path:
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue
+        for idx, line in enumerate(text.splitlines(), start=1):
+            if PI_REF_RE.search(line):
+                # Exclude negated policy statements (e.g., "zero personal-intelligence dependency")
+                if NEGATED_POLICY_RE.search(line):
+                    continue
+                errors.append(
+                    f"[Check 4] Active personal-intelligence reference at {path}:{idx}: {line.strip()}"
+                )
+
+
+def check_workspace_schemas(root: Path, sibling_users_root: Path, errors: list[str]) -> None:
+    schema_path = root / "config" / "schema" / "workspace.schema.json"
+    if not schema_path.is_file():
+        errors.append(f"[Check 5] Missing schema: {schema_path}")
+        return
+    schema = json.loads(schema_path.read_text(encoding="utf-8"))
+
+    targets: list[Path] = [
+        root / "workspaces" / "_template" / "workspace.yaml",
+        root / "workspaces" / "descriptors" / "ivan-bezich.yaml",
+        root / "workspaces" / "descriptors" / "opusmorph.yaml",
+    ]
+    ivan_ws = sibling_users_root / "ivan-bezich" / "workspace.yaml"
+    if ivan_ws.is_file():
+        targets.append(ivan_ws)
+    else:
+        errors.append(f"[Check 5] Missing sibling workspace manifest: {ivan_ws}")
+
+    for target in targets:
+        if not target.is_file():
+            errors.append(f"[Check 5] Missing workspace manifest/descriptor: {target}")
+            continue
+        data = yaml.safe_load(target.read_text(encoding="utf-8"))
+        try:
+            jsonschema.validate(instance=data, schema=schema)
+        except jsonschema.ValidationError as exc:
+            errors.append(f"[Check 5] Schema validation failed for {target}: {exc.message}")
+
+
+def check_secret_scan(dirs_to_check: list[Path], errors: list[str]) -> None:
+    self_path = Path(__file__).resolve()
+    for base in dirs_to_check:
+        if not base.exists():
+            continue
+        for path in base.rglob("*"):
+            if not path.is_file() or ".git" in path.parts:
+                continue
+            if path.resolve() == self_path:
+                continue
+            try:
+                text = path.read_text(encoding="utf-8")
+            except UnicodeDecodeError:
+                continue
+            for pat in SECRET_PATTERNS:
+                if pat.search(text):
+                    errors.append(f"[Check 5/SecretScan] Potential literal secret in {path}")
+
+
+def check_continuity_contracts(root: Path, errors: list[str]) -> None:
+    state_path = root / "continuity" / "current-state.yaml"
+    if state_path.is_file():
+        state = yaml.safe_load(state_path.read_text(encoding="utf-8"))
+        if not isinstance(state, dict):
+            errors.append(f"[Check 6] {state_path} must be a YAML mapping")
+        else:
+            for key in ("approved_decisions", "open_items", "permitted_next"):
+                if key not in state or not state[key]:
+                    errors.append(f"[Check 6] {state_path} missing non-empty '{key}'")
+
+    receipt_path = root / "continuity" / "receipts" / "RECEIPT_M01-galileo-007.md"
+    if receipt_path.is_file():
+        try:
+            fm = parse_frontmatter(receipt_path)
+            fvd = fm.get("findings_vs_decisions", {})
+            if not isinstance(fvd, dict):
+                errors.append(f"[Check 6] {receipt_path}: 'findings_vs_decisions' must be a mapping")
+            else:
+                for key in ("findings", "approved_decisions", "open_items", "permitted_next"):
+                    if key not in fvd or not fvd[key]:
+                        errors.append(
+                            f"[Check 6] {receipt_path}: 'findings_vs_decisions.{key}' missing or empty"
+                        )
+        except Exception as exc:
+            errors.append(f"[Check 6] Failed to parse {receipt_path}: {exc}")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Verify MOVE 2.0 contracts.")
+    parser.add_argument("--root", required=True, help="Path to MOVE Common repo (e.g. C:\\src\\move)")
+    parser.add_argument("--strict", action="store_true", help="Enable strict contract verification")
+    args = parser.parse_args()
+
+    root = Path(args.root)
+    if not root.is_dir():
+        print(f"ERROR: --root does not exist or is not a directory: {root}", file=sys.stderr)
+        return 2
+
+    sibling_users_root = root.parent / "users"
+    sibling_ivan = sibling_users_root / "ivan-bezich"
+
+    errors: list[str] = []
+    check_required_files(root, errors)
+    check_forbidden_files(root, errors)
+    check_nested_git([root, sibling_ivan], errors)
+    check_personal_intelligence_refs(root, errors)
+    check_workspace_schemas(root, sibling_users_root, errors)
+    check_secret_scan([root, sibling_ivan], errors)
+    check_continuity_contracts(root, errors)
+
+    if errors:
+        print("MOVE CONTRACT VERIFICATION FAILED:", file=sys.stderr)
+        for err in errors:
+            print(f"  - {err}", file=sys.stderr)
+        return 1
+
+    print("MOVE CONTRACT VERIFICATION PASSED (strict=" + str(args.strict) + ")")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

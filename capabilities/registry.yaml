@@ -1,0 +1,13 @@
+registry_version: "2.0.0-alpha.1"
+dependencies:
+  personal_intelligence: "none (zero personal-intelligence dependency)"
+capabilities:
+  - id: "cap-galileo"
+    name: "galileo"
+    status: "active"
+    path: "capabilities/skills/galileo/SKILL.md"
+    privacy_tier: "tier-0-public"
+    permissions:
+      - "return_report"
+      - "file_approved_finding"
+      - "adopt_as_authoritative"

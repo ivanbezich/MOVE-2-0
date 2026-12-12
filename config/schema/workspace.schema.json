@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://move.local/config/schema/workspace.schema.json",
+  "title": "MOVE 2.0 Workspace Manifest & Descriptor Schema",
+  "type": "object",
+  "required": [
+    "workspace_id",
+    "workspace_type",
+    "display_name",
+    "isolation_tier",
+    "profile_write",
+    "workbench_write",
+    "secret_env_path",
+    "roots"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "workspace_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$",
+      "not": {
+        "pattern": "^org_"
+      }
+    },
+    "workspace_type": {
+      "type": "string",
+      "enum": ["user", "organization"]
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "isolation_tier": {
+      "type": "string",
+      "enum": ["tier-0-public", "tier-1-personal-private"]
+    },
+    "profile_write": {
+      "const": "approval_required"
+    },
+    "workbench_write": {
+      "const": "autonomous"
+    },
+    "secret_env_path": {
+      "type": "string",
+      "pattern": "^\\$\\{[A-Z0-9_]+\\}$"
+    },
+    "roots": {
+      "type": "object",
+      "required": [
+        "profile",
+        "skills",
+        "workbench_inbox",
+        "workbench_active",
+        "workbench_outputs"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "profile": { "type": "string", "minLength": 1 },
+        "skills": { "type": "string", "minLength": 1 },
+        "workbench_inbox": { "type": "string", "minLength": 1 },
+        "workbench_active": { "type": "string", "minLength": 1 },
+        "workbench_outputs": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

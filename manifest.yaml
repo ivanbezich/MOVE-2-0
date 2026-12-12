@@ -1,0 +1,23 @@
+move_version: "2.0.0-alpha.1"
+name: "move"
+layer: "MOVE Common"
+privacy_tier: "tier-0-public"
+canonical_src_root:
+  windows: "C:\\src\\"
+  unix: "~/src/"
+dependencies:
+  personal_intelligence: "none (zero personal-intelligence dependency)"
+schemas:
+  workspace: "config/schema/workspace.schema.json"
+capabilities:
+  registry: "capabilities/registry.yaml"
+continuity:
+  root: "continuity/"
+  current_state: "continuity/current-state.yaml"
+  receipts_dir: "continuity/receipts/"
+workspaces:
+  template: "workspaces/_template/"
+  descriptors_dir: "workspaces/descriptors/"
+model_routing:
+  policy: "harness-owned (009 & P-02)"
+  routing_yaml_permitted: false

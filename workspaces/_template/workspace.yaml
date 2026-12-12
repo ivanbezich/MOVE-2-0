@@ -1,0 +1,13 @@
+workspace_id: "template-workspace"
+workspace_type: "user"
+display_name: "Template Workspace"
+isolation_tier: "tier-1-personal-private"
+profile_write: "approval_required"
+workbench_write: "autonomous"
+secret_env_path: "${MOVE_WORKSPACE_ENV_PATH}"
+roots:
+  profile: "profile/"
+  skills: "skills/"
+  workbench_inbox: "workbench/inbox/"
+  workbench_active: "workbench/active/"
+  workbench_outputs: "workbench/outputs/"

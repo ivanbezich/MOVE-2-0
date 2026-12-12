@@ -1,0 +1,20 @@
+# C.O.R.E. Lifecycle Governance
+
+## 4-Phase Lifecycle
+
+1. **CONCEIVE (`COREspark`)** — Concept framing, problem definition, and Gate 1 approval (`C05` concept brief).
+2. **ORGANIZE (`COREpulse`)** — Systems analysis, structure, Gate-2 Execution Blueprint (`BLUEPRINT_<ID>-<slug>.md`), and QA validation.
+3. **RENDER (`COREpump`)** — `STAGE -> SCAFFOLD -> FABRICATE -> SMOKE-TEST` with blind adherence to the Gate-2 blueprint and deterministic `R0` verification.
+4. **EVOLVE (`COREpurify`)** — Independent Phase-4 verification, fresh-session continuation check (`M2-4a`), and Gate-3/4 closeout.
+
+## Gate Rules (`LAW-01`)
+
+- **Gate 1:** Approves concept only (`CONCEIVE -> ORGANIZE`). Does not authorize blueprint build or repo creation.
+- **Gate 2:** Approves Execution Blueprint (`ORGANIZE -> RENDER`). Required before creating `C:\src\move\` or sibling workspace repos.
+- **Gate 3:** Approves Phase-3 build output (`RENDER -> EVOLVE`).
+- **Gate 4:** Approves release / promotion to authoritative status.
+
+## `DEC-06` Separation of Duties
+
+- `builder_session_id != reviewer_session_id` is mandatory.
+- Phase-4 verification and `M2-4a` fresh-session continuation must run in a fresh reviewer context separate from the Phase-3 `COREpump` builder, receiving only the authoritative continuity/blueprint/receipt artifacts (never raw builder chat history).
