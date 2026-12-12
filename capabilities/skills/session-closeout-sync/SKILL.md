@@ -88,6 +88,9 @@ Before any commit or push, run deterministic validation:
 1. **`verify_move_contracts`** — `python "C:\src\move\scripts\verify_move_contracts.py" --root "C:\src\move" --strict`. Confirms required files, zero forbidden `routing.yaml`, zero nested `.git`, zero active `personal-intelligence` references, valid workspace schemas, zero literal secrets, and valid `continuity/` contracts.
 2. **Capture findings** — Any `critical` discovery (privacy violation, contract failure, secret leak, or loop risk) is logged in `continuity/current-state.yaml` with priority `critical` **before** commit. Critical items block the closeout; they do not ride along silently.
 3. **Post-Rollout `system-evaluator` Trigger (Tiered by Blast Radius):** Routine/single-component edits require `R0` (`verify_move_contracts.py --strict` + unit tests) only. Whenever a rollout adds a capability, alters a schema/I/O or role-handoff contract, or closes a multi-milestone sprint, commission **`system-evaluator`** (`007` Cold-Boot + targeted Role-Handoff Dry Run + cross-skill drift scan) before final closeout.
+4. **Pre-Commit Gate Check (Hard Stop Before `git commit`):** Do not run `git commit` in Pillar A until you have explicitly verified and reported:
+   - Whether the `system-evaluator` trigger above fired (and if so, completed `007` Cold-Boot + `Station D` + cross-skill drift scan).
+   - The 5 Harvest questions in `governance/harvest-protocol.md` §2 (only mark `harvest_status: "complete"` after confirming whether MOVE Common capabilities, continuity lessons, or a workspace `workbench/inbox/` delta apply).
 
 ---
 
