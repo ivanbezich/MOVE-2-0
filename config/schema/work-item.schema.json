@@ -44,7 +44,7 @@
     },
     "privacy_tier": {
       "type": "string",
-      "enum": ["tier-0-public", "tier-1-personal-private"]
+      "enum": ["tier-0-public", "tier-1-personal-private", "tier-1-org-private"]
     },
     "title": {
       "type": "string",
@@ -106,6 +106,40 @@
     "sprint_id": {
       "type": ["string", "null"],
       "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "execution_hints": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "description": "Optional, advisory, harness-agnostic workload demand hints (009-compliant: zero model names, harness names, or endpoints). Active harness maps these at runtime; privacy_tier remains authoritative.",
+      "properties": {
+        "strength": {
+          "type": "string",
+          "enum": ["r0_deterministic", "light", "standard", "deep", "frontier"]
+        },
+        "locality": {
+          "type": "string",
+          "enum": ["local_only", "remote_private_tunneled", "any_approved"],
+          "description": "remote_private_tunneled covers dedicated, temporary, authenticated tunneled compute sessions (treated as private non-logging compute; excludes free/logging endpoints per Rule 6 and Tier-2 secrets per Rule 7)."
+        },
+        "scheduling": {
+          "type": "string",
+          "enum": ["interactive", "deferrable", "cooldown_preferred"]
+        },
+        "autonomy": {
+          "type": "string",
+          "enum": ["report_only", "draft_patch", "gated_interactive"],
+          "description": "Unattended cooldown runners must require lane == 'ready', needs_ivan == false, and autonomy in ['report_only', 'draft_patch']."
+        },
+        "required_capabilities": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "description": "Abstract runtime capabilities required (e.g. shell, git_worktree, browser, gdrive, messaging), never a concrete harness name."
+        }
+      }
     },
     "updated_at": {
       "type": "string",

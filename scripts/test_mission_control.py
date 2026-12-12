@@ -395,6 +395,46 @@ class TestMissionControl(unittest.TestCase):
         self.assertNotEqual(verify_bad.returncode, 0)
         self.assertIn("Sprint 'BAD-SPRINT' schema invalid", verify_bad.stderr)
 
+    def test_execution_hints_optional_and_validated(self) -> None:
+        hints = {
+            "strength": "standard",
+            "locality": "remote_private_tunneled",
+            "scheduling": "cooldown_preferred",
+            "autonomy": "report_only",
+            "required_capabilities": ["shell", "git_worktree"],
+        }
+        self._write_item(
+            item_id="M98-hints-item",
+            privacy_tier="tier-1-org-private",
+            lane="ready",
+            phase="RENDER",
+            gate_status="GATE_2_APPROVED",
+            wip_weight=0,
+            needs_ivan=False,
+            execution_hints=hints,
+            version=1,
+        )
+        res = self._run_compile("--format", "all")
+        self.assertEqual(res.returncode, 0, res.stderr)
+        snap = json.loads(
+            (self.tmp / "continuity" / "views" / "mission-control-snapshot.json").read_text(encoding="utf-8")
+        )
+        hinted = next(it for it in snap["items"] if it["item_id"] == "M98-hints-item")
+        self.assertEqual(hinted["privacy_tier"], "tier-1-org-private")
+        self.assertEqual(hinted["execution_hints"], hints)
+
+        verify_ok = self._run_compile("--verify")
+        self.assertEqual(verify_ok.returncode, 0, verify_ok.stderr)
+
+        # Concrete harness/model keys inside execution_hints must fail schema validation
+        self._write_item(
+            item_id="M98-hints-item",
+            execution_hints={"suggested_harness": "hermes", "suggested_model": "qwen3:8b"},
+            version=1,
+        )
+        verify_bad = self._run_compile("--verify")
+        self.assertNotEqual(verify_bad.returncode, 0)
+
 
 if __name__ == "__main__":
     unittest.main()
