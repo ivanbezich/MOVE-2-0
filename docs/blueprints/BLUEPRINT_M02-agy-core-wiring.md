@@ -1,14 +1,14 @@
 ---
 corestream_state:
   item_id: "M02-agy-core-wiring"
-  phase: "RENDER"
-  subsystem: "COREpump"
-  gate_status: "AWAITING_GATE_3"
+  phase: "EVOLVE"
+  subsystem: "COREpurify"
+  gate_status: "CLOSED"
   privacy_tier: "tier-0-public"
   active_agent: "antigravity"
   artifact_pointer: "docs/blueprints/BLUEPRINT_M02-agy-core-wiring.md"
   builder_session_id: "f58fc435-b68b-43ae-955c-2bab157fc3ae"
-  reviewer_session_id: "pending-gate-2-fresh-reviewer"
+  reviewer_session_id: "c0005722-84a9-489e-9757-0228bf4ca389"
 ---
 
 # Gate-2 Execution Blueprint — `M02-agy-core-wiring`

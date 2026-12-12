@@ -1,6 +1,6 @@
 schema_version: "1.0"
 as_of_checkpoint: "023-o03-galileo-007-gate4-closed.md"
-active_blueprint: "c:/Workspace/move-2.0/docs/blueprints/BLUEPRINT_O03-galileo-007.md"
+active_blueprint: "docs/blueprints/BLUEPRINT_M02-agy-core-wiring.md"
 phase: "EVOLVE"
 gate_status: "CLOSED"
 
@@ -23,6 +23,8 @@ approved_decisions:
     summary: "Ivan signed off Gate 3 after R01-R03 build, verify_move_contracts.py --strict, and M2-4a Antigravity fresh-session continuation PASS (155b3ad0-8630-40a3-afa1-809532d552a3)."
   - id: "O03-Gate-4"
     summary: "Ivan signed off Macro-Gate 4 (E05) after E01/E03 fresh-reviewer ACCEPT (0dadc40e-7a9f-4a71-ba10-a8fc16337695), E02 traceability polish, and E04 Harvest; O03-galileo-007 is CLOSED (023)."
+  - id: "M02-Gate-4"
+    summary: "Ivan signed off Macro-Gate 4 for M02-agy-core-wiring: 15 core skills + galileo (16 total) in C:/src/move/capabilities/skills, registry.yaml, move.code-workspace, and C:/Users/Ivan/.gemini/config/skills.json wired to C:/src/move/capabilities/skills; DEC-06 Builder (f58fc435-b68b-43ae-955c-2bab157fc3ae) != Fresh Reviewer (c0005722-84a9-489e-9757-0228bf4ca389)."
 
 open_items:
   - id: "M2-4b"
