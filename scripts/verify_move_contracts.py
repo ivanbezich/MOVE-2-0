@@ -5,11 +5,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 
 import jsonschema
 import yaml
@@ -96,22 +97,42 @@ def check_forbidden_files(root: Path, errors: list[str]) -> None:
         errors.append(f"[Check 2] Forbidden file exists: {routing_yaml}")
 
 
+SCAN_SKIP_DIRS = {
+    ".git",
+    "node_modules",
+    ".venv",
+    "dist",
+    "__pycache__",
+    ".pytest_cache",
+    ".worktrees",
+}
+
+
+def _iter_repo_files(base: Path) -> Iterator[Path]:
+    for dirpath, dirnames, filenames in os.walk(base):
+        dirnames[:] = sorted(d for d in dirnames if d not in SCAN_SKIP_DIRS)
+        root_dir = Path(dirpath)
+        for filename in sorted(filenames):
+            yield root_dir / filename
+
+
 def check_nested_git(dirs_to_check: list[Path], errors: list[str]) -> None:
+    skip_non_git = SCAN_SKIP_DIRS - {".git"}
     for base in dirs_to_check:
         if not base.exists():
             continue
-        for git_entry in base.rglob(".git"):
-            if git_entry.parent.resolve() != base.resolve():
-                errors.append(f"[Check 3] Nested .git found: {git_entry}")
+        base_resolved = base.resolve()
+        for dirpath, dirnames, filenames in os.walk(base):
+            current = Path(dirpath)
+            if ".git" in dirnames or ".git" in filenames:
+                if current.resolve() != base_resolved:
+                    errors.append(f"[Check 3] Nested .git found: {current / '.git'}")
+            dirnames[:] = sorted(d for d in dirnames if d != ".git" and d not in skip_non_git)
 
 
 def check_personal_intelligence_refs(root: Path, errors: list[str]) -> None:
     self_path = Path(__file__).resolve()
-    for path in root.rglob("*"):
-        if not path.is_file():
-            continue
-        if ".git" in path.parts:
-            continue
+    for path in _iter_repo_files(root):
         if path.resolve() == self_path:
             continue
         try:
@@ -174,9 +195,7 @@ def check_secret_scan(dirs_to_check: list[Path], errors: list[str]) -> None:
     for base in dirs_to_check:
         if not base.exists():
             continue
-        for path in base.rglob("*"):
-            if not path.is_file() or ".git" in path.parts:
-                continue
+        for path in _iter_repo_files(base):
             if path.resolve() == self_path:
                 continue
             try:

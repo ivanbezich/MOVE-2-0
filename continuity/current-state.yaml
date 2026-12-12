@@ -74,6 +74,9 @@ open_items:
   - id: "OI-move-infra-layer0"
     priority: "P2-medium"
     summary: "MOVE Infrastructure (informal 'Layer 0'): shared private infra workspace for AGY cloud service, cloud accounts, and hosted Hermes serving ivan-bezich + opusmorph planes (clients excluded); not a holon, not in profile/. Open: LAW-06 shared-substrate fit, canon 'Layer 0', naming, relation to OI-harness-tool-sync. Backlog only; COREspark requires separate mandate."
+  - id: "OI-devops-capability"
+    priority: "P2-medium"
+    summary: "Add elastic cap-devops specialist for CI/CD workflows, reproducible app packaging, one-command launchers, artifact hygiene, and deploy/auth boundaries (pairs with OI-move-infra-layer0 for hosted/remote infra)."
 
 permitted_next:
   - "OI-move-maintenance-visualizer is CLOSED (local-first FastAPI BFF + React/Vite SPA under apps/visualizer/, Sprint YAML/compile_mission_control support, LAW-01 transitions, Outbox + Harness Adapters, sandboxed draft/diff review, SSE live sessions + Subagents Only drawer). Any successor milestone (e.g., OI-hermes-harvest-and-reinstall, OI-gdrive-organize-and-bind, OI-backlog-intake-and-triage, or OI-harness-tool-sync) requires a separate mandate from Ivan."

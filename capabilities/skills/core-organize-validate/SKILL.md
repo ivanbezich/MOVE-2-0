@@ -2,7 +2,7 @@
 name: core-organize-validate
 capability_id: cap-core-organize-validate
 description: C.O.R.E. Phase 2 (COREpulse) Station 4 worker — Devil's Advocate / QA Lead (VALIDATE). Callable by davinci or core-organize-blueprint to audit Gate-2 blueprints against all 6 mandatory QA gates using R0 checks.
-version: 0.1.0
+version: 0.1.1
 author: ivan-bezich
 license: MIT
 platforms:
@@ -69,6 +69,7 @@ saying: Six gates, zero drift; pass to Gate 2 or halt.
 6. **Blind-Execution Readiness:**
    - Phase 3 (`COREpump`) can execute the touchlist, data contracts, and `R0` verification commands (including `verify_move_contracts.py --strict`) without inventing design decisions
    - Self-review check: spec coverage, no `"TBD"` steps, consistent type/field names, Review Focus edge cases covered
+   - Cross-check exact CLI flags, exit codes, and stderr error prefixes against source scripts before passing Gate 6
 
 ## Output Format
 

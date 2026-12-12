@@ -3,7 +3,7 @@ name: core-gate-router
 capability_id: cap-core-gate-router
 description: >-
   Cross-phase C.O.R.E. governance router for the COREstream workflow engine in MOVE. Use at session start or whenever thinking through a new idea, flow, skill, script, or task that crosses between CONCEIVE (COREspark in-session or via S.E.E.D.), ORGANIZE (COREpulse), RENDER (COREpump), and EVOLVE (COREpurify) to enforce Macro-Gates 1-4, Depth-2 cap, Fresh-Context Gate boundaries, HALT rules, Scope Protection (seed.py new), and privacy-tier rules.
-version: "0.2.3"
+version: "0.2.4"
 author: ivan-bezich
 license: MIT
 platforms: ['windows']
@@ -58,6 +58,24 @@ Prevents silent phase-crossing (e.g., drifting from brainstorming directly into 
 2. **Adaptive Micro-Stations & Max Fractal Depth = 2:** Macro C.O.R.E. → 4 Micro-stations (`c→o→r→e`) only. Micro-stations **never** spawn sub-C.O.R.E. cycles. Inside `RENDER` and `EVOLVE`, fast-track deterministic `R0`-verified micro-steps; pause on architecture ambiguity, destructive actions, or external writes.
 3. **Fresh-Context Gate Boundary (`DEC-06`):** Only the Gate artifact crosses Macro-Gates 1–4 (never raw chat transcripts). `COREpurify` must execute in a fresh reviewer context separate from the `COREpump` builder.
 4. **No Blind Sign-Offs (Show-Before-Gate):** Before requesting Commander sign-off at any Macro-Gate (1–4), the agent **must** either (a) render the Gate artifact inline (Gate 1: Concept Brief/Profile; Gate 2: Blueprint + touchlist; Gate 3: `git diff --stat` + checks; Gate 4: Fresh QA + Checkpoint Receipt), or (b) if large on disk, link the file + summarize it and explicitly offer *"Show full artifact before approving"* so Ivan can review, modify, or expand before locking.
+
+---
+
+## 2.5 Three-Way Mid-RENDER Escalation & Multi-Specialist Pods (Cap Depth, Expand Width)
+
+- **Invariant:** `Max Fractal Depth = 2` remains strictly enforced. Parallel execution specialists inside `RENDER` (`FABRICATE`)—such as Backend, Frontend, or DevOps—resolve unknowns horizontally rather than spawning nested Depth-3+ `CONCEIVE → ORGANIZE → RENDER → EVOLVE` cycles.
+- **3-Way Escalation Matrix:**
+
+| Trigger Condition | Scope Impact | Required Routing Action | Governance Gate |
+| :--- | :--- | :--- | :--- |
+| **Case 1: Implementation Detail** *(CLI flag, YAML field, env var, or library syntax for a component already named in the signed Gate-2 Blueprint)* | Zero impact on signed Blueprint or Touchlist. | **Horizontal `GALILEO` Lookup:** Invoke `GALILEO` strictly read-only (`006` `return_report` permission only; zero filing/adoption), bounded by `LAW-04` (2 failed attempts → mandatory `HALT`). Resume `FABRICATE` immediately. | None (covered by signed Macro-Gate 2). |
+| **Case 2: Unresolved Design Choice for Current Project** *(alters stack, boundary, or contract in this project)* | Alters *this* project's Blueprint or Touchlist. | **Step Back to `ORGANIZE`:** `HALT` `FABRICATE` (write no unapproved files), invoke `GALILEO` horizontally for trade-offs, and return to `ORGANIZE` (`COREpulse`) with options. | **Macro-Gate 2** approval required before resuming `RENDER`. |
+| **Case 3: Missing Shared Prerequisite / Cross-Project Infra** *(crosses project boundaries; needs its own Touchlist & rollback boundary)* | Cross-project dependency outside this vertical. | **Spawn New Depth-1 Sibling Vertical:** `HALT` current vertical, transition parent via `mc_transition.py --event-type blocked` (`lane: "blocked"`, `gate_status: "HALTED"`, `depends_on: ["<new-vertical-id>"]`, `needs_ivan: true`), queue `<new-vertical-id>` in `backlog` / `S.E.E.D.` (`LAW-03`), and **stop for Commander authorization (`LAW-01`)** before initializing `<new-vertical-id>` at Depth 1 (`CONCEIVE`). | **Macro-Gate 1 & Macro-Gate 2** required on the new vertical; parent resumes only after sibling closes `EVOLVE / done`. |
+
+- **Multi-Specialist `RENDER` Pod Guardrails:**
+  1. **No Self-Authorized Exceptions (`LAW-01`):** Agents in `RENDER` may never treat an architectural gap as an inline fix; touching any file outside the signed Gate-2 Touchlist requires mandatory `HALT`.
+  2. **Read-Only `GALILEO` Boundary (`006`):** When invoked from `RENDER`, `GALILEO` operates strictly under `return_report` (read-only verification/fact-gathering; no file edits, blueprint approvals, or vertical spawning).
+  3. **Clean Handover State:** A paused vertical preserves its micro-station checkpoint and Touchlist lock under `lane: "blocked"` + `gate_status: "HALTED"` + `depends_on` until the blocking sibling reaches `EVOLVE / done`.
 
 ---
 

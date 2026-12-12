@@ -3,7 +3,7 @@ name: session-closeout-sync
 capability_id: cap-session-closeout-sync
 description: >-
   Use when checkpoint fires; run closeout pillars and receipt.
-version: "0.3.4"
+version: "0.3.5"
 author: ivan-bezich
 license: MIT
 platforms: ['windows']
@@ -90,7 +90,7 @@ Before any commit or push, run deterministic validation:
 3. **Post-Rollout `system-evaluator` Trigger (Tiered by Blast Radius):** Routine/single-component edits require `R0` (`verify_move_contracts.py --strict` + unit tests) only. Whenever a rollout adds a capability, alters a schema/I/O or role-handoff contract, or closes a multi-milestone sprint, commission **`system-evaluator`** (`007` Cold-Boot + targeted Role-Handoff Dry Run + cross-skill drift scan) before final closeout.
 4. **Pre-Commit Gate Check (Hard Stop Before `git commit`):** Do not run `git commit` in Pillar A until you have explicitly verified and reported:
    - Whether the `system-evaluator` trigger above fired (and if so, completed `007` Cold-Boot + `Station D` + cross-skill drift scan).
-   - The 5 Harvest questions in `governance/harvest-protocol.md` §2 via `cap-harvest` (`capabilities/skills/harvest/SKILL.md`): proactively surface any Harvest/learning proposal for Commander approval without waiting for a harness-specific `/learn` command, and only mark `harvest_status: "complete"` after confirming whether MOVE Common capabilities, continuity lessons, or a workspace `workbench/inbox/` delta apply.
+   - The 5 Harvest questions in `governance/harvest-protocol.md` §2 via `cap-harvest` (`capabilities/skills/harvest/SKILL.md`): proactively surface any Harvest/learning proposal for Commander approval without waiting for a harness-specific `/learn` command, and only mark `harvest_status: "complete"` after explicitly walking all 5 Harvest questions as a concrete Proposal-Before-Edit table (not merely summarizing bullets into the receipt) and confirming whether MOVE Common capabilities, continuity lessons, or a workspace `workbench/inbox/` delta apply.
 
 ---
 
