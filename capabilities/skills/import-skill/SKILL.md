@@ -1,0 +1,78 @@
+---
+name: import-skill
+capability_id: cap-import-skill
+description: >-
+  Import an external skill into MOVE 2.0 by deconstructing it into MOVE SKILL.md + registry schema, recording provenance, checking duplicates, and routing it through core-conceive-spark / core-organize-blueprint / core-render-guard for HITL approval.
+version: "0.2.0"
+author: ivan-bezich
+license: MIT
+platforms: ['windows']
+domain: capability-engineering
+privacy_tier: tier-0-public
+dependencies: "zero personal-intelligence dependency"
+maturity: active
+provenance:
+  created_by: ivan-bezich
+  created_at: "2026-11-30"
+  source_agent: ivan-bezich
+  source_tool: skill_manage
+  context: skill-import
+  imported_from: null
+compatible_participants:
+  - hermes
+  - ivan-bezich
+  - antigravity
+  - chatgpt
+  - ollama-local
+tags: ['import-skill', 'import', 'capability-engineering', 'move', 'provenance', 'registry']
+related_skills: ['core-conceive-spark', 'core-organize-blueprint', 'core-render-guard', 'notion-post-commit-sync']
+---
+
+# Import External Skill (MOVE 2.0)
+
+## When to Use
+
+Invoke when a reusable skill, prompt, or template exists outside MOVE 2.0 and needs to be brought into either the MOVE Common capability pool (`C:\src\move\capabilities\skills\`) or a personal/org workspace (`C:\src\users\<user>\skills\`): a Cursor skill pack, a Codex skill, an Antigravity plugin, a local prompt bundle, a Hermes skill dir, or a `SKILL.md` shared by pasting, file load, path, or URL.
+
+`import-skill` does not start from an idea — it starts from a finished product. It deconstructs an existing skill and feeds the normalized output into the C.O.R.E. pipeline (`core-conceive-spark` → `core-organize-blueprint` → `core-render-guard`, with HITL gate before any write or commit).
+
+## Supported Sources
+
+- Hermes skill directories (`$HERMES_HOME/skills/*/SKILL.md`)
+- Existing `capabilities/skills/*/SKILL.md` folders
+- Git repositories exposing a `SKILL.md` at a known path
+- A `SKILL.md` file pasted into the session, loaded from a local path, or fetched from a URL
+
+## Import Stages
+
+1. **DECONSTRUCT** — Read the source skill. Extract its intent, trigger phrases, who invokes it, steps, privacy tier, dependencies, and any existing frontmatter.
+2. **NORMALIZE** — Map foreign fields into the MOVE 2.0 `SKILL.md` frontmatter schema (`name`, `capability_id`, `description`, `version`, `author`, `license`, `platforms`, `privacy_tier`, `dependencies`, `tags`, `related_skills`) and the `C:\src\move\capabilities\registry.yaml` entry schema (`id`, `name`, `status`, `path`, `privacy_tier`).
+3. **PROVENANCE** — Record `imported_from` (source path/URL), `source_agent`, `source_tool`, `created_by`, `created_at`, `context`. Set `imported_from: null` only for skills authored natively in MOVE.
+4. **DUPE CHECK** — Scan `C:\src\move\capabilities\registry.yaml`, `C:\src\move\capabilities\skills\*\SKILL.md`, and `C:\src\users\<user>\skills\*\SKILL.md` for collisions on slug (`name`) and description before proposing anything.
+5. **HITL GATE** — Present the full draft `SKILL.md` and target placement (`tier-0-public` vs. `tier-1-personal-private`) to Ivan. No file is written, no commit happens, until explicit approval.
+6. **HANDOFF** — On approval, route through `core-organize-blueprint` / `core-render-guard` to write the skill to the appropriate target, update `C:\src\move\capabilities\registry.yaml` (if `tier-0-public`), and verify with `python "C:\src\move\scripts\verify_move_contracts.py" --root "C:\src\move" --strict`.
+
+## Privacy Tier
+
+Classify before importing:
+- **`tier-0-public`:** Placed in `C:\src\move\capabilities\skills\<slug>\SKILL.md` and registered in `C:\src\move\capabilities\registry.yaml` with `dependencies: "zero personal-intelligence dependency"`.
+- **`tier-1-personal-private`:** Placed in `C:\src\users\<user>\skills\<slug>\SKILL.md` (or staged in `C:\src\users\<user>\workbench\inbox\`) and **NEVER** added to `C:\src\move\capabilities\registry.yaml`.
+- Never import secrets, `.env` values, API keys, OAuth tokens, or client-confidential skills into Git.
+
+## Registry Entry Block (template for `tier-0-public`)
+
+```yaml
+  - id: "cap-<slug>"
+    name: "<slug>"
+    status: "active"
+    path: "capabilities/skills/<slug>/SKILL.md"
+    privacy_tier: "tier-0-public"
+```
+
+## Dependencies
+
+None. Uses only standard file/Git tools available in the active harness and `verify_move_contracts.py --strict` (`R0`).
+
+## Feedback Loop
+
+After an imported skill is used and promoted, capture how it performed — what worked, what was ambiguous, what other agents struggled with — and fold improvements back into the originating skill or this importer's own `SKILL.md`, consistent with the MOVE axiom: *Projects are temporary. Capabilities are permanent.*

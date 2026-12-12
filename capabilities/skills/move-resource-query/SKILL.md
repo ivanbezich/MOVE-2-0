@@ -1,0 +1,100 @@
+---
+name: move-resource-query
+capability_id: cap-move-resource-query
+description: >-
+  Query MOVE 2.0 workspace descriptors (workspaces/descriptors/*.yaml) and capability registry (capabilities/registry.yaml) for available workspaces, isolation tiers, and active capabilities.
+version: "0.2.0"
+author: ivan-bezich
+license: MIT
+platforms: ['windows']
+domain: resource-query
+privacy_tier: tier-0-public
+dependencies: "zero personal-intelligence dependency"
+maturity: active
+provenance:
+  created_by: ivan-bezich
+  created_at: "2026-11-30"
+  source_agent: ivan-bezich
+  source_tool: skill_manage
+  context: resource-registry-query
+  imported_from: null
+compatible_participants:
+  - hermes
+  - ivan-bezich
+  - antigravity
+  - chatgpt
+  - ollama-local
+tags: ['move-resource-query', 'move', 'workspaces', 'registry', 'davinci']
+related_skills: ['core-organize-structure', 'solution-architect']
+---
+
+# MOVE Resource Query Skill
+
+## When to Use
+
+Use this skill when an agent (`davinci`, `solution-architect`, `core-organize-structure`, Antigravity, Hermes) needs to **discover active MOVE 2.0 workspaces and capabilities** for solution architecture:
+
+- "Which user/organization workspaces are registered and what are their isolation tiers?"
+- "Where does `ivan-bezich` store `skills/`, `workbench/`, and `profile/`?"
+- "Which capabilities are currently `active` in MOVE Common?"
+- "What write permissions (`profile_write`, `workbench_write`) apply to this workspace?"
+
+## Registry & Descriptor Locations
+
+- **Workspace Descriptors:** `C:\src\move\workspaces\descriptors\*.yaml` (validated against `C:\src\move\config\schema\workspace.schema.json`)
+- **Capability Registry:** `C:\src\move\capabilities\registry.yaml`
+
+## Query Interface (Python `R0`)
+
+```python
+from pathlib import Path
+import yaml
+
+MOVE_ROOT = Path(r"C:\src\move")
+
+def list_workspace_descriptors(
+    workspace_type=None,     # user | organization | template
+    isolation_tier=None,     # tier-0-public | tier-1-personal-private | tier-2-local-only
+):
+    results = []
+    for p in sorted((MOVE_ROOT / "workspaces" / "descriptors").glob("*.yaml")):
+        data = yaml.safe_load(p.read_text(encoding="utf-8"))
+        if workspace_type and data.get("workspace_type") != workspace_type:
+            continue
+        if isolation_tier and data.get("isolation_tier") != isolation_tier:
+            continue
+        results.append(data)
+    return results
+
+def list_capabilities(status="active", privacy_tier=None):
+    reg = yaml.safe_load((MOVE_ROOT / "capabilities" / "registry.yaml").read_text(encoding="utf-8"))
+    results = []
+    for cap in reg.get("capabilities", []):
+        if status and cap.get("status") != status:
+            continue
+        if privacy_tier and cap.get("privacy_tier") != privacy_tier:
+            continue
+        results.append(cap)
+    return results
+```
+
+## CLI Quick Query (PowerShell `R0`)
+
+```powershell
+python -c "import yaml, pathlib, json; ds=[yaml.safe_load(p.read_text(encoding='utf-8')) for p in sorted(pathlib.Path(r'C:\src\move\workspaces\descriptors').glob('*.yaml'))]; print(json.dumps(ds, indent=2))"
+python -c "import yaml, pathlib, json; r=yaml.safe_load(pathlib.Path(r'C:\src\move\capabilities\registry.yaml').read_text(encoding='utf-8')); print(json.dumps([c for c in r['capabilities'] if c.get('status')=='active'], indent=2))"
+```
+
+## Privacy & Routing Rules (`009` & `P-02`)
+
+- **Tier-0 (public):** Safe to return to any participant.
+- **Tier-1 (personal-private):** Only return to trusted paid/local participants; never merge across workspaces (`one active workspace per session`).
+- **Tier-2 (local-only):** Never return actual secret values. Return only `${VAR_NAME}` placeholders (`secret_env_path`).
+- **Model routing (`009`):** The active harness decides model routing. MOVE 2.0 prescribes no model, provider, or `config/routing.yaml`.
+
+## Integration with `davinci` & `solution-architect`
+
+When `davinci` or `solution-architect` runs `COREspark`/`COREpulse` for architecture tasks:
+1. Query `C:\src\move\workspaces\descriptors\*.yaml` to confirm target repo, isolation tier, and write rules.
+2. Query `C:\src\move\capabilities\registry.yaml` to reuse existing `active` skills before proposing new ones.
+3. Run `python "C:\src\move\scripts\verify_move_contracts.py" --root "C:\src\move" --strict` after any descriptor or registry change.
