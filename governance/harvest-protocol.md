@@ -35,9 +35,10 @@ Ask (or have Hermes / Antigravity ask):
   1. `return_report` — Return evidence-backed findings or candidate lessons in-session without mutating durable memory.
   2. `file_approved_finding` — Stage approved candidates in `workbench/inbox/` (`workbench_write: autonomous`) or a feature branch in `C:\src\move\`.
   3. `adopt_as_authoritative` — Promote into `profile/memory/` or `profile/identity/` **only** after explicit Principal approval (`profile_write: approval_required`). Candidate lessons never silently mutate `profile/`.
-- **Harness Execution Mapping:**
-  - **Antigravity:** Execute via `/learn` (`learning_proposal.md` -> Commander approval -> edit).
-  - **Hermes:** Execute via `skill_manage` (draft/propose -> Commander approval -> patch/create).
+- **Canonical & Harness Execution Mapping:**
+  - **MOVE Common (Vendor-Free Default):** Execute via `cap-harvest` (`C:\src\move\capabilities\skills\harvest\SKILL.md`) across any AI participant (`antigravity`, `hermes`, `chatgpt`, `ollama-local`, etc.).
+  - **Antigravity (Optional Adapter):** `/learn` (`learning_proposal.md` -> Commander approval -> edit).
+  - **Hermes (Optional Adapter):** `skill_manage` (draft/propose -> Commander approval -> patch/create).
 - **Update-First & Size Guard:** Prefer updating an existing skill or rule over creating a new one; if a target file approaches budget limits, split/extract into `references/` instead of bloating `SKILL.md`.
 - **Proposal-Before-Edit (Zero Silent Drift):** Present target file, classification (`skill | rule | prompt | template | memory`), and exact proposed diff for Commander approval before mutating `C:\src\move\capabilities\` or `profile/`.
 

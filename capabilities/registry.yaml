@@ -156,3 +156,8 @@ capabilities:
     status: "active"
     path: "capabilities/skills/system-evaluator/SKILL.md"
     privacy_tier: "tier-0-public"
+  - id: "cap-harvest"
+    name: "harvest"
+    status: "active"
+    path: "capabilities/skills/harvest/SKILL.md"
+    privacy_tier: "tier-0-public"
