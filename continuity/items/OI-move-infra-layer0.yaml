@@ -1,0 +1,34 @@
+item_id: "OI-move-infra-layer0"
+layer: "layer-1"
+workspace_id: "move-common"
+plane: "engine"
+privacy_tier: "tier-0-public"
+priority: "P2-medium"
+title: "MOVE Infrastructure (informal 'Layer 0'): shared private infra workspace for AGY cloud service, cloud accounts, and hosted Hermes, serving ivan-bezich and opusmorph planes (clients excluded)"
+lane: "backlog"
+phase: "CONCEIVE"
+gate_status: "PENDING"
+wip_weight: 0
+accountable_role: "davinci"
+needs_ivan: true
+builder_session_id: null
+reviewer_session_id: null
+blueprint_ref: null
+receipt_ref: null
+depends_on:
+  - "OI-davinci-holon-and-soul"
+related_items:
+  - "OI-harness-tool-sync"
+settled_framing:
+  - "MOVE infrastructure project, not a holon; an infra-steward role (harness-agnostic) may follow later."
+  - "Not in ivan-bezich profile/: OpusMorph will consume it and org workspaces never mount a principal's Soul."
+  - "Serves ivan-bezich (personal) and opusmorph planes; clients keep their own architecture (non-goal)."
+  - "AGY is the first operator, not the owner (009 harness neutrality)."
+open_questions:
+  - "Does a shared-substrate / per-plane-separated model satisfy LAW-06 as written, or need a clarifying amendment?"
+  - "Formalize 'Layer 0' in canon vs keep informal (canon change requires separate approval)."
+  - "Workspace name/location (e.g. C:/src/organizations/<name>/), declarative acl, and system-naming pass."
+  - "Absorb or depend on OI-harness-tool-sync for harness access rules."
+  - "Migrate move-cloud-node, opusmorph.com and cloud-account entries out of profile/resource-registry.yaml (profile_write approval required)."
+updated_at: "2026-12-12T19:11:22Z"
+version: 1
