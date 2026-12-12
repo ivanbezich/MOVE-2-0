@@ -52,6 +52,12 @@ open_items:
   - id: "OI-legacy-porting"
     priority: "P3-low"
     summary: "Bulk porting of legacy skills, connectors, daemons, vector DBs, and personal-intelligence feature branch merge/retirement await separate mandates."
+  - id: "OI-cross-session-awareness"
+    priority: "P2-medium"
+    summary: "Address cross-session / cross-tool awareness and collision prevention when multiple AI tools or sessions work on MOVE components; deferred while working in fewer sessions in a single harness."
+  - id: "OI-backlog-intake-and-triage"
+    priority: "P2-medium"
+    summary: "Formalize backlog intake (OI-* continuation vs S.E.E.D. seed idea) and queue reprioritization whenever new topics enter."
 
 permitted_next:
   - "OI-galileo-holon-gdrive-index is CLOSED (GALILEO Holon v1 + Drive-tiered knowledge index operational; bind local MOVE_PERSONAL_GDRIVE_TIER0_FOLDER_ID / MOVE_PERSONAL_GDRIVE_TIER1_FOLDER_ID env vars when ready). Any successor milestone, live GitHub origin/gh setup, repo provisioning (opusmorph, mariangeles-bezich), or legacy porting requires a separate mandate from Ivan."
