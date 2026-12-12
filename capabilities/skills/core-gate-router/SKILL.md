@@ -45,10 +45,10 @@ Prevents silent phase-crossing (e.g., drifting from brainstorming directly into 
 
 | Active Work Type | C.O.R.E. Phase | Subsystem / Skill to Load | Default Agent(s) | Hard Exit Gate (HITL Required) |
 | :--- | :--- | :--- | :--- | :--- |
-| Thinking through a new idea, fuzzy flow, skill, script, app, or S.E.E.D. spark | **Phase 1: `CONCEIVE`** | `COREspark` *(in-session default; optional S.E.E.D. save-point)* → `core-conceive-spark` | ChatGPT Plus / Frontier or AGY; `seed.py` (`R0` if S.E.E.D.); `qwen3:4b` (`R2`) | **Gate 1:** Quantified Concept Brief (inline fast-track to `COREpulse` **or** `seed.py promote` → `PROMOTION_BRIEF_<ID>.md`; or park in `seed-vault` without roadmap impact) |
-| Scoping requirements, schemas, file touchlists, `OI-*` | **Phase 2: `ORGANIZE`** | `COREpulse` → `core-organize-blueprint` | ChatGPT Plus or AGY Pro Architect; `R0` schema checks | **Gate 2:** Validated Execution Blueprint (`move/docs/blueprints/BLUEPRINT_<ID>-<slug>.md`) signed off by Commander |
-| Writing code, scripts, skills, or configs per blueprint | **Phase 3: `RENDER`** | `COREpump` → `core-render-guard` | AGY Pro IDE (primary builder) + `R0–R3` support | **Gate 3:** Built strictly to spec; `R0` lint/tests/secret-scan green; `git diff --stat` |
-| Auditing QA/privacy, committing, pushing, Notion, Harvest | **Phase 4: `EVOLVE`** | `COREpurify` → `session-closeout-sync` | **Fresh** AGY Reviewer / Hermes / ChatGPT Plus QA; `R0` sync bus | **Gate 4:** Fresh QA passed + 4-line Checkpoint Receipt + Harvest done |
+| Thinking through a new idea, fuzzy flow, skill, script, app, or S.E.E.D. spark | **Phase 1: `CONCEIVE`** | `COREspark` *(in-session default; optional S.E.E.D. save-point)* → `core-conceive-spark` | Harness `R4` Frontier or `R2` local (`seed.py` `R0` if S.E.E.D.) | **Gate 1:** Quantified Concept Brief (inline fast-track to `COREpulse` **or** `seed.py promote` → `PROMOTION_BRIEF_<ID>.md`; or park in `seed-vault` without roadmap impact) |
+| Scoping requirements, schemas, file touchlists, `OI-*` | **Phase 2: `ORGANIZE`** | `COREpulse` → `core-organize-blueprint` | Harness `R4` Architect; `R0` schema checks | **Gate 2:** Validated Execution Blueprint (`move/docs/blueprints/BLUEPRINT_<ID>-<slug>.md`) signed off by Commander |
+| Writing code, scripts, skills, or configs per blueprint | **Phase 3: `RENDER`** | `COREpump` → `core-render-guard` | Primary Builder (`R3`/`R4` per harness) + `R0–R2` support | **Gate 3:** Built strictly to spec; `R0` lint/tests/secret-scan green; `git diff --stat` |
+| Auditing QA/privacy, committing, pushing, Notion, Harvest | **Phase 4: `EVOLVE`** | `COREpurify` → `session-closeout-sync` | **Fresh** Reviewer (`DEC-06`, distinct from Builder); `R0` sync bus | **Gate 4:** Fresh QA passed + 4-line Checkpoint Receipt + Harvest done |
 
 ---
 
@@ -71,10 +71,10 @@ corestream_state:
   phase: "CONCEIVE | ORGANIZE | RENDER | EVOLVE"
   subsystem: "COREspark | COREpulse | COREpump | COREpurify"
   gate_status: "IN_PROGRESS | AWAITING_GATE_1 | AWAITING_GATE_2 | AWAITING_GATE_3 | AWAITING_GATE_4 | HALTED | CLOSED"
-  privacy_tier: "tier-0-public | tier-1-personal-private | tier-2-local-only"
+  privacy_tier: "tier-0-public | tier-1-personal-private | tier-2-secrets"
   active_agent: "antigravity | chatgpt-plus | hermes | ollama-local | copilot-tier0 | claude-cowork | codex | unassigned"
   artifact_pointer: "<repo-relative path to Promotion Brief, Blueprint, or Diff/PR>"
-  # Optional DEC-06 fresh-context provenance (validated by scriba-audit when both are set):
+  # Optional DEC-06 fresh-context provenance (validated by scriba when both are set):
   builder_session_id: "<optional COREpump builder session/conversation ID>"
   reviewer_session_id: "<optional COREpurify fresh reviewer session/conversation ID (!= builder_session_id)>"
 ```

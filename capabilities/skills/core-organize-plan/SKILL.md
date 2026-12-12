@@ -16,7 +16,7 @@ provenance:
   created_by: antigravity
   created_at: '2026-12-11'
   source_agent: antigravity
-  source_tool: move-skill-builder
+  source_tool: import-skill
   context: corepulse-davinci-worker-roster
   imported_from: https://github.com/obra/superpowers/tree/main/skills/writing-plans
 compatible_participants:
@@ -39,6 +39,7 @@ metadata:
     - core-organize-structure
     - core-organize-validate
     - core-render-guard
+    - solution-architect
 saying: Zero ambiguity for the builder; every file, interface, and check pinned.
 ---
 
@@ -50,6 +51,7 @@ saying: Zero ambiguity for the builder; every file, interface, and check pinned.
 ## DAVINCI Worker Contract
 
 - **Invoked by:** `davinci` (Strategic Director) or `core-organize-blueprint`
+- **Delegates / References:** `solution-architect` (`cap-solution-architect`) for technical topology & trade-off comparison
 - **Execution Mode:** Blueprint authoring only (never write production code)
 - **Inputs:** Station 1 **Analyze Brief** + Station 2 **Structure Lock**
 - **Output Handoff:** Saved `BLUEPRINT_<ID>-<slug>.md` passed to `core-organize-validate` (Station 4)
@@ -75,8 +77,8 @@ corestream_state:
 - **Target Repo & Mode:** `<C:\src\...>` (`standard | public-engine | private-vault`)
 - **Privacy Tier & Plane:** `<tier-0-public | tier-1-personal-private>` | `personal`
 - **Compute Route:** `<R0/R1/R2/R3/R4 assignment>`
-- **Phase-3 Builder Agent (`COREpump`):** `<e.g., Antigravity Pro IDE (fresh Phase-3 session)>`
-- **Fresh Phase-4 Reviewer Agent (`COREpurify`, per DEC-06):** `<e.g., Fresh AGY Reviewer / Hermes Reconciler / ChatGPT Plus QA>`
+- **Phase-3 Builder Agent (`COREpump`):** `<fresh Phase-3 builder session per active harness>`
+- **Fresh Phase-4 Reviewer Agent (`COREpurify`, per DEC-06):** `<fresh reviewer session != builder_session_id>`
 - **MVP Cutline (In / Out):** <1-2 bullets each>
 
 ## Exact File Touchlist

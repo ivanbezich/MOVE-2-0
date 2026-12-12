@@ -1,0 +1,11 @@
+corestream_state:
+  item_id: "{{WORKSPACE_ID}}-init"
+  phase: "CONCEIVE"
+  subsystem: "COREspark"
+  gate_status: "PENDING"
+  privacy_tier: "{{PRIVACY_TIER}}"
+  active_agent: "unassigned"
+  artifact_pointer: "workspace.yaml"
+  builder_session_id: "unassigned"
+  reviewer_session_id: "unassigned"
+notes: "Initialized from MOVE 2.0 workspaces/_template/."

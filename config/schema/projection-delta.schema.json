@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://move.local/config/schema/projection-delta.schema.json",
+  "title": "MOVE 2.0 SCRIBA Projection Delta Schema",
+  "type": "object",
+  "required": [
+    "delta_id",
+    "source_repo",
+    "anchored_sha",
+    "projection_hash",
+    "privacy_tier",
+    "target_adapter",
+    "mode",
+    "idempotency_key"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "delta_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_repo": {
+      "type": "string",
+      "minLength": 1
+    },
+    "anchored_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{7,40}$"
+    },
+    "projection_hash": {
+      "type": "string",
+      "minLength": 8
+    },
+    "privacy_tier": {
+      "type": "string",
+      "enum": ["tier-0-public", "tier-1-personal-private"]
+    },
+    "target_adapter": {
+      "type": "string",
+      "enum": ["notion", "linear", "obsidian", "karpathy-memory", "custom"]
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["upsert", "append", "archive", "dry-run"]
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 1
+    },
+    "payload": {
+      "type": "object"
+    }
+  }
+}

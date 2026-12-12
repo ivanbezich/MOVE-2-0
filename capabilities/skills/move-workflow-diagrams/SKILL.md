@@ -25,7 +25,7 @@ compatible_participants:
   - chatgpt
   - ollama-local
 tags: ['move', 'workflows', 'frameworks', 'excalidraw']
-related_skills: ['excalidraw', 'architecture-diagram']
+related_skills: []
 ---
 
 # MOVE Workflow Diagrams

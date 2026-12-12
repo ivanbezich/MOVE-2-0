@@ -46,7 +46,7 @@ metadata:
    - Map internal and external **Dependencies** (repos, tools, MCPs, scripts).
    - State explicit **Non-Goals** (what is out of scope for MVP).
 2. **Classify Privacy Tier & Target Plane (`LAW-06`):**
-   - **Privacy Tier:** `tier-0-public`, `tier-1-personal-private`, or `tier-2-local-only`.
+   - **Privacy Tier:** `tier-0-public`, `tier-1-personal-private`, or `tier-2-secrets`.
    - **Target Plane:** `personal` vs. deferred `domain-advisory` — **never mix planes**.
    - **Blueprint Gate:** Any blueprint saved to `docs/blueprints/` must be `tier-0-public` or `tier-1-personal-private` only.
 3. **Anti-Recursion Asset Reuse Scan (`R0`):**
@@ -63,7 +63,7 @@ metadata:
 - **Inputs / Outputs (Contracts):** ...
 - **Dependencies:** ...
 - **Non-Goals:** ...
-- **Privacy Tier & Target Plane (`LAW-06`):** `<tier-0-public | tier-1-personal-private | tier-2-local-only>` | `<personal | domain-advisory>`
+- **Privacy Tier & Target Plane (`LAW-06`):** `<tier-0-public | tier-1-personal-private | tier-2-secrets>` | `<personal | domain-advisory>`
 - **Reusable MOVE Assets:** ...
 ```
 

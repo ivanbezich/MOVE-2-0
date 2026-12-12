@@ -1,68 +1,77 @@
-# G4b Base Template — Holistic Execution Blueprint (all Modality Pods)
+# G4b Base Template — Holistic Execution Blueprint (All Modality Pods)
 
-> **Contract:** DAVINCI Strategic Director Role Contract v0.1.0 §4 + MOVE 2.0 Addendum 02 §4  
-> **Owner:** DAVINCI (L2 Strategic Director) — emits; Hermes (L1 Machinist) — materializes  
-> **Status:** Template — fields in `<angle brackets>` are completed by DAVINCI at mount time  
-> **Actor-agnostic:** seat bindings below work identically for All-AI / Hybrid / All-Human postures
+> **Contract:** MOVE 2.0 C.O.R.E. Lifecycle (`governance/core-lifecycle.md`, Canon `v1.1.3`) + `davinci` Strategic Direction  
+> **Owner:** `davinci` (Strategy & Framing) + `solution-architect` (Topology) → `core-render-guard` (`COREpump` Builder)  
+> **Status:** Template — fields in `<angle brackets>` are completed at mount time  
+> **Actor-agnostic:** Seat bindings work identically for All-AI, Hybrid, or All-Human postures (harness-owned model routing per `009` & `P-02`).
 
 ---
 project_id: "<isolated-project-slug>"
-venture_address: "<00–59 coordinate, e.g. 30–39 for a Venture>"
+workspace_type: "<user | organization>"
 modality_pod: "<1 | 2 | 3 | micro>"
 seat_posture: "<All-AI | Hybrid | All-Human>"
+privacy_tier: "<tier-0-public | tier-1-personal-private>"
 date: "<YYYY-MM-DD>"
-author: "DAVINCI (Strategic Director, L2)"
+author: "davinci"
 ---
 
-## 1. Problem Frame & Scope Lock (G1)
+## 1. Problem Frame & Scope Lock (`CONCEIVE` / `COREspark` → Gate 1)
 
 - **Root cause:** `<verified root cause — not the symptom>`
 - **Constraints:** `<budget, timeline, privacy tier, regulatory>`
-- **Assets:** `<inventory of reusable capabilities, tools, data>`
-- **Raw inputs verified:** `<list of inputs DAVINCI verified directly>`
-- **G1_FACTS_LOCKED:** `<false | true>`
+- **Reusable MOVE assets:** `<inventory from capabilities/registry.yaml and templates/>`
+- **Raw inputs verified:** `<list of inputs verified directly>`
+- **Non-goals (explicit):** `<what is out of scope>`
+- **Gate-1 `PROMOTION_BRIEF` status:** `<PENDING | APPROVED>`
 
-## 2. Logical Information Domains → Physical Folders
+## 2. Hybrid Organization & Workspace Layout
 
-| Logical domain | Physical folder under `workspaces/<project_id>/` | Contents |
-|---|---|---|
-| Internal Strategy / Governance | `00-governance/` | AGENTS.md, STATE.md, AUTONOMY.md, decisions |
-| Live Operations | `01-live-operations/` | runbooks, KPI dashboards, fulfillment logs |
-| External / Stakeholder Data Rooms | `02-external-data-rooms/` | partner/vendor comms, shared artifacts |
+Every provisioned sibling workspace under `<SRC_ROOT>` (`C:\src\users\<slug>\` or `C:\src\organizations\<slug>\`) follows the MOVE 2.0 hybrid layout:
 
-## 3. Governance & Ledgers
+| Logical Domain | Physical Folder | Contents |
+| :--- | :--- | :--- |
+| Workspace Contract & Manifest | `AGENTS.md`, `manifest.yaml`, `workspace.yaml` | Constitutional rules, workspace mode, privacy tier, capability mounts |
+| Identity & Durable Memory | `profile/identity/`, `profile/memory/` | Human-approved (`profile_write: approval_required`) identity, lessons, domain rules |
+| Local Capabilities | `skills/` | Workspace-specific skills (tier-0 candidates promoted via Harvest) |
+| Autonomous Workbench | `workbench/inbox/`, `workbench/active/`, `workbench/outputs/` | Autonomous scratchpad, incoming proposals, active work, deliverables |
+| Continuity & Receipts | `continuity/current-state.yaml`, `continuity/receipts/` | C.O.R.E. gate state, `RECEIPT_*.md` closeout records |
+| Live Operations *(organization only)* | `operations/` | Runbooks, KPI dashboards, fulfillment logs, capacity schedules |
+| External / Stakeholder Data Rooms *(organization only)* | `data-rooms/` | Partner/vendor comms, regulatory/permitting records, shared artifacts |
 
-- AGENTS.md — workspace contract for all workers
-- STATE.md — CORE gate state (booleans G1–G5, stage, dispatch status)
-- RISK_REGISTER.md — risks, owners, mitigations (zero-stub check)
-- `ledgers/master-asset-entity-ledger.md` — master asset/entity ledger
-- `00-governance/domain-checklist.md` — domain-specific checklist
+## 3. Governance, Autonomy & C.O.R.E. Gates 1–4
 
-## 4. Hybrid Human-AI Autonomy Rules
-
-Classifications per seat/action: **[AI-AUTO]** autonomous execution | **[AI-ASSIST]** async human review | **[HITL-GATE]** hard execution pause requiring explicit human approval (Ivan bookend).
+- **Lifecycle Engine:** `COREspark` (`CONCEIVE`) → **Gate 1** → `COREpulse` (`ORGANIZE`) → **Gate 2** → `COREpump` (`RENDER`) → **Gate 3** → `COREpurify` (`EVOLVE`) → **Gate 4**.
+- **`DEC-06` Fresh-Context Separation:** `builder_session_id != reviewer_session_id` on all `CLOSED` blueprints and closeout receipts.
+- **Hybrid Human-AI Autonomy Classifications:**
+  - `[AI-AUTO]`: Autonomous execution within `workbench/` or approved Gate-2 blueprint.
+  - `[AI-ASSIST]`: Drafted by agent, async human review before `profile/` or external commit.
+  - `[HITL-GATE]`: Hard execution pause requiring explicit human approval (Macro-Gates 1–4, `profile_write`, irreversible releases).
 
 | Seat | Action | Classification |
-|---|---|---|
-| Business & Org Architect | workflow design | [AI-ASSIST] |
-| Solution Architect | technical topology | [AI-ASSIST] |
-| Builder | code/config within approved blueprint | [AI-AUTO] |
-| Builder | irreversible change / release | [HITL-GATE] |
-| Ivan (Governor) | G4b sign-off; irreversible release | [HITL-GATE] |
-| Dynamic Domain SME | vertical rules | [AI-ASSIST] |
+| :--- | :--- | :--- |
+| `davinci` / Business & Org Architect | Strategy framing & workflow design | `[AI-ASSIST]` |
+| `solution-architect` | Technical topology & Gate-2 blueprint | `[AI-ASSIST]` |
+| `core-render-guard` (`COREpump` Builder) | Code/config within approved Gate-2 touchlist | `[AI-AUTO]` |
+| `core-render-guard` (`COREpump` Builder) | Irreversible change / release | `[HITL-GATE]` |
+| Commander / Governor | Macro-Gates 1–4 sign-off; `profile/` approval | `[HITL-GATE]` |
+| Dynamic Domain SME | Vertical rules & compliance validation | `[AI-ASSIST]` |
 
-## 5. Three-Tier Workflows
+## 4. Three-Tier Workflows
 
-- **Meta:** state updates via `davinci_runtime.py parse-state`; escalation back to DAVINCI (L2)
-- **Technical:** ingestion, naming, gating; queue `outbox/ → in_progress/ → inbox/ → archive/ | dead_letter/`
-- **Operational:** daily ops pulse, KPI scorecards, escalation management
+- **Meta (`COREstream`):** State updates in `continuity/current-state.yaml`; `R0` verification via `scripts/verify_move_contracts.py --strict`; escalation to `davinci` on architectural trade-offs.
+- **Technical (`workbench/`):** Proposals & research findings land in `workbench/inbox/`; active execution in `workbench/active/`; verified deliverables in `workbench/outputs/`.
+- **Operational (`operations/`):** Daily ops pulse, KPI scorecards, vendor/client coordination, and escalation management.
 
-## 6. V&V Audit Plan + Risk Register (G4)
+## 5. Verification, Risk & `DEC-06` Review (`ORGANIZE` → `RENDER`)
 
-5-point V&V: (1) decision framing verified, (2) alternatives compared, (3) acceptance checks defined, (4) risk register complete, (5) independent review separate from design authorship (DEC-06 fresh-context discipline).
+- **5-Point V&V:** (1) problem framing verified, (2) alternatives compared, (3) deterministic `R0` acceptance checks defined, (4) risk register complete, (5) independent `DEC-06` fresh-context review (`reviewer_session_id != builder_session_id`).
+- **Privacy & Secret Hygiene (`LAW-06`):** Zero Tier-2 secrets (`tier-2-secrets`) in Git; `${VAR_NAME}` placeholders only; `tier-1-personal-private` stays out of `tier-0-public` repos.
 
-## 7. S5 Memory Commit Plan
+## 6. Continuous Learning & Harvest Loop (`EVOLVE` / `COREpurify`)
 
-- Sanitize PII/names/secrets from `DOMAIN_RULES.md` and `RISK_REGISTER.md`
-- Commit generalized domain playbooks + failure modes to ORBIS / MOVE-Assets
-- Future S2 deep research queries internal knowledge first
+Every completed milestone runs `governance/harvest-protocol.md` at `EVOLVE` (`session-closeout-sync`) so the organization, MOVE Common, and all major players (`davinci`, `galileo`, `scriba`, `systems-analyst`, `solution-architect`, `product-manager`, `technical-writer`, `folio`) continuously improve:
+
+1. **Org & Player Harvest:** Capture validated domain rules, failure modes, and prompt/workflow improvements in `workbench/inbox/` (or `profile/memory/` upon human approval).
+2. **MOVE Common Promotion:** Sanitize reusable skills, templates, and schemas to `tier-0-public` and promote into `C:\src\move\capabilities\` + `capabilities/registry.yaml`.
+3. **Adapter Seam (`projection-delta.schema.json`):** `scriba` emits `config/schema/projection-delta.schema.json` deltas (`target_adapter`: `notion | linear | obsidian | karpathy-memory | custom`) for external knowledge graphs without coupling Git SoT to any single tool.
+4. **Verify:** Run `python "C:\src\move\scripts\verify_move_contracts.py" --root "C:\src\move" --strict` before Gate 4 closeout.

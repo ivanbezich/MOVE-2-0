@@ -59,7 +59,9 @@
         "skills": { "type": "string", "minLength": 1 },
         "workbench_inbox": { "type": "string", "minLength": 1 },
         "workbench_active": { "type": "string", "minLength": 1 },
-        "workbench_outputs": { "type": "string", "minLength": 1 }
+        "workbench_outputs": { "type": "string", "minLength": 1 },
+        "operations": { "type": "string", "minLength": 1 },
+        "data_rooms": { "type": "string", "minLength": 1 }
       }
     }
   }

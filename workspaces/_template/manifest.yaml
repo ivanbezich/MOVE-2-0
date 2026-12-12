@@ -1,0 +1,11 @@
+workspace_id: "{{WORKSPACE_ID}}"
+workspace_type: "{{WORKSPACE_TYPE}}"
+display_name: "{{DISPLAY_NAME}}"
+mode: "workspace-template"
+privacy_tier: "{{PRIVACY_TIER}}"
+profile_write: "approval_required"
+workbench_write: "autonomous"
+secret_env_path: "${MOVE_WORKSPACE_ENV_PATH}"
+capabilities:
+  - core-gate-router
+  - session-closeout-sync

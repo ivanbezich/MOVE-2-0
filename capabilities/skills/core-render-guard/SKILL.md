@@ -2,7 +2,7 @@
 name: core-render-guard
 capability_id: cap-core-render-guard
 description: >-
-  Executes C.O.R.E. Phase 3 (RENDER / COREpump) on the COREstream engine (canon v1.1.1) for MOVE. Use only after Commander Gate-2 sign-off on an Execution Blueprint to run STAGE -> SCAFFOLD -> FABRICATE (including AI_PROMPTER) -> SMOKE-TEST with blind blueprint adherence, Antigravity Pro IDE + R0-R3 tokenomics, max fractal depth 2, Scope Protection, and DEC-06 fresh-context Gate-3 handoff.
+  Executes C.O.R.E. Phase 3 (RENDER / COREpump) on the COREstream engine (canon v1.1.3) for MOVE. Use only after Commander Gate-2 sign-off on an Execution Blueprint to run STAGE -> SCAFFOLD -> FABRICATE (including AI_PROMPTER) -> SMOKE-TEST with blind blueprint adherence, harness-owned R0-R3 tokenomics, max fractal depth 2, Scope Protection, and DEC-06 fresh-context Gate-3 handoff.
 version: "0.2.1"
 author: ivan-bezich
 license: MIT
@@ -28,14 +28,14 @@ compatible_participants:
 metadata:
   hermes:
     tags: ['core-render-guard', 'core-pump', 'render', 'phase-3', 'execution']
-    related_skills: ['core-organize-blueprint', 'session-closeout-sync']
+    related_skills: ['core-organize-blueprint', 'session-closeout-sync', 'core-render-worktree', 'core-render-tdd', 'core-render-debug', 'core-render-verify']
 ---
 
-# C.O.R.E. Phase 3 — `RENDER` Execution Guard (`COREpump`, Canon `v1.1.1`)
+# C.O.R.E. Phase 3 — `RENDER` Execution Guard (`COREpump`, Canon `v1.1.3`)
 
 > **Canon SoT:** `C:\src\move\governance\core-lifecycle.md`  
 > **Runtime Contract:** `subsystem: "COREpump"` | `orchestration_engine: "COREstream"` | **Max Fractal Depth:** `2` *(Macro C.O.R.E. → 4 Micro-stations; micro-stations never spawn sub-C.O.R.E. cycles)*  
-> **Default Builder:** **Antigravity Pro IDE** *(primary builder)* + **`R0–R3` support** (`R0` linters/tests, `R1` Tab/Supercomplete, `R2` `qwen3:4b`/`qwen3:8b`, `R3` Flash/Tier-0 failover; escalate to `R4` after 2 failures)  
+> **Default Builder:** **Active Harness Primary Builder** + **`R0–R3` support** (`R0` linters/tests, `R1` IDE autocomplete, `R2` local small model, `R3` fast Tier-0 failover; escalate to `R4` after 2 failures per `009` & `P-02`)  
 > **Telemetry Anchor (emit on entry & Gate 3 only):** `[COREpump | RENDER | Gate 3 Pending]`
 
 Enforces disciplined, boring, deterministic production execution of a Gate-2 Execution Blueprint. Hosts legacy `AI_PROMPTER` as an internal prompt-worker module when rendering prompt, skill, or template artifacts.
@@ -71,7 +71,7 @@ Enforces disciplined, boring, deterministic production execution of a Gate-2 Exe
 
 ### Station 3 — `FABRICATE` *(Production Builder)*
 - Implement files strictly matching the Gate-2 touchlist in small, verifiable increments (local micro-commits `$0`).
-- Execute with **Antigravity Pro IDE** + `R0` tools / `R1` Tab / `R2` local `qwen3:4b` or `qwen3:8b` / `R3` Flash/Tier-0 failover; escalate to `R4` Frontier only per blueprint or after 2 failed attempts (`LAW-04`).
+- Execute with **Active Harness Primary Builder** + `R0` tools / `R1` IDE autocomplete / `R2` local model / `R3` fast Tier-0 failover; escalate to `R4` Frontier only per blueprint or after 2 failed attempts (`LAW-04`).
 
 #### `AI_PROMPTER` Prompt-Worker Module *(Prompt / Skill / Template Artifacts)*
 When the Gate-2 touchlist includes a prompt, `SKILL.md`, or template artifact, `COREpump` runs `AI_PROMPTER` strictly as a deterministic compiler over the Gate-2 contract:

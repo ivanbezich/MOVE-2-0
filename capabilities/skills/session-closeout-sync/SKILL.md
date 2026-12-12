@@ -33,7 +33,7 @@ metadata:
 
 # Session Closeout & Checkpoint Sync (`COREpurify` — Phase 4)
 
-> **Canon Version:** `v1.1.1` (`system: "C.O.R.E."`, `orchestration_engine: "COREstream"`, `subsystem: "COREpurify"`, `max_fractal_depth: 2`)  
+> **Canon Version:** `v1.1.3` (`system: "C.O.R.E."`, `orchestration_engine: "COREstream"`, `subsystem: "COREpurify"`, `max_fractal_depth: 2`)  
 > **Canon SoT:** `C:\src\move\governance\core-lifecycle.md`  
 > **Boundary Rule (`DEC-06`):** Fresh-Context Gate Boundary — ingest only the Gate-3 artifact + `corestream_state` (never raw `COREpump` chat transcripts), and execute QA in a fresh reviewer context separate from the `COREpump` builder.  
 > **Telemetry Anchor (emit at Gate 4 transition only — `DEC-02`):** `[COREpurify | EVOLVE | Gate 4]`
@@ -112,6 +112,7 @@ Before executing irreversible external actions (`git push`, Notion writes, or mu
    - **Tracker Decoupling (explicit rule):** `continuity/current-state.yaml` is the production state tracker for MOVE items only. Human-only commitments (calls, approvals, errands, personal fields) go to a separate human-owned tracker — not git-synced across AI participants, not churned by `session-closeout-sync`, not mirrored to Notion.
 2. **`COREstream` State Closure (Gate 4):** When closing an item governed by an active blueprint, brief, or handoff packet, update its `corestream_state` YAML header to `phase: "EVOLVE"`, `subsystem: "COREpurify"`, and `gate_status: "CLOSED"` (preserving `builder_session_id`, stamping `reviewer_session_id` `!= builder_session_id`, and keeping final `artifact_pointer`) at Gate 4.
 3. Archive processed `C:\src\users\<user>\workbench\inbox\` items to `workbench/outputs/` or an archive subfolder when applicable, and register any graduated skills/tools in `C:\src\move\capabilities\registry.yaml`.
+4. **Continuous Learning (`HARVEST`):** Run `governance/harvest-protocol.md` so validated lessons, skills, and domain playbooks feed back into org `profile/memory/`, MOVE Common (`capabilities/`), and participating players (`davinci`, `galileo`, `scriba`, `systems-analyst`, `solution-architect`), with `scriba` emitting `config/schema/projection-delta.schema.json` deltas where external adapters apply.
 
 ### Pillar C — Multi-AI Integration (AI-Agnostic Adoption)
 1. Verify any new/updated repo has an AI-agnostic `AGENTS.md` + `manifest.yaml` and uses **only `${VAR_NAME}` placeholders** (zero hardcoded secrets or IDE-specific lock-in) so Hermes, Antigravity, ChatGPT, Codex, Claude, Cursor, or Ollama can cold-boot into it.

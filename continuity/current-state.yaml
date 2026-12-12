@@ -1,6 +1,6 @@
 schema_version: "1.0"
 as_of_checkpoint: "023-o03-galileo-007-gate4-closed.md"
-active_blueprint: "docs/blueprints/BLUEPRINT_M05-capability-realignment-and-docs.md"
+active_blueprint: "docs/blueprints/BLUEPRINT_M06-move-tuneup-and-onboarding.md"
 phase: "EVOLVE"
 gate_status: "CLOSED"
 
@@ -33,6 +33,8 @@ approved_decisions:
     summary: "Ivan signed off Macro-Gate 4 for M04-consolidate-and-clean: Stage A archive in C:/src/move-archive/ (gho_ scrubbed, 74 commits on skill/move-workflow-diagrams preserved), MIGRATE_COMMON in C:/src/move/, distilled MIGRATE_PERSONAL in C:/src/users/ivan-bezich/ (all 8 hallucination traps resolved), and Stage B purge (personal-intelligence, move, =0.0.9, =0.9.54 deleted; move-2.0 deferred to post-window-switch due to active IDE lock); DEC-06 Builder (14751f23-1955-4f47-893e-cf950eccc3d1) != Fresh Reviewer (a13a54b7-3d81-4c90-b9bb-824e6e373098)."
   - id: "M05-Gate-4"
     summary: "Ivan signed off Macro-Gate 4 for M05-capability-realignment-and-docs: added product-manager, systems-analyst, technical-writer; refactored scriba (Git/GitHub Ops + Git SoT truth-check + certification + generic projection deltas, retiring notion-post-commit-sync); expanded folio (+DevRel); updated session-closeout-sync, core-organize-analyze, hermes-reconcile-sync, import-skill (29 active capabilities in registry.yaml); extended verify_move_contracts.py (github_pat_/gho_/ghs_/ghr_/remote creds/private-vault remote ban) + .github/ CI & PR template; created canonical README.md and docs/architecture/MOVE_2_0_SYSTEM_MANUAL.md; DEC-06 Builder (3ea45b0b-796c-40b7-b85a-e185ea67de41) != Fresh Reviewer (c48cd2fb-97d6-4a18-84da-b9693e68e967)."
+  - id: "M06-Gate-4"
+    summary: "Ivan signed off Macro-Gate 4 for M06-move-tuneup-and-onboarding: realigned templates/g4b/ (deleted stale g4b-move-2-0-davinci-refactor.md, rewrote 4 templates to MOVE 2.0 hybrid org layout + built-in harvest-protocol.md continuous learning loop), updated workspace.schema.json + workspaces/_template/ + created scripts/provision_workspace.py, added config/schema/projection-delta.schema.json, hardened verify_move_contracts.py (hyphenated sk-, RECEIPT_* glob, DEC-06, registry parity, g4b drift scan), and cleaned 14 skills + MOVE_2_0_SYSTEM_MANUAL.md (tier-2-secrets, core-organize-plan->solution-architect, 009 neutrality, v1.1.3, related_skills); DEC-06 Builder (6fbd55ba-948d-4021-a9df-e967ba231968) != Fresh Reviewer (15f32c3d-58ee-4e69-8874-06eab84833b4)."
 
 open_items:
   - id: "future-repos"

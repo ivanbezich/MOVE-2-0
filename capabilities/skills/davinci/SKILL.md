@@ -23,7 +23,7 @@ provenance:
 metadata:
   hermes:
     tags: [davinci, strategy, council, governance]
-    related_skills: [galileo, solution-architect, move-skill-builder]
+    related_skills: [galileo, solution-architect, import-skill]
 ---
 # DAVINCI — Strategic Director & Council Lead
 

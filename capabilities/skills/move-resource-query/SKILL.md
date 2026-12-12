@@ -54,7 +54,7 @@ MOVE_ROOT = Path(r"C:\src\move")
 
 def list_workspace_descriptors(
     workspace_type=None,     # user | organization | template
-    isolation_tier=None,     # tier-0-public | tier-1-personal-private | tier-2-local-only
+    isolation_tier=None,     # tier-0-public | tier-1-personal-private | tier-2-secrets
 ):
     results = []
     for p in sorted((MOVE_ROOT / "workspaces" / "descriptors").glob("*.yaml")):

@@ -71,7 +71,7 @@ Run `python "C:\src\move\scripts\verify_move_contracts.py" --root "C:\src\move" 
    - Verify file paths, CLI flags, capability IDs (`capabilities/registry.yaml`), and metrics in `technical-writer` docs match actual Git SoT. Never mark `In Sync` unverified.
 2. **Certify for `FOLIO` (`scriba-folio-ready`):**
    - Stamp verified milestone receipts in `continuity/receipts/` with `Mode: scriba-folio-ready`, `Git SoT: <repo>@<sha>`, `anchored_sha`, and `projection_hash`.
-   - Hard-block any `mode: private-vault` or `tier-2-local-only` file from certification.
+   - Hard-block any `mode: private-vault` or `tier-2-secrets` file from certification.
 3. **Generic Projection Deltas (Adapter-Agnostic):**
-   - Emit adapter-agnostic projection deltas (Git trailers such as `Sync-Needed: <target>` or staged delta files under `C:\src\users\<user>\workbench\inbox\YYYY-MM-DD-<participant>-projection-delta.md`) for external presentation/memory adapters (e.g., Notion, Linear, Obsidian) to consume.
+   - Emit adapter-agnostic projection deltas conforming to `config/schema/projection-delta.schema.json` (Git trailers such as `Sync-Needed: <target>` or staged delta files under `C:\src\users\<user>\workbench\inbox\YYYY-MM-DD-<participant>-projection-delta.md`) for external presentation/memory adapters (e.g., Notion, Linear, Obsidian, Karpathy-memory) to consume.
    - Apply Option B drift protection: never silently overwrite externally edited targets without Commander sign-off.

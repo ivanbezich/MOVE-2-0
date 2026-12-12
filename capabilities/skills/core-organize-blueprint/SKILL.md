@@ -2,7 +2,7 @@
 name: core-organize-blueprint
 capability_id: cap-core-organize-blueprint
 description: >-
-  Executes C.O.R.E. Phase 2 (ORGANIZE / COREpulse) for MOVE under COREstream canon v1.1.1. Use immediately after a S.E.E.D. (COREspark) Gate-1 PROMOTION_BRIEF or bounded OI-* task is approved to run ANALYZE -> STRUCTURE -> BLUEPRINT -> VALIDATE and emit a deterministic Gate-2 Execution Blueprint for blind Phase 3 (RENDER / COREpump) execution.
+  Executes C.O.R.E. Phase 2 (ORGANIZE / COREpulse) for MOVE under COREstream canon v1.1.3. Use immediately after a S.E.E.D. (COREspark) Gate-1 PROMOTION_BRIEF or bounded OI-* task is approved to run ANALYZE -> STRUCTURE -> BLUEPRINT -> VALIDATE and emit a deterministic Gate-2 Execution Blueprint for blind Phase 3 (RENDER / COREpump) execution.
 version: "0.1.0"
 author: ivan-bezich
 license: MIT
@@ -28,14 +28,14 @@ compatible_participants:
 metadata:
   hermes:
     tags: ['core-organize-blueprint', 'core-pulse', 'organize', 'phase-2', 'blueprint']
-    related_skills: ['core-conceive-spark', 'core-gate-router', 'core-render-guard']
+    related_skills: ['core-conceive-spark', 'core-gate-router', 'core-render-guard', 'systems-analyst', 'solution-architect', 'product-manager']
 ---
 
 # C.O.R.E. Phase 2 — `ORGANIZE` Blueprint (`COREpulse`)
 
 > **Canon SoT:** `C:\src\move\governance\core-lifecycle.md`  
 > **Ontology Lock (`DEC-05`):** `subsystem: "COREpulse"` · `orchestration_engine: "COREstream"` · **Max Fractal Depth = 2** (Macro C.O.R.E. → 4 Micro-stations; micro-stations never spawn sub-C.O.R.E. cycles) · **S.E.E.D. Incubator uses `COREspark`**  
-> **Default Agents:** ChatGPT Plus or Antigravity Pro Architect (`R4` paid ZDR for Tier-1 specs); `R0` deterministic repo/schema checks  
+> **Default Agents:** Harness-owned `R4` paid ZDR Architect (for Tier-1 specs); `R0` deterministic repo/schema checks  
 > **Blueprint Storage Convention:** `C:\src\move\docs\blueprints\BLUEPRINT_<ID>-<slug>.md`  
 > **Telemetry Anchor (emit on entry & Gate 2 only per `DEC-02`):** `[COREpulse | ORGANIZE | Gate 2 Pending]`
 
@@ -60,13 +60,13 @@ Converts a Gate-1 concept (`PROMOTION_BRIEF_<ID>.md`) or Commander-injected boun
 
 ### Station 1 — `ANALYZE` *(Systems Analyst)*
 - Extract hard functional requirements, inputs/outputs, and non-goals.
-- Classify **Privacy Tier** (`tier-0-public`, `tier-1-personal-private`, or `tier-2-local-only`) and **Target Plane** (`personal` vs. deferred `domain-advisory` — never mix planes per `LAW-06`). Blueprints saved to `docs/blueprints/` must be `tier-0-public` or `tier-1-personal-private` only.
+- Classify **Privacy Tier** (`tier-0-public`, `tier-1-personal-private`, or `tier-2-secrets`) and **Target Plane** (`personal` vs. deferred `domain-advisory` — never mix planes per `LAW-06`). Blueprints saved to `docs/blueprints/` must be `tier-0-public` or `tier-1-personal-private` only.
 - Identify existing MOVE assets to reuse (`C:\src\move\capabilities\registry.yaml`, `C:\src\move\scripts\`) to uphold the **Anti-Recursion Guardrail**.
 
 ### Station 2 — `STRUCTURE` *(Information Architect)*
 - Assign target sibling Git repo (or isolated worktree under `C:\src\`; never nest Git repos; enforce `core.longpaths true` and 1 active IDE/build per worktree).
-- Lock **Compute Route (`R0 → R4`)** per active harness routing (`009` & `P-02`: Privacy Gate first, Cost Gate second; route Tier-1 specs to `R4` paid ZDR such as ChatGPT Plus or Antigravity Pro Architect; never route Tier-1 to free cloud APIs).
-- Lock **Multi-Agent Fresh-Context Assignments (`DEC-06`):** Assign an explicit **Phase-3 Builder Agent (`COREpump`)** (e.g., Antigravity Pro IDE) and a separate **Fresh Phase-4 Reviewer Agent (`COREpurify`)** (fresh AGY Reviewer / Hermes Reconciler / ChatGPT Plus QA — never the same context that executed `COREpump`).
+- Lock **Compute Route (`R0 → R4`)** per active harness routing (`009` & `P-02`: Privacy Gate first, Cost Gate second; route Tier-1 specs to `R4` paid ZDR; never route Tier-1 to free cloud APIs).
+- Lock **Multi-Agent Fresh-Context Assignments (`DEC-06`):** Assign an explicit **Phase-3 Builder Agent (`COREpump`)** and a separate **Fresh Phase-4 Reviewer Agent (`COREpurify`)** (never the same context that executed `COREpump`).
 - Lock **Secret & Storage Boundaries**: `${VAR_NAME}` placeholders only in Git; zero Tier-2 secrets; heavy binaries → Google Drive `MOVE ECOSYSTEM/MOVE-Assets` by URL pointer; `mode: private-vault` repos (`seed-vault`) never pushed/mirrored or copied as raw drafts into `docs/blueprints/`.
 
 ### Station 3 — `BLUEPRINT` *(Solutions Architect)*
@@ -89,8 +89,8 @@ corestream_state:
 - **Target Repo & Mode:** `<C:\src\...>` (`standard | public-engine | private-vault`)
 - **Privacy Tier & Plane:** `<tier-0-public | tier-1-personal-private>` | `personal`
 - **Compute Route:** `<R0/R1/R2/R3/R4 assignment>`
-- **Phase-3 Builder Agent (`COREpump`):** `<e.g., Antigravity Pro IDE (fresh Phase-3 session)>`
-- **Fresh Phase-4 Reviewer Agent (`COREpurify`, per `DEC-06`):** `<e.g., Fresh AGY Reviewer / Hermes Reconciler / ChatGPT Plus QA>`
+- **Phase-3 Builder Agent (`COREpump`):** `<fresh Phase-3 builder session per active harness>`
+- **Fresh Phase-4 Reviewer Agent (`COREpurify`, per `DEC-06`):** `<fresh reviewer session != builder_session_id>`
 - **MVP Cutline (In / Out):** <1-2 bullets each>
 
 ## Exact File Touchlist

@@ -16,7 +16,7 @@ provenance:
   created_by: antigravity
   created_at: '2026-12-11'
   source_agent: antigravity
-  source_tool: move-skill-builder
+  source_tool: import-skill
   context: corepulse-davinci-worker-roster
   imported_from: null
 compatible_participants:

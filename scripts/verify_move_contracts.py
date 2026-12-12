@@ -54,7 +54,7 @@ PI_DEP_RE = re.compile(
 )
 
 SECRET_PATTERNS = [
-    re.compile(r"sk-[A-Za-z0-9]{20,}"),
+    re.compile(r"sk-[A-Za-z0-9\-_]{20,}"),
     re.compile(r"ghp_[A-Za-z0-9]{20,}"),
     re.compile(r"github_pat_[A-Za-z0-9_]{20,}"),
     re.compile(r"gho_[A-Za-z0-9]{20,}"),
@@ -226,8 +226,7 @@ def check_continuity_contracts(root: Path, errors: list[str]) -> None:
                 if key not in state or not state[key]:
                     errors.append(f"[Check 6] {state_path} missing non-empty '{key}'")
 
-    receipt_path = root / "continuity" / "receipts" / "RECEIPT_M01-galileo-007.md"
-    if receipt_path.is_file():
+    for receipt_path in sorted((root / "continuity" / "receipts").glob("RECEIPT_*.md")):
         try:
             fm = parse_frontmatter(receipt_path)
             fvd = fm.get("findings_vs_decisions", {})
@@ -241,6 +240,78 @@ def check_continuity_contracts(root: Path, errors: list[str]) -> None:
                         )
         except Exception as exc:
             errors.append(f"[Check 6] Failed to parse {receipt_path}: {exc}")
+
+    # DEC-06 enforcement on CLOSED blueprints and receipts
+    dec06_targets = list((root / "docs" / "blueprints").glob("BLUEPRINT_*.md")) + list(
+        (root / "continuity" / "receipts").glob("RECEIPT_*.md")
+    )
+    for item_path in sorted(dec06_targets):
+        try:
+            fm = parse_frontmatter(item_path)
+        except Exception:
+            continue
+        cs = fm.get("corestream_state", {}) if isinstance(fm.get("corestream_state"), dict) else {}
+        status = str(fm.get("status") or cs.get("gate_status") or "").upper()
+        if status == "CLOSED" and not (fm.get("dec06_waiver") or cs.get("dec06_waiver")):
+            builder_id = fm.get("builder_session_id") or cs.get("builder_session_id")
+            reviewer_id = fm.get("reviewer_session_id") or cs.get("reviewer_session_id")
+            if not builder_id or not reviewer_id or builder_id == reviewer_id:
+                errors.append(
+                    f"[Check 6/DEC-06] {item_path}: CLOSED item requires distinct builder_session_id != reviewer_session_id (or explicit dec06_waiver)"
+                )
+
+
+def check_registry_parity(root: Path, errors: list[str]) -> None:
+    reg_path = root / "capabilities" / "registry.yaml"
+    if not reg_path.is_file():
+        return
+    reg = yaml.safe_load(reg_path.read_text(encoding="utf-8"))
+    caps = reg.get("capabilities", []) if isinstance(reg, dict) else []
+    active_names = {
+        c.get("name") for c in caps if isinstance(c, dict) and c.get("status") == "active" and c.get("name")
+    }
+
+    for cap in caps:
+        if not isinstance(cap, dict):
+            continue
+        rel_path = cap.get("path")
+        if not rel_path:
+            errors.append(f"[Check 8/Registry] Capability {cap.get('id')} missing 'path'")
+            continue
+        skill_path = root / rel_path
+        if not skill_path.is_file():
+            errors.append(f"[Check 8/Registry] Missing SKILL.md for {cap.get('id')}: {skill_path}")
+            continue
+        try:
+            fm = parse_frontmatter(skill_path)
+        except Exception as exc:
+            errors.append(f"[Check 8/Registry] Failed to parse frontmatter for {skill_path}: {exc}")
+            continue
+
+        if fm.get("name") != cap.get("name"):
+            errors.append(f"[Check 8/Registry] {skill_path}: frontmatter name '{fm.get('name')}' != registry '{cap.get('name')}'")
+        if fm.get("capability_id") != cap.get("id"):
+            errors.append(f"[Check 8/Registry] {skill_path}: frontmatter capability_id '{fm.get('capability_id')}' != registry '{cap.get('id')}'")
+        if fm.get("privacy_tier") != cap.get("privacy_tier"):
+            errors.append(f"[Check 8/Registry] {skill_path}: frontmatter privacy_tier '{fm.get('privacy_tier')}' != registry '{cap.get('privacy_tier')}'")
+
+        related = fm.get("metadata", {}).get("hermes", {}).get("related_skills", [])
+        if isinstance(related, list):
+            for rel_skill in related:
+                if rel_skill not in active_names:
+                    errors.append(f"[Check 8/Registry] {skill_path}: related_skill '{rel_skill}' not active in registry.yaml")
+
+
+def check_g4b_drift(root: Path, errors: list[str]) -> None:
+    g4b_dir = root / "templates" / "g4b"
+    if not g4b_dir.is_dir():
+        return
+    banned_tokens = ("davinci_runtime.py", "S1_GROUND_TRUTH", "mission-control/state.md", "ORBIS")
+    for md_path in sorted(g4b_dir.glob("*.md")):
+        text = md_path.read_text(encoding="utf-8")
+        for token in banned_tokens:
+            if token in text:
+                errors.append(f"[Check 9/Drift] {md_path} contains banned v0.12 token '{token}'")
 
 
 def main() -> int:
@@ -266,6 +337,8 @@ def main() -> int:
     check_secret_scan([root, sibling_ivan], errors)
     check_private_vault_remotes(root, sibling_users_root, errors)
     check_continuity_contracts(root, errors)
+    check_registry_parity(root, errors)
+    check_g4b_drift(root, errors)
 
     if errors:
         print("MOVE CONTRACT VERIFICATION FAILED:", file=sys.stderr)
