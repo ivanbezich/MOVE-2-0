@@ -3,7 +3,7 @@ name: harvest
 capability_id: cap-harvest
 description: >-
   Portable, vendor-free MOVE learning and capability harvest skill (harness-agnostic /learn equivalent). Detects milestone or correction triggers, walks the 5 Harvest questions, proposes update-first skill/rule/memory deltas under GALILEO 006 and profile_write approval gates, and verifies MOVE contracts.
-version: "0.1.0"
+version: "0.1.1"
 author: ivan-bezich
 license: MIT
 platforms: [windows, linux, macos]
@@ -67,3 +67,4 @@ Activate automatically during `session-closeout-sync` or mid-session whenever an
      python "C:\src\move\scripts\verify_move_contracts.py" --root "C:\src\move" --strict
      ```
    - Register any new skill in `C:\src\move\capabilities\registry.yaml` and commit with MOVE trailers.
+   - When closing a milestone receipt with `harvest_status: "complete"`, stamp the 5-key `harvest_audit` YAML map in `RECEIPT_<ID>.md` (`skill_workflow`, `prompt_pattern`, `template_boilerplate`, `decision_lesson`, `identity_context` — each a non-empty string, enforced by `verify_move_contracts.py --strict`).

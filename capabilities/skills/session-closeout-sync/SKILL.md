@@ -3,7 +3,7 @@ name: session-closeout-sync
 capability_id: cap-session-closeout-sync
 description: >-
   Use when checkpoint fires; run closeout pillars and receipt.
-version: "0.3.5"
+version: "0.3.6"
 author: ivan-bezich
 license: MIT
 platforms: ['windows']
@@ -115,7 +115,7 @@ Before executing irreversible external actions (`git push`, Notion writes, or mu
 ### Pillar B — Local Continuity (`C:\src\move\continuity\`) & `COREstream` Closure
 1. Update `C:\src\move\continuity\current-state.yaml` and write a receipt in `C:\src\move\continuity\receipts\RECEIPT_<ID>.md` (and stage user-specific deltas in `C:\src\users\<user>\workbench\` if applicable):
    - Record `approved_decisions`, `open_items`, and `permitted_next` cleanly.
-   - **Mandatory Harvest Fields in Milestone Receipts (`RECEIPT_*.md`):** Every milestone receipt (except legacy `RECEIPT_M01-galileo-007.md`) **must** include `harvest_status` (`complete | deferred | none-needed`) and `lessons_learned` in its YAML frontmatter (enforced by `verify_move_contracts.py --strict`).
+   - **Mandatory Harvest Fields in Milestone Receipts (`RECEIPT_*.md`):** Every milestone receipt (except legacy `RECEIPT_M01-galileo-007.md`) **must** include `harvest_status` (`complete | deferred | none-needed`) and `lessons_learned` in its YAML frontmatter (enforced by `verify_move_contracts.py --strict`). When `harvest_status: "complete"` on new receipts, it **must** also include the 5-key `harvest_audit` mapping (`skill_workflow`, `prompt_pattern`, `template_boilerplate`, `decision_lesson`, `identity_context`), each with a non-empty string.
    - **Critical issues discovered during closeout:** Add with priority `critical` and status `open` (or `blocked`). Critical items **block** closeout certification — they are recorded in the receipt and must be resolved or explicitly waived before the next session.
    - **Tracker Decoupling (explicit rule):** `continuity/current-state.yaml` is the production state tracker for MOVE items only. Human-only commitments (calls, approvals, errands, personal fields) go to a separate human-owned tracker — not git-synced across AI participants, not churned by `session-closeout-sync`, not mirrored to Notion.
 2. **`COREstream` State Closure (Gate 4):** When closing an item governed by an active blueprint, brief, or handoff packet, update its `corestream_state` YAML header to `phase: "EVOLVE"`, `subsystem: "COREpurify"`, and `gate_status: "CLOSED"` (preserving `builder_session_id`, stamping `reviewer_session_id` `!= builder_session_id`, and keeping final `artifact_pointer`) at Gate 4.

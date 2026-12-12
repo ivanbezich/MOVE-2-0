@@ -8,6 +8,12 @@ builder_session_id: "1ebec4cb-6248-434d-a808-a6e27a63afc2"
 reviewer_session_id: "fd97e797-346a-46c1-9cde-4bd3ded717b0"
 status: "CLOSED"
 harvest_status: "complete"
+harvest_audit:
+  skill_workflow: "Tightened core-organize-validate Gate 6 CLI stderr checks and session-closeout-sync 5-question Harvest gate (committed in 010cb3f)."
+  prompt_pattern: "none - end-to-end council -> COREpulse -> COREpump -> DEC-06/system-evaluator pipeline worked cleanly."
+  template_boilerplate: "Fixed verify_move_contracts.py to prune node_modules/.venv/dist/__pycache__ via os.walk (39s -> 0.70s, committed in 010cb3f)."
+  decision_lesson: "Synced MOVE_2_0_SYSTEM_MANUAL.md with continuity/sprints/, sprint.schema.json, apps/visualizer/, and loopback-only auth boundary; queued OI-devops-capability."
+  identity_context: "none - MOVE Common tier-0-public rollout; no profile/ delta required."
 lessons_learned:
   - "verify_move_contracts.py currently scans node_modules/ and .venv/ via rglob('*'), adding ~30s overhead and potential third-party regex noise; follow up to exclude vendor directories."
   - "Sync docs/architecture/MOVE_2_0_SYSTEM_MANUAL.md with continuity/sprints/, sprint.schema.json, and apps/visualizer/, and gate --harness human-ivan behind real authentication before any future remote/Cloudflare Tunnel exposure."

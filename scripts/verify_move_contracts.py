@@ -276,6 +276,31 @@ def check_continuity_contracts(root: Path, errors: list[str]) -> None:
                     errors.append(
                         f"[Check 6] {receipt_path}: 'lessons_learned' missing or empty"
                     )
+                legacy_no_harvest_audit = {
+                    "RECEIPT_M07-system-evaluator-and-live-eval.md",
+                    "RECEIPT_OI-davinci-holon-and-soul.md",
+                    "RECEIPT_OI-galileo-holon-gdrive-index.md",
+                }
+                harvest_audit_keys = (
+                    "skill_workflow",
+                    "prompt_pattern",
+                    "template_boilerplate",
+                    "decision_lesson",
+                    "identity_context",
+                )
+                if harvest_status == "complete" and receipt_path.name not in legacy_no_harvest_audit:
+                    ha = fm.get("harvest_audit")
+                    if not isinstance(ha, dict):
+                        errors.append(
+                            f"[Check 6] {receipt_path}: 'harvest_audit' mapping required when harvest_status is complete"
+                        )
+                    else:
+                        for hkey in harvest_audit_keys:
+                            hval = ha.get(hkey)
+                            if not isinstance(hval, str) or not hval.strip():
+                                errors.append(
+                                    f"[Check 6] {receipt_path}: 'harvest_audit.{hkey}' must be a non-empty string"
+                                )
         except Exception as exc:
             errors.append(f"[Check 6] Failed to parse {receipt_path}: {exc}")
 
