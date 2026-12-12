@@ -295,7 +295,17 @@ def cmd_emit_packet(args: argparse.Namespace) -> int:
     else:
         selected = list(all_entries)
 
-    packet_tier = args.privacy_tier or data.get("index_privacy_tier", "tier-0-public")
+    if args.privacy_tier:
+        packet_tier = args.privacy_tier
+    elif requested_ids:
+        packet_tier = (
+            "tier-1-personal-private"
+            if any(e.get("privacy_tier") == "tier-1-personal-private" for e in selected)
+            else "tier-0-public"
+        )
+    else:
+        packet_tier = data.get("index_privacy_tier", "tier-0-public")
+
     if any(e.get("privacy_tier") == "tier-1-personal-private" for e in selected):
         packet_tier = "tier-1-personal-private"
 

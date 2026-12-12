@@ -28,7 +28,7 @@ compatible_participants:
 metadata:
   hermes:
     tags: ['session-closeout-sync', 'move', 'imported', 'autonomous-ai-agents', 'autonomous-ai-agents']
-    related_skills: ['scriba', 'core-render-verify', 'folio']
+    related_skills: ['scriba', 'core-render-verify', 'folio', 'system-evaluator']
 ---
 
 # Session Closeout & Checkpoint Sync (`COREpurify` — Phase 4)
@@ -85,6 +85,7 @@ Before committing or pushing, run a fast deterministic quality & privacy gate (b
 Before any commit or push, run deterministic validation:
 1. **`verify_move_contracts`** — `python "C:\src\move\scripts\verify_move_contracts.py" --root "C:\src\move" --strict`. Confirms required files, zero forbidden `routing.yaml`, zero nested `.git`, zero active `personal-intelligence` references, valid workspace schemas, zero literal secrets, and valid `continuity/` contracts.
 2. **Capture findings** — Any `critical` discovery (privacy violation, contract failure, secret leak, or loop risk) is logged in `continuity/current-state.yaml` with priority `critical` **before** commit. Critical items block the closeout; they do not ride along silently.
+3. **Post-Rollout `system-evaluator` Trigger (Tiered by Blast Radius):** Routine/single-component edits require `R0` (`verify_move_contracts.py --strict` + unit tests) only. Whenever a rollout adds a capability, alters a schema/I/O or role-handoff contract, or closes a multi-milestone sprint, commission **`system-evaluator`** (`007` Cold-Boot + targeted Role-Handoff Dry Run + cross-skill drift scan) before final closeout.
 
 ---
 

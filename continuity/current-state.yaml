@@ -1,5 +1,5 @@
 schema_version: "1.0"
-as_of_checkpoint: "023-o03-galileo-007-gate4-closed.md"
+as_of_checkpoint: "RECEIPT_OI-galileo-holon-gdrive-index.md"
 active_blueprint: "docs/blueprints/BLUEPRINT_OI-galileo-holon-gdrive-index.md"
 phase: "EVOLVE"
 gate_status: "CLOSED"
@@ -43,13 +43,13 @@ approved_decisions:
     summary: "Ivan signed off Macro-Gate 4 for OI-galileo-holon-gdrive-index: upgraded cap-galileo to GALILEO Holon v1 (SKILL.md + 3 reference modules, single registry.yaml entry), added knowledge-index/citation-packet/workspace schemas, built deterministic R0 galileo_index.py CLI + 7/7 passing tests (test_galileo_index.py), extended verify_move_contracts.py (Check 10), seeded tier-0-public docs/knowledge/galileo-index.json, updated workspace descriptors with ${VAR_NAME} Drive folder placeholders, and documented in MOVE_2_0_SYSTEM_MANUAL.md; DEC-06 Builder (9a01eb97-522c-4bea-8cc0-124aafae7051) != Fresh Reviewer (6dfd9ac0-a245-4552-8700-d32f550402d0)."
 
 open_items:
-  - id: "gdrive-organize-and-bind"
+  - id: "OI-gdrive-organize-and-bind"
     priority: "P1-high"
     summary: "Organize external Google Drive into tier-0-public and tier-1-personal-private folders and bind MOVE_PERSONAL_GDRIVE_TIER0_FOLDER_ID / MOVE_PERSONAL_GDRIVE_TIER1_FOLDER_ID for GALILEO live indexing; awaits separate mandate."
-  - id: "future-repos"
+  - id: "OI-future-repos"
     priority: "P2-medium"
     summary: "Provisioning C:/src/users/mariangeles-bezich/ and C:/src/organizations/opusmorph/ (currently schema-only descriptor) awaits separate mandates."
-  - id: "legacy-porting"
+  - id: "OI-legacy-porting"
     priority: "P3-low"
     summary: "Bulk porting of legacy skills, connectors, daemons, vector DBs, and personal-intelligence feature branch merge/retirement await separate mandates."
 

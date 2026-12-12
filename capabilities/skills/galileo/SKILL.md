@@ -17,7 +17,7 @@ permissions:
 metadata:
   hermes:
     tags: ['galileo', 'holon', 'research', 'gdrive-index', 'true-seeker', 'citations']
-    related_skills: ['scriba', 'folio', 'davinci']
+    related_skills: ['scriba', 'folio', 'davinci', 'technical-writer']
 ---
 
 # GALILEO — Holon v1 Research, Knowledge Index & Citation Contract
@@ -64,7 +64,7 @@ Use `scripts/galileo_index.py` for all index mutations and packet emissions:
 - `add-entry --index <path> ...`
 - `set-status --index <path> --entry-id <id> --status <verified|stale|contradicted> ...`
 - `query --index <path> [--status ...] [--source-type ...] [--tag ...]`
-- `emit-packet --index <path> --packet-id <id> --task-id <id> --target-role <technical-writer|folio|scriba> ...`
+- `emit-packet --index <path> --packet-id <id> --task-id <id> --target-role <technical-writer|folio|scriba> [--entry-ids <id1,id2>] [--privacy-tier <tier-0-public|tier-1-personal-private>] [--scriba-cert-required] [--gaps <gap1,gap2>] [--status <ready|needs_review|blocked>] [--out <path>]`
 
 ## Reference Sub-Modules (`references/`)
 
