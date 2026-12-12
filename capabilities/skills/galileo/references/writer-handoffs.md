@@ -17,6 +17,7 @@
 - **Packet Rules (Enforced by Schema & `galileo_index.py`):**
   - `privacy_tier` **must** be `"tier-0-public"`.
   - `scriba_cert_required` **must** be `true` — inputs must pass through `scriba` (`scriba-folio-ready` certification) before `folio` consumes them.
+  - When emitting a `folio` packet from a mixed-tier personal index (e.g., `workbench/active/galileo-index.json`), callers **must** pass `--entry-ids` scoped strictly to `tier-0-public` entries (omitting `--entry-ids` selects all entries and will be rejected if any `tier-1-personal-private` entry is present).
 
 ### C. `scriba`
 - **Purpose:** Receives source-of-truth citation diffs and `external_pointers` metadata for Git SoT truth-checking and `projection-delta.schema.json` emission.

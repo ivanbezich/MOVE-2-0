@@ -69,6 +69,7 @@ Keeps cross-participant state consistent whenever work happens directly in Antig
 
 - Run `python "C:\src\move\scripts\verify_move_contracts.py" --root "C:\src\move" --strict` and `git -C "C:\src\move" status --short` to verify repo health and surface pending changes.
 - Read `C:\src\move\continuity\current-state.yaml` (and active `C:\src\users\<user>\workbench\` items if applicable) to check active `OI-*` / `M*` items relevant to the current task.
+- **Layer-1 Mission Control Parity:** Whenever an `open_items` entry is added, prioritized, or closed in `continuity/current-state.yaml`, create/update its matching `continuity/items/OI-*.yaml` card (including `priority`) and run `python "C:\src\move\scripts\compile_mission_control.py" --root "C:\src\move"` before `verify_move_contracts.py --strict`.
 - **`COREstream` State Consumption (Gate-3 Entry):** If entering Phase 4 (`EVOLVE` / `COREpurify`) from an upstream `COREpump` handoff, read the Gate-3 `corestream_state` YAML header in the active brief, execution blueprint, or handoff packet (`item_id`, `phase`, `subsystem`, `gate_status`, `privacy_tier`, `active_agent`, `artifact_pointer`). Ingest **only** the Gate-3 handoff artifact and `corestream_state` (never raw `COREpump` chat transcripts — `DEC-06`), and advance your working context to `phase: "EVOLVE"`, `subsystem: "COREpurify"`, `gate_status: "AWAITING_GATE_4"`.
 
 ---
