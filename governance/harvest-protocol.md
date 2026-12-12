@@ -1,0 +1,36 @@
+# Capability Harvest Protocol
+
+> **Core Axiom:** *Projects are temporary. Capabilities are permanent.*  
+> **Success Metric:** *Every project improves the capability registry.*
+
+A project is not truly complete until its reusable value has been harvested back into the permanent ecosystem.
+
+---
+
+## 1. When to Run a Harvest
+
+Run a lightweight **5-minute harvest** whenever:
+- A project or major milestone wraps up.
+- You solve a recurring problem twice across different tools or sessions.
+- An AI participant discovers a sharp prompt pattern, workflow, script, or failure mode worth remembering.
+
+---
+
+## 2. Five Harvest Questions
+
+Ask (or have Hermes / Antigravity ask):
+
+1. **Skill / Workflow:** Did we build a repeatable multi-step procedure worth capturing in `C:\src\move\capabilities\skills\`?
+2. **Prompt / Reasoning Pattern:** Did a specific prompt or critique rubric produce unusually high-quality output (`C:\src\move\capabilities\prompts\`)?
+3. **Template / Boilerplate:** Did we create a reusable spec, brief, config, or starter structure (`C:\src\move\templates\`)?
+4. **Decision / Lesson:** Did we make a durable strategic choice or uncover a trap (`C:\src\users\<user>\profile\memory\` or `C:\src\move\continuity\`)?
+5. **Identity / Context Delta:** Did the user's active priorities, public profile, or environment inventory change (`C:\src\users\<user>\profile\memory\`, `C:\src\users\<user>\profile\identity\`)?
+
+---
+
+## 3. Promotion Workflow
+
+1. **Draft:** Stage candidate capability/memory updates in `C:\src\users\<user>\workbench\inbox\` (or directly on a feature branch in `C:\src\move\`).
+2. **Sanitize:** Verify privacy tier (`C:\src\move\governance\data-classification.md`) — strip project-specific secrets, private names, or client details so the capability is **tier-0-public** and **project-agnostic**.
+3. **Register:** Add or bump the entry in `C:\src\move\capabilities\registry.yaml` (`seed` → `active` → `hardened`).
+4. **Verify:** Run `python "C:\src\move\scripts\verify_move_contracts.py" --root "C:\src\move" --strict` before committing.
