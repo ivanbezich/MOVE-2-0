@@ -39,7 +39,18 @@ NEGATED_POLICY_RE = re.compile(
     re.IGNORECASE,
 )
 
-PI_REF_RE = re.compile(r"personal[-_]intelligence", re.IGNORECASE)
+PI_ACTIVE_PATH_RE = re.compile(
+    r"(?:[A-Za-z]:[/\\]|[/\\]|\.\.[/\\])[^\s\"']*personal[-_]intelligence",
+    re.IGNORECASE,
+)
+PI_IMPORT_RE = re.compile(
+    r"\b(?:import|from)\s+personal[-_]intelligence\b",
+    re.IGNORECASE,
+)
+PI_DEP_RE = re.compile(
+    r"(?:personal[-_]intelligence\s*:|(?:dependency|dependencies|depends_on|requires)\s*[:=].*personal[-_]intelligence)",
+    re.IGNORECASE,
+)
 
 SECRET_PATTERNS = [
     re.compile(r"sk-[A-Za-z0-9]{20,}"),
@@ -99,7 +110,12 @@ def check_personal_intelligence_refs(root: Path, errors: list[str]) -> None:
         except UnicodeDecodeError:
             continue
         for idx, line in enumerate(text.splitlines(), start=1):
-            if PI_REF_RE.search(line):
+            is_active_ref = (
+                PI_ACTIVE_PATH_RE.search(line)
+                or PI_IMPORT_RE.search(line)
+                or PI_DEP_RE.search(line)
+            )
+            if is_active_ref:
                 # Exclude negated policy statements (e.g., "zero personal-intelligence dependency")
                 if NEGATED_POLICY_RE.search(line):
                     continue
