@@ -1,8 +1,8 @@
 schema_version: "1.0"
-as_of_checkpoint: "022-scriba-folio-fixes-pushed.md"
+as_of_checkpoint: "023-o03-galileo-007-gate4-closed.md"
 active_blueprint: "c:/Workspace/move-2.0/docs/blueprints/BLUEPRINT_O03-galileo-007.md"
 phase: "EVOLVE"
-gate_status: "AWAITING_GATE_4"
+gate_status: "CLOSED"
 
 approved_decisions:
   - id: "006"
@@ -19,22 +19,21 @@ approved_decisions:
     summary: "SCRIBA (0.4.0) and FOLIO (0.2.0) metadata fixes committed and pushed in personal-intelligence (5eefb45)."
   - id: "O03-Gate-2"
     summary: "Ivan signed off Gate 2 on BLUEPRINT_O03-galileo-007.md, authorizing creation of C:/src/move/, C:/src/users/ivan-bezich/, move-2.0 reconciliation, and bounded M01 GALILEO run (R01-R03) plus Antigravity M2-4a."
+  - id: "O03-Gate-3"
+    summary: "Ivan signed off Gate 3 after R01-R03 build, verify_move_contracts.py --strict, and M2-4a Antigravity fresh-session continuation PASS (155b3ad0-8630-40a3-afa1-809532d552a3)."
+  - id: "O03-Gate-4"
+    summary: "Ivan signed off Macro-Gate 4 (E05) after E01/E03 fresh-reviewer ACCEPT (0dadc40e-7a9f-4a71-ba10-a8fc16337695), E02 traceability polish, and E04 Harvest; O03-galileo-007 is CLOSED (023)."
 
 open_items:
-  - id: "M2-4a"
-    summary: "Antigravity fresh-session continuation verification (Phase 4 / DEC-06 fresh reviewer)."
   - id: "M2-4b"
-    summary: "Hermes fresh-session continuation test (DEFERRED pending Hermes binary repair; never faked)."
-  - id: "O03-Gate-3"
-    summary: "Commander Gate-3 sign-off after Phase-4 DEC-06 review."
+    summary: "Hermes fresh-session continuation test (DEFERRED_HERMES_BINARY_REPAIR; never faked)."
   - id: "future-repos"
-    summary: "Provisioning C:/src/users/mariangeles-bezich/ and C:/src/organizations/opusmorph/ (currently schema-only descriptor) is out of scope for M01."
+    summary: "Provisioning C:/src/users/mariangeles-bezich/ and C:/src/organizations/opusmorph/ (currently schema-only descriptor) awaits separate mandates."
   - id: "legacy-porting"
-    summary: "Bulk porting of legacy skills, connectors, daemons, vector DBs, and personal-intelligence feature branch merge/retirement remain unscheduled/pending separate mandate."
+    summary: "Bulk porting of legacy skills, connectors, daemons, vector DBs, and personal-intelligence feature branch merge/retirement await separate mandates."
 
 permitted_next:
-  - "Complete E03 Certify and E04 Harvest, then present Phase-4 evidence to Ivan for Gate-4 sign-off."
-  - "Run M2-4b Hermes fresh-session continuation test once the Hermes binary is repaired (currently DEFERRED)."
+  - "O03-galileo-007 is CLOSED. Any successor milestone, repo provisioning (opusmorph, mariangeles-bezich), legacy porting, or M2-4b Hermes live test requires a separate mandate from Ivan."
 
 prohibited_without_new_authorization:
   - "Do not modify C:/src/users/ivan-bezich/profile/ without explicit Ivan approval."
