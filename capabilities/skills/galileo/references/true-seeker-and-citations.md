@@ -19,3 +19,9 @@ Every entry in `knowledge-index.schema.json` carries a `status` field:
 2. **Filed & Verified Drive Assets (`gdrive_file`):** Immutable `drive_file_id` documents retrieved and verified via `gdrive readonly`.
 3. **External Web References (`web_reference`):** Canonical `https://` URLs with exact `accessed_date` and non-empty `verified_excerpt`.
 4. **Excerpt Rule:** Every entry **must** include a non-empty `verified_excerpt` observed directly in the source—never fabricate or extrapolate unverified quotes.
+
+## 4. Boundary vs. Companion Capabilities
+
+- **Durable cross-session knowledge index & writer packets:** `scripts/galileo_index.py` (`cap-galileo`).
+- **Task-scoped inline `[n]` citation ledger & verbatim quote verifier:** `capabilities/skills/grounded-citations/scripts/sources.py` (`cap-grounded-citations`).
+- **Pre-canon source & bulk delta-vetting:** `capabilities/skills/precanon-vet/` (`vet_scan.py`, `cap-precanon-vet`).

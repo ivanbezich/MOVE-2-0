@@ -3,7 +3,7 @@ name: core-gate-router
 capability_id: cap-core-gate-router
 description: >-
   Cross-phase C.O.R.E. governance router for the COREstream workflow engine in MOVE. Use at session start or whenever thinking through a new idea, flow, skill, script, or task that crosses between CONCEIVE (COREspark in-session or via S.E.E.D.), ORGANIZE (COREpulse), RENDER (COREpump), and EVOLVE (COREpurify) to enforce Macro-Gates 1-4, Depth-2 cap, Fresh-Context Gate boundaries, HALT rules, Scope Protection (seed.py new), and privacy-tier rules.
-version: "0.2.4"
+version: "0.2.5"
 author: ivan-bezich
 license: MIT
 platforms: ['windows']
@@ -49,6 +49,17 @@ Prevents silent phase-crossing (e.g., drifting from brainstorming directly into 
 | Scoping requirements, schemas, file touchlists, `OI-*` | **Phase 2: `ORGANIZE`** | `COREpulse` → `core-organize-blueprint` | Harness `R4` Architect; `R0` schema checks | **Gate 2:** Validated Execution Blueprint (`move/docs/blueprints/BLUEPRINT_<ID>-<slug>.md`) signed off by Commander |
 | Writing code, scripts, skills, or configs per blueprint | **Phase 3: `RENDER`** | `COREpump` → `core-render-guard` | Primary Builder (`R3`/`R4` per harness) + `R0–R2` support | **Gate 3:** Built strictly to spec; `R0` lint/tests/secret-scan green; `git diff --stat` |
 | Auditing QA/privacy, committing, pushing, Notion, Harvest | **Phase 4: `EVOLVE`** | `COREpurify` → `session-closeout-sync` | **Fresh** Reviewer (`DEC-06`, distinct from Builder); `R0` sync bus | **Gate 4:** Fresh QA passed + 4-line Checkpoint Receipt + Harvest done |
+
+---
+
+## 1.5 Skills-First Capability Check
+
+Before declaring any tool, connector, or workflow unavailable—or defaulting to complex manual OAuth/CLI setup—perform a 30-second capability check:
+
+1. **Check `capabilities/registry.yaml`** (plus personal workspace `skills/` when mounted) for an existing active capability covering the need.
+2. **Inspect active harness tools, plugins, and MCP servers** and read the candidate skill's `SKILL.md` for prerequisites and exact commands.
+3. **Verify live reachability** of any required local endpoint, CLI, or service before reporting readiness.
+4. **Respect Rule #6 privacy tiers:** Never route `tier-1-personal-private` or `tier-2-secrets` workloads through free/logging web UIs or unapproved endpoints just because a connector is available.
 
 ---
 

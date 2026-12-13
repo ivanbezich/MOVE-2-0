@@ -17,7 +17,7 @@ permissions:
 metadata:
   hermes:
     tags: ['galileo', 'holon', 'research', 'gdrive-index', 'true-seeker', 'citations']
-    related_skills: ['scriba', 'folio', 'davinci', 'technical-writer']
+    related_skills: ['scriba', 'folio', 'davinci', 'technical-writer', 'grounded-citations', 'precanon-vet']
 ---
 
 # GALILEO — Holon v1 Research, Knowledge Index & Citation Contract
