@@ -1,0 +1,42 @@
+item_id: "OI-documentation-system"
+layer: "layer-1"
+workspace_id: "move-common"
+plane: "engine"
+privacy_tier: "tier-0-public"
+priority: "P2-medium"
+title: "MOVE 2.0 Documentation Operating Model: Minimum Gate Floor, Phase-Entry Readiness Pull, Living Docs R0 Staleness Catalog, Per-Project FOLIO Target & Late-Night Production Queue"
+lane: "backlog"
+phase: "CONCEIVE"
+gate_status: "PENDING"
+wip_weight: 0
+accountable_role: "davinci"
+needs_ivan: true
+builder_session_id: null
+reviewer_session_id: null
+blueprint_ref: null
+receipt_ref: null
+depends_on: []
+related_items:
+  - "OI-backlog-intake-and-triage"
+  - "OI-overnight-worker-protocol"
+settled_framing:
+  - "Minimum Gate Floor always on (Gate 1 brief, Gate 2 blueprint, Gate 3 artifact + green R0, Gate 4 receipt + current-state.yaml, plus bounded participant reports); guidelines, not rigid 19-doc ceremony."
+  - "3 Proportionality Tiers (Lite OI-*, Standard Subsystem, Full Venture/Enterprise) with on-demand early pull of whitepapers, diagrams, or specs."
+  - "Pre-gate forward check by davinci and Phase-Entry Readiness Pull with max 1 automatic same-phase kickback (2nd kickback or cross-Gate kickback HALTs per LAW-04 and escalates to Lead/Ivan)."
+  - "Mid-phase doc requests tagged BLOCKING_GAP (pause + priority pending topic) vs NON_BLOCKING_DOC (LAW-03 scope protection -> End-of-Cycle / Late-Night Document Production Queue)."
+  - "Split Ephemeral per-initiative docs from Living System Docs (System Manual, Diagrams, 5 Extended Ecosystem Role Packs) tracked in docs/catalog.yaml (owner, watched_paths, last_verified_sha) for deterministic R0 staleness checks at closeout."
+  - "Strict unidirectional Git -> public_facing_platform projection (per-project onboarding field in workspace descriptor; FOLIO asks if unset; projection-delta.schema.json + Human Publish Gate)."
+  - "Candidate brief staged at C:/src/users/ivan-bezich/workbench/inbox/2026-12-12-move-doc-operating-model.md."
+open_questions:
+  - "Exact schema fields for docs/catalog.yaml and whether R0 staleness runs inside verify_move_contracts.py or a dedicated script invoked at closeout."
+  - "How the Late-Night Document Production Queue integrates with OI-overnight-worker-protocol / ollama-local cooldown queue without creating duplicate queues."
+  - "Reconciling the 8 Notion portfolio & extended ecosystem pages created on 2026-12-12 into C:/src/move/docs/ as canonical Git SoT."
+execution_hints:
+  strength: "deep"
+  locality: "local_only"
+  scheduling: "deferrable"
+  autonomy: "gated_interactive"
+  required_capabilities:
+    - "shell"
+updated_at: "2026-12-13T03:17:00Z"
+version: 1

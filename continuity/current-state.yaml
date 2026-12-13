@@ -80,6 +80,9 @@ open_items:
   - id: "OI-overnight-worker-protocol"
     priority: "P3-low"
     summary: "File-based Overnight Worker Protocol (cap-overnight-sync: queue-overnight / overnight-run / morning-sync) delegating bounded routine tasks to Hermes on a local model in an isolated .worktrees/overnight-worker branch. Proposal + audit in workbench/active/CONCEPT_OI-overnight-worker-protocol.md. Open: MOVE Common vs user-workspace incubation, morning trigger (no AGENTS.md rule), size budgets, and reuse of the visualizer Outbox/HermesAdapter + Mission Control items/sprints instead of a parallel markdown queue. Backlog only; parked for further discussion with Ivan."
+  - id: "OI-documentation-system"
+    priority: "P2-medium"
+    summary: "Formalize the MOVE 2.0 Documentation Operating Model: Minimum Gate Floor + Phase-Entry Readiness Pull (1-bounce cap / LAW-04) + BLOCKING_GAP vs NON_BLOCKING_DOC (LAW-03) + Ephemeral vs Living System Docs (5 Extended Ecosystem Role Packs) tracked via docs/catalog.yaml (watched_paths + last_verified_sha R0 staleness check) + unidirectional Git->Platform projection (per-project public_facing_platform for FOLIO) + Late-Night Production Queue. Candidate brief staged in C:/src/users/ivan-bezich/workbench/inbox/2026-12-12-move-doc-operating-model.md; includes reconciling the 8 Notion portfolio pages created 2026-12-12 into Git SoT. Backlog only; COREspark requires separate mandate."
 
 permitted_next:
   - "OI-move-maintenance-visualizer is CLOSED (local-first FastAPI BFF + React/Vite SPA under apps/visualizer/, Sprint YAML/compile_mission_control support, LAW-01 transitions, Outbox + Harness Adapters, sandboxed draft/diff review, SSE live sessions + Subagents Only drawer). Any successor milestone (e.g., OI-hermes-harvest-and-reinstall, OI-gdrive-organize-and-bind, OI-backlog-intake-and-triage, or OI-harness-tool-sync) requires a separate mandate from Ivan."
