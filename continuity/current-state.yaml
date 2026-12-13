@@ -1,5 +1,5 @@
 schema_version: "1.0"
-as_of_checkpoint: "RECEIPT_OI-move-maintenance-visualizer.md"
+as_of_checkpoint: "RECEIPT_OI-hermes-vet-adopt-wave1.md"
 active_blueprint: "docs/blueprints/BLUEPRINT_OI-move-maintenance-visualizer.md"
 phase: "EVOLVE"
 gate_status: "CLOSED"
@@ -45,6 +45,8 @@ approved_decisions:
     summary: "Ivan signed off Macro-Gate 4 for OI-davinci-holon-and-soul: codified 4-Layer Operating Model (Common Engine / Principal Holon Soul / Org tier-1-org-private / Harness 009), locked 1A/2A(v1+Federated GM hook)/3A, added cap-davinci R0 CLI bindings + LAW-01 gate guard + Venture VP/PM boundary, reconciled harvest-protocol.md with GALILEO 006, extended workspace.schema.json (tier-1-org-private + declarative acl), aligned _template/ + provision_workspace.py (--workspace/--dest/--register-descriptor) + 3/3 test_provision_workspace.py, updated verify_move_contracts.py + MOVE_2_0_SYSTEM_MANUAL.md; DEC-06 Builder (a23675a3-773d-4816-b335-747ab086e3a3) != Fresh Reviewer (367fef23-102d-4c6c-96cb-4d410ea437b2)."
   - id: "OI-move-maintenance-visualizer-Gate-4"
     summary: "Ivan signed off Macro-Gate 4 for OI-move-maintenance-visualizer: built local-first FastAPI BFF (127.0.0.1) + React/Vite/TS/Tailwind SPA under apps/visualizer/, added optional sprint_id + sprint.schema.json + continuity/sprints/ support in compile_mission_control.py (hash backwards-compatible), LAW-01 mc_transition.py integration, 009-compliant Outbox + Harness Adapters, sandboxed read-only draft/diff review, SSE live sessions + Subagents Only drawer; 7/7 test_mission_control.py, 10/10 backend pytest, frontend typecheck + build, compile_mission_control --verify, verify_move_contracts --strict, and system-evaluator PASS (52faf055-f7cd-4ef8-8a2d-6b32d3a4a8ba); DEC-06 Builder (1ebec4cb-6248-434d-a808-a6e27a63afc2) != Fresh Reviewer (fd97e797-346a-46c1-9cde-4bd3ded717b0)."
+  - id: "OI-hermes-vet-adopt-wave1-Gate-4"
+    summary: "Ivan signed off Gate 3/4 for Wave 1 of Hermes MOVE 1/2 Vetting & Adoption (merged to master at 53eefd4 via isolated worktree): audited 109 Hermes skills (GALILEO_HERMES_MOVE_AUDIT.md), adopted grounded-citations (v1.3.0 + sources.py + 5/5 tests) and gui-secret-handoff (v1.1.0, both Tier-2 security bugs fixed), folded skills-first-check into core-gate-router (v0.2.5), added surgical cross-refs to galileo, adapted precanon-vet (v0.2.0 + stdlib vet_scan.py + 5/5 tests, 34 active capabilities in registry.yaml), staged hermes-provider-quirks.md outside MOVE Common (009), and passed verify_move_contracts --strict plus targeted system-evaluator (03106742-ab3c-4734-9ecc-bbd6c5d71dc5); DEC-06 Builder (22c49b99-19f4-42fa-9ce0-2bcde7dcede5) != Fresh Reviewer (76ea19e9-f618-48c2-a20c-ad5adc3e649d)."
 
 open_items:
   - id: "OI-gdrive-organize-and-bind"
@@ -64,7 +66,7 @@ open_items:
     summary: "Formalize backlog intake (OI-* continuation vs S.E.E.D. seed idea) and queue reprioritization whenever new topics enter."
   - id: "OI-hermes-harvest-and-reinstall"
     priority: "P1-high"
-    summary: "Review C:/src/users/ivan-bezich/workbench/inbox/HERMES_HARVEST_BRIEF.md (Solution Architect + Ivan sign-off) and execute Hermes clean native-CLI reinstall, WhatsApp WinError 5 fix, and M2-4b re-test."
+    summary: "Review C:/src/users/ivan-bezich/workbench/inbox/HERMES_HARVEST_BRIEF.md (Solution Architect + Ivan sign-off) and execute Hermes clean native-CLI reinstall, WhatsApp WinError 5 fix, and M2-4b re-test. (Wave 1 audit & clean-fit adoption/precanon-vet closed via RECEIPT_OI-hermes-vet-adopt-wave1.md; paused Wave 2 ADAPT items & reinstall remain open.)"
   - id: "OI-seed-migration"
     priority: "P2-medium"
     summary: "Migrate S.E.E.D. (seed-pipeline tier-0-public + local-only seed-vault mode: private-vault) from C:/Workspace/ into MOVE 2.0 C:/src/ sibling layout; commit/index untracked SEED-012..015 locally in seed-vault first, decide Option A vs B and OI-007 scope, and align seed.py promote with Mission Control / OI-backlog-intake-and-triage."
@@ -85,7 +87,7 @@ open_items:
     summary: "Formalize the MOVE 2.0 Documentation Operating Model: Minimum Gate Floor + Phase-Entry Readiness Pull (1-bounce cap / LAW-04) + BLOCKING_GAP vs NON_BLOCKING_DOC (LAW-03) + Ephemeral vs Living System Docs (5 Extended Ecosystem Role Packs) tracked via docs/catalog.yaml (watched_paths + last_verified_sha R0 staleness check) + unidirectional Git->Platform projection (per-project public_facing_platform for FOLIO) + Late-Night Production Queue. Candidate brief staged in C:/src/users/ivan-bezich/workbench/inbox/2026-12-12-move-doc-operating-model.md; includes reconciling the 8 Notion portfolio pages created 2026-12-12 into Git SoT. Backlog only; COREspark requires separate mandate."
 
 permitted_next:
-  - "OI-move-maintenance-visualizer is CLOSED (local-first FastAPI BFF + React/Vite SPA under apps/visualizer/, Sprint YAML/compile_mission_control support, LAW-01 transitions, Outbox + Harness Adapters, sandboxed draft/diff review, SSE live sessions + Subagents Only drawer). Any successor milestone (e.g., OI-hermes-harvest-and-reinstall, OI-gdrive-organize-and-bind, OI-backlog-intake-and-triage, or OI-harness-tool-sync) requires a separate mandate from Ivan."
+  - "Wave 1 Hermes Vetting & Adoption Sprint is CLOSED (RECEIPT_OI-hermes-vet-adopt-wave1.md, 34 active capabilities in registry.yaml). OI-hermes-harvest-and-reinstall remains open for the clean native-CLI reinstall, WhatsApp WinError 5 fix, M2-4b re-test, and paused Wave 2 ADAPT items; any successor milestone (e.g., OI-hermes-harvest-and-reinstall, OI-gdrive-organize-and-bind, OI-backlog-intake-and-triage, or OI-harness-tool-sync) requires a separate mandate from Ivan."
 
 prohibited_without_new_authorization:
   - "Do not modify C:/src/users/ivan-bezich/profile/ without explicit Ivan approval."
