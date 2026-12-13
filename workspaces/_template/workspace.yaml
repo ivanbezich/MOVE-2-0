@@ -16,3 +16,7 @@ knowledge_index:
     tier0_public: "${MOVE_GDRIVE_TIER0_FOLDER_ID}"
     tier1_personal_private: "${MOVE_GDRIVE_TIER1_FOLDER_ID}"
   index_path: "workbench/active/galileo-index.json"
+ai_bus:
+  tier0_bus_folder: "${MOVE_AI_BUS_TIER0_FOLDER_ID}"
+  tier1_intake_folder: "${MOVE_GDRIVE_TIER1_INTAKE_FOLDER_ID}"
+  staging_inbox_path: "workbench/inbox/ai-bus/"

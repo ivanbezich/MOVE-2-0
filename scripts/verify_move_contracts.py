@@ -459,6 +459,34 @@ def check_galileo_knowledge_index(root: Path, errors: list[str]) -> None:
             )
 
 
+def check_ai_bus_contracts(root: Path, errors: list[str]) -> None:
+    schema_dir = root / "config" / "schema"
+    for schema_name in ("ai-bus-envelope.schema.json", "ai-bus-stamp.schema.json"):
+        spath = schema_dir / schema_name
+        if not spath.is_file():
+            errors.append(f"[Check 11/AI-Bus] Missing schema: {spath}")
+            continue
+        try:
+            parsed = json.loads(spath.read_text(encoding="utf-8"))
+            if not isinstance(parsed, dict):
+                errors.append(f"[Check 11/AI-Bus] Schema must be a JSON object: {spath}")
+        except Exception as exc:
+            errors.append(f"[Check 11/AI-Bus] Invalid JSON in {spath}: {exc}")
+
+    charter_path = root / "docs" / "ai-bus" / "BUS_AGENTS.md"
+    if not charter_path.is_file():
+        errors.append(f"[Check 11/AI-Bus] Missing canonical Bus Charter: {charter_path}")
+        return
+    charter_text = charter_path.read_text(encoding="utf-8")
+    if not charter_text.strip():
+        errors.append(f"[Check 11/AI-Bus] Empty Bus Charter: {charter_path}")
+    for forbidden in ("tier-1-personal-private", "tier-1-org-private"):
+        if forbidden in charter_text:
+            errors.append(f"[Check 11/AI-Bus] {charter_path} must remain tier-0-public only (found '{forbidden}')")
+    if re.search(r"drive\.google\.com/drive/folders/[A-Za-z0-9_-]{15,}", charter_text):
+        errors.append(f"[Check 11/AI-Bus] {charter_path} must not contain literal Google Drive folder IDs")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Verify MOVE 2.0 contracts.")
     parser.add_argument("--root", required=True, help="Path to MOVE Common repo (e.g. C:\\src\\move)")
@@ -485,6 +513,7 @@ def main() -> int:
     check_registry_parity(root, errors)
     check_g4b_drift(root, errors)
     check_galileo_knowledge_index(root, errors)
+    check_ai_bus_contracts(root, errors)
 
     if errors:
         print("MOVE CONTRACT VERIFICATION FAILED:", file=sys.stderr)

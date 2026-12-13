@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://move.local/config/schema/ai-bus-stamp.schema.json",
+  "title": "MOVE 2.0 Async AI Bus Stamp and Intake Receipt Schema",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "kind",
+        "producer",
+        "created_at",
+        "privacy_tier",
+        "intake_kind",
+        "summary"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "kind": {
+          "const": "ai_bus_stamp"
+        },
+        "producer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "created_at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}Z)?$"
+        },
+        "privacy_tier": {
+          "type": "string",
+          "enum": ["tier-0-public", "tier-1-personal-private"]
+        },
+        "intake_kind": {
+          "type": "string",
+          "enum": ["envelope_return", "unsolicited_asset"]
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "envelope_id": {
+          "type": ["string", "null"]
+        },
+        "item_id": {
+          "type": ["string", "null"]
+        },
+        "target_workspace": {
+          "type": "string"
+        },
+        "proposed_destination": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "intake_kind": {
+            "const": "envelope_return"
+          }
+        },
+        "required": ["intake_kind"]
+      },
+      "then": {
+        "required": ["envelope_id"],
+        "properties": {
+          "envelope_id": {
+            "type": "string",
+            "pattern": "^ENV-[0-9]{8}-[a-z0-9][a-z0-9-]*$"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "kind",
+        "drop_id",
+        "ingested_at",
+        "lane",
+        "remote_id",
+        "remote_name",
+        "remote_modified_time",
+        "sha256",
+        "size_bytes",
+        "vetting_status",
+        "violations",
+        "stamp",
+        "approval_status",
+        "prohibited_auto_targets"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "kind": {
+          "const": "intake_receipt"
+        },
+        "drop_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ingested_at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+        },
+        "lane": {
+          "type": "string",
+          "enum": ["tier0", "tier1"]
+        },
+        "remote_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "remote_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "remote_modified_time": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": ["string", "null"]
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "vetting_status": {
+          "type": "string",
+          "enum": ["vetted_clean", "needs_stamp", "quarantined"]
+        },
+        "violations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "stamp": {
+          "type": ["object", "null"]
+        },
+        "approval_status": {
+          "const": "pending_human_review"
+        },
+        "prohibited_auto_targets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "allOf": [
+            { "contains": { "const": "profile/" } },
+            { "contains": { "const": "continuity/" } },
+            { "contains": { "const": "governance/" } }
+          ]
+        }
+      }
+    }
+  ]
+}

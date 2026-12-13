@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://move.local/config/schema/ai-bus-envelope.schema.json",
+  "title": "MOVE 2.0 Async AI Bus Envelope and Claim Schema",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "kind",
+        "envelope_id",
+        "created_at",
+        "privacy_tier",
+        "target_role",
+        "target_participant",
+        "title",
+        "objective",
+        "expected_return_format",
+        "max_return_bytes",
+        "status"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "kind": {
+          "const": "ai_bus_envelope"
+        },
+        "envelope_id": {
+          "type": "string",
+          "pattern": "^ENV-[0-9]{8}-[a-z0-9][a-z0-9-]*$"
+        },
+        "created_at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+        },
+        "privacy_tier": {
+          "const": "tier-0-public"
+        },
+        "target_role": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_participant": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "objective": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected_return_format": {
+          "type": "string",
+          "enum": ["markdown", "yaml", "json", "text"]
+        },
+        "max_return_bytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 5242880
+        },
+        "status": {
+          "const": "open"
+        },
+        "item_id": {
+          "type": ["string", "null"]
+        },
+        "outbox_message_id": {
+          "type": ["string", "null"]
+        },
+        "digest_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "due_by": {
+          "type": ["string", "null"]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "kind",
+        "envelope_id",
+        "claimed_by",
+        "claimed_at",
+        "ttl_minutes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "1.0"
+        },
+        "kind": {
+          "const": "ai_bus_claim"
+        },
+        "envelope_id": {
+          "type": "string",
+          "pattern": "^ENV-[0-9]{8}-[a-z0-9][a-z0-9-]*$"
+        },
+        "claimed_by": {
+          "type": "string",
+          "minLength": 1
+        },
+        "claimed_at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+        },
+        "ttl_minutes": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 1440
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    }
+  ]
+}

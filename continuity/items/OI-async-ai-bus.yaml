@@ -1,0 +1,21 @@
+item_id: "OI-async-ai-bus"
+layer: "layer-1"
+workspace_id: "move-common"
+plane: "engine"
+privacy_tier: "tier-0-public"
+priority: "P1-high"
+title: "MOVE Async AI Bus & Universal Intake Port (vendor-neutral 2-way postal protocol + split privacy lanes)"
+lane: "done"
+phase: "EVOLVE"
+gate_status: "CLOSED"
+wip_weight: 0
+accountable_role: "COREpurify"
+needs_ivan: false
+builder_session_id: "8c4fd409-7d59-45ef-bcc4-0c4ca9de20a2"
+reviewer_session_id: "e5314fa1-057e-4e47-8d1c-8f8dfeaf8a79"
+blueprint_ref: "docs/blueprints/BLUEPRINT_OI-async-ai-bus.md"
+receipt_ref: "continuity/receipts/RECEIPT_OI-async-ai-bus.md"
+depends_on:
+  - "M08-mission-control-and-continuity"
+updated_at: "2026-12-13T07:45:00Z"
+version: 1

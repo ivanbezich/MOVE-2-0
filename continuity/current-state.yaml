@@ -1,6 +1,6 @@
 schema_version: "1.0"
-as_of_checkpoint: "RECEIPT_OI-hermes-vet-adopt-wave1.md"
-active_blueprint: "docs/blueprints/BLUEPRINT_OI-move-maintenance-visualizer.md"
+as_of_checkpoint: "RECEIPT_OI-async-ai-bus.md"
+active_blueprint: "docs/blueprints/BLUEPRINT_OI-async-ai-bus.md"
 phase: "EVOLVE"
 gate_status: "CLOSED"
 
@@ -47,6 +47,8 @@ approved_decisions:
     summary: "Ivan signed off Macro-Gate 4 for OI-move-maintenance-visualizer: built local-first FastAPI BFF (127.0.0.1) + React/Vite/TS/Tailwind SPA under apps/visualizer/, added optional sprint_id + sprint.schema.json + continuity/sprints/ support in compile_mission_control.py (hash backwards-compatible), LAW-01 mc_transition.py integration, 009-compliant Outbox + Harness Adapters, sandboxed read-only draft/diff review, SSE live sessions + Subagents Only drawer; 7/7 test_mission_control.py, 10/10 backend pytest, frontend typecheck + build, compile_mission_control --verify, verify_move_contracts --strict, and system-evaluator PASS (52faf055-f7cd-4ef8-8a2d-6b32d3a4a8ba); DEC-06 Builder (1ebec4cb-6248-434d-a808-a6e27a63afc2) != Fresh Reviewer (fd97e797-346a-46c1-9cde-4bd3ded717b0)."
   - id: "OI-hermes-vet-adopt-wave1-Gate-4"
     summary: "Ivan signed off Gate 3/4 for Wave 1 of Hermes MOVE 1/2 Vetting & Adoption (merged to master at 53eefd4 via isolated worktree): audited 109 Hermes skills (GALILEO_HERMES_MOVE_AUDIT.md), adopted grounded-citations (v1.3.0 + sources.py + 5/5 tests) and gui-secret-handoff (v1.1.0, both Tier-2 security bugs fixed), folded skills-first-check into core-gate-router (v0.2.5), added surgical cross-refs to galileo, adapted precanon-vet (v0.2.0 + stdlib vet_scan.py + 5/5 tests, 34 active capabilities in registry.yaml), staged hermes-provider-quirks.md outside MOVE Common (009), and passed verify_move_contracts --strict plus targeted system-evaluator (03106742-ab3c-4734-9ecc-bbd6c5d71dc5); DEC-06 Builder (22c49b99-19f4-42fa-9ce0-2bcde7dcede5) != Fresh Reviewer (76ea19e9-f618-48c2-a20c-ad5adc3e649d)."
+  - id: "OI-async-ai-bus-Gate-4"
+    summary: "Ivan signed off Gates 1-4 for OI-async-ai-bus (MOVE Async AI Bus & Universal Intake Port): retired Gemini_AI_Bus_Sync (disabled Scheduled Task, remediated legacy cloud-setup notes and stale Drive dumps), shipped ai-bus-envelope/ai-bus-stamp schemas + optional workspace ai_bus block, canonical BUS_AGENTS.md + README.md, pluggable move_ai_bus.py CLI (GDriveTransport + LocalTransport, zero-trust R0 vetting + sanitize_remote_filename + oneOf guard), 7/7 test_move_ai_bus.py, verify_move_contracts.py Check 11, wake-up hooks in davinci/hermes-reconcile-sync/session-closeout-sync (34 active capabilities unchanged), and MOVE_2_0_SYSTEM_MANUAL.md §5; system-evaluator PASS (a4567a3e-af24-4be7-9075-8e84882aee22); DEC-06 Builder (8c4fd409-7d59-45ef-bcc4-0c4ca9de20a2) != Fresh Reviewer (e5314fa1-057e-4e47-8d1c-8f8dfeaf8a79)."
 
 open_items:
   - id: "OI-gdrive-organize-and-bind"
@@ -87,7 +89,7 @@ open_items:
     summary: "Formalize the MOVE 2.0 Documentation Operating Model: Minimum Gate Floor + Phase-Entry Readiness Pull (1-bounce cap / LAW-04) + BLOCKING_GAP vs NON_BLOCKING_DOC (LAW-03) + Ephemeral vs Living System Docs (5 Extended Ecosystem Role Packs) tracked via docs/catalog.yaml (watched_paths + last_verified_sha R0 staleness check) + unidirectional Git->Platform projection (per-project public_facing_platform for FOLIO) + Late-Night Production Queue. Candidate brief staged in C:/src/users/ivan-bezich/workbench/inbox/2026-12-12-move-doc-operating-model.md; includes reconciling the 8 Notion portfolio pages created 2026-12-12 into Git SoT. Backlog only; COREspark requires separate mandate."
 
 permitted_next:
-  - "Wave 1 Hermes Vetting & Adoption Sprint is CLOSED (RECEIPT_OI-hermes-vet-adopt-wave1.md, 34 active capabilities in registry.yaml). OI-hermes-harvest-and-reinstall remains open for the clean native-CLI reinstall, WhatsApp WinError 5 fix, M2-4b re-test, and paused Wave 2 ADAPT items; any successor milestone (e.g., OI-hermes-harvest-and-reinstall, OI-gdrive-organize-and-bind, OI-backlog-intake-and-triage, or OI-harness-tool-sync) requires a separate mandate from Ivan."
+  - "OI-async-ai-bus is CLOSED (RECEIPT_OI-async-ai-bus.md; vendor-neutral MOVE Async AI Bus & Universal Intake Port delivered, legacy Gemini_AI_Bus_Sync disabled and archived). Bind MOVE_AI_BUS_TIER0_FOLDER_ID and MOVE_PERSONAL_GDRIVE_TIER1_INTAKE_FOLDER_ID in local ${MOVE_PERSONAL_ENV_PATH}, optionally push master via scriba when authorized, or start a successor open item (e.g., OI-gdrive-organize-and-bind, OI-hermes-harvest-and-reinstall, OI-backlog-intake-and-triage, or OI-harness-tool-sync) under a separate mandate from Ivan."
 
 prohibited_without_new_authorization:
   - "Do not modify C:/src/users/ivan-bezich/profile/ without explicit Ivan approval."

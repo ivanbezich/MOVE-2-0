@@ -116,6 +116,33 @@
           "minLength": 1
         }
       }
+    },
+    "ai_bus": {
+      "type": "object",
+      "required": ["tier0_bus_folder", "staging_inbox_path"],
+      "additionalProperties": false,
+      "properties": {
+        "tier0_bus_folder": {
+          "type": "string",
+          "pattern": "^\\$\\{[A-Z0-9_]+\\}$"
+        },
+        "tier1_intake_folder": {
+          "type": "string",
+          "pattern": "^\\$\\{[A-Z0-9_]+\\}$"
+        },
+        "tier0_local_dir": {
+          "type": "string",
+          "pattern": "^\\$\\{[A-Z0-9_]+\\}$"
+        },
+        "tier1_local_dir": {
+          "type": "string",
+          "pattern": "^\\$\\{[A-Z0-9_]+\\}$"
+        },
+        "staging_inbox_path": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
     }
   }
 }
