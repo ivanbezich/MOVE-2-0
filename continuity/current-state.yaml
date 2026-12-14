@@ -1,10 +1,13 @@
 schema_version: "1.0"
-as_of_checkpoint: "RECEIPT_OI-cross-session-awareness-retest.md"
-active_blueprint: "workbench/active/BLUEPRINT_OI-cross-session-awareness.md"
-phase: "EVOLVE"
-gate_status: "AWAITING_GATE_4"
+as_of_checkpoint: "RECEIPT_OI-cross-session-awareness-G4.md"
+active_blueprint: null
+active_concept: "workbench/active/CONCEPT_OI-topic-handoff-pilot.md"
+phase: "CONCEIVE"
+gate_status: "AWAITING_GATE_1"
 
 approved_decisions:
+  - id: "OI-cross-session-awareness-Gate-4"
+    summary: "Ivan approved Gate 4 and closed Increment 1 at c969420. Offline rehearsal only. Continue with the next concept."
   - id: "OI-cross-session-awareness-remediation"
     summary: "Ivan authorized remediation of both offline rehearsal findings, regression tests and independent retesting. No release authorized."
   - id: "OI-cross-session-awareness-Gate-3"
@@ -80,9 +83,9 @@ open_items:
   - id: "OI-legacy-porting"
     priority: "P3-low"
     summary: "Bulk porting of legacy skills, connectors, daemons, vector DBs, and personal-intelligence feature branch merge/retirement await separate mandates."
-  - id: "OI-cross-session-awareness"
+  - id: "OI-topic-handoff-pilot"
     priority: "P2-medium"
-    summary: "EVOLVE, awaiting Gate 4. Remediation independently verified across all six offline scenarios. See RECEIPT_OI-cross-session-awareness-retest.md."
+    summary: "Increment 2 in CONCEIVE. Review a public, two-session topic handoff with one coordinator, one independent reader and a changed premise. Gate 1 pending."
   - id: "OI-backlog-intake-and-triage"
     priority: "P2-medium"
     summary: "Formalize backlog intake (OI-* continuation vs S.E.E.D. seed idea) and queue reprioritization whenever new topics enter."
@@ -109,7 +112,7 @@ open_items:
     summary: "Formalize the MOVE 2.0 Documentation Operating Model: Minimum Gate Floor + Phase-Entry Readiness Pull (1-bounce cap / LAW-04) + BLOCKING_GAP vs NON_BLOCKING_DOC (LAW-03) + Ephemeral vs Living System Docs (5 Extended Ecosystem Role Packs) tracked via docs/catalog.yaml (watched_paths + last_verified_sha R0 staleness check) + unidirectional Git->Platform projection (per-project public_facing_platform for FOLIO) + Late-Night Production Queue. Candidate brief staged in C:/src/users/ivan-bezich/workbench/inbox/2026-12-12-move-doc-operating-model.md; includes reconciling the 8 Notion portfolio pages created 2026-12-12 into Git SoT. Backlog only; COREspark requires separate mandate."
 
 permitted_next:
-  - "Present the verified offline rehearsal for Ivan's Gate 4 decision. No release, live activation or private pilot authorized."
+  - "Review CONCEPT_OI-topic-handoff-pilot.md with Ivan. No blueprint, pilot execution, external integration or topic promotion authorized."
   - "Resume discussion only with Ivan at the inheritance question in RECEIPT_OI-pr-ai-bus.md. Prior closed bus delivery remains closed. No activation, approval, fixes, private access or publication implied."
   - "OI-async-ai-bus remains CLOSED (RECEIPT_OI-async-ai-bus.md). Defer folder bindings, external publication and successor work until separately authorized. The private onboarding hold still applies."
 

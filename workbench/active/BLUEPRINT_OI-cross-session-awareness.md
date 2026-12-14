@@ -3,7 +3,7 @@ corestream_state:
   item_id: OI-cross-session-awareness
   phase: EVOLVE
   subsystem: COREpurify
-  gate_status: AWAITING_GATE_4
+  gate_status: CLOSED
   active_agent: system-evaluator
   approved_by: ivan-bezich
   approved_at: "2026-12-13"
@@ -17,7 +17,7 @@ corestream_state:
 
 # Mission Control | Multi-topic coordination and continuity
 
-**EVOLVE update.** [Independent retest](../../continuity/receipts/RECEIPT_OI-cross-session-awareness-retest.md) records the verified fixture scheduling policy, scoped identifiers and refreshed packet digests. Gate 4 is pending.
+**Increment 1 closed.** [Gate 4 approval](../../continuity/receipts/RECEIPT_OI-cross-session-awareness-G4.md) covers the offline rehearsal. [Independent retest](../../continuity/receipts/RECEIPT_OI-cross-session-awareness-retest.md) records the verified fixture scheduling policy, scoped identifiers and refreshed packet digests.
 
 **Execution blueprint v0.2 · Increment 1 only · Gate 2 approved.** See the [authorization](../../continuity/receipts/RECEIPT_OI-cross-session-awareness-G2.md), [coordination card](../../continuity/items/OI-cross-session-awareness.yaml) and [Gate 3 evidence](../../continuity/receipts/RECEIPT_OI-cross-session-awareness-render.md). The following design records the approved scope.
 
