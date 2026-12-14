@@ -60,6 +60,14 @@ FINDINGS = {
 }
 OBJECTIVES = {"continuity": "cache", "permission": "access", "followup": "audit"}
 EPOCH = datetime(2026, 12, 13, 12, tzinfo=timezone.utc)
+# Fixture policy: one slot per participant, staggered so topics can overlap.
+# Never derive this calendar from confirmed topics, visibility or current load.
+WINDOW_SECONDS = 20
+
+
+def scoped_id(topic, local):
+    """Unique journal key. Local references always travel with their topic."""
+    return encode(["demo", label(topic), label(local)])
 
 
 class Rehearsal:
@@ -95,7 +103,8 @@ class Rehearsal:
             PRAGMA user_version=1;
         """)
         self.head = self._head()
-        for t in [self.t, "Second", "Third"]:
+        self.calendar = (self.t, "Second", "Third")
+        for t in self.calendar:
             self.allow("Principal", t, "confirm appoint transfer merge rotate read disclose")
             self.allow(self.owner, t, "read edit dispatch resolve disclose")
             self.allow("Reader", t, "read")
@@ -219,7 +228,7 @@ class Rehearsal:
         """Trusted driver operation; strict named arguments, no paths or commands."""
         try:
             with self._transaction(write=True):
-                label(op)
+                operation = scoped_id(topic, op)
                 require(self.permits(actor, topic, action))
                 if action != "submit" and action != "confirm":
                     require(self.permits(actor, topic, "read"))
@@ -232,7 +241,7 @@ class Rehearsal:
                 require(action in handlers)
                 fp = digest([actor, topic, action, args])
                 seen = self.db.execute(
-                    "SELECT fingerprint,result FROM events WHERE op=?", (op,)).fetchone()
+                    "SELECT fingerprint,result FROM events WHERE op=?", (operation,)).fetchone()
                 if seen:
                     require(seen[0] == fp)
                     if action == "confirm":
@@ -253,11 +262,12 @@ class Rehearsal:
                 cur = self.db.execute(
                     "INSERT INTO events(op,fingerprint,kind,actor,target,moment,result,changes)"
                     " VALUES(?,?,?,?,?,?,?,?)",
-                    (op, fp, action, actor, topic, self.now, result, encode(changed)))
+                    (operation, fp, action, actor, topic, self.now, result, encode(changed)))
                 if action == "submit":
+                    return_id = scoped_id(topic, result)
                     require(not self.db.execute("SELECT 1 FROM returns WHERE id=?",
-                                                (result,)).fetchone())
-                    self.db.execute("INSERT INTO returns VALUES(?,?)", (result, cur.lastrowid))
+                                                (return_id,)).fetchone())
+                    self.db.execute("INSERT INTO returns VALUES(?,?)", (return_id, cur.lastrowid))
             if action == "confirm":
                 for k in changed:
                     self.scratch[k]["disposition"] = "confirmed"
@@ -300,6 +310,14 @@ class Rehearsal:
         t["rev"] += 1
         return topic
 
+    def _slot_end(self, topic, participant):
+        """Return the exclusive deadline or None, independent of other journals."""
+        offset = 0 if participant == self.a else WINDOW_SECONDS // 2
+        window, elapsed = divmod(self.now + offset, WINDOW_SECONDS)
+        if self.calendar[window % len(self.calendar)] == topic:
+            return self.now + WINDOW_SECONDS - elapsed
+        return None
+
     def _dispatch(self, state, actor, topic, *, expected, job, objective, participant,
                   ttl=60, dependency=None, cancel=False):
         t = state[topic]
@@ -322,27 +340,34 @@ class Rehearsal:
                 return job
             require(old["status"] == "queued")
         else:
-            require(not cancel and all(job not in v["jobs"] for v in state.values()))
+            # Keys and overlap aliases share one immutable namespace per topic.
+            # Only an identical operation replay may reuse an alias.
+            require(not cancel and all(job not in j["overlap"] for j in jobs.values()))
             for j, other in jobs.items():
                 if (other["objective"] == objective and other["status"] in ("open", "queued")
                         and other["expiry"] > self.now):
                     other["overlap"].append(job)
                     return j
         grant = f"{participant}-{topic}"
-        # Capacity is derived from open reservations. Expiration never debits twice.
-        active = [j for v in state.values() for j in v["jobs"].values()
-                  if j["status"] == "open" and j["expiry"] > self.now]
+        # A reservation cannot outlive its slot, even with a longer requested TTL.
+        # Non-borrowing keeps views, retries and packet availability isolated.
+        slot_end = self._slot_end(topic, participant)
+        occupied = any(j["actor"] == participant and j["status"] == "open"
+                       and j["expiry"] > self.now for j in jobs.values())
         reason = None
         if not all(self.permits(participant, topic, a, grant) for a in ("receive", "submit")):
             reason = "mandate"
         elif dependency and jobs[dependency]["status"] != "completed":
             reason = "dependency"
-        elif len(active) >= 2 or sum(j["actor"] == participant for j in active) >= self.grants[grant].limit:
+        elif slot_end is None or occupied or self.grants[grant].limit < 1:
             reason = "capacity"
         if old:
             require(reason is None or old["reason"] != reason)
+        expiry = old["expiry"] if old else self.now + ttl
+        if reason is None:
+            expiry = min(expiry, slot_end, self.grants[grant].until)
         jobs[job] = dict(actor=participant, base=t["rev"], objective=objective, grant=grant,
-                         expiry=old["expiry"] if old else self.now + ttl, dependency=dependency,
+                         expiry=expiry, dependency=dependency,
                          destination=topic, status="queued" if reason else "open", reason=reason,
                          requested=old["requested"] if old else self.now,
                          mandate=f"{actor}-{topic}", reserved=0 if reason else 1,

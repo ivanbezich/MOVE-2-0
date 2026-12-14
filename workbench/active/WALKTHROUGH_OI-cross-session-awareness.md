@@ -22,7 +22,13 @@ python -B -m unittest -v scripts.test_topic_rehearsal
 
 The CLI prints the handoff and discards the exercise database. The second invocation changes the fictional labels. No real input or network is needed. The trusted fixture driver supplies identities and clock. Reconnection is limited to the same driver lifetime. Loss of trusted state ends a run. Return to manual handoff by withdrawing the isolated scripts. No migration required.
 
-Keep [example T1](RESUME_OI-cross-session-awareness.md) and [alternate Cedar](BLIND_OI-cross-session-awareness.md) separate from this answer sheet. Verify audience and digest against the [build receipt](../../continuity/receipts/RECEIPT_OI-cross-session-awareness-render.md) before delivering a packet. Withhold on mismatch. Hashes cover exact UTF-8 bytes with LF endings. Line ending conversion can change them.
+Keep [example T1](RESUME_OI-cross-session-awareness.md) and [alternate Cedar](BLIND_OI-cross-session-awareness.md) separate from this answer sheet. Verify audience and digest against the [retest receipt](../../continuity/receipts/RECEIPT_OI-cross-session-awareness-retest.md) before delivering a packet. Withhold on mismatch. Hashes cover exact UTF-8 bytes with LF endings. Line ending conversion can change them.
+
+## Isolation and queue behavior after remediation
+
+In this simulator each of the two fictional participants has one slot. Each slot rotates over the three fixture topics every 20 simulated seconds, with a 10-second offset between participants. This calendar is fixed even when a topic does not exist. A reservation ends at the earliest of the requested deadline, the participant's grant expiry and the slot boundary. Outside its window a topic may wait even when capacity is idle. This is a deliberate isolation trade-off for the exercise, not a production scheduling recommendation.
+
+To release queued work, the driver must recheck the **original job label** with a new operation key while its grant and deadline remain valid. A second label for the same objective only adds an overlap reference. Waiting does not automatically launch work. All local identifiers travel with their workspace and topic. A linked alias remains reserved for the entire topic history, even after completion. An identical authorized operation retry receives the same reference.
 
 ## Scoring sheet
 

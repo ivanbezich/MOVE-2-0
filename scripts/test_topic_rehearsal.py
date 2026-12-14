@@ -70,6 +70,123 @@ class Scenario(unittest.TestCase):
             self.submit()
         self.assertEqual(self.r.head[0], 7)
 
+    def test_overlap_alias_stays_reserved(self):
+        self.confirm()
+        self.job()
+        self.assertEqual(self.job("two"), "one")
+        self.r.reconnect()
+        self.assertEqual(self.job("two"), "one")  # identical acknowledgement
+        head = self.r.head
+        for actor, objective in [("B", "permission"), ("A", "continuity")]:
+            with self.assertRaises(Refused):
+                self.job("two", actor, objective, op="other")
+        self.assertEqual(head, self.r.head)
+        self.submit()
+        with self.assertRaises(Refused):
+            self.job("two", "B", "permission", op="later")
+        self.assertEqual(self.view()["jobs"]["one"]["overlap"], ["two"])
+
+    def paired_fixture(self, hidden):
+        r = self.enterContext(Rehearsal())
+        r.capture([("first", "T1"), ("other", "Second")])
+        r.apply("Principal", "confirm", "confirm", "T1",
+                named={"T1": "NewOwner", "Second": "O"})
+        self.assertFalse(r.permits("NewOwner", "Second", "read"))
+        r.advance(20)
+        if hidden:
+            r.apply("O", "hidden", "dispatch", "Second", expected=1, job="prior",
+                    participant="A", objective="continuity")
+            self.assertEqual(r.packet("A", "Second", "prior")["topic"], "Second")
+        return r
+
+    def test_hidden_capacity_after_reconnect(self):
+        def observe(hidden):
+            r = self.paired_fixture(hidden)
+            r.revoked.add("O-Second")
+            r.reconnect()
+            request = dict(expected=1, job="visible", participant="A", objective="continuity")
+            ack = r.apply("NewOwner", "start", "dispatch", "T1", **request)
+            retry = r.apply("NewOwner", "start", "dispatch", "T1", **request)
+            result = r.view("NewOwner", "T1")
+            try:
+                packet = r.packet("A", "T1", "visible")
+            except Refused as error:
+                packet = str(error)
+            return ack, retry, result, packet
+        self.assertEqual(observe(False), observe(True))
+
+    def test_hidden_operation_key_after_reconnect(self):
+        for hidden in (False, True):
+            r = self.paired_fixture(hidden)
+            if hidden:
+                r.apply("O", "same", "edit", "Second", expected=1, change="initiative")
+            r.revoked.add("O-Second")
+            r.reconnect()
+            for _ in range(2):
+                self.assertEqual(r.apply("NewOwner", "same", "edit", "T1", expected=1,
+                                         change="initiative"), "T1")
+            with self.assertRaises(Refused):
+                r.apply("NewOwner", "same", "edit", "T1", expected=2, change="close")
+            self.assertEqual(r.view("NewOwner", "T1")["rev"], 2)
+
+    def test_local_labels_do_not_collide_across_topics(self):
+        r = self.paired_fixture(True)
+        r.apply("A", "return1", "submit", "Second", job="prior", rid="same",
+                finding="cache", base=1)
+        r.revoked.add("O-Second")
+        r.advance(40)
+        r.reconnect()
+        r.apply("NewOwner", "start", "dispatch", "T1", expected=1, job="prior",
+                participant="A", objective="continuity")
+        r.apply("A", "return2", "submit", "T1", job="prior", rid="same",
+                finding="cache", base=1)
+        self.assertEqual(r.db.execute("SELECT COUNT(DISTINCT id) FROM returns").fetchone(), (2,))
+
+    def test_staggered_slots_bound_capacity_and_allow_queued_work(self):
+        self.confirm()
+        self.confirm("Second")
+        self.job(ttl=200)
+        self.job("other", "B", "permission", ttl=200)
+        self.r.advance(10)
+        self.assertEqual(self.view()["jobs"]["other"]["status"], "expired")
+        for actor, objective in [("A", "continuity"), ("B", "permission")]:
+            self.apply("O", actor, "dispatch", "Second", expected=1, job=actor,
+                       participant=actor, objective=objective, ttl=200)
+        self.assertEqual(self.r.packet("A", "T1", "one")["expiry"], 20)
+        self.assertEqual(self.r.packet("B", "Second", "B")["expiry"], 30)
+        with self.assertRaises(Refused):
+            self.r.packet("A", "Second", "A")
+        self.r.advance(10)
+        self.r.reconnect()
+        self.apply("O", "release", "dispatch", "Second", expected=1, job="A",
+                   participant="A", objective="continuity")
+        self.assertEqual(self.r.packet("A", "Second", "A")["expiry"], 40)
+        with self.assertRaises(Refused):
+            self.r.packet("A", "T1", "one")
+        with self.assertRaises(Refused):
+            self.submit()
+        active = [job["actor"] for t in ("T1", "Second")
+                  for job in self.r.view("O", t)["jobs"].values() if job["reserved"]]
+        self.assertCountEqual(active, ["A", "B"])
+
+    def test_nonempty_histories_remain_separate_after_merge(self):
+        for topic, outcome in [("T1", "summary"), ("Second", "disputed")]:
+            self.confirm(topic)
+            self.apply("O", "request", "dispatch", topic, expected=1, job="case",
+                       participant="A", objective="continuity")
+            self.apply("A", "reply", "submit", topic, job="case", base=1,
+                       finding="cache", rid="observation")
+            self.apply("O", "resolve", "resolve", topic, expected=1,
+                       reviewed=["observation"], outcome=outcome)
+            self.r.advance(20)
+        before = {t: self.r.view("O", t)["history"] for t in ("T1", "Second")}
+        self.assertNotEqual(before["T1"], before["Second"])
+        self.apply("Principal", "merge", "merge", "T1", expected=2, other="Second",
+                   other_rev=2, owner="O")
+        self.r.reconnect()
+        for topic, history in before.items():
+            self.assertEqual(self.r.view("O", topic)["history"], history)
+
     def test_queue_dependency_and_age(self):
         self.confirm()
         self.job()
