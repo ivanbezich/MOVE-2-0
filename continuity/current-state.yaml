@@ -1,8 +1,8 @@
 schema_version: "1.0"
-as_of_checkpoint: "RECEIPT_OI-async-ai-bus.md"
-active_blueprint: "docs/blueprints/BLUEPRINT_OI-async-ai-bus.md"
-phase: "EVOLVE"
-gate_status: "CLOSED"
+as_of_checkpoint: "RECEIPT_OI-pr-ai-bus.md"
+active_blueprint: null
+phase: "CONCEIVE"
+gate_status: "PENDING"
 
 approved_decisions:
   - id: "006"
@@ -51,6 +51,16 @@ approved_decisions:
     summary: "Ivan signed off Gates 1-4 for OI-async-ai-bus (MOVE Async AI Bus & Universal Intake Port): retired Gemini_AI_Bus_Sync (disabled Scheduled Task, remediated legacy cloud-setup notes and stale Drive dumps), shipped ai-bus-envelope/ai-bus-stamp schemas + optional workspace ai_bus block, canonical BUS_AGENTS.md + README.md, pluggable move_ai_bus.py CLI (GDriveTransport + LocalTransport, zero-trust R0 vetting + sanitize_remote_filename + oneOf guard), 7/7 test_move_ai_bus.py, verify_move_contracts.py Check 11, wake-up hooks in davinci/hermes-reconcile-sync/session-closeout-sync (34 active capabilities unchanged), and MOVE_2_0_SYSTEM_MANUAL.md §5; system-evaluator PASS (a4567a3e-af24-4be7-9075-8e84882aee22); DEC-06 Builder (8c4fd409-7d59-45ef-bcc4-0c4ca9de20a2) != Fresh Reviewer (e5314fa1-057e-4e47-8d1c-8f8dfeaf8a79)."
 
 open_items:
+  - id: "OI-pr-ai-bus"
+    priority: "P1-high"
+    summary: "Personal Holon and private AI Bus. Resume the recursive Holon discussion from RECEIPT_OI-pr-ai-bus.md. Gate 1 pending. No formal brief or design commissioned."
+  - id: "OI-personal-workspace-integrity"
+    priority: "critical"
+    status: "open"
+    summary: "Missing intake destination can select Common. Setup reruns can overwrite continuity. Hold live private onboarding and upgrades pending isolation and preservation checks."
+  - id: "OI-seven-layer-ai-os-concern"
+    priority: "P3-low"
+    summary: "Separate pending concern. Two formatting variants, one issue. No evaluation scheduled."
   - id: "OI-gdrive-organize-and-bind"
     priority: "P1-high"
     summary: "Organize external Google Drive into tier-0-public and tier-1-personal-private folders and bind MOVE_PERSONAL_GDRIVE_TIER0_FOLDER_ID / MOVE_PERSONAL_GDRIVE_TIER1_FOLDER_ID for GALILEO live indexing; awaits separate mandate."
@@ -89,6 +99,7 @@ open_items:
     summary: "Formalize the MOVE 2.0 Documentation Operating Model: Minimum Gate Floor + Phase-Entry Readiness Pull (1-bounce cap / LAW-04) + BLOCKING_GAP vs NON_BLOCKING_DOC (LAW-03) + Ephemeral vs Living System Docs (5 Extended Ecosystem Role Packs) tracked via docs/catalog.yaml (watched_paths + last_verified_sha R0 staleness check) + unidirectional Git->Platform projection (per-project public_facing_platform for FOLIO) + Late-Night Production Queue. Candidate brief staged in C:/src/users/ivan-bezich/workbench/inbox/2026-12-12-move-doc-operating-model.md; includes reconciling the 8 Notion portfolio pages created 2026-12-12 into Git SoT. Backlog only; COREspark requires separate mandate."
 
 permitted_next:
+  - "Resume discussion only with Ivan at the inheritance question in RECEIPT_OI-pr-ai-bus.md. Prior closed bus delivery remains closed. No activation, approval, fixes, private access or publication implied."
   - "OI-async-ai-bus is CLOSED (RECEIPT_OI-async-ai-bus.md; vendor-neutral MOVE Async AI Bus & Universal Intake Port delivered, legacy Gemini_AI_Bus_Sync disabled and archived). Bind MOVE_AI_BUS_TIER0_FOLDER_ID and MOVE_PERSONAL_GDRIVE_TIER1_INTAKE_FOLDER_ID in local ${MOVE_PERSONAL_ENV_PATH}, optionally push master via scriba when authorized, or start a successor open item (e.g., OI-gdrive-organize-and-bind, OI-hermes-harvest-and-reinstall, OI-backlog-intake-and-triage, or OI-harness-tool-sync) under a separate mandate from Ivan."
 
 prohibited_without_new_authorization:
