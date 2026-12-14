@@ -3,7 +3,7 @@ corestream_state:
   item_id: OI-topic-handoff-pilot
   phase: CONCEIVE
   subsystem: COREspark
-  gate_status: AWAITING_GATE_1
+  gate_status: GATE_1_APPROVED
   active_agent: davinci
   artifact_pointer: workbench/active/CONCEPT_OI-topic-handoff-pilot.md
   privacy_tier: tier-0-public
@@ -48,4 +48,4 @@ Stop on any boundary violation. If the receiver is unavailable, return control t
 
 No production dashboard, new repository, persistent topic registration, autonomous dispatch, external AI Bus transmission, private data, concurrent authoritative writers or permanent scheduling policy. The [capture rule](../../governance/mission-control-topics.md) still applies. The private-workspace hold is unchanged. Unknowns include availability of the required participant, real human effort and scale. No cost or time saving has been assumed.
 
-Gate 1 would approve this concept only. Blueprint preparation, execution, testing and release remain separate decisions. The [successor card](../../continuity/items/OI-topic-handoff-pilot.yaml) tracks this proposal without reopening the completed rehearsal.
+[Gate 1 approved](../../continuity/receipts/RECEIPT_OI-topic-handoff-pilot-G1.md) and blueprint commissioned. The [card](../../continuity/items/OI-topic-handoff-pilot.yaml) tracks subsequent decisions.

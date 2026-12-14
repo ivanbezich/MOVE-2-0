@@ -4,21 +4,26 @@ workspace_id: move-common
 plane: engine
 privacy_tier: tier-0-public
 priority: P2-medium
-title: "Mission Control increment 2 — two-session topic handoff"
-lane: ready
-phase: CONCEIVE
-gate_status: AWAITING_GATE_1
+title: Mission Control increment 2 — two-session topic handoff
+lane: review
+phase: ORGANIZE
+gate_status: AWAITING_GATE_2
 wip_weight: 0
 accountable_role: davinci
 needs_ivan: true
 builder_session_id: null
 reviewer_session_id: null
-blueprint_ref: null
-receipt_ref: null
+blueprint_ref: docs/blueprints/BLUEPRINT_OI-topic-handoff-pilot.md
+receipt_ref: continuity/receipts/RECEIPT_OI-topic-handoff-pilot-G1.md
 concept_ref: workbench/active/CONCEPT_OI-topic-handoff-pilot.md
-depends_on: [OI-cross-session-awareness]
-related_items: [OI-personal-workspace-integrity, OI-backlog-intake-and-triage]
+depends_on:
+- OI-cross-session-awareness
+related_items:
+- OI-personal-workspace-integrity
+- OI-backlog-intake-and-triage
 open_questions:
-  - "Can one coordinator hand a public question to a fresh read-only participant, reconcile a stale return once and resume the initiating conversation without reconstructing its history?"
-updated_at: "2026-12-14T05:10:12Z"
-version: 1
+- Can one coordinator hand a public question to a fresh read-only participant, reconcile
+  a stale return once and resume the initiating conversation without reconstructing
+  its history?
+updated_at: '2026-12-14T05:14:50Z'
+version: 3
