@@ -1,10 +1,12 @@
 schema_version: "1.0"
-as_of_checkpoint: "RECEIPT_OI-pr-ai-bus.md"
+as_of_checkpoint: "RECEIPT_OI-cross-session-awareness-G1.md"
 active_blueprint: null
-phase: "CONCEIVE"
-gate_status: "PENDING"
+phase: "ORGANIZE"
+gate_status: "GATE_1_APPROVED"
 
 approved_decisions:
+  - id: "OI-cross-session-awareness-Gate-1"
+    summary: "Ivan approved Mission Control multi-topic orchestration and continuity concept v0.1 only. See RECEIPT_OI-cross-session-awareness-G1.md."
   - id: "MC-TOPIC-01"
     summary: "Mission Control captures emerging topics provisionally without interruption. At every session closure HARVEST recovers missed topics provisionally. DAVINCI proposes candidates for explicit Principal confirmation before persistent registration. See governance/mission-control-topics.md."
   - id: "006"
@@ -74,7 +76,7 @@ open_items:
     summary: "Bulk porting of legacy skills, connectors, daemons, vector DBs, and personal-intelligence feature branch merge/retirement await separate mandates."
   - id: "OI-cross-session-awareness"
     priority: "P2-medium"
-    summary: "Address cross-session / cross-tool awareness and collision prevention when multiple AI tools or sessions work on MOVE components; deferred while working in fewer sessions in a single harness."
+    summary: "ORGANIZE, Gate 1 approved. Multi-topic coordination, bounded parallel contributions and reconciliation. Blueprint commission pending."
   - id: "OI-backlog-intake-and-triage"
     priority: "P2-medium"
     summary: "Formalize backlog intake (OI-* continuation vs S.E.E.D. seed idea) and queue reprioritization whenever new topics enter."
@@ -101,6 +103,7 @@ open_items:
     summary: "Formalize the MOVE 2.0 Documentation Operating Model: Minimum Gate Floor + Phase-Entry Readiness Pull (1-bounce cap / LAW-04) + BLOCKING_GAP vs NON_BLOCKING_DOC (LAW-03) + Ephemeral vs Living System Docs (5 Extended Ecosystem Role Packs) tracked via docs/catalog.yaml (watched_paths + last_verified_sha R0 staleness check) + unidirectional Git->Platform projection (per-project public_facing_platform for FOLIO) + Late-Night Production Queue. Candidate brief staged in C:/src/users/ivan-bezich/workbench/inbox/2026-12-12-move-doc-operating-model.md; includes reconciling the 8 Notion portfolio pages created 2026-12-12 into Git SoT. Backlog only; COREspark requires separate mandate."
 
 permitted_next:
+  - "OI-cross-session-awareness awaits Ivan's separate authorization to commission the Gate 2 blueprint. Retain the existing plane and priority pending classification review."
   - "Resume discussion only with Ivan at the inheritance question in RECEIPT_OI-pr-ai-bus.md. Prior closed bus delivery remains closed. No activation, approval, fixes, private access or publication implied."
   - "OI-async-ai-bus is CLOSED (RECEIPT_OI-async-ai-bus.md; vendor-neutral MOVE Async AI Bus & Universal Intake Port delivered, legacy Gemini_AI_Bus_Sync disabled and archived). Bind MOVE_AI_BUS_TIER0_FOLDER_ID and MOVE_PERSONAL_GDRIVE_TIER1_INTAKE_FOLDER_ID in local ${MOVE_PERSONAL_ENV_PATH}, optionally push master via scriba when authorized, or start a successor open item (e.g., OI-gdrive-organize-and-bind, OI-hermes-harvest-and-reinstall, OI-backlog-intake-and-triage, or OI-harness-tool-sync) under a separate mandate from Ivan."
 

@@ -1,27 +1,28 @@
-item_id: "OI-cross-session-awareness"
-layer: "layer-1"
-workspace_id: "move-common"
-plane: "personal"
-privacy_tier: "tier-0-public"
-priority: "P2-medium"
-title: "Cross-session and cross-tool awareness for concurrent MOVE work"
-lane: "backlog"
-phase: "CONCEIVE"
-gate_status: "PENDING"
+item_id: OI-cross-session-awareness
+layer: layer-1
+workspace_id: move-common
+plane: personal
+privacy_tier: tier-0-public
+priority: P2-medium
+title: Cross-session and cross-tool awareness for concurrent MOVE work
+lane: ready
+phase: ORGANIZE
+gate_status: GATE_1_APPROVED
 wip_weight: 0
-accountable_role: "davinci"
+accountable_role: davinci
 needs_ivan: true
 builder_session_id: null
 reviewer_session_id: null
 blueprint_ref: null
-receipt_ref: null
+receipt_ref: continuity/receipts/RECEIPT_OI-cross-session-awareness-G1.md
+concept_ref: workbench/active/CONCEPT_OI-cross-session-awareness.md
 depends_on: []
 execution_hints:
-  strength: "deep"
-  locality: "remote_private_tunneled"
-  scheduling: "deferrable"
-  autonomy: "gated_interactive"
+  strength: deep
+  locality: remote_private_tunneled
+  scheduling: deferrable
+  autonomy: gated_interactive
   required_capabilities:
-    - "shell"
-updated_at: "2026-12-12T16:01:00Z"
-version: 1
+  - shell
+updated_at: '2026-12-14T04:22:17Z'
+version: 2
