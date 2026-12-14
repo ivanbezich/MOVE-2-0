@@ -1,10 +1,10 @@
 ---
 corestream_state:
   item_id: OI-cross-session-awareness
-  phase: RENDER
-  subsystem: COREpump
-  gate_status: AWAITING_GATE_3
-  active_agent: codex
+  phase: EVOLVE
+  subsystem: COREpurify
+  gate_status: GATE_3_APPROVED
+  active_agent: system-evaluator
   approved_by: ivan-bezich
   approved_at: "2026-12-13"
   artifact_pointer: workbench/active/BLUEPRINT_OI-cross-session-awareness.md
@@ -12,7 +12,7 @@ corestream_state:
   revision: "0.2"
   created_at: "2026-12-13"
   builder_session_id: "01a270b8-7525-78c2-a1aa-5ce32307e104"
-  reviewer_session_id: null
+  reviewer_session_id: "/root/g3_evaluator"
 ---
 
 # Mission Control | Multi-topic coordination and continuity

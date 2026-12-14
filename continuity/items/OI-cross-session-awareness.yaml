@@ -5,16 +5,16 @@ plane: personal
 privacy_tier: tier-0-public
 priority: P2-medium
 title: Cross-session and cross-tool awareness for concurrent MOVE work
-lane: review
-phase: RENDER
-gate_status: AWAITING_GATE_3
+lane: blocked
+phase: EVOLVE
+gate_status: GATE_3_APPROVED
 wip_weight: 1
 accountable_role: davinci
 needs_ivan: true
 builder_session_id: 01a270b8-7525-78c2-a1aa-5ce32307e104
-reviewer_session_id: null
+reviewer_session_id: /root/g3_evaluator
 blueprint_ref: workbench/active/BLUEPRINT_OI-cross-session-awareness.md
-receipt_ref: continuity/receipts/RECEIPT_OI-cross-session-awareness-render.md
+receipt_ref: continuity/receipts/RECEIPT_OI-cross-session-awareness-G3.md
 concept_ref: workbench/active/CONCEPT_OI-cross-session-awareness.md
 depends_on: []
 execution_hints:
@@ -24,5 +24,5 @@ execution_hints:
   autonomy: gated_interactive
   required_capabilities:
   - shell
-updated_at: '2026-12-14T04:36:23Z'
-version: 5
+updated_at: '2026-12-14T04:42:54Z'
+version: 7
