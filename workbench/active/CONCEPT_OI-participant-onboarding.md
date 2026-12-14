@@ -3,7 +3,7 @@ corestream_state:
   item_id: OI-participant-onboarding
   phase: CONCEIVE
   subsystem: COREspark
-  gate_status: AWAITING_GATE_1
+  gate_status: GATE_1_APPROVED
   privacy_tier: tier-0-public
   active_agent: davinci
   artifact_pointer: workbench/active/CONCEPT_OI-participant-onboarding.md
@@ -13,7 +13,7 @@ corestream_state:
 
 # Participant Onboarding and Runtime Recognition
 
-**Gate 1 proposal.** Demonstrate that one returning participant can resume advisory duty in a fresh session without Ivan repeating enrollment. DAVINCI must be able to explain who the participant is, what this session can reach and what it may do now.
+**[Gate 1 approved](../../continuity/receipts/RECEIPT_OI-participant-onboarding-G1.md).** Demonstrate that one returning participant can resume advisory duty in a fresh session without Ivan repeating enrollment. DAVINCI must be able to explain who the participant is, what this session can reach and what it may do now.
 
 ## Why this precedes Increment 2
 
@@ -54,4 +54,4 @@ Apply [MC-IDENTITY-01 and MC-TRUST-01](../../governance/federated-participant-tr
 
 **Independent review.** A familiar reader can still see the answer key. Keep all pilot materials out of the onboarding example. Identify any need for a separate isolated environment before commissioning infrastructure.
 
-**Next decision.** Gate 1 would accept this scope. A blueprint commission would specify the evidence sources, responsibility for each check, failure cases and measurable demonstration. Implementation, real enrollment and pilot execution remain outside this brief.
+**Next decision.** Review the [commissioned blueprint](../../docs/blueprints/BLUEPRINT_OI-participant-onboarding.md) for Gate 2. Implementation, real enrollment and pilot execution remain outside this brief.
