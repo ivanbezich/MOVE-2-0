@@ -9,6 +9,8 @@ A project is not truly complete until its reusable value has been harvested back
 
 ## 1. When to Run a Harvest
 
+At **every session closure**, including exploratory sessions with no milestone, perform the [MC-TOPIC-01 closing check](mission-control-topics.md#closing-check). Recover missed topics provisionally, reconcile overlaps and report coverage gaps. DAVINCI presents candidates for explicit Principal confirmation before persistent registration. This check alone does not require a production closeout or capability promotion.
+
 Run a lightweight **5-minute harvest** whenever:
 - A project or major milestone wraps up.
 - You solve a recurring problem twice across different tools or sessions.

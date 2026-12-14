@@ -44,6 +44,8 @@ Keeps cross-participant state consistent whenever work happens directly in Antig
 
 ## 0. Checkpoint Opportunity Gate (When to Trigger vs. When to Skip)
 
+At every session closure, including a lightweight closure under the skip rule below, run the HARVEST missed-topic check in [MC-TOPIC-01](../../../governance/mission-control-topics.md#closing-check). Report recovered candidates, overlaps and coverage gaps. Leave candidates provisional pending explicit Principal confirmation.
+
 **Do not wait for the user to ask "are we done?"** Propose and run this closeout immediately whenever **any** of these triggers occur:
 
 1. **Production Milestone Reached:** A repo, tool, script, skill, or verified deliverable was built, linted/tested, or committed — **even if the session started as brainstorming/ideation** (watch for silent *Concept → Production* crossings).

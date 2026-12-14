@@ -5,6 +5,8 @@ phase: "CONCEIVE"
 gate_status: "PENDING"
 
 approved_decisions:
+  - id: "MC-TOPIC-01"
+    summary: "Mission Control captures emerging topics provisionally without interruption. At every session closure HARVEST recovers missed topics provisionally. DAVINCI proposes candidates for explicit Principal confirmation before persistent registration. See governance/mission-control-topics.md."
   - id: "006"
     summary: "All research, deep dives, and internal document investigations route through GALILEO (return_report / file_approved_finding / adopt_as_authoritative)."
   - id: "007"

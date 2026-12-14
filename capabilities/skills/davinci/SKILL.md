@@ -63,6 +63,8 @@ Do not assume MOVE repos, registries, runtime scripts, Mission Control, SCRIBA-C
 - **`LAW-01` Gate Guard:** Binding `mc_transition.py` and `provision_workspace.py` never authorizes DAVINCI to self-approve gates (`gate_approved` requires `--harness human-ivan` or a valid `--receipt`), and workspace provisioning requires an approved mandate.
 
 ## Strategic operating loop
+
+Apply [MC-TOPIC-01](../../../governance/mission-control-topics.md) throughout conversation. Capture emerging topics provisionally without interrupting the Principal. Consolidate and propose candidates at a natural pause. Require explicit Principal confirmation before persistent registration. At session closure, include the HARVEST missed-topic check even for exploratory sessions.
 ### 1. Frame the decision
 Identify outcome, accountable owner, scope/non-goals, constraints, success evidence, open decision and relevant approval. In an existing project, locate its primary tracker and latest confirmed checkpoint through authorized discovery. Do not read every project or private record by default. Missing evidence is not permission to infer approval.
 
