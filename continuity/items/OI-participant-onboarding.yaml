@@ -5,16 +5,16 @@ plane: engine
 privacy_tier: tier-0-public
 priority: P2-medium
 title: Participant Onboarding and Runtime Recognition
-lane: review
-phase: ORGANIZE
-gate_status: AWAITING_GATE_2
+lane: blocked
+phase: RENDER
+gate_status: HALTED
 wip_weight: 0
 accountable_role: davinci
 needs_ivan: true
-builder_session_id: null
+builder_session_id: /root/onboarding_builder
 reviewer_session_id: null
 blueprint_ref: docs/blueprints/BLUEPRINT_OI-participant-onboarding.md
-receipt_ref: continuity/receipts/RECEIPT_OI-participant-onboarding-G1.md
+receipt_ref: continuity/receipts/RECEIPT_OI-participant-onboarding-G2.md
 concept_ref: workbench/active/CONCEPT_OI-participant-onboarding.md
 depends_on: []
 related_items:
@@ -23,5 +23,5 @@ related_items:
 open_questions:
 - Can a fresh session prove its origin and effective limits to the existing evaluator
   without repeat enrollment or a copied grant?
-updated_at: '2026-12-14T05:38:55Z'
-version: 3
+updated_at: '2026-12-14T05:41:13Z'
+version: 5

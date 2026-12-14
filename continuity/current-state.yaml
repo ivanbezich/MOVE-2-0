@@ -1,11 +1,13 @@
 schema_version: "1.0"
-as_of_checkpoint: "RECEIPT_OI-participant-onboarding-G1.md"
+as_of_checkpoint: "RECEIPT_OI-participant-onboarding-G2.md"
 active_blueprint: "docs/blueprints/BLUEPRINT_OI-participant-onboarding.md"
 active_concept: "workbench/active/CONCEPT_OI-participant-onboarding.md"
-phase: "ORGANIZE"
-gate_status: "AWAITING_GATE_2"
+phase: "RENDER"
+gate_status: "HALTED"
 
 approved_decisions:
+  - id: "OI-participant-onboarding-Gate-2"
+    summary: "Ivan approved onboarding blueprint v0.1, implementation, regression tests and a controlled demonstration where eligibility is verified."
   - id: "OI-participant-onboarding-Gate-1"
     summary: "Ivan approved the onboarding concept v0.1 and commissioned the execution blueprint. No enrollment or launch authorized."
   - id: "MC-IDENTITY-01"
@@ -97,7 +99,7 @@ open_items:
     summary: "Bulk porting of legacy skills, connectors, daemons, vector DBs, and personal-intelligence feature branch merge/retirement await separate mandates."
   - id: "OI-participant-onboarding"
     priority: "P2-medium"
-    summary: "Participant Onboarding and Runtime Recognition in ORGANIZE. Blueprint v0.1 awaits Gate 2."
+    summary: "Onboarding in RENDER. Live demonstration blocked before launch. No independently verified origin issuance or session binding available. See workbench/outputs/OI-participant-onboarding.md."
   - id: "OI-topic-handoff-pilot"
     priority: "P2-medium"
     summary: "Increment 2 in RENDER. Neither reader mode qualified at v0.2 preflight. Preserve manual handling. See workbench/outputs/OI-topic-handoff-pilot.md."
@@ -127,7 +129,7 @@ open_items:
     summary: "Formalize the MOVE 2.0 Documentation Operating Model: Minimum Gate Floor + Phase-Entry Readiness Pull (1-bounce cap / LAW-04) + BLOCKING_GAP vs NON_BLOCKING_DOC (LAW-03) + Ephemeral vs Living System Docs (5 Extended Ecosystem Role Packs) tracked via docs/catalog.yaml (watched_paths + last_verified_sha R0 staleness check) + unidirectional Git->Platform projection (per-project public_facing_platform for FOLIO) + Late-Night Production Queue. Candidate brief staged in C:/src/users/ivan-bezich/workbench/inbox/2026-12-12-move-doc-operating-model.md; includes reconciling the 8 Notion portfolio pages created 2026-12-12 into Git SoT. Backlog only; COREspark requires separate mandate."
 
 permitted_next:
-  - "Review BLUEPRINT_OI-participant-onboarding.md for Gate 2. Increment 2 remains blocked pending onboarding and a separate successful reader preflight."
+  - "Recheck the onboarding evidence matrix when the origin can verify an advisory participant and bind it to a suitably isolated session. Increment 2 still requires separate reader preflight after onboarding closes."
   - "Resume discussion only with Ivan at the inheritance question in RECEIPT_OI-pr-ai-bus.md. Prior closed bus delivery remains closed. No activation, approval, fixes, private access or publication implied."
   - "OI-async-ai-bus remains CLOSED (RECEIPT_OI-async-ai-bus.md). Defer folder bindings, external publication and successor work until separately authorized. The private onboarding hold still applies."
 
