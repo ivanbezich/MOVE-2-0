@@ -5,16 +5,16 @@ plane: engine
 privacy_tier: tier-0-public
 priority: P2-medium
 title: Mission Control increment 2 — two-session topic handoff
-lane: blocked
-phase: RENDER
-gate_status: HALTED
+lane: review
+phase: ORGANIZE
+gate_status: AWAITING_GATE_2
 wip_weight: 0
 accountable_role: davinci
 needs_ivan: true
 builder_session_id: /root/pilot_builder
 reviewer_session_id: null
 blueprint_ref: docs/blueprints/BLUEPRINT_OI-topic-handoff-pilot.md
-receipt_ref: continuity/receipts/RECEIPT_OI-topic-handoff-pilot-G2.md
+receipt_ref: continuity/receipts/RECEIPT_OI-topic-handoff-pilot-federation.md
 concept_ref: workbench/active/CONCEPT_OI-topic-handoff-pilot.md
 depends_on:
 - OI-cross-session-awareness
@@ -25,5 +25,5 @@ open_questions:
 - Can one coordinator hand a public question to a fresh read-only participant, reconcile
   a stale return once and resume the initiating conversation without reconstructing
   its history?
-updated_at: '2026-12-14T05:17:11Z'
-version: 5
+updated_at: '2026-12-14T05:23:50Z'
+version: 6

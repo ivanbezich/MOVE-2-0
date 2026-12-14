@@ -48,7 +48,7 @@ python "C:\src\move\scripts\verify_move_contracts.py" --root "C:\src\move" --str
 | :--- | :--- |
 | [`AGENTS.md`](AGENTS.md) | Constitutional rules for all AI participants and operators |
 | [`manifest.yaml`](manifest.yaml) | MOVE Common layer manifest (`tier-0-public`, zero `personal-intelligence` dependency) |
-| [`governance/`](governance/) | Lifecycle (`core-lifecycle.md`), data classification, GALILEO charter, harvest protocol |
+| [`governance/`](governance/) | Lifecycle (`core-lifecycle.md`), data classification, [federated participant trust](governance/federated-participant-trust.md), GALILEO charter, harvest protocol |
 | [`capabilities/`](capabilities/) | Canonical capability registry (`registry.yaml`) and modular skills (`skills/*/SKILL.md`) |
 | [`config/schema/`](config/schema/) | JSON Schema for workspace manifests and descriptors (`workspace.schema.json`) |
 | [`continuity/`](continuity/) | Authoritative `current-state.yaml` and milestone `receipts/` |
