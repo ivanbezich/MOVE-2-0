@@ -1,4 +1,4 @@
-# Federated participant trust
+# Federated participant trust and identity
 
 **MC-TRUST-01 · Principal-approved principle · 2026-12-13**
 
@@ -16,3 +16,15 @@ MOVE Common establishes minimum constitutional requirements. Each holon determin
 If domain B recognizes a reader from A for one dashboard, that reader still needs permission to view it. Viewing grants no right to approve a task. Domain C makes its own decision even if it recognizes B. A reply to A remains subject to B's disclosure rules and A's intake rules.
 
 The [decision record](../continuity/receipts/RECEIPT_OI-topic-handoff-pilot-federation.md) covers the federated principle. Numeric trust levels, a central registry and any specific harness qualification remain outside this decision.
+
+## Federated identity ownership
+
+**MC-IDENTITY-01 · Principal-approved principle · 2026-12-13**
+
+Each originating holon owns and maintains the persistent identities it issues to its participants. MOVE Common defines shared rules for representing, verifying and recognizing those identities across domains and harnesses. The origin is authoritative for issuance, changes and retirement. The receiving holon remains authoritative for local recognition and access under MC-TRUST-01.
+
+Identify a participant in the context of its issuer. Two holons can use the same display name without referring to the same participant. A harness supplies evidence about a particular session. A login or role label alone cannot establish that the session represents an origin-issued identity.
+
+Changing harnesses can preserve the participant's identity. Each session must establish its own binding and applicable authority. Identity continuity alone transfers no private context, grant, ownership of a task or gate authority. A destination can withdraw recognition without deleting the origin's identity.
+
+[Decision record](../continuity/receipts/RECEIPT_OI-participant-onboarding-identity.md). Concrete evidence formats and onboarding mechanisms remain subject to design.
