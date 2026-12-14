@@ -1,21 +1,23 @@
 ---
 corestream_state:
   item_id: OI-cross-session-awareness
-  phase: ORGANIZE
-  subsystem: COREpulse
-  gate_status: AWAITING_GATE_2
-  active_agent: solution-architect
+  phase: RENDER
+  subsystem: COREpump
+  gate_status: AWAITING_GATE_3
+  active_agent: codex
+  approved_by: ivan-bezich
+  approved_at: "2026-12-13"
   artifact_pointer: workbench/active/BLUEPRINT_OI-cross-session-awareness.md
   privacy_tier: tier-0-public
   revision: "0.2"
   created_at: "2026-12-13"
-  builder_session_id: null
+  builder_session_id: "01a270b8-7525-78c2-a1aa-5ce32307e104"
   reviewer_session_id: null
 ---
 
 # Mission Control | Multi-topic coordination and continuity
 
-**Execution blueprint v0.2 · Increment 1 only · Proposed for Gate 2 · Ivan decides.** The [coordination card](../../continuity/items/OI-cross-session-awareness.yaml) remains in ORGANIZE with Gate 1 approved. The header describes this draft's review state. No build, test, dispatch or live registration has occurred under this commission.
+**Execution blueprint v0.2 · Increment 1 only · Gate 2 approved.** See the [authorization](../../continuity/receipts/RECEIPT_OI-cross-session-awareness-G2.md), [coordination card](../../continuity/items/OI-cross-session-awareness.yaml) and [Gate 3 evidence](../../continuity/receipts/RECEIPT_OI-cross-session-awareness-render.md). The following design records the approved scope.
 
 ## Decision in one page
 
@@ -108,4 +110,4 @@ Proposed touchlist after explicit authorization only: a coordinator module at `s
 
 **Later adoption decisions.** Passing this increment qualifies only the local rehearsal for review. Before proposing a live pilot require evidence of capture quality on consented representative inputs, verified actor and endpoint eligibility, revocation and account-switch isolation, measured capacity and interruption burden, and successful replays under disconnected and overlapping returns. Before enabling multiple writers require independent collision, lease expiry, crash recovery and worktree boundary checks. Before private use resolve the separate [workspace integrity issue](../../continuity/items/OI-personal-workspace-integrity.yaml). Each expansion requires a distinct mandate, limits, rollback and release decision. A synthetic pass grants no live access.
 
-**Review basis.** Inline GALILEO inspected the linked public contracts and Gate 1 findings only. No independent audit, execution or performance evidence is claimed here. Preserve the existing personal plane and priority until Ivan settles broader classification. Gate 2 remains pending.
+**Review basis.** Inline GALILEO inspected the linked public contracts and Gate 1 findings only. No independent audit, execution or performance evidence is claimed here. Preserve the existing personal plane and priority until Ivan settles broader classification.

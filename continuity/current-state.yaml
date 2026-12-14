@@ -1,10 +1,12 @@
 schema_version: "1.0"
-as_of_checkpoint: "RECEIPT_OI-cross-session-awareness-G2-review.md"
+as_of_checkpoint: "RECEIPT_OI-cross-session-awareness-render.md"
 active_blueprint: "workbench/active/BLUEPRINT_OI-cross-session-awareness.md"
-phase: "ORGANIZE"
-gate_status: "AWAITING_GATE_2"
+phase: "RENDER"
+gate_status: "AWAITING_GATE_3"
 
 approved_decisions:
+  - id: "OI-cross-session-awareness-Gate-2"
+    summary: "Ivan approved blueprint v0.2 and implementation and testing of the bounded offline rehearsal only. See RECEIPT_OI-cross-session-awareness-G2.md."
   - id: "OI-cross-session-awareness-Gate-1"
     summary: "Ivan approved Mission Control multi-topic orchestration and continuity concept v0.1 only. See RECEIPT_OI-cross-session-awareness-G1.md."
   - id: "MC-TOPIC-01"
@@ -76,7 +78,7 @@ open_items:
     summary: "Bulk porting of legacy skills, connectors, daemons, vector DBs, and personal-intelligence feature branch merge/retirement await separate mandates."
   - id: "OI-cross-session-awareness"
     priority: "P2-medium"
-    summary: "ORGANIZE, awaiting Gate 2 decision on blueprint v0.2. Increment 1 is a synthetic offline rehearsal only."
+    summary: "RENDER, awaiting Gate 3. Increment 1 offline rehearsal built and tested. See RECEIPT_OI-cross-session-awareness-render.md."
   - id: "OI-backlog-intake-and-triage"
     priority: "P2-medium"
     summary: "Formalize backlog intake (OI-* continuation vs S.E.E.D. seed idea) and queue reprioritization whenever new topics enter."
@@ -103,7 +105,7 @@ open_items:
     summary: "Formalize the MOVE 2.0 Documentation Operating Model: Minimum Gate Floor + Phase-Entry Readiness Pull (1-bounce cap / LAW-04) + BLOCKING_GAP vs NON_BLOCKING_DOC (LAW-03) + Ephemeral vs Living System Docs (5 Extended Ecosystem Role Packs) tracked via docs/catalog.yaml (watched_paths + last_verified_sha R0 staleness check) + unidirectional Git->Platform projection (per-project public_facing_platform for FOLIO) + Late-Night Production Queue. Candidate brief staged in C:/src/users/ivan-bezich/workbench/inbox/2026-12-12-move-doc-operating-model.md; includes reconciling the 8 Notion portfolio pages created 2026-12-12 into Git SoT. Backlog only; COREspark requires separate mandate."
 
 permitted_next:
-  - "Present the OI-cross-session-awareness v0.2 blueprint for Ivan's Gate 2 decision. Hold implementation and rehearsal execution. Retain the existing plane and priority pending classification review."
+  - "Present the offline rehearsal build to Ivan for Gate 3. Separate independent EVOLVE verification follows approval. No live activation."
   - "Resume discussion only with Ivan at the inheritance question in RECEIPT_OI-pr-ai-bus.md. Prior closed bus delivery remains closed. No activation, approval, fixes, private access or publication implied."
   - "OI-async-ai-bus is CLOSED (RECEIPT_OI-async-ai-bus.md; vendor-neutral MOVE Async AI Bus & Universal Intake Port delivered, legacy Gemini_AI_Bus_Sync disabled and archived). Bind MOVE_AI_BUS_TIER0_FOLDER_ID and MOVE_PERSONAL_GDRIVE_TIER1_INTAKE_FOLDER_ID in local ${MOVE_PERSONAL_ENV_PATH}, optionally push master via scriba when authorized, or start a successor open item (e.g., OI-gdrive-organize-and-bind, OI-hermes-harvest-and-reinstall, OI-backlog-intake-and-triage, or OI-harness-tool-sync) under a separate mandate from Ivan."
 
