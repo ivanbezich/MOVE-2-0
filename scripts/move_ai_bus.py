@@ -315,10 +315,13 @@ def resolve_runtime_context(args: argparse.Namespace) -> dict[str, Any]:
     root = Path(getattr(args, "root", None) or REPO_ROOT).resolve()
     descriptor_path = Path(args.workspace_descriptor).resolve() if getattr(args, "workspace_descriptor", None) else None
     descriptor: dict[str, Any] = {}
-    if descriptor_path and descriptor_path.is_file():
+    if descriptor_path:
+        if not descriptor_path.is_file():
+            raise ValueError(f"Workspace descriptor not found: {descriptor_path}")
         loaded = yaml.safe_load(descriptor_path.read_text(encoding="utf-8"))
-        if isinstance(loaded, dict):
-            descriptor = loaded
+        if not isinstance(loaded, dict):
+            raise ValueError(f"Workspace descriptor must be a YAML mapping: {descriptor_path}")
+        descriptor = loaded
 
     env_map: dict[str, str] = {}
     secret_env_ref = descriptor.get("secret_env_path") or "${MOVE_PERSONAL_ENV_PATH}"
@@ -373,10 +376,31 @@ def resolve_runtime_context(args: argparse.Namespace) -> dict[str, Any]:
                 transport = GDriveTransport(quota_project_id=quota_project_id)
 
     cli_staging = getattr(args, "staging_root", None)
+    requested_lane = getattr(args, "lane", "all") or "all"
+    workspace_id = str(descriptor.get("workspace_id") or "")
+    requires_isolated_staging = bool(
+        (descriptor_path and workspace_id != "move-common")
+        or requested_lane == "tier1"
+    )
     if cli_staging:
         staging_root = Path(cli_staging).resolve()
     elif descriptor.get("external_repo_path") and ai_bus_cfg.get("staging_inbox_path"):
-        staging_root = (Path(str(descriptor["external_repo_path"])) / str(ai_bus_cfg["staging_inbox_path"])).resolve()
+        repo_path = Path(str(descriptor["external_repo_path"])).resolve()
+        if not repo_path.is_dir():
+            raise ValueError(f"External workspace root does not exist: {repo_path}")
+        staging_root = (repo_path / str(ai_bus_cfg["staging_inbox_path"])).resolve()
+        if not staging_root.is_relative_to(repo_path):
+            raise ValueError(f"staging_inbox_path escapes external_repo_path: {ai_bus_cfg['staging_inbox_path']}")
+        if workspace_id != "move-common" and staging_root.is_relative_to(root):
+            raise ValueError(
+                f"Refusing to stage non-Common workspace '{workspace_id}' inside MOVE Common: {staging_root}"
+            )
+    elif requires_isolated_staging:
+        raise ValueError(
+            "Missing staging destination for private/non-Common workspace. "
+            "Configure external_repo_path and ai_bus.staging_inbox_path or pass --staging-root. "
+            "Refusing to fall back to MOVE Common."
+        )
     else:
         staging_root = (root / "workbench" / "inbox" / "ai-bus").resolve()
 
@@ -1223,7 +1247,11 @@ def main(argv: list[str] | None = None) -> int:
         "intake-check": cmd_intake_check,
         "ingest": cmd_ingest,
     }
-    return dispatch_map[args.command](args)
+    try:
+        return dispatch_map[args.command](args)
+    except ValueError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

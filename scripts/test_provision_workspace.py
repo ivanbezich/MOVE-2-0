@@ -141,6 +141,48 @@ class TestProvisionWorkspace(unittest.TestCase):
         self.assertFalse(dest.exists())
         self.assertFalse((self.fake_move_root / "workspaces" / "descriptors" / "dry-org.yaml").exists())
 
+    def test_rerun_refuses_to_overwrite_populated_workspace_and_descriptor(self) -> None:
+        dest = self.tmp_path / "users" / "bob-existing"
+        argv = [
+            "--type", "user",
+            "--id", "bob-existing",
+            "--display-name", "Bob Existing",
+            "--dest", str(dest),
+            "--privacy-tier", "tier-1-personal-private",
+            "--register-descriptor",
+        ]
+        self.assertEqual(self._run_main(argv), 0)
+
+        state_path = dest / "continuity" / "current-state.yaml"
+        events_path = dest / "continuity" / "events.jsonl"
+        agents_path = dest / "AGENTS.md"
+        desc_path = self.fake_move_root / "workspaces" / "descriptors" / "bob-existing.yaml"
+
+        state_path.write_text("custom_state: preserved\n", encoding="utf-8")
+        events_path.write_text('{"event":"keep"}\n', encoding="utf-8")
+        agents_path.write_text("# Custom AGENTS\n", encoding="utf-8")
+        desc_before = desc_path.read_text(encoding="utf-8")
+
+        # Rerun must fail closed (rc=2) without modifying any existing files
+        self.assertEqual(self._run_main(argv), 2)
+        self.assertEqual(state_path.read_text(encoding="utf-8"), "custom_state: preserved\n")
+        self.assertEqual(events_path.read_text(encoding="utf-8"), '{"event":"keep"}\n')
+        self.assertEqual(agents_path.read_text(encoding="utf-8"), "# Custom AGENTS\n")
+        self.assertEqual(desc_path.read_text(encoding="utf-8"), desc_before)
+
+        # Fresh destination with an already-existing descriptor must also fail closed
+        dest2 = self.tmp_path / "users" / "bob-new-path"
+        argv2 = [
+            "--type", "user",
+            "--id", "bob-existing",
+            "--display-name", "Bob Existing",
+            "--dest", str(dest2),
+            "--privacy-tier", "tier-1-personal-private",
+            "--register-descriptor",
+        ]
+        self.assertEqual(self._run_main(argv2), 2)
+        self.assertFalse(dest2.exists())
+
 
 if __name__ == "__main__":
     unittest.main()

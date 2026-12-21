@@ -492,6 +492,76 @@ class MoveAiBusTests(unittest.TestCase):
         self.assertTrue(list(self.staging.rglob("escape.md")))
         self.assertTrue(list(self.staging.rglob("2026_12 Notes.md")))
 
+    def test_private_intake_fails_closed_without_common_fallback(self) -> None:
+        fake_common = self.base / "fake_common"
+        fake_common.mkdir(parents=True, exist_ok=True)
+
+        # 1. Missing descriptor file -> exit 2
+        rc, _ = self._run_cli([
+            "ingest", "--root", str(fake_common),
+            "--workspace-descriptor", str(self.base / "does-not-exist.yaml"),
+        ])
+        self.assertEqual(rc, 2)
+
+        # 2. Non-Common descriptor missing staging_inbox_path -> exit 2 (no Common fallback)
+        desc_missing = self.base / "missing_staging.yaml"
+        desc_missing.write_text(
+            yaml.safe_dump({
+                "workspace_id": "ivan-bezich",
+                "external_repo_path": str(self.base / "ivan"),
+                "ai_bus": {},
+            }),
+            encoding="utf-8",
+        )
+        rc, _ = self._run_cli([
+            "ingest", "--root", str(fake_common),
+            "--workspace-descriptor", str(desc_missing),
+        ])
+        self.assertEqual(rc, 2)
+
+        # 3. Vanished external_repo_path -> exit 2
+        desc_vanished = self.base / "vanished_root.yaml"
+        desc_vanished.write_text(
+            yaml.safe_dump({
+                "workspace_id": "ivan-bezich",
+                "external_repo_path": str(self.base / "nonexistent_repo"),
+                "ai_bus": {"staging_inbox_path": "workbench/inbox/ai-bus"},
+            }),
+            encoding="utf-8",
+        )
+        rc, _ = self._run_cli([
+            "ingest", "--root", str(fake_common),
+            "--workspace-descriptor", str(desc_vanished),
+        ])
+        self.assertEqual(rc, 2)
+
+        # 4. Path traversal in staging_inbox_path -> exit 2
+        ext_repo = self.base / "ext_repo"
+        ext_repo.mkdir(parents=True, exist_ok=True)
+        desc_escape = self.base / "escape_staging.yaml"
+        desc_escape.write_text(
+            yaml.safe_dump({
+                "workspace_id": "ivan-bezich",
+                "external_repo_path": str(ext_repo),
+                "ai_bus": {"staging_inbox_path": "../../outside"},
+            }),
+            encoding="utf-8",
+        )
+        rc, _ = self._run_cli([
+            "ingest", "--root", str(fake_common),
+            "--workspace-descriptor", str(desc_escape),
+        ])
+        self.assertEqual(rc, 2)
+
+        # 5. --lane tier1 with no descriptor or staging-root -> exit 2
+        rc, _ = self._run_cli([
+            "ingest", "--root", str(fake_common), "--lane", "tier1",
+        ])
+        self.assertEqual(rc, 2)
+
+        # MOVE Common fake root must remain untouched
+        self.assertFalse((fake_common / "workbench").exists())
+
 
 if __name__ == "__main__":
     unittest.main()

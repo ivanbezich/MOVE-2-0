@@ -154,6 +154,10 @@ def main() -> int:
     }
 
     if args.dry_run:
+        if dest.exists() and any(dest.iterdir()):
+            print(f"[DRY-RUN] WARNING: Destination already populated; real run would refuse to overwrite: {dest}")
+        if args.register_descriptor and descriptor_path.exists():
+            print(f"[DRY-RUN] WARNING: Descriptor already exists; real run would refuse to overwrite: {descriptor_path}")
         print(f"[DRY-RUN] Would provision {args.type} workspace '{args.id}' at {dest}")
         for d in dirs:
             print(f"  - mkdir {dest / d}")
@@ -166,6 +170,19 @@ def main() -> int:
         if args.register_descriptor:
             print(f"  - write {descriptor_path}")
         return 0
+
+    if dest.exists() and any(dest.iterdir()):
+        print(
+            f"ERROR: Refusing to overwrite populated workspace destination: {dest}",
+            file=sys.stderr,
+        )
+        return 2
+    if args.register_descriptor and descriptor_path.exists():
+        print(
+            f"ERROR: Refusing to overwrite existing workspace descriptor: {descriptor_path}",
+            file=sys.stderr,
+        )
+        return 2
 
     for d in dirs:
         target_dir = dest / d
