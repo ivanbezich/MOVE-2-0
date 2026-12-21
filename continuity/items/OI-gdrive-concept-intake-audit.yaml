@@ -1,0 +1,28 @@
+item_id: OI-gdrive-concept-intake-audit
+layer: layer-1
+workspace_id: move-common
+plane: engine
+privacy_tier: tier-0-public
+priority: P2-medium
+title: "Audit and evaluate 2026-12 Google Drive reference intake drafts for MOVE adoption"
+lane: backlog
+phase: CONCEIVE
+gate_status: PENDING
+wip_weight: 0
+accountable_role: davinci
+needs_ivan: false
+builder_session_id: null
+reviewer_session_id: null
+blueprint_ref: null
+receipt_ref: null
+depends_on: []
+settled_framing:
+  - "Reference copies saved under docs/reference/intake-2026-12/ as unvetted tier-0-public reference material."
+  - "Includes DAVINCI_ORG_BUNDLE_v2.md, AI_OPERATIONS_FRAMEWORK_SUMMARY.md, AI_OS_FRAMEWORK_SUMMARY.md, and the four v2.0 Systems/Software/Automation reference docs."
+  - "Superseded v1 drafts were not copied; 02_Personal_Private intake remains outside MOVE Common."
+open_questions:
+  - "Which patterns from DAVINCI_ORG_BUNDLE_v2.md (Model A/B organigram, 2-retry circuit breaker, 11-repo OSS roster) should be adopted after removing hardcoded model routing (Decision 009) and legacy paths?"
+  - "Should the 3-pillar Systems/Software/Automation v2.0 reference series be indexed in docs/knowledge/galileo-index.json or moved to a teaching/public docs bundle?"
+  - "Does the dual-track Technical vs. Operational lifecycle in AI_OPERATIONS_FRAMEWORK_SUMMARY.md add anything missing from product-manager / systems-analyst / solution-architect?"
+updated_at: "2026-12-21T04:58:00Z"
+version: 1
