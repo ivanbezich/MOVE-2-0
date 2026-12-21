@@ -4,24 +4,22 @@ workspace_id: move-common
 plane: engine
 privacy_tier: tier-0-public
 priority: critical
-status: open
+status: closed
 title: "Private workspace isolation and preservation before onboarding or upgrades"
-lane: backlog
-phase: CONCEIVE
-gate_status: PENDING
+lane: done
+phase: EVOLVE
+gate_status: CLOSED
 wip_weight: 0
 accountable_role: davinci
-needs_ivan: true
-builder_session_id: null
-reviewer_session_id: null
+needs_ivan: false
+builder_session_id: git-commit-8a183e8
+reviewer_session_id: 0704d864-5d26-4c17-a4a3-509aa8c168a3
 blueprint_ref: null
-receipt_ref: null
+receipt_ref: continuity/receipts/RECEIPT_OI-personal-workspace-integrity.md
 depends_on: []
 related_items: [OI-pr-ai-bus, OI-async-ai-bus, OI-future-repos]
 evidence_ref: workbench/active/GALILEO_personal_holon.md
 open_questions:
-  - "Prove a new user gets the intended destination. Missing, mismatched, overridden or vanished roots must stop before private retrieval or writes."
-  - "Prove repeated provisioning refuses populated destinations or preserves instructions, identity bindings, state and events."
-  - "Which local actions remain verifiable without Common schemas? Keep unverifiable transitions deferred."
-updated_at: "2026-12-14T03:34:50Z"
-version: 1
+  - "Deferred: Which local actions remain verifiable without Common schemas? Keep unverifiable transitions deferred."
+updated_at: "2026-12-21T08:34:00-06:00"
+version: 2

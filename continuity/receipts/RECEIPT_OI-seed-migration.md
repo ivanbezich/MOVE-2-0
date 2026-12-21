@@ -1,9 +1,11 @@
 ---
 receipt_id: "RECEIPT_OI-seed-migration"
+task_id: "OI-seed-migration"
 item_id: "OI-seed-migration"
 phase: "EVOLVE"
 subsystem: "COREpurify"
 gate_status: "CLOSED"
+status: "CLOSED"
 privacy_tier: "tier-0-public"
 builder_session_id: "5075fc98-55aa-43c2-bb82-18db5f0e1de3"
 reviewer_session_id: "1215edb6-553a-4c62-9f67-805e1a13a150"

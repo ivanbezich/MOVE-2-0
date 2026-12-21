@@ -13,7 +13,7 @@ needs_ivan: false
 builder_session_id: c3432913-f19e-4b9a-b3e9-4f7f66def38a
 reviewer_session_id: c4a6d418-869d-4298-a62e-32cdb33494ff
 blueprint_ref: docs/blueprints/BLUEPRINT_M08-mission-control-and-continuity.md
-receipt_ref: null
+receipt_ref: continuity/receipts/RECEIPT_M08-mission-control-and-continuity.md
 depends_on:
 - M07-system-evaluator-and-live-eval
 updated_at: '2026-12-12T15:04:31Z'
