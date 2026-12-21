@@ -5,16 +5,16 @@ plane: "personal"
 privacy_tier: "tier-0-public"
 priority: "P2-medium"
 title: "Migrate S.E.E.D. (seed-pipeline & local-only seed-vault) from C:/Workspace/ to MOVE 2.0 C:/src/ sibling layout"
-lane: "backlog"
-phase: "CONCEIVE"
-gate_status: "PENDING"
+lane: "done"
+phase: "EVOLVE"
+gate_status: "CLOSED"
 wip_weight: 0
 accountable_role: "davinci"
-needs_ivan: true
-builder_session_id: null
-reviewer_session_id: null
-blueprint_ref: null
-receipt_ref: null
+needs_ivan: false
+builder_session_id: "5075fc98-55aa-43c2-bb82-18db5f0e1de3"
+reviewer_session_id: "1215edb6-553a-4c62-9f67-805e1a13a150"
+blueprint_ref: "docs/blueprints/BLUEPRINT_OI-seed-migration-seed-onboarding.md"
+receipt_ref: "continuity/receipts/RECEIPT_OI-seed-migration.md"
 depends_on: []
 execution_hints:
   strength: "standard"
@@ -24,5 +24,5 @@ execution_hints:
   required_capabilities:
     - "shell"
     - "git_worktree"
-updated_at: "2026-12-12T16:45:00Z"
-version: 1
+updated_at: "2026-12-21T00:05:00-06:00"
+version: 3
