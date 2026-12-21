@@ -116,8 +116,8 @@ approved_decisions:
 
 open_items:
   - id: "OI-pr-ai-bus"
-    priority: "P1-high"
-    summary: "Personal Holon and private AI Bus. Resume the recursive Holon discussion from RECEIPT_OI-pr-ai-bus.md. Gate 1 pending. No formal brief or design commissioned."
+    priority: "P3-low"
+    summary: "Personal Holon creation and inheritance (CONCEIVE, backlog). The AI Bus itself (OI-async-ai-bus) and integrity guard (OI-personal-workspace-integrity) are already CLOSED. Resume from RECEIPT_OI-pr-ai-bus.md only when desired."
   - id: "OI-seven-layer-ai-os-concern"
     priority: "P3-low"
     summary: "Separate pending concern. Two formatting variants, one issue. No evaluation scheduled."
