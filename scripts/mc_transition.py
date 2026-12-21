@@ -21,6 +21,11 @@ from typing import Any
 import jsonschema
 import yaml
 
+if __package__:
+    from .mc_storage import commit_transition, replace_bytes, workspace_lock
+else:
+    from mc_storage import commit_transition, replace_bytes, workspace_lock
+
 
 def utc_now() -> datetime:
     return datetime.now(timezone.utc)
@@ -65,6 +70,11 @@ def is_lease_active(lease: dict[str, Any] | None, now: datetime) -> bool:
 
 
 def cmd_claim(args: argparse.Namespace) -> int:
+    with workspace_lock(Path(args.root), writer=True) as state:
+        return _claim(args, state)
+
+
+def _claim(args: argparse.Namespace, state: Path) -> int:
     root = Path(args.root)
     item_path = root / "continuity" / "items" / f"{args.item_id}.yaml"
     if not item_path.is_file():
@@ -95,12 +105,17 @@ def cmd_claim(args: argparse.Namespace) -> int:
         "expires_at": utc_iso(expires_at),
         "ttl_seconds": args.ttl,
     }
-    lease_path.write_text(json.dumps(lease, indent=2) + "\n", encoding="utf-8")
+    replace_bytes(state, lease_path, (json.dumps(lease, indent=2) + "\n").encode())
     print(f"CLAIMED {args.item_id} for session={args.session_id} until={lease['expires_at']}")
     return 0
 
 
 def cmd_release(args: argparse.Namespace) -> int:
+    with workspace_lock(Path(args.root), writer=True):
+        return _release(args)
+
+
+def _release(args: argparse.Namespace) -> int:
     root = Path(args.root)
     lease_path = root / "continuity" / "leases" / f"{args.item_id}.lease.json"
     if not lease_path.is_file():
@@ -122,6 +137,11 @@ def cmd_release(args: argparse.Namespace) -> int:
 
 
 def cmd_transition(args: argparse.Namespace) -> int:
+    with workspace_lock(Path(args.root), writer=True) as state:
+        return _transition(args, state)
+
+
+def _transition(args: argparse.Namespace, state: Path) -> int:
     root = Path(args.root)
     events_path = root / "continuity" / "events.jsonl"
     events_path.parent.mkdir(parents=True, exist_ok=True)
@@ -144,13 +164,20 @@ def cmd_transition(args: argparse.Namespace) -> int:
         return 1
     item = yaml.safe_load(item_path.read_text(encoding="utf-8"))
 
-    # 3. Lease conflict check
+    # 3. Lease conflict & claim-first check
     lease_path = root / "continuity" / "leases" / f"{args.item_id}.lease.json"
     now = utc_now()
     existing_lease = read_lease(lease_path)
     if is_lease_active(existing_lease, now) and existing_lease["session_id"] != args.session_id:
         print(
             f"LEASE_CONFLICT: Item '{args.item_id}' is leased by session '{existing_lease['session_id']}'",
+            file=sys.stderr,
+        )
+        return 1
+    if args.harness != "human-ivan" and not is_lease_active(existing_lease, now):
+        print(
+            f"LEASE_REQUIRED: Item '{args.item_id}' has no active lease for session '{args.session_id}'. "
+            f"Run 'mc_transition.py claim' first.",
             file=sys.stderr,
         )
         return 1
@@ -255,9 +282,7 @@ def cmd_transition(args: argparse.Namespace) -> int:
     }
     jsonschema.validate(instance=event, schema=event_schema)
 
-    item_path.write_text(yaml.safe_dump(item, sort_keys=False, allow_unicode=True), encoding="utf-8")
-    with events_path.open("a", encoding="utf-8") as fh:
-        fh.write(json.dumps(event, separators=(",", ":")) + "\n")
+    commit_transition(state, item_path, yaml.safe_dump(item, sort_keys=False, allow_unicode=True).encode(), event)
 
     print(
         f"TRANSITIONED {args.item_id}: {prior_state['lane']}(v{prior_state['version']}) "

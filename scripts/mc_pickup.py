@@ -1,0 +1,162 @@
+"""Local pickup evidence. Never interpret receipt prose as an execution grant."""
+import hashlib
+import json
+from pathlib import Path
+
+import yaml
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def local_bytes(root, ref, allowed):
+    path = (root / ref).resolve()
+    if not any(path.is_relative_to(root / directory) for directory in allowed):
+        return None
+    if path.suffix.lower() != ".md" or not path.is_file():
+        return None
+    return path.read_bytes()
+
+
+def receipt_gap(data, item_id):
+    if data is None:
+        return "Missing or outside the allowed local receipt locations."
+    try:
+        text = data.decode("utf-8-sig").replace("\r\n", "\n")
+        if not text.startswith("---\n") or "\n---\n" not in text[4:] + "\n":
+            return "No readable front matter. Check for staged or escaped text."
+        fields = yaml.safe_load((text[4:] + "\n").split("\n---\n", 1)[0])
+    except (UnicodeError, yaml.YAMLError):
+        return "Unreadable receipt metadata."
+    if not isinstance(fields, dict) or fields.get("task_id") != item_id:
+        return "Receipt does not identify this item."
+    if fields.get("status") != "CLOSED":
+        return "Receipt does not record final closure."
+    return None
+
+
+def pickup_inputs(root: Path, state, items, events):
+    """Capture only digests and diagnostic categories for the derived snapshot."""
+    root = root.resolve()
+    index_path = root / "continuity/pickup.yaml"
+    raw = index_path.read_bytes() if index_path.is_file() else b""
+    index = yaml.safe_load(raw) or {}
+    if not isinstance(index, dict) or not isinstance(index.get("sources", {}), dict):
+        raise ValueError("Invalid pickup index")
+    versions = {"index": digest(raw), "state": digest(json.dumps(
+        state, sort_keys=True, default=str, ensure_ascii=False).encode())}
+    decisions = {}
+    for entry in state.get("approved_decisions", []):
+        key = entry["id"]
+        if key in decisions:
+            raise ValueError(f"Ambiguous decision ID: {key}")
+        decisions[key] = digest(json.dumps(entry, sort_keys=True, default=str).encode())
+    versions["decisions"] = decisions
+    issues = {}
+    sources = {}
+    for key, ref in index.get("sources", {}).items():
+        if not isinstance(ref, str) or Path(ref).is_absolute():
+            raise ValueError("Expected workspace-relative pickup reference")
+        content = local_bytes(root, ref, ("workbench/active", "workbench/outputs", "governance"))
+        sources[key] = digest(content) if content is not None else None
+    versions["sources"] = sources
+    receipts = {}
+    latest = {event["item_id"]: event["new_state"] for event in events}
+    conflicts = set(latest)
+    for item in items:
+        key = item["item_id"]
+        if all(item.get(k) == v for k, v in latest.get(key, {}).items()):
+            conflicts.discard(key)
+        ref = item.get("receipt_ref")
+        if not ref:
+            if item.get("lane") == "done":
+                issues[key] = "No linked receipt. Check the decision record."
+            continue
+        content = local_bytes(root, ref, ("continuity/receipts", "workbench/inbox", "workbench/outputs"))
+        receipts[key] = digest(content) if content is not None else None
+        if item.get("lane") == "done":
+            gap = receipt_gap(content, key)
+            if gap:
+                issues[key] = gap
+    versions["receipts"] = receipts
+    return {"versions": versions, "closure_gaps": issues, "ledger_conflicts": sorted(conflicts)}, index
+
+
+def differences(saved, fresh):
+    # A copied hash does not establish that cached rows or flags are correct.
+    return sorted(key for key in fresh if key != "compiled_at" and saved.get(key) != fresh[key])
+
+
+def report(root, snapshot, state, index, topic):
+    cached = root / "continuity/views/mission-control-snapshot.json"
+    try:
+        saved = json.loads(cached.read_bytes())
+    except (OSError, ValueError):
+        saved = {}
+    changed = differences(saved if isinstance(saved, dict) else {}, snapshot)
+    info = snapshot["pickup"]
+    print(f"MOVE pickup | {root.resolve()} | {snapshot['anchored_sha']} | local sources only")
+    if changed:
+        print("STALE or missing saved view. Changed fields: " + ", ".join(changed))
+        if isinstance(saved, dict) and saved.get("pickup"):
+            before = saved["pickup"]["versions"]
+            for group in ("decisions", "receipts", "sources"):
+                old, new = before.get(group, {}), info["versions"][group]
+                keys = [k for k in old.keys() | new.keys() if old.get(k) != new.get(k)]
+                if keys:
+                    print(f"Recheck {group}: " + ", ".join(sorted(keys)))
+        print("Use current sources below. Recompile before relying on the saved view.")
+    else:
+        print("Saved snapshot matches local inputs.")
+    print(f"Technical checkpoint (separate from conversation): {state.get('as_of_checkpoint')} | gate: {state.get('gate_status')}")
+    print(f"Open flags: {len(snapshot['needs_ivan_queue'])} (review leads, not approval requests)")
+    for item in snapshot["items"]:
+        if item.get("gate_status") == "HALTED" or item["lane"] == "blocked":
+            print(f"HOLD {item['item_id']}: {item['lane']} / {item['gate_status']}")
+    for lease in snapshot.get("active_leases", []):
+        print(
+            f"LEASE {lease.get('item_id')}: session={lease.get('session_id')} "
+            f"harness={lease.get('harness')} role={lease.get('actor_role')} "
+            f"until={lease.get('expires_at')}"
+        )
+    for key, gap in info["closure_gaps"].items():
+        print(f"{key}: closure recorded, evidence incomplete. {gap} Verify before relying on the outcome.")
+    blockers = [f"Ledger disagrees with item: {key}" for key in info["ledger_conflicts"]]
+    for hold in index.get("holds", []):
+        print("HOLD " + hold)
+    if not index.get("return_point") or not index.get("supersedes"):
+        blockers.append("Incomplete return point or supersession record.")
+    sources = index.get("sources", {})
+    selected = topic or index.get("current")
+    if index.get("current") not in sources or not selected or selected not in sources:
+        blockers.append("Missing or unknown pickup reference. Check continuity/pickup.yaml.")
+    for key, value in info["versions"]["sources"].items():
+        if value is None:
+            blockers.append(f"Missing or out-of-scope source: {key}")
+    if not state.get("as_of_checkpoint") or not state.get("gate_status"):
+        blockers.append("Incomplete continuity/current-state.yaml")
+    if blockers:
+        for message in blockers:
+            print("HOLD " + message)
+        return 2
+    print(f"Conversation: {index['current']} | continuity/pickup.yaml")
+    print(f"Read first: {sources[selected]}")
+    print("Supersedes:", index["supersedes"])
+    print("Scope:", index.get("scope", selected))
+    due = index.get("decisions_due")
+    if due is None:
+        print("Decisions due for this conversation: unknown. Check the current handoff.")
+    elif isinstance(due, list) and all(isinstance(q, str) and q.strip() for q in due):
+        print("Decisions due for this conversation:", " | ".join(due) or "none recorded")
+    else:
+        raise ValueError("Expected a list of current decision questions")
+    print("Reconcile against the handoff. Do not import unrelated backlog or gate decisions.")
+    if selected != index["current"]:
+        print(f"Shared checkpoint: {sources[index['current']]}")
+    for entry in state.get("approved_decisions", []):
+        if entry["id"].split("-")[0] == selected:
+            print(f"{entry['id']}: {entry['summary']}")
+    print("Technical permissions constrain action. They do not select the next conversation. No permissions transfer.")
+    print("Return point:", index["return_point"])
+    return 1 if changed else 0

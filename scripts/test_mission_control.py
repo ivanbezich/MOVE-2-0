@@ -106,7 +106,170 @@ class TestMissionControl(unittest.TestCase):
             check=False,
         )
 
+    def _claim_item(self, item_id: str, session_id: str, harness: str = "antigravity") -> subprocess.CompletedProcess[str]:
+        return self._run_transition(
+            "claim", "--root", str(self.tmp), "--item-id", item_id,
+            "--session-id", session_id, "--harness", harness, "--ttl", "300",
+        )
+
+    def test_interrupted_commit_blocks_snapshot_then_recovers_once(self) -> None:
+        self.assertEqual(self._claim_item("M99-test-item", "test-A", "cli").returncode, 0)
+        args = ["transition", "--root", str(self.tmp), "--item-id", "M99-test-item",
+                "--session-id", "test-A", "--harness", "cli", "--to-lane", "review",
+                "--expected-version", "1", "--idempotency-key", "interrupted"]
+        crash = """
+import os, sys, mc_storage, mc_transition
+replace = os.replace
+def interrupt(src, dest):
+    if dest.name == 'events.jsonl':
+        os._exit(73)
+    replace(src, dest)
+mc_storage.os.replace = interrupt
+sys.exit(mc_transition.main())
+"""
+        failed = subprocess.run([sys.executable, "-B", "-c", crash, *args],
+                                cwd=TRANSITION_SCRIPT.parent, timeout=30)
+        self.assertEqual(failed.returncode, 73)
+        base = self.tmp / "continuity"
+        item = base / "items/M99-test-item.yaml"
+        self.assertEqual(yaml.safe_load(item.read_text())["version"], 2)
+        self.assertFalse((base / "events.jsonl").read_bytes())
+        blocked = self._run_compile("--format", "json")
+        self.assertNotEqual(blocked.returncode, 0)
+        self.assertIn("Pending Mission Control", blocked.stderr)
+        for _ in range(2):
+            retry = self._run_transition(*args)
+            self.assertEqual(retry.returncode, 0, retry.stderr)
+            self.assertIn("IDEMPOTENT_REPLAY", retry.stdout)
+        self.assertEqual(yaml.safe_load(item.read_text())["version"], 2)
+        self.assertEqual(json.loads((base / "events.jsonl").read_bytes())["idempotency_key"], "interrupted")
+        self.assertFalse((base / ".mc-local/pending.json").exists())
+        self.assertEqual(self._run_compile("--format", "json").returncode, 0)
+
+    def test_concurrent_claims_have_one_owner(self) -> None:
+        args = [sys.executable, str(TRANSITION_SCRIPT), "claim", "--root", str(self.tmp),
+                "--item-id", "M99-test-item", "--session-id"]
+        workers = {s: subprocess.Popen([*args, s], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                       text=True) for s in ("test-A", "test-B")}
+        results = {s: p.communicate(timeout=30) for s, p in workers.items()}
+        self.assertEqual(sorted(p.returncode for p in workers.values()), [0, 1], results)
+        lease = self.tmp / "continuity/leases/M99-test-item.lease.json"
+        owner = json.loads(lease.read_bytes())["session_id"]
+        self.assertIn("CLAIMED", results.pop(owner)[0])
+        self.assertIn("LEASE_CONFLICT", results.popitem()[1][1])
+
+    def _pickup_fixture(self):
+        base = self.tmp / "continuity"
+        note = self.tmp / "workbench/outputs/return.md"
+        note.parent.mkdir(parents=True)
+        note.write_text("Original checkpoint", encoding="utf-8")
+        (base / "pickup.yaml").write_text(yaml.safe_dump({
+            "current": "MC1", "sources": {"MC1": "workbench/outputs/return.md"},
+            "holds": ["No dispatch"], "return_point": "Check evidence",
+            "supersedes": "Old instructions",
+        }), encoding="utf-8")
+        state = base / "current-state.yaml"
+        data = yaml.safe_load(state.read_bytes())
+        data["approved_decisions"] = [{"id": "MC1-rule", "summary": "Original decision"}]
+        state.write_text(yaml.safe_dump(data), encoding="utf-8")
+        result = self._run_compile()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return note, state, base / "views/mission-control-snapshot.json"
+
+    def test_pickup_separates_conversation_from_halted_technical_checkpoint(self):
+        _, state, _ = self._pickup_fixture()
+        data = yaml.safe_load(state.read_bytes())
+        data.update(as_of_checkpoint="unrelated-onboarding.md", gate_status="HALTED",
+                    permitted_next=["Revisit onboarding after authorization"])
+        state.write_text(yaml.safe_dump(data), encoding="utf-8")
+        self.assertEqual(self._run_compile().returncode, 0)
+        result = self._run_compile("--pickup")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Technical checkpoint (separate from conversation): unrelated-onboarding.md | gate: HALTED", result.stdout)
+        self.assertIn("Conversation: MC1", result.stdout)
+        self.assertIn("Return point: Check evidence", result.stdout)
+        self.assertNotIn("Revisit onboarding", result.stdout)
+        self.assertIn("HOLD No dispatch", result.stdout)
+
+    def test_pickup_decision_only_revision_preserves_holds(self):
+        _, state, snapshot = self._pickup_fixture()
+        before = snapshot.read_bytes()
+        state.write_text(state.read_text().replace("Original decision", "Correction"))
+        result = self._run_compile("--pickup", "--topic", "MC1")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        for phrase in ("Recheck decisions: MC1-rule", "MC1-rule: Correction", "HOLD No dispatch",
+                       "Supersedes: Old instructions"):
+            self.assertIn(phrase, result.stdout)
+        self.assertNotIn("Original decision", result.stdout)
+        self.assertEqual(before, snapshot.read_bytes())
+        self.assertEqual(self._run_compile("--verify").returncode, 1)
+
+    def test_pickup_reports_changed_or_missing_handoff(self):
+        note, _, _ = self._pickup_fixture()
+        self.assertEqual(self._run_compile("--pickup").returncode, 0)
+        note.write_text("Updated checkpoint")
+        self.assertIn("Recheck sources: MC1", self._run_compile("--pickup").stdout)
+        note.unlink()
+        result = self._run_compile("--pickup")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("HOLD No dispatch", result.stdout)
+        self.assertNotIn("Read first", result.stdout)
+
+    def test_pickup_staged_receipt_does_not_reopen_closed_item(self):
+        ref = "continuity/receipts/check.md"
+        receipt = self.tmp / ref
+        receipt.write_text("---\ntask_id: M99-test-item\nstatus: staged-for-execution\n---\n")
+        self._write_item(lane="done", gate_status="CLOSED", reviewer_session_id="reviewer",
+                         needs_ivan=False, receipt_ref=ref)
+        _, _, snapshot = self._pickup_fixture()
+        result = self._run_compile("--pickup")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("closure recorded, evidence incomplete", result.stdout)
+        self.assertEqual(json.loads(snapshot.read_bytes())["needs_ivan_queue"], [])
+        receipt.write_text("---\ntask_id: M99-test-item\nstatus: CLOSED\n---\n")
+        result = self._run_compile("--pickup")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Recheck receipts: M99-test-item", result.stdout)
+        self.assertNotIn("evidence incomplete", result.stdout)
+
+    def test_pickup_ignores_stale_queue_even_with_copied_hash(self):
+        _, _, snapshot = self._pickup_fixture()
+        data = json.loads(snapshot.read_bytes())
+        data["needs_ivan_queue"] = [{"item_id": "obsolete"}]
+        snapshot.write_text(json.dumps(data))
+        result = self._run_compile("--pickup")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Open flags: 0", result.stdout)
+        self.assertIn("needs_ivan_queue", result.stdout)
+        self.assertNotIn("obsolete", result.stdout)
+
+    def test_decisions_due_are_scoped_separately_from_flags(self):
+        self._write_item(needs_ivan=True)
+        self._pickup_fixture()
+        path = self.tmp / "continuity/pickup.yaml"
+        index = yaml.safe_load(path.read_bytes())
+        self.assertIn("conversation: unknown", self._run_compile("--pickup").stdout)
+        for due, expected in [([], "none recorded"), (["Approve revised scope?"], "Approve revised scope?")]:
+            index["decisions_due"] = due
+            path.write_text(yaml.safe_dump(index), encoding="utf-8")
+            self.assertEqual(self._run_compile().returncode, 0)
+            check = self._run_compile("--pickup")
+            self.assertEqual(check.returncode, 0, check.stderr)
+            self.assertIn("Open flags: 1", check.stdout)
+            self.assertIn("Decisions due for this conversation: " + expected, check.stdout)
+
+    def test_pickup_blocks_conflicting_ledger_and_unknown_topic(self):
+        self._pickup_fixture()
+        self.assertEqual(self._run_compile("--pickup", "--topic", "OTHER").returncode, 2)
+        (self.tmp / "continuity/events.jsonl").write_text(json.dumps({
+            "item_id": "M99-test-item", "new_state": {"version": 99}
+        }))
+        result = self._run_compile("--pickup")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("Ledger disagrees", result.stdout)
+
     def test_cas_mismatch_rejected(self) -> None:
+        self.assertEqual(self._claim_item("M99-test-item", "reviewer-sess-002").returncode, 0)
         res = self._run_transition(
             "transition",
             "--root",
@@ -128,6 +291,7 @@ class TestMissionControl(unittest.TestCase):
         self.assertIn("CAS_MISMATCH", res.stderr)
 
     def test_idempotency_key_replay_noop(self) -> None:
+        self.assertEqual(self._claim_item("M99-test-item", "reviewer-sess-002").returncode, 0)
         res1 = self._run_transition(
             "transition",
             "--root",
@@ -175,6 +339,7 @@ class TestMissionControl(unittest.TestCase):
         self.assertEqual(len(events), 1)
 
     def test_dec06_self_review_rejected(self) -> None:
+        self.assertEqual(self._claim_item("M99-test-item", "builder-sess-001").returncode, 0)
         res = self._run_transition(
             "transition",
             "--root",
@@ -198,6 +363,7 @@ class TestMissionControl(unittest.TestCase):
         self.assertIn("DEC_06_SELF_REVIEW_FORBIDDEN", res.stderr)
 
     def test_law01_unauthorized_gate_approval_rejected(self) -> None:
+        self.assertEqual(self._claim_item("M99-test-item", "agent-sess-003").returncode, 0)
         res = self._run_transition(
             "transition",
             "--root",
@@ -222,7 +388,14 @@ class TestMissionControl(unittest.TestCase):
         self.assertNotEqual(res.returncode, 0)
         self.assertIn("LAW_01_GATE_AUTHORITY_REQUIRED", res.stderr)
 
-        # Authorized via human-ivan succeeds
+        # Authorized via human-ivan succeeds after releasing agent lease
+        self.assertEqual(
+            self._run_transition(
+                "release", "--root", str(self.tmp), "--item-id", "M99-test-item",
+                "--session-id", "agent-sess-003",
+            ).returncode,
+            0,
+        )
         res_ok = self._run_transition(
             "transition",
             "--root",
@@ -304,6 +477,82 @@ class TestMissionControl(unittest.TestCase):
             "sess-a",
         )
         self.assertEqual(rel.returncode, 0, rel.stderr)
+
+    def test_transition_requires_active_lease_for_agents(self) -> None:
+        # Agent without a claim is rejected with LEASE_REQUIRED
+        no_lease = self._run_transition(
+            "transition", "--root", str(self.tmp), "--item-id", "M99-test-item",
+            "--session-id", "agy-sess-1", "--harness", "antigravity",
+            "--to-lane", "in-progress", "--expected-version", "1",
+            "--idempotency-key", "k-no-lease",
+        )
+        self.assertNotEqual(no_lease.returncode, 0)
+        self.assertIn("LEASE_REQUIRED", no_lease.stderr)
+
+        # Claiming as AGY lets AGY transition and blocks Hermes
+        self.assertEqual(self._claim_item("M99-test-item", "agy-sess-1", "antigravity").returncode, 0)
+        hermes_conflict = self._run_transition(
+            "transition", "--root", str(self.tmp), "--item-id", "M99-test-item",
+            "--session-id", "hermes-sess-1", "--harness", "hermes",
+            "--to-lane", "in-progress", "--expected-version", "1",
+            "--idempotency-key", "k-hermes-conflict",
+        )
+        self.assertNotEqual(hermes_conflict.returncode, 0)
+        self.assertIn("LEASE_CONFLICT", hermes_conflict.stderr)
+
+        agy_ok = self._run_transition(
+            "transition", "--root", str(self.tmp), "--item-id", "M99-test-item",
+            "--session-id", "agy-sess-1", "--harness", "antigravity",
+            "--to-lane", "in-progress", "--expected-version", "1",
+            "--idempotency-key", "k-agy-ok",
+        )
+        self.assertEqual(agy_ok.returncode, 0, agy_ok.stderr)
+
+        # human-ivan is still blocked while AGY holds the lease
+        ivan_conflict = self._run_transition(
+            "transition", "--root", str(self.tmp), "--item-id", "M99-test-item",
+            "--session-id", "ivan-sess-1", "--harness", "human-ivan",
+            "--to-lane", "review", "--expected-version", "2",
+            "--idempotency-key", "k-ivan-conflict",
+        )
+        self.assertNotEqual(ivan_conflict.returncode, 0)
+        self.assertIn("LEASE_CONFLICT", ivan_conflict.stderr)
+
+        # After release, human-ivan can transition without claiming
+        self.assertEqual(
+            self._run_transition(
+                "release", "--root", str(self.tmp), "--item-id", "M99-test-item",
+                "--session-id", "agy-sess-1",
+            ).returncode,
+            0,
+        )
+        ivan_ok = self._run_transition(
+            "transition", "--root", str(self.tmp), "--item-id", "M99-test-item",
+            "--session-id", "ivan-sess-1", "--harness", "human-ivan",
+            "--to-lane", "review", "--expected-version", "2",
+            "--idempotency-key", "k-ivan-ok",
+        )
+        self.assertEqual(ivan_ok.returncode, 0, ivan_ok.stderr)
+
+    def test_pickup_surfaces_active_leases(self) -> None:
+        self._pickup_fixture()
+        self.assertEqual(self._claim_item("M99-test-item", "agy-sess-42", "antigravity").returncode, 0)
+        self.assertEqual(self._run_compile().returncode, 0)
+        pickup = self._run_compile("--pickup")
+        self.assertEqual(pickup.returncode, 0, pickup.stderr)
+        self.assertIn("LEASE M99-test-item: session=agy-sess-42 harness=antigravity", pickup.stdout)
+
+        self.assertEqual(
+            self._run_transition(
+                "release", "--root", str(self.tmp), "--item-id", "M99-test-item",
+                "--session-id", "agy-sess-42",
+            ).returncode,
+            0,
+        )
+        self.assertEqual(self._run_compile().returncode, 0)
+        pickup_after = self._run_compile("--pickup")
+        self.assertEqual(pickup_after.returncode, 0, pickup_after.stderr)
+        self.assertNotIn("LEASE M99-test-item:", pickup_after.stdout)
 
     def test_soft_wip_warning_emitted_without_blocking(self) -> None:
         for i in range(1, 5):
