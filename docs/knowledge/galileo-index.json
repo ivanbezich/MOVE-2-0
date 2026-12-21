@@ -2,6 +2,79 @@
   "schema_version": "1.0.0",
   "workspace_id": "move-common",
   "index_privacy_tier": "tier-0-public",
-  "updated_at": "2026-12-12T00:00:00Z",
-  "entries": []
+  "updated_at": "2026-12-21T22:06:48Z",
+  "entries": [
+    {
+      "entry_id": "gdrive-ref-001",
+      "source_type": "gdrive_file",
+      "privacy_tier": "tier-0-public",
+      "status": "verified",
+      "title": "Agentic Framework Design Blueprint (2026 Edition)",
+      "accessed_date": "2026-12-21",
+      "verified_excerpt": "Verified public agentic framework design reference housed in 00_MOVE_Engine/04_Reference_Library; audited via GALILEO-10PI-AUDIT-20261221 (duplicate (1) copy archived).",
+      "added_by_permission": "return_report",
+      "drive_file_id": "1g9dALus3cqauhAo0roqnZkdzXglqZ7tgLKYIdjzcZ9w",
+      "drive_folder_tier": "tier-0-public",
+      "tags": [
+        "reference",
+        "agents",
+        "architecture",
+        "2026"
+      ]
+    },
+    {
+      "entry_id": "gdrive-ref-002",
+      "source_type": "gdrive_file",
+      "privacy_tier": "tier-0-public",
+      "status": "verified",
+      "title": "Prompt Engineering: Role, Skills, and Quality",
+      "accessed_date": "2026-12-21",
+      "verified_excerpt": "Verified public prompt engineering reference (role, skills, quality) housed in 00_MOVE_Engine/04_Reference_Library; audited via GALILEO-10PI-AUDIT-20261221 (duplicate (1) copy archived).",
+      "added_by_permission": "return_report",
+      "drive_file_id": "1_NNgUefTMauVQtPlIztTiPJmHhclurXTyCOxgvsEi2I",
+      "drive_folder_tier": "tier-0-public",
+      "tags": [
+        "reference",
+        "prompt-engineering",
+        "skills"
+      ]
+    },
+    {
+      "entry_id": "gdrive-ref-003",
+      "source_type": "gdrive_file",
+      "privacy_tier": "tier-0-public",
+      "status": "verified",
+      "title": "Snowflake - A Practical Guide to AI Agents (Reference Notes & Links)",
+      "accessed_date": "2026-12-21",
+      "verified_excerpt": "Verified public AI agents reference card with links/mirrors (modified 2026-12-20) housed in 00_MOVE_Engine/04_Reference_Library; audited via GALILEO-10PI-AUDIT-20261221.",
+      "added_by_permission": "return_report",
+      "drive_file_id": "1hzLZAHwOTuhKEIonXG6NLjO0RZ-k0f72083C5XX2OQM",
+      "drive_folder_tier": "tier-0-public",
+      "tags": [
+        "reference",
+        "ai-agents",
+        "snowflake",
+        "2026"
+      ]
+    },
+    {
+      "entry_id": "gdrive-ref-004",
+      "source_type": "gdrive_file",
+      "privacy_tier": "tier-0-public",
+      "status": "verified",
+      "title": "The Complete Claude Sales Guide 2026",
+      "accessed_date": "2026-12-21",
+      "verified_excerpt": "Verified generic tier-0-public B2B/RevOps 20-agent playbook (zero PII/employer data) housed in 00_MOVE_Engine/04_Reference_Library; audited via GALILEO-10PI-AUDIT-20261221.",
+      "added_by_permission": "return_report",
+      "drive_file_id": "1JgDZg5AhapRaH-WlhHleisYO_Ai2nGCXk1CVNa-GNwQ",
+      "drive_folder_tier": "tier-0-public",
+      "tags": [
+        "reference",
+        "sales",
+        "revops",
+        "ai-agents",
+        "2026"
+      ]
+    }
+  ]
 }
