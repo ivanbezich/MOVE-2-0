@@ -20,8 +20,14 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-import jsonschema
 import yaml
+
+if __package__:
+    from . import mc_pickup
+    from .mc_storage import replace_bytes, workspace_lock
+else:
+    import mc_pickup
+    from mc_storage import replace_bytes, workspace_lock
 
 LANES = ("backlog", "ready", "in-progress", "review", "blocked", "done")
 DEFAULT_WIP_LIMITS: dict[str, int] = {
@@ -116,13 +122,13 @@ def compute_projection_hash(
     receipts: list[str],
     active_leases: list[dict[str, Any]],
     sprints: list[dict[str, Any]] | None = None,
+    pickup: dict[str, Any] | None = None,
 ) -> str:
     canonical: dict[str, Any] = {
         "items": items,
         "events": events,
-        "as_of_checkpoint": current_state.get("as_of_checkpoint"),
-        "phase": current_state.get("phase"),
-        "gate_status": current_state.get("gate_status"),
+        "current_state": current_state,
+        "pickup": pickup,
         "receipts": receipts,
         "active_leases": [
             {"item_id": l.get("item_id"), "session_id": l.get("session_id"), "expires_at": l.get("expires_at")}
@@ -131,11 +137,16 @@ def compute_projection_hash(
     }
     if sprints:
         canonical["sprints"] = sprints
-    blob = json.dumps(canonical, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    blob = json.dumps(canonical, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")
     return hashlib.sha256(blob).hexdigest()[:16]
 
 
 def build_snapshot(root: Path, now: datetime | None = None) -> dict[str, Any]:
+    with workspace_lock(root):
+        return _build_snapshot(root, now)
+
+
+def _build_snapshot(root: Path, now: datetime | None = None, *, context=None) -> dict[str, Any]:
     now_dt = now or datetime.now(timezone.utc)
     items = load_items(root)
     sprints = load_sprints(root)
@@ -190,7 +201,11 @@ def build_snapshot(root: Path, now: datetime | None = None) -> dict[str, Any]:
                 }
             )
 
-    projection_hash = compute_projection_hash(items, events, current_state, receipts, active_leases, sprints=sprints)
+    pickup, index = mc_pickup.pickup_inputs(root, current_state, items, events)
+    if context is not None:
+        context.update(state=current_state, index=index)
+    projection_hash = compute_projection_hash(items, events, current_state, receipts, active_leases,
+                                              sprints=sprints, pickup=pickup)
 
     return {
         "schema_version": "1.0",
@@ -198,6 +213,7 @@ def build_snapshot(root: Path, now: datetime | None = None) -> dict[str, Any]:
         "source_repo": str(root.resolve()),
         "anchored_sha": get_anchored_sha(root),
         "projection_hash": projection_hash,
+        "pickup": pickup,
         "wip_limits": dict(DEFAULT_WIP_LIMITS),
         "wip_summary": wip_summary,
         "wip_warnings": wip_warnings,
@@ -223,6 +239,13 @@ def render_board_md(snapshot: dict[str, Any]) -> str:
         f"- **Projection Hash:** `{snapshot['projection_hash']}`",
         "",
     ]
+
+    if snapshot.get("pickup", {}).get("closure_gaps"):
+        lines.extend(["## Closure evidence to check", "",
+                      "Recorded closures remain in effect. Check evidence before relying on outcomes.", ""])
+        for key, reason in snapshot["pickup"]["closure_gaps"].items():
+            lines.append(f"- `{key}` — {reason}")
+        lines.append("")
 
     if snapshot["wip_warnings"]:
         lines.append("## WIP Warnings (Soft Caps)")
@@ -272,6 +295,13 @@ def render_roadmap_mmd(snapshot: dict[str, Any]) -> str:
 
 
 def verify_mission_control(root: Path) -> tuple[bool, list[str]]:
+    with workspace_lock(root):
+        return _verify_mission_control(root)
+
+
+def _verify_mission_control(root: Path) -> tuple[bool, list[str]]:
+    import jsonschema
+
     errors: list[str] = []
     schema_dir = root / "config" / "schema"
     work_item_schema = json.loads((schema_dir / "work-item.schema.json").read_text(encoding="utf-8"))
@@ -310,12 +340,12 @@ def verify_mission_control(root: Path) -> tuple[bool, list[str]]:
     except jsonschema.ValidationError as exc:
         errors.append(f"Snapshot schema invalid: {exc.message}")
 
-    fresh_snapshot = build_snapshot(root)
-    if existing_snapshot.get("projection_hash") != fresh_snapshot.get("projection_hash"):
-        errors.append(
-            f"Snapshot projection_hash mismatch: compiled={existing_snapshot.get('projection_hash')} "
-            f"!= current={fresh_snapshot.get('projection_hash')}"
-        )
+    fresh_snapshot = _build_snapshot(root)
+    changed = mc_pickup.differences(existing_snapshot, fresh_snapshot)
+    if changed:
+        errors.append(f"Snapshot mismatch in fields: {', '.join(changed)}")
+    if fresh_snapshot["pickup"]["ledger_conflicts"]:
+        errors.append(f"Ledger mismatch: {fresh_snapshot['pickup']['ledger_conflicts']}")
 
     if fresh_snapshot["health_checks"]["dec06_violations"]:
         errors.append(f"DEC-06 violations: {fresh_snapshot['health_checks']['dec06_violations']}")
@@ -337,15 +367,32 @@ def main() -> int:
         action="store_true",
         help="Verify schemas and confirm compiled snapshot matches current Git SoT",
     )
+    parser.add_argument("--pickup", action="store_true", help="Check current sources without publishing")
+    parser.add_argument("--topic", help="Explicit pickup key, e.g. MC1 (requires --pickup)")
     args = parser.parse_args()
+    if (args.pickup and args.verify) or (args.topic and not args.pickup):
+        parser.error("Use --pickup [--topic KEY] separately from --verify")
 
     root = Path(args.root)
     if not root.is_dir():
         print(f"ERROR: --root does not exist: {root}", file=sys.stderr)
         return 2
 
+    try:
+        with workspace_lock(root) as local:
+            return _compile(root, args, local)
+    except (OSError, ValueError, RuntimeError, KeyError, TypeError, ImportError, yaml.YAMLError) as exc:
+        print(f"HOLD: Cannot establish Mission Control state: {exc}", file=sys.stderr)
+        return 2
+
+
+def _compile(root: Path, args: argparse.Namespace, local: Path) -> int:
+    if args.pickup:
+        context = {}
+        snapshot = _build_snapshot(root, context=context)
+        return mc_pickup.report(root, snapshot, **context, topic=args.topic)
     if args.verify:
-        ok, errors = verify_mission_control(root)
+        ok, errors = _verify_mission_control(root)
         if not ok:
             print("MISSION CONTROL VERIFY FAILED:", file=sys.stderr)
             for err in errors:
@@ -354,18 +401,16 @@ def main() -> int:
         print("MISSION CONTROL VERIFY PASSED")
         return 0
 
-    snapshot = build_snapshot(root)
+    snapshot = _build_snapshot(root)
     views_dir = root / "continuity" / "views"
     views_dir.mkdir(parents=True, exist_ok=True)
 
     if args.format in ("json", "all"):
-        (views_dir / "mission-control-snapshot.json").write_text(
-            json.dumps(snapshot, indent=2) + "\n", encoding="utf-8"
-        )
+        replace_bytes(local, views_dir / "mission-control-snapshot.json", (json.dumps(snapshot, indent=2) + "\n").encode())
     if args.format in ("md", "all"):
-        (views_dir / "board.md").write_text(render_board_md(snapshot), encoding="utf-8")
+        replace_bytes(local, views_dir / "board.md", render_board_md(snapshot).encode())
     if args.format in ("mermaid", "all"):
-        (views_dir / "roadmap.mmd").write_text(render_roadmap_mmd(snapshot), encoding="utf-8")
+        replace_bytes(local, views_dir / "roadmap.mmd", render_roadmap_mmd(snapshot).encode())
 
     print(
         f"COMPILED mission control ({args.format}) -> {views_dir} "

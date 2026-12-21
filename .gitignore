@@ -1,5 +1,6 @@
 continuity/views/
 continuity/leases/
+continuity/.mc-local/
 scripts/__pycache__/
 .worktrees/
 workbench/active/outbox/
@@ -10,3 +11,4 @@ apps/visualizer/backend/.venv/
 apps/visualizer/backend/.pytest_cache/
 apps/visualizer/frontend/node_modules/
 apps/visualizer/frontend/dist/
+workbench/outputs/*.bundle

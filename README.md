@@ -6,6 +6,16 @@ MOVE 2.0 is a personal and multi-agent AI operating ecosystem built for **accoun
 
 ---
 
+## Resume Mission Control
+
+On Windows, prefer `py -3 -B scripts/compile_mission_control.py --root . --pickup` when the harness bundles a different Python. Historical reviews describe the state at the time of review.
+
+Maintain `scope` and `decisions_due` with the current handoff. List only the questions that actually require Ivan for this conversation. An empty list records no outstanding request. Omission means unknown. A backlog flag does not create a question here.
+
+After check-in, open MOVE Common alone. Run `python scripts/compile_mission_control.py --root . --pickup` with PyYAML installed. Add `--topic MC1` through `--topic MC6` for a specific design. Schema verification (`--verify`) also requires jsonschema. Use the [local pickup index](continuity/pickup.yaml) and [current decisions](continuity/current-state.yaml) if the command is unavailable. Report any unchecked sources. Never infer approval from a saved view.
+
+Exit 0 means the saved snapshot matches the checked local inputs. Holds and evidence warnings still apply. Exit 1 signals a stale or missing view. Review discrepancies before regenerating with `python scripts/compile_mission_control.py --root . --format all` and checking `--verify`. Exit 2 means pickup is blocked. Preserve pending records and investigate the reported gap. When handing off, update the index and named checkpoint together, then refresh the derived views.
+
 ## Constitutional Rules (`AGENTS.md`)
 
 1. **One Active Workspace Per Session:** Strictly one active workspace per session; zero cross-workspace `profile/` merging or symlinks.

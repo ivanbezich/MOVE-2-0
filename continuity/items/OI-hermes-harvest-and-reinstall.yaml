@@ -1,28 +1,28 @@
-item_id: "OI-hermes-harvest-and-reinstall"
-layer: "layer-1"
-workspace_id: "move-common"
-plane: "personal"
-privacy_tier: "tier-0-public"
-priority: "P1-high"
-title: "Review HERMES_HARVEST_BRIEF and execute Hermes clean reinstall"
-lane: "backlog"
-phase: "CONCEIVE"
-gate_status: "PENDING"
+item_id: OI-hermes-harvest-and-reinstall
+layer: layer-1
+workspace_id: move-common
+plane: personal
+privacy_tier: tier-0-public
+priority: P1-high
+title: Review HERMES_HARVEST_BRIEF and execute Hermes clean reinstall
+lane: done
+phase: EVOLVE
+gate_status: CLOSED
 wip_weight: 0
-accountable_role: "davinci"
-needs_ivan: true
-builder_session_id: null
-reviewer_session_id: null
+accountable_role: davinci
+needs_ivan: false
+builder_session_id: davinci-session-20261214
+reviewer_session_id: ivan-session-20261214
 blueprint_ref: null
-receipt_ref: null
+receipt_ref: C:/src/move/workbench/inbox/RECEIPT_OI-hermes-harvest-and-reinstall-G4.md
 depends_on: []
 execution_hints:
-  strength: "standard"
-  locality: "local_only"
-  scheduling: "interactive"
-  autonomy: "gated_interactive"
+  strength: standard
+  locality: local_only
+  scheduling: interactive
+  autonomy: gated_interactive
   required_capabilities:
-    - "shell"
-    - "messaging"
-updated_at: "2026-12-12T16:20:00Z"
-version: 1
+  - shell
+  - messaging
+updated_at: '2026-12-15T05:01:21Z'
+version: 2

@@ -1,0 +1,25 @@
+# MC1 · Recursive topics · 2026-12-14
+
+MOVE Common · tier-0-public · master 1528408 with local edits
+
+- **Goal** — Resume the discussion of how topics relate across sessions.
+- **Decision** — Ivan approved Option C. Mission Control can group related topics dynamically by objective. A topic can also contain topics recursively. Every topic has its own identity and lifecycle. The durable identity and designated home rule still applies.
+- **Superseded question** — The [pilot draft](PILOT_MC1_Codex_20261214.md) asked Ivan to choose between one container and linked entries. Both structures are supported. No specific hierarchy was approved.
+- **Checkpoint** — Ivan approved multiple parentage (Option B). A topic may have multiple direct parents while retaining one identity, one lifecycle, one accountable owner and one authoritative record. Circular containment is prohibited. Ivan approved federated topic storage (Option C) on 2026-12-14. Each confirmed topic has one authoritative record in its owning Holon's registry. Mission Control assembles a unified view limited to authorized domains and information. Parents in other Holons do not create additional authoritative copies or grant access. No topic was registered, assigned or moved. H4 remains an independent proposal.
+- **Owner** — DAVINCI coordinates the design. No authority transfers.
+- **Parent closure resolved** — Ivan approved review (C) with independent lifecycles (A) on 2026-12-14. When a parent closes, DAVINCI reviews each affected child and recommends whether to retain, close, reassign or detach it. Even closing the last parent leaves the child unchanged until an explicit decision.
+- **Authority resolved** — Ivan approved risk-based autonomy (C) on 2026-12-14. A participant may make routine, reversible lifecycle changes within an existing mandate. Record every autonomous decision and its rationale in an audit trail. Escalate consequential changes, disputes and authority transfers before acting. No new permissions are granted.
+- **MC1 lifecycle** — Ivan approved six topic states on 2026-12-14. Provisional means captured pending confirmation. Open means confirmed for exploration. Active means receiving attention. Parked means intentionally deferred. Resolved means the question was answered or the objective achieved. Archived means retained for historical reference. Topics can reopen. Each child transitions independently. Blocked, delegated, disputed and awaiting approval are separate attributes that can coexist.
+- **MC1 updates** — Ivan approved event-driven topic updates (Option C) on 2026-12-14. Capture emerging topics provisionally. Update the relevant layers when decisions, corrections, findings, disagreements, scope, ownership, lifecycle, dependencies, deliverables or next steps materially change. Checkpoint extended sessions periodically and reconcile at session close.
+
+- **MC1 layered history** — Ivan approved layered topic history (Option C) on 2026-12-14. Keep a concise current state for immediate pickup, a structured history of decisions, reasoning, disagreements, corrections and rejected alternatives, and references to original sources, conversations and deliverables for authorized retrieval when needed.
+
+- **MC1 dual identity** — Ivan approved dual topic identity (Option C) on 2026-12-14. Each confirmed topic has one immutable, globally unique ID plus human-readable aliases and a descriptive title. Changes to aliases, title, parents or authorized home preserve the ID. A derived topic receives its own ID. UUID and MC1 were illustrative. No topic was registered.
+
+- **MC1 migration** — Ivan approved context-dependent migration (Option C) on 2026-12-14. Transfer the same topic when its purpose and identity continue, preserving its ID and history. Cross-Holon transfers require explicit authorization. When purpose, ownership, privacy requirements or intended outcome diverge, derive a separate topic with its own ID and retain only authorized links to the original. Neither path automatically discloses restricted history.
+
+- **MC1 placement** — Ivan approved intelligent placement (Option C) on 2026-12-14. DAVINCI recommends the owning Holon primarily by purpose and accountability, considers origin and authority, and treats privacy as a hard constraint. Ambiguous or consequential placements require confirmation. A recommendation grants no access and moves no records.
+
+- **Return point** — [MC1 conceptual design](../active/CONCEPT_MC1_topic_continuity.md) consolidated. This completes the prior consolidation instruction. No open design choice requires Ivan. Working defaults remain recommendations. No topic was registered.
+- **Next action** — On a future design review, use section 7 to check the remaining cases. Preserve explicit confirmation for registration. Keep runtime engineering and onboarding paused. No dispatch.
+- **Evidence** — [Decisions](../../continuity/current-state.yaml), [portfolio](../active/DAVINCI_portfolio_001.md), [confirmation rule](../../governance/mission-control-topics.md).

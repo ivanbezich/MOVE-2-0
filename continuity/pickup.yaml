@@ -1,0 +1,21 @@
+# Local reading index only. These keys do not register topics or grant authority.
+current: mission-control
+scope: "Reliable Pickup 1.1 only. Review completion is not blanket approval of MC1-MC6 designs or implementation."
+decisions_due: []
+return_point: "Reliable Pickup 1.1 reviewed. AGY blind read-only pickup passed on 2026-12-21. Do not repeat the test. Codex workers verified pickup. Hermes still needs supervision. Await Ivan's next topic. No decision due."
+supersedes: "Earlier design prompts and immediate-claim proposals. The technical onboarding checkpoint remains halted and does not select the conversation."
+holds:
+  - "No onboarding restart, live dispatch, new spending or unattended work."
+  - "Only reliable pickup is in implementation scope. No other engineering is authorized by this checkpoint."
+sources:
+  mission-control: workbench/outputs/HANDOFF_reliable_pickup.md
+  acceptance: workbench/outputs/ACCEPTANCE_pickup_1_1.md
+  review: workbench/outputs/REVIEW_MC1_MC6_20261215.md
+  protocol: governance/everyday-continuity.md
+  portfolio: workbench/active/DAVINCI_portfolio_001.md
+  MC1: workbench/active/CONCEPT_MC1_topic_continuity.md
+  MC2: workbench/active/CONCEPT_MC2_concurrent_work.md
+  MC3: workbench/active/CONCEPT_MC3_awareness.md
+  MC4: workbench/active/CONCEPT_MC4_duty_and_recovery.md
+  MC5: workbench/active/CONCEPT_MC5_executive_attention.md
+  MC6: workbench/active/CONCEPT_MC6_capacity.md
