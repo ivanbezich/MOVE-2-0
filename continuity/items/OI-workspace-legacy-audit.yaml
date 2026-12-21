@@ -1,0 +1,27 @@
+item_id: OI-workspace-legacy-audit
+layer: layer-1
+workspace_id: move-common
+plane: engine
+privacy_tier: tier-0-public
+priority: P3-low
+title: "Audit remaining legacy C:\\Workspace folders for capture, archive, or safe deletion"
+lane: backlog
+phase: CONCEIVE
+gate_status: PENDING
+wip_weight: 0
+accountable_role: davinci
+needs_ivan: true
+builder_session_id: null
+reviewer_session_id: null
+blueprint_ref: null
+receipt_ref: null
+depends_on: []
+settled_framing:
+  - "The retired legacy personal workspace folder under C:\\Workspace\\ was audited and deleted on 2026-12-20 after its 4 tier-0-public skill-vetting reports were SHA-256 verified and moved to workbench/inbox/skill-candidates-2026-12-15/ (tracked under OI-skill-candidates-catalog)."
+  - "Remaining top-level directories observed in C:\\Workspace\\ on 2026-12-20: .agents, free-ai-resource-scout, HKCR, move-sidecar-viewer, proposal_intake, reports, _quarantine."
+  - "Do not delete any remaining folder without confirming capture status and checking _quarantine/tier2-local-only/ boundaries."
+open_questions:
+  - "Which remaining folders/files (e.g., free-ai-resource-scout, move-sidecar-viewer, reports, proposal_intake, root JSON/py files) are already captured in C:\\src\\move or C:\\src\\move-archive?"
+  - "Confirm disposition of seed-pipeline and seed-vault (no longer listed in non-force directory scan; tracked alongside OI-seed-migration)."
+updated_at: "2026-12-21T05:58:00Z"
+version: 1
