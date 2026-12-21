@@ -11,7 +11,10 @@ Vendor-neutral asynchronous postal protocol and universal intake port for integr
 | **Lane 0 (`tier0`)** | `MOVE_AI_BUS_TIER0_FOLDER_ID` | `MOVE_AI_BUS_TIER0_LOCAL_DIR` | Strictly `tier-0-public` charter (`AGENTS.md`), sanitized `01_Digests/`, `02_Outbox/`, and `03_Inbox/` drops. Safe for free-tier tools. |
 | **Lane 1 (`tier1`)** | `MOVE_PERSONAL_GDRIVE_TIER1_INTAKE_FOLDER_ID` | `MOVE_PERSONAL_GDRIVE_TIER1_INTAKE_LOCAL_DIR` | Personal `tier-1-personal-private` drops (e.g., personal brand guides) destined for a user workspace's `workbench/inbox/ai-bus/`. Never shared with free tiers. |
 
+| **Pre-Intake (`raw`)** | *(none — human-only)* | *(none — never scanned)* | `00_MOVE_Engine/00_Raw_Staging/` — rough, unstamped, pre-`R0` drafts (`RAW-YYYY-MM-DD-<slug>`). Never scanned by `move_ai_bus.py` or indexed by `cap-galileo`. Sanitize, convert to `.md`, add `ai_bus_stamp:`, then route to Lane 0 or Lane 1 and archive the original in `09_Archive/`. |
+
 - **Zero Literal IDs in Git:** Workspace descriptors (`workspaces/descriptors/<user>.yaml`) store `${VAR_NAME}` placeholders only. Runtime resolution checks: CLI flag (`--tier0-ref` / `--tier1-ref`) → process environment → read-only `KEY=VALUE` lookup in `${MOVE_PERSONAL_ENV_PATH}`.
+- **Native Google Docs:** `GDriveTransport` automatically exports native Google Docs (`application/vnd.google-apps.document`) to `.md`, though `text/markdown` (`.md`) with inline `ai_bus_stamp:` remains the preferred format for compatibility with local tools.
 - **`tier-2-secrets` Ban:** Outbound `project` / `dispatch` and inbound `ingest` enforce deterministic secret scans. Drops matching secret patterns are quarantined metadata-only with temp payloads deleted immediately.
 
 ---

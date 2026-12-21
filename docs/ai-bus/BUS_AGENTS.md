@@ -24,6 +24,8 @@
 | `02_Outbox/` | MOVE → External AI | Immutable task envelopes (`ENV-YYYYMMDD-<slug>.md`), `_INDEX.md`, and claim sidecars (`<envelope_id>.claim.yaml`). |
 | `03_Inbox/` | External AI → MOVE | Returned envelope deliverables and unsolicited `tier-0-public` contributions with `ai_bus_stamp` metadata. |
 
+> **Pre-Intake Raw Staging (`00_MOVE_Engine/00_Raw_Staging/`):** Rough, unformatted, unstamped drafts (e.g., Google Search AI Mode saves or Drive root notes) belong in `00_MOVE_Engine/00_Raw_Staging/` named `RAW-YYYY-MM-DD-<slug>` — **not** in `03_Inbox/` or either Reference Library. That folder is pre-`R0` (never scanned by `move_ai_bus.py` or indexed by `cap-galileo`). Only after a draft is sanitized, converted to `.md`, and stamped with `ai_bus_stamp:` should it move to `03_Inbox/` (for `tier-0-public` material) or the separate private intake lane, with the raw original archived in `09_Archive/`.
+
 ---
 
 ## 3. Picking Up & Claiming an Envelope (`02_Outbox/`)
