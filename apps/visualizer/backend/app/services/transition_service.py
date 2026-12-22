@@ -25,7 +25,7 @@ class TransitionService:
         self.snapshot_service = snapshot_service
 
     def transition_item(self, item_id: str, req: TransitionRequest) -> TransitionResponse:
-        script = self.settings.move_root / "scripts" / "mc_transition.py"
+        script = self.settings.resolve_script("mc_transition.py")
         cmd: list[str] = [
             sys.executable,
             str(script),

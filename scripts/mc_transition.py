@@ -256,6 +256,8 @@ def _transition(args: argparse.Namespace, state: Path) -> int:
     item["version"] = new_version
 
     schema_dir = root / "config" / "schema"
+    if not (schema_dir / "work-item.schema.json").is_file():
+        schema_dir = Path(__file__).resolve().parent.parent / "config" / "schema"
     work_item_schema = json.loads((schema_dir / "work-item.schema.json").read_text(encoding="utf-8"))
     event_schema = json.loads((schema_dir / "continuity-event.schema.json").read_text(encoding="utf-8"))
     jsonschema.validate(instance=item, schema=work_item_schema)

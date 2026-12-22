@@ -1,7 +1,7 @@
 workspace_id: "opusmorph"
 workspace_type: "organization"
 display_name: "OpusMorph"
-isolation_tier: "tier-1-personal-private"
+isolation_tier: "tier-1-org-private"
 profile_write: "approval_required"
 workbench_write: "autonomous"
 secret_env_path: "${MOVE_OPUSMORPH_ENV_PATH}"

@@ -183,6 +183,55 @@ class TestProvisionWorkspace(unittest.TestCase):
         self.assertEqual(self._run_main(argv2), 2)
         self.assertFalse(dest2.exists())
 
+    def test_project_provisioning_stamps_subsystem_manager_and_enforces_law06_private_descriptor(self) -> None:
+        dest = self.tmp_path / "projects" / "demo-project"
+        # Attempting to register a tier-1-personal-private project into MOVE Common must fail closed (LAW-06)
+        bad_rc = self._run_main([
+            "--type", "project",
+            "--id", "demo-project",
+            "--display-name", "Demo Personal Project",
+            "--workspace", str(dest),
+            "--privacy-tier", "tier-1-personal-private",
+            "--register-descriptor",
+        ])
+        self.assertEqual(bad_rc, 2)
+        self.assertFalse(dest.exists())
+
+        # Explicitly passing a --descriptor-dir inside MOVE_ROOT must also fail closed (LAW-06)
+        bypass_rc = self._run_main([
+            "--type", "project",
+            "--id", "demo-project",
+            "--display-name", "Demo Personal Project",
+            "--workspace", str(dest),
+            "--privacy-tier", "tier-1-personal-private",
+            "--descriptor-dir", str(self.fake_move_root / "workspaces" / "descriptors"),
+        ])
+        self.assertEqual(bypass_rc, 2)
+        self.assertFalse(dest.exists())
+
+        # Registering into a private user descriptor directory succeeds
+        private_desc_dir = self.tmp_path / "users" / "alice-dev" / "workbench" / "projects"
+        ok_rc = self._run_main([
+            "--type", "project",
+            "--id", "demo-project",
+            "--display-name", "Demo Personal Project",
+            "--workspace", str(dest),
+            "--privacy-tier", "tier-1-personal-private",
+            "--descriptor-dir", str(private_desc_dir),
+        ])
+        self.assertEqual(ok_rc, 0)
+        ws = yaml.safe_load((dest / "workspace.yaml").read_text(encoding="utf-8"))
+        jsonschema.validate(instance=ws, schema=self.schema)
+        self.assertEqual(ws["workspace_type"], "project")
+        self.assertEqual(ws["lifecycle_milestone"], "bootstrap")
+        self.assertEqual(ws["manager_charter_path"], "SUBSYSTEM_MANAGER.md")
+        self.assertTrue((dest / "SUBSYSTEM_MANAGER.md").is_file())
+        self.assertIn("Demo Personal Project", (dest / "SUBSYSTEM_MANAGER.md").read_text(encoding="utf-8"))
+        self.assertTrue((dest / "docs" / "blueprints" / ".gitkeep").is_file())
+        self.assertTrue((dest / "continuity" / "sprints" / ".gitkeep").is_file())
+        self.assertTrue((private_desc_dir / "demo-project.yaml").is_file())
+        self.assertFalse((self.fake_move_root / "workspaces" / "descriptors" / "demo-project.yaml").exists())
+
 
 if __name__ == "__main__":
     unittest.main()

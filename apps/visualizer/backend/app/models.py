@@ -9,7 +9,22 @@ LaneType = Literal["backlog", "ready", "in-progress", "review", "done", "blocked
 PhaseType = Literal["CONCEIVE", "ORGANIZE", "RENDER", "EVOLVE"]
 EventType = Literal["transition", "gate_approved", "blocked", "closed", "note"]
 TargetHarnessType = Literal["antigravity", "hermes", "cli"]
-TargetRoleType = Literal["DAVINCI", "COREpump", "COREpurify", "custom"]
+TargetRoleType = Literal["DAVINCI", "SUBSYSTEM_MANAGER", "COREpump", "COREpurify", "custom"]
+WorkspaceKindType = Literal["engine", "user", "project", "organization"]
+
+
+class WorkspaceSummary(BaseModel):
+    workspace_id: str
+    display_name: str
+    workspace_type: WorkspaceKindType
+    isolation_tier: str
+    root_path: str
+    has_continuity: bool = True
+    lifecycle_milestone: str | None = None
+
+
+class WorkspaceSelectRequest(BaseModel):
+    workspace_id: str = Field(min_length=1)
 
 
 class SprintSummary(BaseModel):

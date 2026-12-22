@@ -23,7 +23,7 @@ class SnapshotService:
         return self.settings.move_root / "continuity" / "views" / "mission-control-snapshot.json"
 
     def compile_snapshot(self) -> None:
-        script = self.settings.move_root / "scripts" / "compile_mission_control.py"
+        script = self.settings.resolve_script("compile_mission_control.py")
         res = subprocess.run(
             [sys.executable, str(script), "--root", str(self.settings.move_root), "--format", "all"],
             capture_output=True,

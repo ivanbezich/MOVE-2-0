@@ -299,11 +299,18 @@ def verify_mission_control(root: Path) -> tuple[bool, list[str]]:
         return _verify_mission_control(root)
 
 
+def _resolve_schema_dir(root: Path) -> Path:
+    local_dir = root / "config" / "schema"
+    if (local_dir / "work-item.schema.json").is_file():
+        return local_dir
+    return Path(__file__).resolve().parent.parent / "config" / "schema"
+
+
 def _verify_mission_control(root: Path) -> tuple[bool, list[str]]:
     import jsonschema
 
     errors: list[str] = []
-    schema_dir = root / "config" / "schema"
+    schema_dir = _resolve_schema_dir(root)
     work_item_schema = json.loads((schema_dir / "work-item.schema.json").read_text(encoding="utf-8"))
     event_schema = json.loads((schema_dir / "continuity-event.schema.json").read_text(encoding="utf-8"))
     snapshot_schema = json.loads((schema_dir / "mission-control-snapshot.schema.json").read_text(encoding="utf-8"))

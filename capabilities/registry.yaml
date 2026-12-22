@@ -186,3 +186,8 @@ capabilities:
     status: "active"
     path: "capabilities/skills/seed/SKILL.md"
     privacy_tier: "tier-0-public"
+  - id: "cap-subsystem-manager"
+    name: "subsystem-manager"
+    status: "active"
+    path: "capabilities/skills/subsystem-manager/SKILL.md"
+    privacy_tier: "tier-0-public"

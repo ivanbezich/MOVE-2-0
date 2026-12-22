@@ -44,8 +44,8 @@ def load_acl(owners: list[str] | None, acl_file: str | None) -> dict[str, object
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Provision a MOVE 2.0 user or organization workspace.")
-    parser.add_argument("--type", required=True, choices=["user", "organization"], help="Workspace type")
+    parser = argparse.ArgumentParser(description="Provision a MOVE 2.1 user, project, or organization workspace.")
+    parser.add_argument("--type", required=True, choices=["user", "project", "organization"], help="Workspace type")
     parser.add_argument("--id", required=True, help="Workspace slug (lowercase alphanumeric + hyphens)")
     parser.add_argument("--display-name", required=True, help="Human-readable display name")
     parser.add_argument(
@@ -75,7 +75,12 @@ def main() -> int:
     parser.add_argument(
         "--register-descriptor",
         action="store_true",
-        help="Also write workspaces/descriptors/<id>.yaml in MOVE Common",
+        help="Write descriptor <id>.yaml (into --descriptor-dir if given, else MOVE Common workspaces/descriptors/)",
+    )
+    parser.add_argument(
+        "--descriptor-dir",
+        default=None,
+        help="Optional directory for private project descriptors (e.g. C:/src/users/<user>/workbench/projects)",
     )
     parser.add_argument("--dry-run", action="store_true", help="Validate and print plan without writing files")
     args = parser.parse_args()
@@ -110,6 +115,8 @@ def main() -> int:
         roots["operations"] = "operations/"
         roots["data_rooms"] = "data-rooms/"
         dirs.extend(["operations", "data-rooms"])
+    elif args.type == "project":
+        dirs.extend(["docs/blueprints", "continuity/sprints"])
 
     drive_folders: dict[str, str] = {"tier0_public": "${MOVE_GDRIVE_TIER0_FOLDER_ID}"}
     if args.privacy_tier == "tier-1-org-private":
@@ -138,10 +145,32 @@ def main() -> int:
         return 2
     if acl_data is not None:
         workspace_data["acl"] = acl_data
+    if args.type in ("project", "organization"):
+        workspace_data["lifecycle_milestone"] = "bootstrap"
+        workspace_data["manager_charter_path"] = "SUBSYSTEM_MANAGER.md"
 
     jsonschema.validate(instance=workspace_data, schema=schema)
 
-    descriptor_path = MOVE_ROOT / "workspaces" / "descriptors" / f"{args.id}.yaml"
+    should_write_descriptor = bool(args.register_descriptor or args.descriptor_dir)
+    if args.descriptor_dir:
+        descriptor_dir = Path(args.descriptor_dir)
+    else:
+        descriptor_dir = MOVE_ROOT / "workspaces" / "descriptors"
+
+    if (
+        should_write_descriptor
+        and args.type == "project"
+        and args.privacy_tier != "tier-0-public"
+        and descriptor_dir.resolve().is_relative_to(MOVE_ROOT.resolve())
+    ):
+        print(
+            "ERROR: LAW-06 privacy guard: refusing to register non-public project descriptor in tier-0-public MOVE Common. "
+            "Pass --descriptor-dir <USER_WORKSPACE>/workbench/projects instead.",
+            file=sys.stderr,
+        )
+        return 2
+
+    descriptor_path = descriptor_dir / f"{args.id}.yaml"
     descriptor_data = dict(workspace_data)
     descriptor_data["external_repo_path"] = dest.as_posix().rstrip("/") + "/"
     jsonschema.validate(instance=descriptor_data, schema=schema)
@@ -153,21 +182,22 @@ def main() -> int:
         "PRIVACY_TIER": args.privacy_tier,
     }
 
+    template_files = [".gitignore", "AGENTS.md", "manifest.yaml", "continuity/current-state.yaml", "continuity/events.jsonl"]
+    if args.type in ("project", "organization") and (template_dir / "SUBSYSTEM_MANAGER.md").is_file():
+        template_files.append("SUBSYSTEM_MANAGER.md")
+
     if args.dry_run:
         if dest.exists() and any(dest.iterdir()):
             print(f"[DRY-RUN] WARNING: Destination already populated; real run would refuse to overwrite: {dest}")
-        if args.register_descriptor and descriptor_path.exists():
+        if should_write_descriptor and descriptor_path.exists():
             print(f"[DRY-RUN] WARNING: Descriptor already exists; real run would refuse to overwrite: {descriptor_path}")
         print(f"[DRY-RUN] Would provision {args.type} workspace '{args.id}' at {dest}")
         for d in dirs:
             print(f"  - mkdir {dest / d}")
         print(f"  - write {dest / 'workspace.yaml'}")
-        print(f"  - write {dest / '.gitignore'}")
-        print(f"  - write {dest / 'AGENTS.md'}")
-        print(f"  - write {dest / 'manifest.yaml'}")
-        print(f"  - write {dest / 'continuity' / 'current-state.yaml'}")
-        print(f"  - write {dest / 'continuity' / 'events.jsonl'}")
-        if args.register_descriptor:
+        for rel in template_files:
+            print(f"  - write {dest / rel}")
+        if should_write_descriptor:
             print(f"  - write {descriptor_path}")
         return 0
 
@@ -177,7 +207,7 @@ def main() -> int:
             file=sys.stderr,
         )
         return 2
-    if args.register_descriptor and descriptor_path.exists():
+    if should_write_descriptor and descriptor_path.exists():
         print(
             f"ERROR: Refusing to overwrite existing workspace descriptor: {descriptor_path}",
             file=sys.stderr,
@@ -196,18 +226,31 @@ def main() -> int:
         encoding="utf-8",
     )
 
-    for rel in (".gitignore", "AGENTS.md", "manifest.yaml", "continuity/current-state.yaml", "continuity/events.jsonl"):
+    for rel in template_files:
         src = template_dir / rel
         out = dest / rel
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(render_template(src.read_text(encoding="utf-8"), mapping), encoding="utf-8")
 
-    if args.register_descriptor:
+    if should_write_descriptor:
         descriptor_path.parent.mkdir(parents=True, exist_ok=True)
         descriptor_path.write_text(
             yaml.safe_dump(descriptor_data, sort_keys=False, allow_unicode=True),
             encoding="utf-8",
         )
+
+    compile_script = MOVE_ROOT / "scripts" / "compile_mission_control.py"
+    if compile_script.is_file():
+        comp_res = subprocess.run(
+            [sys.executable, str(compile_script), "--root", str(dest), "--format", "all"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if comp_res.returncode != 0:
+            print(comp_res.stdout, end="")
+            print(comp_res.stderr, end="", file=sys.stderr)
+            return comp_res.returncode
 
     verify_script = MOVE_ROOT / "scripts" / "verify_move_contracts.py"
     res = subprocess.run(

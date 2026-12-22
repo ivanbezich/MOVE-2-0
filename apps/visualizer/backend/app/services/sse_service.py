@@ -6,7 +6,7 @@ import asyncio
 import json
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import AsyncIterator
+from typing import AsyncIterator, Callable
 
 from app.config import VisualizerSettings
 
@@ -35,9 +35,21 @@ def format_sse(event: str, data: dict[str, object]) -> str:
 
 
 class SseService:
-    def __init__(self, settings: VisualizerSettings, poll_interval_s: float = 1.0) -> None:
-        self.settings = settings
+    def __init__(
+        self,
+        settings: VisualizerSettings,
+        poll_interval_s: float = 1.0,
+        settings_provider: Callable[[], VisualizerSettings] | None = None,
+    ) -> None:
+        self._fallback_settings = settings
+        self._settings_provider = settings_provider
         self.poll_interval_s = poll_interval_s
+
+    @property
+    def settings(self) -> VisualizerSettings:
+        if self._settings_provider is not None:
+            return self._settings_provider()
+        return self._fallback_settings
 
     def _snapshot_sig(self) -> tuple[int, int]:
         snap = self.settings.move_root / "continuity" / "views" / "mission-control-snapshot.json"

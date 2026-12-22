@@ -6,24 +6,36 @@ interface OutboxDrawerProps {
   open: boolean;
   messages: OutboxMessage[];
   initialItemId?: string | null;
+  initialPrompt?: string | null;
+  defaultRole?: TargetRole;
   onClose: () => void;
   onDispatch: (req: OutboxDispatchRequest) => Promise<void>;
 }
 
 const HARNESSES: TargetHarness[] = ["antigravity", "hermes", "cli"];
-const ROLES: TargetRole[] = ["DAVINCI", "COREpump", "COREpurify", "custom"];
+const ROLES: TargetRole[] = ["DAVINCI", "SUBSYSTEM_MANAGER", "COREpump", "COREpurify", "custom"];
 
-export function OutboxDrawer({ open, messages, initialItemId, onClose, onDispatch }: OutboxDrawerProps) {
+export function OutboxDrawer({
+  open,
+  messages,
+  initialItemId,
+  initialPrompt,
+  defaultRole = "DAVINCI",
+  onClose,
+  onDispatch,
+}: OutboxDrawerProps) {
   const [targetHarness, setTargetHarness] = useState<TargetHarness>("antigravity");
-  const [targetRole, setTargetRole] = useState<TargetRole>("DAVINCI");
+  const [targetRole, setTargetRole] = useState<TargetRole>(defaultRole);
   const [itemId, setItemId] = useState(initialItemId ?? "");
-  const [prompt, setPrompt] = useState("");
+  const [prompt, setPrompt] = useState(initialPrompt ?? "");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     setItemId(initialItemId ?? "");
-  }, [initialItemId, open]);
+    setPrompt(initialPrompt ?? "");
+    setTargetRole(defaultRole);
+  }, [initialItemId, initialPrompt, defaultRole, open]);
 
   if (!open) return null;
 
@@ -52,7 +64,7 @@ export function OutboxDrawer({ open, messages, initialItemId, onClose, onDispatc
       <div className="flex items-center justify-between border-b border-slate-800 px-4 py-3">
         <div className="flex items-center gap-2">
           <Terminal className="h-4 w-4 text-sky-400" />
-          <h2 className="text-sm font-semibold text-slate-100">Talk to DAVINCI (Outbox)</h2>
+          <h2 className="text-sm font-semibold text-slate-100">Dispatch to Lead (Outbox)</h2>
         </div>
         <button
           type="button"
@@ -102,19 +114,19 @@ export function OutboxDrawer({ open, messages, initialItemId, onClose, onDispatc
             type="text"
             value={itemId}
             onChange={(e) => setItemId(e.target.value)}
-            placeholder="e.g. OI-move-maintenance-visualizer"
+            placeholder="e.g. PRJ-001"
             className="w-full rounded border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-slate-100"
           />
         </label>
 
         <label className="block space-y-1">
-          <span className="text-slate-400">Prompt</span>
+          <span className="text-slate-400">Goal / Instruction (Autonomous within 5 Red Lines)</span>
           <textarea
             rows={3}
             required
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
-            placeholder="Instruct DAVINCI / active harness..."
+            placeholder="Set goal for DAVINCI or Subsystem Manager..."
             className="w-full rounded border border-slate-700 bg-slate-950 p-2 text-slate-100"
           />
         </label>

@@ -23,9 +23,17 @@ export function DraftReviewPanel() {
       .then((res) => {
         if (!active) return;
         setDrafts(res.drafts);
-        if (!selectedPath && res.drafts.length > 0) {
-          setSelectedPath(res.drafts[0].path);
-        }
+        setSelectedPath((prev) => {
+          if (prev && res.drafts.some((d) => d.path === prev)) {
+            return prev;
+          }
+          if (res.drafts.length > 0) {
+            return res.drafts[0].path;
+          }
+          setContent("");
+          setDiffText("");
+          return null;
+        });
       })
       .catch((err) => {
         if (active) setError(err instanceof Error ? err.message : "Failed to list drafts");

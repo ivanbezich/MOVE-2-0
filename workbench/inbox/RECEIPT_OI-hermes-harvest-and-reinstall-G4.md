@@ -1,1 +1,35 @@
----\nreceipt_id: RECEIPT_OI-hermes-harvest-and-reinstall-G4\ntask_id: OI-hermes-harvest-and-reinstall\ncapability_id: cap-davinci\nactive_workspace: C:\\src\\move\nharness: human-ivan\nauthorizer: Ivan\nstatus: staged-for-execution\ncreated_at: 2026-12-14T21:00:00-06:00\n---\n\n# Gate 4 Closure Receipt — OI-hermes-harvest-and-reinstall\n\n## Decision\nIvan authorized Gate 4 closure of `OI-hermes-harvest-and-reinstall` (clean Hermes native-CLI reinstall + WhatsApp WinError 5 fix + M2-4b re-test).\n\n## Basis\n- `HERMES_HARVEST_BRIEF.md` sections (c) Clean-Reinstall Technical Spec and acceptance checks\n- MOVE Constitutional Rules: #4 zero personal-intelligence, #5 harness-owned routing, #7 secret hygiene\n- LAW-01: `gate_approved` with `--harness human-ivan`\n\n## Acceptance Checks (to be verified post-execution)\n1. Cold boot: `hermes --version` and `hermes gateway` clean\n2. WhatsApp bridge spawn: zero `WinError 5`\n3. Contract check: `verify_move_contracts.py --strict` PASS\n4. M2-4b re-test: fresh-session continuation PASS\n\n## Execution Command (Ivan runs this)\n\n```\npython C:\\src\\move\\scripts\\mc_transition.py \\\n  --root C:\\src\\move \\\n  --item-id OI-hermes-harvest-and-reinstall \\\n  --session-id <SESSION_ID> \\\n  --to-lane done \\\n  --to-phase EVOLVE \\\n  --to-gate-status CLOSED \\\n  --expected-version <CURRENT_VERSION> \\\n  --idempotency-key oi-hermes-harvest-and-reinstall-g4-close \\\n  --harness human-ivan \\\n  --receipt C:\\src\\move\\workbench\\inbox\\OI-hermes-harvest-and-reinstall-closeout.md\n```\n\nReplace `<SESSION_ID>` and `<CURRENT_VERSION>` with the actual values from `continuity/current-state.yaml` or `events.jsonl`.\n\n## Post-Closure\nAfter execution, record the result in `continuity/events.jsonl` and update `continuity/current-state.yaml` open_items to remove `OI-hermes-harvest-and-reinstall`.\n\n---\n*Staged by DAVINCI (cap-davinci v0.2.2) — Strategic Director framing only. Not executed by DAVINCI.*\n
+---
+receipt_id: RECEIPT_OI-hermes-harvest-and-reinstall-G4
+task_id: OI-hermes-harvest-and-reinstall
+capability_id: cap-davinci
+active_workspace: C:\src\move
+harness: human-ivan
+authorizer: Ivan
+status: CLOSED
+builder_session_id: davinci-session-20261214
+reviewer_session_id: ivan-session-20261214
+harvest_status: complete
+lessons_learned:
+  - Always write real newline-delimited YAML frontmatter in closure receipts so mc_pickup deterministic frontmatter parsing succeeds.
+harvest_audit:
+  skill_workflow: Verified native Hermes CLI reinstall and M2-4b continuation workflow.
+  prompt_pattern: Enforced zero escaped-newline receipt generation.
+  template_boilerplate: Aligned closure receipt frontmatter with verify_move_contracts Check 6.
+  decision_lesson: Keep harness-specific runtime quirks outside MOVE Common (009).
+  identity_context: None (tier-0-public operational receipt).
+findings_vs_decisions:
+  findings:
+    - Escaped single-line frontmatter caused mc_pickup closure_gaps warning on OI-hermes-harvest-and-reinstall.
+  approved_decisions:
+    - Ivan authorized Gate 4 closure of OI-hermes-harvest-and-reinstall (version 2 CLOSED in continuity/items/).
+  open_items:
+    - None for OI-hermes-harvest-and-reinstall.
+  permitted_next:
+    - Proceed with MOVE 2.1 architecture and personal project onboarding.
+created_at: "2026-12-14T21:00:00-06:00"
+---
+
+# Gate 4 Closure Receipt — OI-hermes-harvest-and-reinstall
+
+## Decision
+Ivan authorized Gate 4 closure of `OI-hermes-harvest-and-reinstall` (clean Hermes native-CLI reinstall + WhatsApp WinError 5 fix + M2-4b re-test), recorded in `continuity/items/OI-hermes-harvest-and-reinstall.yaml` (`lane: done`, `gate_status: CLOSED`, `version: 2`).

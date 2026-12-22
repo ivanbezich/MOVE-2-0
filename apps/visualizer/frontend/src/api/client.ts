@@ -11,6 +11,8 @@ import type {
   SseEventName,
   TransitionRequest,
   TransitionResponse,
+  WorkspaceSelectResponse,
+  WorkspacesResponse,
 } from "../types/visualizer";
 
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
@@ -33,6 +35,15 @@ async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
 
 export const apiClient = {
   getHealth: (): Promise<HealthResponse> => requestJson<HealthResponse>("/api/health"),
+
+  listWorkspaces: (): Promise<WorkspacesResponse> =>
+    requestJson<WorkspacesResponse>("/api/workspaces"),
+
+  selectWorkspace: (workspaceId: string): Promise<WorkspaceSelectResponse> =>
+    requestJson<WorkspaceSelectResponse>("/api/workspaces/select", {
+      method: "POST",
+      body: JSON.stringify({ workspace_id: workspaceId }),
+    }),
 
   getSnapshot: (sprintId?: string): Promise<MissionControlSnapshot> => {
     const q = sprintId ? `?sprint_id=${encodeURIComponent(sprintId)}` : "";

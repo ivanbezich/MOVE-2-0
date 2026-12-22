@@ -1,0 +1,24 @@
+item_id: M09-move-2-1-holonic-architecture
+layer: layer-1
+workspace_id: move-common
+plane: engine
+privacy_tier: tier-0-public
+priority: P0-critical
+title: MOVE 2.1 Holonic Architecture, Autonomous DAVINCI (5 Red Lines), Project Provisioning
+  & Dual-Lens Visualizer
+lane: done
+phase: EVOLVE
+gate_status: CLOSED
+wip_weight: 0
+accountable_role: davinci
+needs_ivan: false
+builder_session_id: 592b772d-0290-4615-9e5b-80a7ea63d8be
+reviewer_session_id: de039d40-6198-4e17-9fed-83d26e6763b0
+blueprint_ref: docs/architecture/MOVE_2_1_HOLONIC_ARCHITECTURE.md
+receipt_ref: continuity/receipts/RECEIPT_M09-move-2-1-holonic-architecture.md
+depends_on:
+- M08-mission-control-and-continuity
+- OI-move-maintenance-visualizer
+- OI-davinci-holon-and-soul
+updated_at: '2026-12-21T23:49:51Z'
+version: 2

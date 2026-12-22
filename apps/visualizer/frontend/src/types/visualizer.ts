@@ -1,15 +1,39 @@
 export type Lane = "backlog" | "ready" | "in-progress" | "review" | "blocked" | "done";
 export type Phase = "CONCEIVE" | "ORGANIZE" | "RENDER" | "EVOLVE";
 export type TargetHarness = "antigravity" | "hermes" | "cli";
-export type TargetRole = "DAVINCI" | "COREpump" | "COREpurify" | "custom";
+export type TargetRole = "DAVINCI" | "SUBSYSTEM_MANAGER" | "COREpump" | "COREpurify" | "custom";
 export type TransitionEventType = "transition" | "gate_approved" | "blocked" | "closed" | "note";
+export type LensMode = "ops" | "command";
+export type GroupingMode = "flat" | "runtime" | "sprint";
+export type WorkspaceKind = "engine" | "user" | "project" | "organization";
+
+export interface WorkspaceSummary {
+  workspace_id: string;
+  display_name: string;
+  workspace_type: WorkspaceKind;
+  isolation_tier: string;
+  root_path: string;
+  has_continuity: boolean;
+  lifecycle_milestone?: string | null;
+}
+
+export interface WorkspacesResponse {
+  active_workspace_id: string;
+  workspaces: WorkspaceSummary[];
+}
+
+export interface WorkspaceSelectResponse {
+  active_workspace_id: string;
+  workspace: WorkspaceSummary;
+  snapshot: MissionControlSnapshot;
+}
 
 export interface WorkItem {
   item_id: string;
   layer: string | number;
   workspace_id: string;
   plane: "engine" | "personal" | "organization";
-  privacy_tier: "tier-0-public" | "tier-1-personal-private";
+  privacy_tier: "tier-0-public" | "tier-1-personal-private" | "tier-1-org-private";
   title: string;
   lane: Lane;
   phase: Phase;
@@ -76,6 +100,8 @@ export interface MissionControlSnapshot {
 export interface HealthResponse {
   status: string;
   move_root: string;
+  engine_root?: string;
+  active_workspace_id?: string;
   anchored_sha: string;
 }
 

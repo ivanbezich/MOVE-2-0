@@ -1,36 +1,56 @@
 import { useCallback, useEffect, useState } from "react";
-import { Activity, Bot, FileSearch, Kanban, MessageSquare, RefreshCw } from "lucide-react";
+import {
+  Activity,
+  Bot,
+  Eye,
+  FileSearch,
+  FolderGit2,
+  Kanban,
+  MessageSquare,
+  RefreshCw,
+  ShieldCheck,
+  TerminalSquare,
+} from "lucide-react";
 import { apiClient } from "./api/client";
 import { DraftReviewPanel } from "./components/DraftReviewPanel";
+import { GatesPanel } from "./components/GatesPanel";
 import { LiveSessionsDrawer } from "./components/LiveSessionsDrawer";
 import { OutboxDrawer } from "./components/OutboxDrawer";
 import { ScrumbanBoard } from "./components/ScrumbanBoard";
 import { TransitionModal } from "./components/TransitionModal";
 import type {
+  GroupingMode,
   HealthResponse,
+  LensMode,
   LiveSession,
   MissionControlSnapshot,
   OutboxDispatchRequest,
   OutboxMessage,
   SprintSummary,
+  TargetRole,
   TransitionRequest,
   WorkItem,
+  WorkspaceSummary,
 } from "./types/visualizer";
 
 export default function App() {
   const [health, setHealth] = useState<HealthResponse | null>(null);
+  const [workspaces, setWorkspaces] = useState<WorkspaceSummary[]>([]);
+  const [activeWorkspaceId, setActiveWorkspaceId] = useState<string>("move-common");
   const [snapshot, setSnapshot] = useState<MissionControlSnapshot | null>(null);
   const [sprints, setSprints] = useState<SprintSummary[]>([]);
   const [sessions, setSessions] = useState<LiveSession[]>([]);
   const [outboxMessages, setOutboxMessages] = useState<OutboxMessage[]>([]);
 
+  const [lens, setLens] = useState<LensMode>("ops");
+  const [groupingMode, setGroupingMode] = useState<GroupingMode>("flat");
   const [selectedSprintId, setSelectedSprintId] = useState<string>("");
-  const [groupBySprint, setGroupBySprint] = useState<boolean>(false);
-  const [activeTab, setActiveTab] = useState<"board" | "drafts">("board");
+  const [activeTab, setActiveTab] = useState<"board" | "gates" | "drafts">("board");
 
   const [transitionItem, setTransitionItem] = useState<WorkItem | null>(null);
   const [outboxOpen, setOutboxOpen] = useState(false);
   const [outboxItemId, setOutboxItemId] = useState<string | null>(null);
+  const [outboxPrompt, setOutboxPrompt] = useState<string | null>(null);
   const [sessionsOpen, setSessionsOpen] = useState(false);
   const [subagentsOnly, setSubagentsOnly] = useState(false);
 
@@ -55,17 +75,20 @@ export default function App() {
   const refreshAll = useCallback(async () => {
     try {
       setError(null);
-      const [h, sp] = await Promise.all([
+      const [h, ws, sp] = await Promise.all([
         apiClient.getHealth(),
+        apiClient.listWorkspaces(),
         apiClient.getSprints(),
         loadSnapshot(selectedSprintId),
         loadSessions(),
         loadOutbox(),
       ]);
       setHealth(h);
+      setWorkspaces(ws.workspaces);
+      setActiveWorkspaceId(ws.active_workspace_id);
       setSprints(sp.sprints);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load MOVE Visualizer data");
+      setError(err instanceof Error ? err.message : "Failed to load MOVE 2.1 Visualizer data");
     }
   }, [loadOutbox, loadSessions, loadSnapshot, selectedSprintId]);
 
@@ -90,7 +113,23 @@ export default function App() {
       () => setSseConnected(false)
     );
     return unsubscribe;
-  }, [loadOutbox, loadSessions, loadSnapshot, selectedSprintId]);
+  }, [activeWorkspaceId, loadOutbox, loadSessions, loadSnapshot, selectedSprintId]);
+
+  const handleSelectWorkspace = async (workspaceId: string) => {
+    try {
+      setError(null);
+      setSelectedSprintId("");
+      setTransitionItem(null);
+      setOutboxItemId(null);
+      setOutboxPrompt(null);
+      const res = await apiClient.selectWorkspace(workspaceId);
+      setActiveWorkspaceId(res.active_workspace_id);
+      setSnapshot(res.snapshot);
+      await refreshAll();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to switch workspace");
+    }
+  };
 
   const handleTransition = async (itemId: string, payload: TransitionRequest) => {
     const res = await apiClient.transitionItem(itemId, payload);
@@ -106,26 +145,92 @@ export default function App() {
     await loadOutbox();
   };
 
+  const openLeadOutbox = (itemId: string | null, prefillPrompt?: string) => {
+    setOutboxItemId(itemId);
+    setOutboxPrompt(prefillPrompt ?? null);
+    setOutboxOpen(true);
+  };
+
+  const activeWorkspace = workspaces.find((w) => w.workspace_id === activeWorkspaceId);
+  const defaultLeadRole: TargetRole =
+    activeWorkspace?.workspace_type === "project" || activeWorkspace?.workspace_type === "organization"
+      ? "SUBSYSTEM_MANAGER"
+      : "DAVINCI";
+
   const subagentCount = sessions.filter(
     (s) => s.is_subagent === true || s.parent_session_id !== null
   ).length;
+
+  const gatesCount =
+    snapshot?.items.filter(
+      (i) =>
+        i.lane !== "done" &&
+        (i.needs_ivan ||
+          i.lane === "review" ||
+          i.lane === "blocked" ||
+          i.gate_status.startsWith("AWAITING_") ||
+          i.gate_status === "HALTED")
+    ).length ?? 0;
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
       <header className="sticky top-0 z-30 border-b border-slate-800 bg-slate-950/90 backdrop-blur">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <Activity className="h-5 w-5 text-sky-400" />
             <div>
               <h1 className="text-sm font-bold tracking-tight text-slate-100">
-                MOVE 2.0 Maintenance Visualizer
+                MOVE 2.1 Holonic Cockpit
               </h1>
               <p className="font-mono text-[11px] text-slate-400">
                 sha:{health?.anchored_sha ?? "..."} · hash:{snapshot?.projection_hash ?? "..."} ·{" "}
                 <span className={sseConnected ? "text-emerald-400" : "text-amber-400"}>
-                  {sseConnected ? "SSE Live" : "SSE Connecting"}
+                  {sseConnected ? "State Engine Live" : "Connecting"}
                 </span>
               </p>
+            </div>
+
+            {workspaces.length > 0 && (
+              <label className="ml-1 flex items-center gap-1.5 rounded-md border border-slate-800 bg-slate-900 px-2.5 py-1 text-xs text-slate-200">
+                <FolderGit2 className="h-3.5 w-3.5 text-sky-400" />
+                <select
+                  value={activeWorkspaceId}
+                  onChange={(e) => void handleSelectWorkspace(e.target.value)}
+                  className="bg-transparent text-xs font-medium text-slate-100 focus:outline-none"
+                >
+                  {workspaces.map((ws) => (
+                    <option key={ws.workspace_id} value={ws.workspace_id} className="bg-slate-900">
+                      [{ws.workspace_type}] {ws.display_name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+
+            <div className="inline-flex rounded-md border border-slate-800 bg-slate-900 p-0.5 text-xs">
+              <button
+                type="button"
+                onClick={() => {
+                  setLens("ops");
+                  if (groupingMode === "runtime") setGroupingMode("flat");
+                }}
+                className={`inline-flex items-center gap-1 rounded px-2.5 py-1 font-medium ${
+                  lens === "ops" ? "bg-emerald-600 text-white" : "text-slate-300 hover:text-white"
+                }`}
+              >
+                <Eye className="h-3.5 w-3.5" />
+                Ops Lens
+              </button>
+              <button
+                type="button"
+                onClick={() => setLens("command")}
+                className={`inline-flex items-center gap-1 rounded px-2.5 py-1 font-medium ${
+                  lens === "command" ? "bg-indigo-600 text-white" : "text-slate-300 hover:text-white"
+                }`}
+              >
+                <TerminalSquare className="h-3.5 w-3.5" />
+                Command Center
+              </button>
             </div>
           </div>
 
@@ -140,7 +245,20 @@ export default function App() {
               }`}
             >
               <Kanban className="h-3.5 w-3.5" />
-              Scrumban Board
+              {lens === "ops" ? "Ops Kanban" : "Scrumban"}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab("gates")}
+              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium ${
+                activeTab === "gates"
+                  ? "bg-rose-600 text-white"
+                  : "border border-slate-800 bg-slate-900 text-slate-300 hover:bg-slate-800"
+              }`}
+            >
+              <ShieldCheck className="h-3.5 w-3.5" />
+              Gates ({gatesCount})
             </button>
 
             <button
@@ -153,42 +271,43 @@ export default function App() {
               }`}
             >
               <FileSearch className="h-3.5 w-3.5" />
-              Draft Review
+              Drafts
             </button>
+
+            {lens === "command" && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSubagentsOnly(true);
+                    setSessionsOpen(true);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-violet-500/40 bg-violet-500/15 px-3 py-1.5 text-xs font-medium text-violet-200 hover:bg-violet-500/25"
+                >
+                  <Bot className="h-3.5 w-3.5" />
+                  Subagents ({subagentCount})
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSubagentsOnly(false);
+                    setSessionsOpen(true);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800"
+                >
+                  Sessions ({sessions.length})
+                </button>
+              </>
+            )}
 
             <button
               type="button"
-              onClick={() => {
-                setSubagentsOnly(true);
-                setSessionsOpen(true);
-              }}
-              className="inline-flex items-center gap-1.5 rounded-md border border-violet-500/40 bg-violet-500/15 px-3 py-1.5 text-xs font-medium text-violet-200 hover:bg-violet-500/25"
-            >
-              <Bot className="h-3.5 w-3.5" />
-              Subagents Only ({subagentCount})
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setSubagentsOnly(false);
-                setSessionsOpen(true);
-              }}
-              className="inline-flex items-center gap-1.5 rounded-md border border-slate-800 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800"
-            >
-              Sessions ({sessions.length})
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setOutboxItemId(null);
-                setOutboxOpen(true);
-              }}
+              onClick={() => openLeadOutbox(null)}
               className="inline-flex items-center gap-1.5 rounded-md border border-sky-500/40 bg-sky-500/15 px-3 py-1.5 text-xs font-medium text-sky-200 hover:bg-sky-500/25"
             >
               <MessageSquare className="h-3.5 w-3.5" />
-              Talk to DAVINCI
+              {defaultLeadRole === "SUBSYSTEM_MANAGER" ? "Talk to Manager" : "Talk to DAVINCI"}
             </button>
 
             <button
@@ -215,21 +334,29 @@ export default function App() {
             <ScrumbanBoard
               snapshot={snapshot}
               sprints={sprints}
+              lens={lens}
+              groupingMode={groupingMode}
               selectedSprintId={selectedSprintId}
-              groupBySprint={groupBySprint}
               onSelectSprint={setSelectedSprintId}
-              onToggleGroupBySprint={() => setGroupBySprint((v) => !v)}
+              onChangeGroupingMode={setGroupingMode}
               onOpenTransition={setTransitionItem}
-              onTalkAboutItem={(item) => {
-                setOutboxItemId(item.item_id);
-                setOutboxOpen(true);
-              }}
+              onTalkAboutItem={(item, prefill) => openLeadOutbox(item.item_id, prefill)}
             />
           ) : (
             <p className="py-12 text-center text-xs text-slate-400">Loading Mission Control snapshot...</p>
           )
+        ) : activeTab === "gates" ? (
+          snapshot ? (
+            <GatesPanel
+              snapshot={snapshot}
+              onOpenTransition={setTransitionItem}
+              onTalkAboutItem={(item, prefill) => openLeadOutbox(item.item_id, prefill)}
+            />
+          ) : (
+            <p className="py-12 text-center text-xs text-slate-400">Loading Gates queue...</p>
+          )
         ) : (
-          <DraftReviewPanel />
+          <DraftReviewPanel key={activeWorkspaceId} />
         )}
       </main>
 
@@ -245,6 +372,8 @@ export default function App() {
         open={outboxOpen}
         messages={outboxMessages}
         initialItemId={outboxItemId}
+        initialPrompt={outboxPrompt}
+        defaultRole={defaultLeadRole}
         onClose={() => setOutboxOpen(false)}
         onDispatch={handleDispatchOutbox}
       />
