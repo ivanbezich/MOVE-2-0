@@ -108,6 +108,11 @@ def report(root, snapshot, state, index, topic):
     changed = differences(saved if isinstance(saved, dict) else {}, snapshot)
     info = snapshot["pickup"]
     print(f"MOVE pickup | {root.resolve()} | {snapshot['anchored_sha']} | local sources only")
+    if isinstance(index.get("session_count"), int) and not isinstance(index.get("session_count"), bool):
+        last_sid = index.get("latest_session") or f"S-{index['session_count']:03d}"
+        last_h = index.get("last_harness")
+        by_str = f" by {last_h}" if isinstance(last_h, str) and last_h.strip() else ""
+        print(f"Session: {last_sid} (last closed{by_str}) | Next: S-{index['session_count'] + 1:03d}")
     if changed:
         print("STALE or missing saved view. Changed fields: " + ", ".join(changed))
         if isinstance(saved, dict) and saved.get("pickup"):
