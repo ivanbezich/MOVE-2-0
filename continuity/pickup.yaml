@@ -1,12 +1,18 @@
 # Local reading index only. These keys do not register topics or grant authority.
-current: mission-control
-scope: "Reliable Pickup 1.1 only. Review completion is not blanket approval of MC1-MC6 designs or implementation."
+current: session-s-001
+scope: Session hygiene (Rule 10 + auto-numbered handoffs) and backlog ranking metadata.
+  Prior Reliable Pickup 1.1 source preserved under sources.mission-control.
 decisions_due: []
-return_point: "Reliable Pickup 1.1 reviewed. AGY blind read-only pickup passed on 2026-12-21. Do not repeat the test. Codex workers verified pickup. Hermes still needs supervision. Await Ivan's next topic. No decision due."
-supersedes: "Earlier design prompts and immediate-claim proposals. The technical onboarding checkpoint remains halted and does not select the conversation."
+return_point: 'Session S-001 closed at b557a29. Backlog metadata populated, Rule 10
+  active, mc_handoff.py live. Ready for next topic (top ranked: OI-gdrive-organize-and-bind,
+  B2-high, score 13).'
+supersedes: Reliable Pickup 1.1 handoff preserved in sources.mission-control; earlier
+  design prompts remain superseded. All onboarding/pilot/dispatch/spend holds remain
+  unchanged.
 holds:
-  - "No onboarding restart, live dispatch, new spending or unattended work."
-  - "Only reliable pickup is in implementation scope. No other engineering is authorized by this checkpoint."
+- No onboarding restart, live dispatch, new spending or unattended work.
+- Only reliable pickup is in implementation scope. No other engineering is authorized
+  by this checkpoint.
 sources:
   mission-control: workbench/outputs/HANDOFF_reliable_pickup.md
   acceptance: workbench/outputs/ACCEPTANCE_pickup_1_1.md
@@ -19,3 +25,7 @@ sources:
   MC4: workbench/active/CONCEPT_MC4_duty_and_recovery.md
   MC5: workbench/active/CONCEPT_MC5_executive_attention.md
   MC6: workbench/active/CONCEPT_MC6_capacity.md
+  session-s-001: workbench/outputs/HANDOFF_S-001_backlog_ranking_and_session_hygiene.md
+session_count: 1
+latest_session: S-001
+last_harness: antigravity
