@@ -18,6 +18,13 @@ from typing import Any
 
 import yaml
 
+if __package__:
+    from .mc_storage import atomic_write_exclusive, replace_bytes, workspace_lock
+else:
+    from mc_storage import atomic_write_exclusive, replace_bytes, workspace_lock
+
+HANDOFF_NUM_RE = re.compile(r"^HANDOFF_S-(\d+)(?:_|\.)")
+
 
 def _slugify(value: str) -> str:
     slug = re.sub(r"[^a-zA-Z0-9]+", "_", value.strip().lower()).strip("_")
@@ -56,11 +63,30 @@ def _load_pickup(pickup_path: Path) -> dict[str, Any]:
     return data
 
 
-def _next_session_number(index: dict[str, Any]) -> tuple[int, str]:
+def _max_existing_handoff_num(root: Path, index: dict[str, Any]) -> int:
+    highest = 0
+    outputs_dir = root / "workbench" / "outputs"
+    if outputs_dir.is_dir():
+        for path in outputs_dir.glob("HANDOFF_S-*.md"):
+            match = HANDOFF_NUM_RE.match(path.name)
+            if match:
+                highest = max(highest, int(match.group(1)))
+    for ref in index.get("sources", {}).values():
+        if isinstance(ref, str):
+            match = HANDOFF_NUM_RE.match(Path(ref).name)
+            if match:
+                highest = max(highest, int(match.group(1)))
+    return highest
+
+
+def _next_session_number(index: dict[str, Any], root: Path | None = None) -> tuple[int, str]:
     raw = index.get("session_count", 0)
     if isinstance(raw, bool) or not isinstance(raw, int) or raw < 0:
         raise ValueError(f"Invalid session_count in pickup.yaml: {raw!r}")
-    nxt = raw + 1
+    floor = raw
+    if root is not None:
+        floor = max(floor, _max_existing_handoff_num(root, index))
+    nxt = floor + 1
     return nxt, f"S-{nxt:03d}"
 
 
@@ -83,16 +109,25 @@ def _render_handoff_md(
     next_action: str,
     evidence: list[str],
     previous_handoff: str | None,
+    stream: str = "default",
+    branch: str | None = None,
+    worktree_path: str | None = None,
 ) -> str:
     ev_lines = "\n".join(f"  - {line}" for line in evidence) if evidence else "  - None cited."
     prev_line = f'previous_handoff: "{previous_handoff}"\n' if previous_handoff else ""
+    stream_line = f'stream: "{stream}"\n' if stream and stream != "default" else ""
+    branch_line = f'branch: "{branch}"\n' if branch else ""
+    worktree_line = f'worktree_path: "{worktree_path}"\n' if worktree_path else ""
     return (
         f"---\n"
         f'session_id: "{session_id}"\n'
         f"session_count: {session_count}\n"
+        f"{stream_line}"
         f'topic: "{topic}"\n'
         f'harness: "{harness}"\n'
         f'anchored_sha: "{anchored_sha}"\n'
+        f"{branch_line}"
+        f"{worktree_line}"
         f'created_at: "{created_at}"\n'
         f'privacy_tier: "{privacy_tier}"\n'
         f"{prev_line}"
@@ -125,85 +160,143 @@ def create_handoff(
     decisions_due: list[str] | None = None,
     evidence: list[str] | None = None,
     privacy_tier: str = "tier-0-public",
+    stream: str = "default",
+    stream_status: str = "paused",
+    branch: str | None = None,
+    worktree_path: str | None = None,
     compile_snapshot: bool = True,
     dry_run: bool = False,
 ) -> dict[str, Any]:
     root = root.resolve()
     pickup_path = root / "continuity" / "pickup.yaml"
-    index = _load_pickup(pickup_path)
+    stream_id = (stream or "default").strip() or "default"
 
-    next_count, session_id = _next_session_number(index)
-    slug = _slugify(topic)
-    rel_handoff = f"workbench/outputs/HANDOFF_{session_id}_{slug}.md"
-    handoff_path = root / rel_handoff
+    def _build_and_optionally_write(state: Path | None) -> dict[str, Any]:
+        index = _load_pickup(pickup_path)
+        next_count, session_id = _next_session_number(index, root=root)
+        slug = _slugify(topic)
+        rel_handoff = f"workbench/outputs/HANDOFF_{session_id}_{slug}.md"
+        handoff_path = root / rel_handoff
 
-    prev_current = index.get("current")
-    prev_handoff = None
-    if isinstance(prev_current, str) and prev_current in index["sources"]:
-        prev_handoff = index["sources"][prev_current]
+        existing_streams = index.get("streams")
+        streams: dict[str, Any] = dict(existing_streams) if isinstance(existing_streams, dict) else {}
 
-    anchored_sha = _git_short_sha(root)
-    created_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    eff_supersedes = supersedes or str(index.get("supersedes") or "None")
-    eff_scope = scope or topic
-    eff_evidence = evidence or []
+        prev_current = None
+        if stream_id != "default" and isinstance(streams.get(stream_id), dict):
+            prev_current = streams[stream_id].get("current")
+        if not prev_current:
+            prev_current = index.get("current")
+        prev_handoff = None
+        if isinstance(prev_current, str) and prev_current in index["sources"]:
+            prev_handoff = index["sources"][prev_current]
 
-    md_text = _render_handoff_md(
-        session_id=session_id,
-        session_count=next_count,
-        topic=topic,
-        harness=harness,
-        anchored_sha=anchored_sha,
-        created_at=created_at,
-        workspace_label=root.name,
-        privacy_tier=privacy_tier,
-        goal=goal,
-        decision=decision,
-        supersedes=eff_supersedes,
-        checkpoint=checkpoint,
-        return_point=return_point,
-        owner=owner,
-        next_action=next_action,
-        evidence=eff_evidence,
-        previous_handoff=prev_handoff,
-    )
+        anchored_sha = _git_short_sha(root)
+        created_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        stream_prev_supersedes = (
+            streams.get(stream_id, {}).get("supersedes")
+            if isinstance(streams.get(stream_id), dict)
+            else None
+        )
+        eff_supersedes = supersedes or str(stream_prev_supersedes or index.get("supersedes") or "None")
+        eff_scope = scope or topic
+        eff_evidence = evidence or []
+        eff_due = list(decisions_due) if decisions_due is not None else []
 
-    topic_key = f"session-{session_id.lower()}"
-    new_index = dict(index)
-    new_sources = dict(index.get("sources", {}))
-    new_sources[topic_key] = rel_handoff
-    new_index["session_count"] = next_count
-    new_index["latest_session"] = session_id
-    new_index["last_harness"] = harness
-    new_index["current"] = topic_key
-    new_index["scope"] = eff_scope
-    new_index["decisions_due"] = list(decisions_due) if decisions_due is not None else []
-    new_index["return_point"] = return_point
-    new_index["supersedes"] = eff_supersedes
-    new_index["sources"] = new_sources
+        md_text = _render_handoff_md(
+            session_id=session_id,
+            session_count=next_count,
+            topic=topic,
+            harness=harness,
+            anchored_sha=anchored_sha,
+            created_at=created_at,
+            workspace_label=root.name,
+            privacy_tier=privacy_tier,
+            goal=goal,
+            decision=decision,
+            supersedes=eff_supersedes,
+            checkpoint=checkpoint,
+            return_point=return_point,
+            owner=owner,
+            next_action=next_action,
+            evidence=eff_evidence,
+            previous_handoff=prev_handoff,
+            stream=stream_id,
+            branch=branch,
+            worktree_path=worktree_path,
+        )
 
-    if not dry_run:
-        handoff_path.parent.mkdir(parents=True, exist_ok=True)
-        handoff_path.write_text(md_text, encoding="utf-8")
-        pickup_path.parent.mkdir(parents=True, exist_ok=True)
-        header = "# Local reading index only. These keys do not register topics or grant authority.\n"
-        yaml_body = yaml.safe_dump(new_index, sort_keys=False, allow_unicode=True)
-        pickup_path.write_text(header + yaml_body, encoding="utf-8")
-        if compile_snapshot:
-            compiler = root / "scripts" / "compile_mission_control.py"
-            if compiler.is_file():
-                subprocess.check_call([sys.executable, "-B", str(compiler), "--root", str(root)])
+        topic_key = f"session-{session_id.lower()}"
+        new_index = dict(index)
+        new_sources = dict(index.get("sources", {}))
+        new_sources[topic_key] = rel_handoff
+        new_index["session_count"] = next_count
+        new_index["latest_session"] = session_id
+        new_index["last_harness"] = harness
+        new_index["sources"] = new_sources
 
-    return {
-        "session_count": next_count,
-        "session_id": session_id,
-        "topic_key": topic_key,
-        "handoff_rel": rel_handoff,
-        "handoff_path": str(handoff_path),
-        "anchored_sha": anchored_sha,
-        "created_at": created_at,
-        "dry_run": dry_run,
-    }
+        # Always preserve top-level fields for non-default streams so parallel
+        # sessions never clobber the main conversation's return point.
+        if stream_id == "default":
+            new_index["current"] = topic_key
+            new_index["scope"] = eff_scope
+            new_index["decisions_due"] = eff_due
+            new_index["return_point"] = return_point
+            new_index["supersedes"] = eff_supersedes
+
+        if stream_id != "default" or streams:
+            stream_entry: dict[str, Any] = {
+                "current": topic_key,
+                "topic": topic,
+                "scope": eff_scope,
+                "decisions_due": eff_due,
+                "return_point": return_point,
+                "supersedes": eff_supersedes,
+                "latest_session": session_id,
+                "last_harness": harness,
+                "status": stream_status,
+                "updated_at": created_at,
+            }
+            if branch:
+                stream_entry["branch"] = branch
+            if worktree_path:
+                stream_entry["worktree_path"] = worktree_path
+            streams[stream_id] = stream_entry
+            new_index["streams"] = streams
+
+        if not dry_run:
+            assert state is not None
+            atomic_write_exclusive(handoff_path, md_text.encode("utf-8"))
+            header = "# Local reading index only. These keys do not register topics or grant authority.\n"
+            yaml_body = yaml.safe_dump(new_index, sort_keys=False, allow_unicode=True)
+            replace_bytes(state, pickup_path, (header + yaml_body).encode("utf-8"))
+
+        return {
+            "session_count": next_count,
+            "session_id": session_id,
+            "topic_key": topic_key,
+            "stream": stream_id,
+            "stream_status": stream_status,
+            "handoff_rel": rel_handoff,
+            "handoff_path": str(handoff_path),
+            "anchored_sha": anchored_sha,
+            "created_at": created_at,
+            "dry_run": dry_run,
+        }
+
+    if dry_run:
+        return _build_and_optionally_write(None)
+
+    with workspace_lock(root, writer=True) as state:
+        result = _build_and_optionally_write(state)
+
+    # Compile after releasing workspace_lock so compile_mission_control can
+    # acquire the lock cleanly without self-deadlock on Windows msvcrt.
+    if compile_snapshot:
+        compiler = root / "scripts" / "compile_mission_control.py"
+        if compiler.is_file():
+            subprocess.check_call([sys.executable, "-B", str(compiler), "--root", str(root)])
+
+    return result
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -222,6 +315,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--decision-due", action="append", dest="decisions_due", default=None, help="Decision question due (repeatable)")
     parser.add_argument("--evidence", action="append", default=None, help="Evidence link or commit ref (repeatable)")
     parser.add_argument("--privacy-tier", default="tier-0-public", help="Workspace privacy tier")
+    parser.add_argument("--stream", default="default", help="Logical stream ID (non-default streams never clobber top-level pickup keys)")
+    parser.add_argument(
+        "--stream-status",
+        default="paused",
+        choices=["active", "paused", "ready-to-merge", "merged", "closed"],
+        help="Status recorded on the stream entry (default: paused)",
+    )
+    parser.add_argument("--branch", default=None, help="Optional git branch name for parallel stream tracking")
+    parser.add_argument("--worktree", default=None, help="Optional git worktree path for parallel stream tracking")
     parser.add_argument("--no-compile", action="store_true", help="Skip recompiling continuity/views snapshot")
     parser.add_argument("--dry-run", action="store_true", help="Preview without writing files")
     args = parser.parse_args(argv)
@@ -241,11 +343,16 @@ def main(argv: list[str] | None = None) -> int:
         decisions_due=args.decisions_due,
         evidence=args.evidence,
         privacy_tier=args.privacy_tier,
+        stream=args.stream,
+        stream_status=args.stream_status,
+        branch=args.branch,
+        worktree_path=args.worktree,
         compile_snapshot=not args.no_compile,
         dry_run=args.dry_run,
     )
     prefix = "DRY-RUN " if result["dry_run"] else ""
-    print(f"{prefix}HANDOFF {result['session_id']} -> {result['handoff_rel']} (sha={result['anchored_sha']})")
+    stream_suffix = f" [stream={result['stream']}]" if result["stream"] != "default" else ""
+    print(f"{prefix}HANDOFF {result['session_id']} -> {result['handoff_rel']} (sha={result['anchored_sha']}){stream_suffix}")
     return 0
 
 

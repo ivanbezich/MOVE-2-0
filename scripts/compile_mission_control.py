@@ -24,14 +24,14 @@ import yaml
 
 if __package__:
     from . import mc_pickup
-    from .mc_storage import replace_bytes, workspace_lock
+    from .mc_storage import replace_bytes, shared_leases_dir, workspace_lock
     try:
         from . import mc_ranker
     except ImportError:
         mc_ranker = None
 else:
     import mc_pickup
-    from mc_storage import replace_bytes, workspace_lock
+    from mc_storage import replace_bytes, shared_leases_dir, workspace_lock
     try:
         import mc_ranker
     except ImportError:
@@ -105,7 +105,7 @@ def load_events(root: Path) -> list[dict[str, Any]]:
 
 
 def load_leases(root: Path, now: datetime) -> tuple[list[dict[str, Any]], list[str]]:
-    leases_dir = root / "continuity" / "leases"
+    leases_dir = shared_leases_dir(root)
     if not leases_dir.is_dir():
         return [], []
     active: list[dict[str, Any]] = []

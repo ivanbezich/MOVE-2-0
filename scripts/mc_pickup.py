@@ -131,11 +131,28 @@ def report(root, snapshot, state, index, topic):
         if item.get("gate_status") == "HALTED" or item["lane"] == "blocked":
             print(f"HOLD {item['item_id']}: {item['lane']} / {item['gate_status']}")
     for lease in snapshot.get("active_leases", []):
+        extra = []
+        if lease.get("stream_id"):
+            extra.append(f"stream={lease['stream_id']}")
+        if lease.get("branch"):
+            extra.append(f"branch={lease['branch']}")
+        suffix = (" " + " ".join(extra)) if extra else ""
         print(
             f"LEASE {lease.get('item_id')}: session={lease.get('session_id')} "
             f"harness={lease.get('harness')} role={lease.get('actor_role')} "
-            f"until={lease.get('expires_at')}"
+            f"until={lease.get('expires_at')}{suffix}"
         )
+    streams = index.get("streams")
+    if isinstance(streams, dict):
+        for sid, info_s in sorted(streams.items()):
+            if not isinstance(info_s, dict):
+                continue
+            branch_str = f" branch={info_s['branch']}" if info_s.get("branch") else ""
+            print(
+                f"STREAM {sid}: status={info_s.get('status', 'unknown')} "
+                f"session={info_s.get('latest_session', '?')} "
+                f"key={info_s.get('current', '?')}{branch_str}"
+            )
     for key, gap in info["closure_gaps"].items():
         print(f"{key}: closure recorded, evidence incomplete. {gap} Verify before relying on the outcome.")
     blockers = [f"Ledger disagrees with item: {key}" for key in info["ledger_conflicts"]]

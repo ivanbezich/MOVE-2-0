@@ -2,8 +2,10 @@
 """Deterministic R0 Mission Control transition & lease CLI for MOVE 2.0.
 
 Subcommands:
-  claim      Acquire a short-lived lease for an item
+  claim      Acquire a short-lived lease for an item (shared across worktrees)
+  renew      Extend an active lease held by the caller session
   release    Release a lease for an item
+  list       List active and stale leases across all worktrees
   transition Apply a CAS-checked, idempotent state transition to an item
 """
 
@@ -22,9 +24,9 @@ import jsonschema
 import yaml
 
 if __package__:
-    from .mc_storage import commit_transition, replace_bytes, workspace_lock
+    from .mc_storage import commit_transition, replace_bytes, shared_leases_dir, workspace_lock
 else:
-    from mc_storage import commit_transition, replace_bytes, workspace_lock
+    from mc_storage import commit_transition, replace_bytes, shared_leases_dir, workspace_lock
 
 
 def utc_now() -> datetime:
@@ -69,19 +71,79 @@ def is_lease_active(lease: dict[str, Any] | None, now: datetime) -> bool:
         return False
 
 
+def _norm_paths(paths: list[str] | None) -> list[str]:
+    if not paths:
+        return []
+    out: list[str] = []
+    for raw in paths:
+        cleaned = raw.replace("\\", "/").strip().lstrip("./")
+        if cleaned and cleaned not in out:
+            out.append(cleaned)
+    return sorted(out)
+
+
+def _paths_overlap(a: str, b: str) -> bool:
+    if a == b:
+        return True
+    a_dir = a.rstrip("/") + "/"
+    b_dir = b.rstrip("/") + "/"
+    return b.startswith(a_dir) or a.startswith(b_dir)
+
+
+def _find_path_conflicts(
+    leases_dir: Path,
+    *,
+    exclude_item: str,
+    session_id: str,
+    claimed_paths: list[str],
+    now: datetime,
+) -> list[tuple[str, str, str, str]]:
+    if not claimed_paths or not leases_dir.is_dir():
+        return []
+    conflicts: list[tuple[str, str, str, str]] = []
+    for path in sorted(leases_dir.glob("*.lease.json")):
+        try:
+            other = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if not is_lease_active(other, now):
+            continue
+        if other.get("item_id") == exclude_item or other.get("session_id") == session_id:
+            continue
+        other_paths = _norm_paths(other.get("claimed_paths"))
+        for mine in claimed_paths:
+            for theirs in other_paths:
+                if _paths_overlap(mine, theirs):
+                    conflicts.append((str(other.get("item_id")), str(other.get("session_id")), mine, theirs))
+    return conflicts
+
+
+def _detect_branch(root: Path) -> str | None:
+    if not (root / ".git").exists():
+        return None
+    res = subprocess.run(
+        ["git", "-C", str(root), "branch", "--show-current"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    branch = res.stdout.strip()
+    return branch if res.returncode == 0 and branch else None
+
+
 def cmd_claim(args: argparse.Namespace) -> int:
     with workspace_lock(Path(args.root), writer=True) as state:
         return _claim(args, state)
 
 
 def _claim(args: argparse.Namespace, state: Path) -> int:
-    root = Path(args.root)
+    root = Path(args.root).resolve()
     item_path = root / "continuity" / "items" / f"{args.item_id}.yaml"
     if not item_path.is_file():
         print(f"ERROR: Item not found: {item_path}", file=sys.stderr)
         return 1
 
-    leases_dir = root / "continuity" / "leases"
+    leases_dir = shared_leases_dir(root)
     leases_dir.mkdir(parents=True, exist_ok=True)
     lease_path = leases_dir / f"{args.item_id}.lease.json"
 
@@ -95,8 +157,27 @@ def _claim(args: argparse.Namespace, state: Path) -> int:
         )
         return 1
 
+    claimed_paths = _norm_paths(getattr(args, "claim_path", None))
+    overlaps = _find_path_conflicts(
+        leases_dir,
+        exclude_item=args.item_id,
+        session_id=args.session_id,
+        claimed_paths=claimed_paths,
+        now=now,
+    )
+    if overlaps:
+        other_item, other_session, mine, theirs = overlaps[0]
+        print(
+            f"PATH_CONFLICT: Path '{mine}' overlaps '{theirs}' claimed by "
+            f"item='{other_item}' session='{other_session}'",
+            file=sys.stderr,
+        )
+        return 1
+
     expires_at = now + timedelta(seconds=args.ttl)
-    lease = {
+    branch = getattr(args, "branch", None) or _detect_branch(root)
+    worktree_path = getattr(args, "worktree", None) or str(root)
+    lease: dict[str, Any] = {
         "item_id": args.item_id,
         "session_id": args.session_id,
         "harness": args.harness,
@@ -105,8 +186,107 @@ def _claim(args: argparse.Namespace, state: Path) -> int:
         "expires_at": utc_iso(expires_at),
         "ttl_seconds": args.ttl,
     }
+    if getattr(args, "stream", None):
+        lease["stream_id"] = args.stream
+    if branch:
+        lease["branch"] = branch
+    if worktree_path:
+        lease["worktree_path"] = worktree_path
+    base_sha = get_anchored_sha(root)
+    if base_sha != "0000000":
+        lease["base_sha"] = base_sha
+    if claimed_paths:
+        lease["claimed_paths"] = claimed_paths
+
     replace_bytes(state, lease_path, (json.dumps(lease, indent=2) + "\n").encode())
     print(f"CLAIMED {args.item_id} for session={args.session_id} until={lease['expires_at']}")
+    return 0
+
+
+def cmd_renew(args: argparse.Namespace) -> int:
+    with workspace_lock(Path(args.root), writer=True) as state:
+        return _renew(args, state)
+
+
+def _renew(args: argparse.Namespace, state: Path) -> int:
+    root = Path(args.root).resolve()
+    leases_dir = shared_leases_dir(root)
+    lease_path = leases_dir / f"{args.item_id}.lease.json"
+    existing = read_lease(lease_path)
+    now = utc_now()
+    if not existing:
+        print(f"LEASE_NOT_FOUND: No lease for '{args.item_id}'. Run 'claim' first.", file=sys.stderr)
+        return 1
+    if is_lease_active(existing, now) and existing["session_id"] != args.session_id:
+        print(
+            f"LEASE_CONFLICT: Cannot renew '{args.item_id}' held by session '{existing['session_id']}'",
+            file=sys.stderr,
+        )
+        return 1
+    if existing["session_id"] != args.session_id:
+        print(
+            f"LEASE_EXPIRED: Lease for '{args.item_id}' expired (last owner '{existing['session_id']}'). "
+            f"Run 'claim' to acquire.",
+            file=sys.stderr,
+        )
+        return 1
+
+    expires_at = now + timedelta(seconds=args.ttl)
+    updated = dict(existing)
+    updated["expires_at"] = utc_iso(expires_at)
+    updated["renewed_at"] = utc_iso(now)
+    updated["ttl_seconds"] = args.ttl
+    replace_bytes(state, lease_path, (json.dumps(updated, indent=2) + "\n").encode())
+    print(f"RENEWED {args.item_id} for session={args.session_id} until={updated['expires_at']}")
+    return 0
+
+
+def cmd_list(args: argparse.Namespace) -> int:
+    with workspace_lock(Path(args.root)):
+        return _list_leases(args)
+
+
+def _list_leases(args: argparse.Namespace) -> int:
+    leases_dir = shared_leases_dir(Path(args.root))
+    now = utc_now()
+    active: list[dict[str, Any]] = []
+    stale: list[dict[str, Any]] = []
+    if leases_dir.is_dir():
+        for path in sorted(leases_dir.glob("*.lease.json")):
+            try:
+                lease = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                stale.append({"item_id": path.name, "error": "unreadable"})
+                continue
+            if is_lease_active(lease, now):
+                active.append(lease)
+            else:
+                stale.append(lease)
+
+    if args.json:
+        print(json.dumps({"active": active, "stale": stale, "leases_dir": str(leases_dir)}, indent=2))
+        return 0
+
+    print(f"Leases root: {leases_dir}")
+    print(f"Active: {len(active)} | Stale: {len(stale)}")
+    for lease in active:
+        extra: list[str] = []
+        if lease.get("stream_id"):
+            extra.append(f"stream={lease['stream_id']}")
+        if lease.get("branch"):
+            extra.append(f"branch={lease['branch']}")
+        if lease.get("claimed_paths"):
+            extra.append(f"paths={','.join(lease['claimed_paths'])}")
+        suffix = (" " + " ".join(extra)) if extra else ""
+        print(
+            f"ACTIVE {lease.get('item_id')}: session={lease.get('session_id')} "
+            f"harness={lease.get('harness')} until={lease.get('expires_at')}{suffix}"
+        )
+    for lease in stale:
+        print(
+            f"STALE  {lease.get('item_id')}: session={lease.get('session_id', '?')} "
+            f"expired={lease.get('expires_at', lease.get('error', '?'))}"
+        )
     return 0
 
 
@@ -117,7 +297,7 @@ def cmd_release(args: argparse.Namespace) -> int:
 
 def _release(args: argparse.Namespace) -> int:
     root = Path(args.root)
-    lease_path = root / "continuity" / "leases" / f"{args.item_id}.lease.json"
+    lease_path = shared_leases_dir(root) / f"{args.item_id}.lease.json"
     if not lease_path.is_file():
         print(f"RELEASED {args.item_id} (no active lease)")
         return 0
@@ -164,8 +344,8 @@ def _transition(args: argparse.Namespace, state: Path) -> int:
         return 1
     item = yaml.safe_load(item_path.read_text(encoding="utf-8"))
 
-    # 3. Lease conflict & claim-first check
-    lease_path = root / "continuity" / "leases" / f"{args.item_id}.lease.json"
+    # 3. Lease conflict & claim-first check (shared across linked worktrees)
+    lease_path = shared_leases_dir(root) / f"{args.item_id}.lease.json"
     now = utc_now()
     existing_lease = read_lease(lease_path)
     if is_lease_active(existing_lease, now) and existing_lease["session_id"] != args.session_id:
@@ -306,8 +486,24 @@ def build_parser() -> argparse.ArgumentParser:
     p_claim.add_argument("--harness", default="antigravity", help="Harness name")
     p_claim.add_argument("--actor-role", default="COREpump", help="Actor role")
     p_claim.add_argument("--ttl", type=int, default=900, help="Lease TTL in seconds (default: 900)")
+    p_claim.add_argument("--stream", help="Optional logical stream ID")
+    p_claim.add_argument("--branch", help="Optional git branch bound to this lease")
+    p_claim.add_argument("--worktree", help="Optional git worktree path bound to this lease")
+    p_claim.add_argument(
+        "--claim-path",
+        action="append",
+        default=None,
+        help="Optional repo-relative path or directory prefix to guard against overlapping writers (repeatable)",
+    )
+
+    p_renew = subparsers.add_parser("renew", parents=[common], help="Extend an active item lease")
+    p_renew.add_argument("--ttl", type=int, default=900, help="New TTL in seconds from now (default: 900)")
 
     subparsers.add_parser("release", parents=[common], help="Release item lease")
+
+    p_list = subparsers.add_parser("list", help="List active and stale leases across all worktrees")
+    p_list.add_argument("--root", required=True, help="Path to MOVE workspace root")
+    p_list.add_argument("--json", action="store_true", help="Emit JSON output")
 
     p_trans = subparsers.add_parser("transition", parents=[common], help="Apply CAS state transition")
     p_trans.add_argument(
@@ -345,8 +541,12 @@ def main() -> int:
     args = parser.parse_args()
     if args.command == "claim":
         return cmd_claim(args)
+    if args.command == "renew":
+        return cmd_renew(args)
     if args.command == "release":
         return cmd_release(args)
+    if args.command == "list":
+        return cmd_list(args)
     if args.command == "transition":
         return cmd_transition(args)
     return 2

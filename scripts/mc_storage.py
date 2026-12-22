@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import time
 from contextlib import contextmanager
 from pathlib import Path
@@ -13,13 +14,45 @@ else:
     import fcntl
 
 
+def resolve_common_root(root: Path) -> Path:
+    """Resolve the shared main checkout root when running inside a linked git worktree."""
+    resolved = root.resolve()
+    git_marker = resolved / ".git"
+    if not git_marker.exists():
+        return resolved
+    # Linked worktrees have a .git file (not directory) pointing to the common gitdir.
+    if git_marker.is_dir():
+        return resolved
+    res = subprocess.run(
+        ["git", "-C", str(resolved), "rev-parse", "--path-format=absolute", "--git-common-dir"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if res.returncode != 0:
+        return resolved
+    common_git = Path(res.stdout.strip()).resolve()
+    if common_git.name == ".git" and common_git.parent.is_dir():
+        return common_git.parent
+    return resolved
+
+
+def shared_leases_dir(root: Path) -> Path:
+    """Return the shared continuity/leases directory across all linked worktrees."""
+    return resolve_common_root(root) / "continuity" / "leases"
+
+
 @contextmanager
 def workspace_lock(root: Path, *, writer=False):
-    state = root / "continuity" / ".mc-local"
+    resolved = root.resolve()
+    common_root = resolve_common_root(resolved)
+    lock_dir = common_root / "continuity" / ".mc-local"
+    lock_dir.mkdir(parents=True, exist_ok=True)
+    state = resolved / "continuity" / ".mc-local"
     state.mkdir(parents=True, exist_ok=True)
     # Keep the lock file stable. Closing the descriptor releases the OS lock,
     # including on process exit. Windows supports locking beyond EOF.
-    with (state / "lock").open("a+b") as handle:
+    with (lock_dir / "lock").open("a+b") as handle:
         handle.seek(0)
         if os.name == "nt":
             # LK_LOCK waits a whole second on every collision.
@@ -49,9 +82,27 @@ def _stage(path: Path, data: bytes):
 
 
 def replace_bytes(state: Path, dest: Path, data: bytes):
-    temp = state / "publishing.tmp"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    temp = dest.parent / f".{dest.name}.{os.getpid()}.tmp"
     _stage(temp, data)
     os.replace(temp, dest)
+
+
+def atomic_write_exclusive(dest: Path, data: bytes):
+    """Write a new file exclusively (fail if it already exists) with fsync."""
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    fd = os.open(str(dest), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
+            f.flush()
+            os.fsync(f.fileno())
+    except Exception:
+        try:
+            dest.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise
 
 
 def _digest(data: bytes):
