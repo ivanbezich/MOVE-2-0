@@ -16,6 +16,9 @@
 7. **Tier-2 Secret Hygiene:** Secrets are never stored in Git or `workspace.yaml`. Use `${VAR_NAME}` placeholders only (e.g., `${MOVE_PERSONAL_ENV_PATH}`).
 8. **GALILEO Research Routing (`006`):** All research and deep dives route through GALILEO under the 3-permission boundary (`return_report`, `file_approved_finding`, `adopt_as_authoritative`).
 9. **Interactive Next-Step Options:** When recommending next steps or asking for a decision (including `Yes` / `No` / `Other`), always show **numbered options** in text **and** use the harness's clickable choice UI when available (e.g., `ask_question`). Do not duplicate numbering or `Other` inside the tool payload if the UI adds them.
+10. **Proactive Session Hygiene (Checkpoint vs. Close):** Do not wait for the user to ask when to checkpoint or close. Surface one short recommendation banner with clickable options (`Checkpoint` / `Close + Handoff` / `Stay`) whenever observable signals fire — never close, commit, or write `profile/` silently:
+    - **Checkpoint** (stay in session; snapshot/commit first): a bounded milestone just landed before a risky/multi-file next step, migration, refactor, or subagent fan-out.
+    - **Close + Handoff** (`session-closeout-sync` or `governance/everyday-continuity.md`): a milestone is committed/verified and the topic is pivoting; **2+ distinct `OI-*` topics** or heavy context (long thread, truncated tool outputs, compaction risk); switching active workspace or privacy tier (`LAW-01` / `LAW-06`); or crossing a `DEC-06` builder → fresh-reviewer boundary.
 
 ## Resuming Mission Control in MOVE Common
 

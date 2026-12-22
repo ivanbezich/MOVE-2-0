@@ -3,7 +3,7 @@ name: session-closeout-sync
 capability_id: cap-session-closeout-sync
 description: >-
   Use when checkpoint fires; run closeout pillars and receipt.
-version: "0.3.6"
+version: "0.3.7"
 author: ivan-bezich
 license: MIT
 platforms: ['windows']
@@ -56,6 +56,9 @@ At every session closure, including a lightweight closure under the skip rule be
    python "C:\src\move\scripts\verify_move_contracts.py" --root "C:\src\move" --strict
    ```
    And check `git -C "C:\src\move" status --short` for uncommitted edits or unpushed commits.
+5. **Session-Length & Boundary Signals (Observable, No Token-Meter Guessing):**
+   - **Propose Checkpoint** (stay in session; snapshot/commit first) after a bounded milestone lands and before risky/multi-file edits, migrations, or subagent fan-outs.
+   - **Propose Close + Handoff** (`session-closeout-sync` or `governance/everyday-continuity.md`) when: a committed/verified milestone pivots to an unrelated topic; **2+ distinct `OI-*` topics** or visibly heavy context (long thread, truncated tool outputs, compaction risk) accumulate; workspace or privacy tier switches (`LAW-01` / `LAW-06`); or a `DEC-06` builder → fresh-reviewer boundary is reached.
 
 ### Station Separation
 `verify_move_contracts.py --strict` and `git status` are the R0 detection station: they verify contracts and report uncommitted/unpushed state. `session-closeout-sync` is the EVOLVE execution station: it runs the 4 pillars and closes the checkpoint. Never conflate detection with execution.
