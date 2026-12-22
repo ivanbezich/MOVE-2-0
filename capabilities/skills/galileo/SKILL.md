@@ -66,6 +66,10 @@ Use `scripts/galileo_index.py` for all index mutations and packet emissions:
 - `query --index <path> [--status ...] [--source-type ...] [--tag ...]`
 - `emit-packet --index <path> --packet-id <id> --task-id <id> --target-role <technical-writer|folio|scriba> [--entry-ids <id1,id2>] [--privacy-tier <tier-0-public|tier-1-personal-private>] [--scriba-cert-required] [--gaps <gap1,gap2>] [--status <ready|needs_review|blocked>] [--out <path>]`
 
+**Resource Discovery Handoff (`scripts/resource_register.py`):**
+When an available cloud, compute, storage, SaaS, AI model, or hardware resource surfaces during investigation, stage it into the active workspace's `resources.json` under `return_report` (verified facts, `source_url`, constraints, and `${VAR_NAME}` placeholders only — never literal secrets or silent promotion to `active`):
+- `python scripts/resource_register.py stage --register <active_workspace>/resources.json --id <slug> --name "<name>" --category <cat> --provider "<provider>" --cost-tier <tier> --surfaced-by galileo --source-url <https://...> [--notes "..."]`
+
 ## Reference Sub-Modules (`references/`)
 
 - [gdrive-knowledge-hosting.md](references/gdrive-knowledge-hosting.md): Workspace-scoped Google Drive folder/tier designation contract, `gdrive readonly` vs `gdrive mutate` boundaries, immutable `drive_file_id`, and `web_reference` indexing rules.

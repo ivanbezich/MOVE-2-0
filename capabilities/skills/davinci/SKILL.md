@@ -63,6 +63,7 @@ Once the Principal sets or approves a goal, **execute the full internal loop aut
   - `scripts/mc_transition.py`: `claim | transition | release --root <ROOT> --item-id <ID> --session-id <SID> ...` (`gate_approved` requires `--harness human-ivan` or valid `--receipt`).
   - `scripts/compile_mission_control.py`: `--root <ROOT> [--format all] [--verify] [--pickup]`.
   - `scripts/galileo_index.py`: `validate | query | emit-packet`.
+  - `scripts/resource_register.py`: `init | validate | stage | promote | query` (workspace Resource & Tech-Stack Register; `${VAR_NAME}` placeholders only).
   - `scripts/provision_workspace.py`: `--type <user|project|organization> --id <SLUG> --display-name "<NAME>" --workspace <DEST_PATH> [--privacy-tier <TIER>] [--descriptor-dir <DIR>] [--register-descriptor] [--dry-run]`.
 - **References (Load on demand):** [Primary council roster](./references/primary-council-roster.md), [Evaluation and dispatch](./references/evaluation-and-dispatch.md), [Decision brief templates](./references/decision-brief-templates.md), and [MC-TOPIC-01](../../../governance/mission-control-topics.md).
 - **Closeout Guard:** At milestone/session closeout, hand off to `session-closeout-sync` (or emit an explicit Safe-to-Archive verdict, HARVEST missed-topic check, and 3-way choice: Archive, Stay, or `/hand-off`).

@@ -43,6 +43,23 @@ Use this skill when an agent (`davinci`, `solution-architect`, `core-organize-st
 
 - **Workspace Descriptors:** `C:\src\move\workspaces\descriptors\*.yaml` (validated against `C:\src\move\config\schema\workspace.schema.json`)
 - **Capability Registry:** `C:\src\move\capabilities\registry.yaml`
+- **Workspace Resource / Tech-Stack Register:** `<active_workspace>/resources.json` (validated against `C:\src\move\config\schema\resource-register.schema.json`, template at `C:\src\move\workspaces\_template\resources.json`)
+
+## Resource Register CLI (`R0`: `scripts/resource_register.py`)
+
+Use `scripts/resource_register.py` to query, stage, promote, and validate workspace compute/cloud/SaaS/hardware resources:
+
+```powershell
+python C:\src\move\scripts\resource_register.py query --register <active_workspace>\resources.json --status active --format markdown
+python C:\src\move\scripts\resource_register.py stage --register <active_workspace>\resources.json --id <slug> --name "<name>" --category <compute|cloud|storage|network|domain|ai_model|saas|database|hardware|integration|other> --provider "<provider>" --cost-tier <always_free|free|trial_credit|paid|local_owned|unknown> --surfaced-by <galileo|solution-architect|davinci|human>
+python C:\src\move\scripts\resource_register.py promote --register <active_workspace>\resources.json --id <slug> --status active
+python C:\src\move\scripts\resource_register.py validate --register <active_workspace>\resources.json
+```
+
+Rules:
+- Never store literal secrets, API keys, or cloud OCIDs in `resources.json` (`${VAR_NAME}` placeholders only).
+- Keep `tier-1-*` resources strictly inside their owning workspace — never in `tier-0-public` `C:\src\move\`.
+- Newly surfaced resources are **staged** (`status: staged`) first; promotion to `active` requires explicit human confirmation.
 
 ## Query Interface (Python `R0`)
 

@@ -1,0 +1,220 @@
+#!/usr/bin/env python3
+"""Unit tests for scripts/resource_register.py."""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+CLI = REPO_ROOT / "scripts" / "resource_register.py"
+
+
+def run_cli(*args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [sys.executable, "-B", str(CLI), *args],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+class ResourceRegisterTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.reg_path = Path(self._tmp.name) / "resources.json"
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def test_template_is_valid(self) -> None:
+        template = REPO_ROOT / "workspaces" / "_template" / "resources.json"
+        res = run_cli("validate", "--register", str(template))
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertIn("VALID:", res.stdout)
+
+    def test_init_stage_promote_query_lifecycle(self) -> None:
+        r_init = run_cli(
+            "init",
+            "--path",
+            str(self.reg_path),
+            "--workspace-id",
+            "demo-ws",
+            "--privacy-tier",
+            "tier-1-personal-private",
+        )
+        self.assertEqual(r_init.returncode, 0, r_init.stderr)
+
+        r_stage = run_cli(
+            "stage",
+            "--register",
+            str(self.reg_path),
+            "--id",
+            "oracle-free-tier",
+            "--name",
+            "Oracle Cloud Free Tier",
+            "--category",
+            "cloud",
+            "--provider",
+            "Oracle",
+            "--cost-tier",
+            "always_free",
+            "--surfaced-by",
+            "human",
+            "--credential-refs",
+            "${OCI_TENANCY_OCID},${OCI_USER_OCID}",
+            "--tags",
+            "cloud,free-tier,compute",
+            "--specs-json",
+            '{"compute": "Always Free AMD/ARM"}',
+        )
+        self.assertEqual(r_stage.returncode, 0, r_stage.stderr)
+
+        # Updating a staged entry succeeds without --force
+        r_restage = run_cli(
+            "stage",
+            "--register",
+            str(self.reg_path),
+            "--id",
+            "oracle-free-tier",
+            "--name",
+            "Oracle Cloud Free Tier (Updated)",
+            "--category",
+            "cloud",
+            "--provider",
+            "Oracle",
+            "--cost-tier",
+            "always_free",
+            "--surfaced-by",
+            "galileo",
+            "--source-url",
+            "https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier.htm",
+        )
+        self.assertEqual(r_restage.returncode, 0, r_restage.stderr)
+
+        r_prom = run_cli(
+            "promote",
+            "--register",
+            str(self.reg_path),
+            "--id",
+            "oracle-free-tier",
+            "--status",
+            "active",
+        )
+        self.assertEqual(r_prom.returncode, 0, r_prom.stderr)
+
+        # Refuses to silently overwrite an active entry without --force
+        r_block = run_cli(
+            "stage",
+            "--register",
+            str(self.reg_path),
+            "--id",
+            "oracle-free-tier",
+            "--name",
+            "Overwrite Attempt",
+            "--category",
+            "cloud",
+            "--provider",
+            "Oracle",
+        )
+        self.assertNotEqual(r_block.returncode, 0)
+        self.assertIn("Refusing to overwrite non-staged entry", r_block.stderr)
+
+        r_qry = run_cli(
+            "query",
+            "--register",
+            str(self.reg_path),
+            "--status",
+            "active",
+            "--provider",
+            "oracle",
+        )
+        self.assertEqual(r_qry.returncode, 0, r_qry.stderr)
+        rows = json.loads(r_qry.stdout)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["resource_id"], "oracle-free-tier")
+        self.assertTrue(rows[0].get("verified_at"))
+
+        r_md = run_cli(
+            "query",
+            "--register",
+            str(self.reg_path),
+            "--format",
+            "markdown",
+        )
+        self.assertEqual(r_md.returncode, 0, r_md.stderr)
+        self.assertIn("oracle-free-tier", r_md.stdout)
+
+    def test_rejects_literal_secret_and_tier_leak(self) -> None:
+        run_cli(
+            "init",
+            "--path",
+            str(self.reg_path),
+            "--workspace-id",
+            "public-ws",
+            "--privacy-tier",
+            "tier-0-public",
+        )
+        # Rejects tier-1 entry inside tier-0 register
+        r_tier = run_cli(
+            "stage",
+            "--register",
+            str(self.reg_path),
+            "--id",
+            "private-cloud",
+            "--name",
+            "Private Account",
+            "--category",
+            "cloud",
+            "--provider",
+            "Oracle",
+            "--privacy-tier",
+            "tier-1-personal-private",
+        )
+        self.assertNotEqual(r_tier.returncode, 0)
+        self.assertIn("Tier leak", r_tier.stderr)
+
+        # Rejects raw OCID inside notes
+        r_ocid = run_cli(
+            "stage",
+            "--register",
+            str(self.reg_path),
+            "--id",
+            "bad-ocid",
+            "--name",
+            "Leak Test",
+            "--category",
+            "cloud",
+            "--provider",
+            "Oracle",
+            "--notes",
+            "ocid1.tenancy.oc1..aaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        )
+        self.assertNotEqual(r_ocid.returncode, 0)
+        self.assertIn("leak detected", r_ocid.stderr)
+
+        # Rejects non-${VAR_NAME} credential ref
+        r_ref = run_cli(
+            "stage",
+            "--register",
+            str(self.reg_path),
+            "--id",
+            "bad-ref",
+            "--name",
+            "Bad Ref",
+            "--category",
+            "cloud",
+            "--provider",
+            "Oracle",
+            "--credential-refs",
+            "raw_token_here",
+        )
+        self.assertNotEqual(r_ref.returncode, 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://move.local/config/schema/resource-register.schema.json",
+  "title": "MOVE 2.0 Workspace Resource & Tech-Stack Register Schema",
+  "description": "Tracks available compute, cloud, storage, network, SaaS, AI model, and hardware resources inside a single workspace. Never store secrets; use ${VAR_NAME} placeholders only.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "workspace_id",
+    "privacy_tier",
+    "updated_at",
+    "resources"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "workspace_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "privacy_tier": {
+      "type": "string",
+      "enum": ["tier-0-public", "tier-1-personal-private", "tier-1-org-private"]
+    },
+    "updated_at": {
+      "type": "string",
+      "minLength": 10
+    },
+    "resources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "resource_id",
+          "name",
+          "category",
+          "provider",
+          "status",
+          "privacy_tier",
+          "cost_tier",
+          "surfaced_by"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "resource_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "compute",
+              "cloud",
+              "storage",
+              "network",
+              "domain",
+              "ai_model",
+              "saas",
+              "database",
+              "hardware",
+              "integration",
+              "other"
+            ]
+          },
+          "provider": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": ["staged", "active", "trial", "paused", "retired"]
+          },
+          "privacy_tier": {
+            "type": "string",
+            "enum": ["tier-0-public", "tier-1-personal-private", "tier-1-org-private"]
+          },
+          "cost_tier": {
+            "type": "string",
+            "enum": ["free", "always_free", "trial_credit", "paid", "local_owned", "unknown"]
+          },
+          "region": {
+            "type": "string"
+          },
+          "specs": {
+            "type": "object"
+          },
+          "constraints": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "credential_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^\\$\\{[A-Z0-9_]+\\}$"
+            }
+          },
+          "source_url": {
+            "type": "string",
+            "pattern": "^https://"
+          },
+          "surfaced_by": {
+            "type": "string",
+            "enum": ["galileo", "solution-architect", "davinci", "human", "other"]
+          },
+          "verified_at": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,387 @@
+#!/usr/bin/env python3
+"""Deterministic R0 CLI for MOVE 2.0 Workspace Resource & Tech-Stack Registers."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+import jsonschema
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_SCHEMA = REPO_ROOT / "config" / "schema" / "resource-register.schema.json"
+
+PRIVACY_TIERS = ("tier-0-public", "tier-1-personal-private", "tier-1-org-private")
+CATEGORIES = (
+    "compute",
+    "cloud",
+    "storage",
+    "network",
+    "domain",
+    "ai_model",
+    "saas",
+    "database",
+    "hardware",
+    "integration",
+    "other",
+)
+STATUSES = ("staged", "active", "trial", "paused", "retired")
+PROMOTE_STATUSES = ("active", "trial", "paused", "retired")
+COST_TIERS = ("free", "always_free", "trial_credit", "paid", "local_owned", "unknown")
+SURFACED_BY = ("galileo", "solution-architect", "davinci", "human", "other")
+
+ENV_REF_RE = re.compile(r"^\$\{[A-Z0-9_]+\}$")
+SECRET_PATTERNS = (
+    re.compile(r"sk-[A-Za-z0-9\-_]{20,}"),
+    re.compile(r"ghp_[A-Za-z0-9]{20,}"),
+    re.compile(r"AKIA[0-9A-Z]{16}"),
+    re.compile(r"AIza[0-9A-Za-z\-_]{20,}"),
+    re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
+    re.compile(r"ocid1\.[a-z]+\.oc[0-9]+\.[a-z0-9-]*\.[a-z0-9]{20,}"),
+)
+
+
+def utc_now_iso() -> str:
+    """Return current UTC timestamp in ISO-8601 format."""
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def load_json(path: Path) -> Any:
+    """Load and parse a UTF-8 JSON file."""
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def save_json(path: Path, data: Any) -> None:
+    """Write JSON data cleanly with UTF-8 encoding and trailing newline."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+
+
+def split_csv(raw: str | None) -> list[str]:
+    """Split a comma-separated string into stripped non-empty items."""
+    if not raw:
+        return []
+    return [part.strip() for part in raw.split(",") if part.strip()]
+
+
+def validate_register_data(
+    data: Any,
+    schema_path: Path = DEFAULT_SCHEMA,
+) -> list[str]:
+    """Validate a resource register dict against schema, tier rules, and secret guards."""
+    errors: list[str] = []
+    if not schema_path.is_file():
+        return [f"Missing resource register schema: {schema_path}"]
+
+    schema = load_json(schema_path)
+    try:
+        jsonschema.validate(instance=data, schema=schema)
+    except jsonschema.ValidationError as exc:
+        errors.append(f"Schema validation error: {exc.message}")
+        return errors
+
+    reg_tier = data.get("privacy_tier")
+    seen_ids: set[str] = set()
+    for idx, entry in enumerate(data.get("resources", [])):
+        rid = entry.get("resource_id", f"<index:{idx}>")
+        if rid in seen_ids:
+            errors.append(f"Duplicate resource_id: '{rid}'")
+        seen_ids.add(rid)
+
+        entry_tier = entry.get("privacy_tier")
+        if reg_tier == "tier-0-public" and entry_tier != "tier-0-public":
+            errors.append(
+                f"Tier leak: resource '{rid}' has privacy_tier='{entry_tier}' in a 'tier-0-public' register"
+            )
+
+        for ref in entry.get("credential_refs", []):
+            if not ENV_REF_RE.match(ref):
+                errors.append(
+                    f"Invalid credential_ref '{ref}' in resource '{rid}' (must match ${{VAR_NAME}})"
+                )
+
+        serialized = json.dumps(entry)
+        for pat in SECRET_PATTERNS:
+            if pat.search(serialized):
+                errors.append(
+                    f"Secret/identifier leak detected in resource '{rid}' (matched {pat.pattern})"
+                )
+
+    return errors
+
+
+def _format_markdown(entries: list[dict[str, Any]]) -> str:
+    if not entries:
+        return "No matching resources found."
+    lines = [
+        "| ID | Name | Category | Provider | Status | Cost | Region |",
+        "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
+    ]
+    for e in entries:
+        lines.append(
+            f"| `{e['resource_id']}` | {e['name']} | {e['category']} | {e['provider']} | "
+            f"{e['status']} | {e['cost_tier']} | {e.get('region', '-')} |"
+        )
+    return "\n".join(lines)
+
+
+def cmd_init(args: argparse.Namespace) -> int:
+    out_path = Path(args.path)
+    if out_path.exists() and not args.force:
+        print(f"ERROR: Register already exists: {out_path} (use --force to overwrite)", file=sys.stderr)
+        return 1
+    data = {
+        "schema_version": "1.0.0",
+        "workspace_id": args.workspace_id,
+        "privacy_tier": args.privacy_tier,
+        "updated_at": utc_now_iso(),
+        "resources": [],
+    }
+    errors = validate_register_data(data, Path(args.schema))
+    if errors:
+        for err in errors:
+            print(f"ERROR: {err}", file=sys.stderr)
+        return 1
+    save_json(out_path, data)
+    print(f"Initialized resource register: {out_path}")
+    return 0
+
+
+def cmd_validate(args: argparse.Namespace) -> int:
+    reg_path = Path(args.register)
+    if not reg_path.is_file():
+        print(f"ERROR: Register file not found: {reg_path}", file=sys.stderr)
+        return 1
+    try:
+        data = load_json(reg_path)
+    except Exception as exc:
+        print(f"ERROR: Failed to parse JSON in {reg_path}: {exc}", file=sys.stderr)
+        return 1
+    errors = validate_register_data(data, Path(args.schema))
+    if errors:
+        for err in errors:
+            print(f"ERROR: {err}", file=sys.stderr)
+        return 1
+    print(f"VALID: {reg_path} ({len(data.get('resources', []))} resources)")
+    return 0
+
+
+def cmd_stage(args: argparse.Namespace) -> int:
+    reg_path = Path(args.register)
+    if not reg_path.is_file():
+        print(f"ERROR: Register file not found: {reg_path}", file=sys.stderr)
+        return 1
+    data = load_json(reg_path)
+
+    entry_tier = args.privacy_tier or data.get("privacy_tier", "tier-1-personal-private")
+    specs: dict[str, Any] = {}
+    if args.specs_json:
+        specs = json.loads(args.specs_json)
+        if not isinstance(specs, dict):
+            print("ERROR: --specs-json must decode to a JSON object", file=sys.stderr)
+            return 1
+
+    new_entry: dict[str, Any] = {
+        "resource_id": args.id,
+        "name": args.name,
+        "category": args.category,
+        "provider": args.provider,
+        "status": "staged",
+        "privacy_tier": entry_tier,
+        "cost_tier": args.cost_tier,
+        "surfaced_by": args.surfaced_by,
+    }
+    if args.region:
+        new_entry["region"] = args.region
+    if specs:
+        new_entry["specs"] = specs
+    constraints = split_csv(args.constraints)
+    if constraints:
+        new_entry["constraints"] = constraints
+    credential_refs = split_csv(args.credential_refs)
+    if credential_refs:
+        new_entry["credential_refs"] = credential_refs
+    if args.source_url:
+        new_entry["source_url"] = args.source_url
+    if args.verified_at:
+        new_entry["verified_at"] = args.verified_at
+    tags = split_csv(args.tags)
+    if tags:
+        new_entry["tags"] = tags
+    if args.notes:
+        new_entry["notes"] = args.notes
+
+    resources: list[dict[str, Any]] = data.setdefault("resources", [])
+    replaced = False
+    for idx, existing in enumerate(resources):
+        if existing.get("resource_id") == args.id:
+            if existing.get("status") != "staged" and not args.force:
+                print(
+                    f"ERROR: Resource '{args.id}' has status='{existing.get('status')}'. "
+                    "Refusing to overwrite non-staged entry without --force.",
+                    file=sys.stderr,
+                )
+                return 1
+            resources[idx] = new_entry
+            replaced = True
+            break
+
+    if not replaced:
+        resources.append(new_entry)
+
+    data["updated_at"] = utc_now_iso()
+    errors = validate_register_data(data, Path(args.schema))
+    if errors:
+        for err in errors:
+            print(f"ERROR: {err}", file=sys.stderr)
+        return 1
+
+    save_json(reg_path, data)
+    action = "Updated staged" if replaced else "Staged"
+    print(f"{action} resource '{args.id}' in {reg_path}")
+    return 0
+
+
+def cmd_promote(args: argparse.Namespace) -> int:
+    reg_path = Path(args.register)
+    if not reg_path.is_file():
+        print(f"ERROR: Register file not found: {reg_path}", file=sys.stderr)
+        return 1
+    data = load_json(reg_path)
+
+    target = None
+    for entry in data.get("resources", []):
+        if entry.get("resource_id") == args.id:
+            target = entry
+            break
+    if target is None:
+        print(f"ERROR: Resource '{args.id}' not found in {reg_path}", file=sys.stderr)
+        return 1
+
+    old_status = target.get("status")
+    target["status"] = args.status
+    if args.verified_at:
+        target["verified_at"] = args.verified_at
+    elif args.status == "active" and not target.get("verified_at"):
+        target["verified_at"] = utc_now_iso()
+    if args.notes:
+        target["notes"] = args.notes
+
+    data["updated_at"] = utc_now_iso()
+    errors = validate_register_data(data, Path(args.schema))
+    if errors:
+        for err in errors:
+            print(f"ERROR: {err}", file=sys.stderr)
+        return 1
+
+    save_json(reg_path, data)
+    print(f"Promoted '{args.id}': {old_status} -> {args.status} in {reg_path}")
+    return 0
+
+
+def cmd_query(args: argparse.Namespace) -> int:
+    reg_path = Path(args.register)
+    if not reg_path.is_file():
+        print(f"ERROR: Register file not found: {reg_path}", file=sys.stderr)
+        return 1
+    data = load_json(reg_path)
+    results = []
+    for entry in data.get("resources", []):
+        if args.status and entry.get("status") != args.status:
+            continue
+        if args.category and entry.get("category") != args.category:
+            continue
+        if args.provider and entry.get("provider", "").lower() != args.provider.lower():
+            continue
+        if args.cost_tier and entry.get("cost_tier") != args.cost_tier:
+            continue
+        if args.tag and args.tag not in entry.get("tags", []):
+            continue
+        results.append(entry)
+
+    if args.format == "markdown":
+        print(_format_markdown(results))
+    else:
+        print(json.dumps(results, indent=2))
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="MOVE 2.0 Workspace Resource & Tech-Stack Register CLI (R0)"
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_init = sub.add_parser("init", help="Create an empty valid resource register")
+    p_init.add_argument("--path", required=True)
+    p_init.add_argument("--workspace-id", required=True)
+    p_init.add_argument("--privacy-tier", required=True, choices=PRIVACY_TIERS)
+    p_init.add_argument("--schema", default=str(DEFAULT_SCHEMA))
+    p_init.add_argument("--force", action="store_true")
+    p_init.set_defaults(func=cmd_init)
+
+    p_val = sub.add_parser("validate", help="Validate a resource register JSON file")
+    p_val.add_argument("--register", required=True)
+    p_val.add_argument("--schema", default=str(DEFAULT_SCHEMA))
+    p_val.set_defaults(func=cmd_validate)
+
+    p_stage = sub.add_parser(
+        "stage", help="Stage a surfaced resource candidate (does not silently promote)"
+    )
+    p_stage.add_argument("--register", required=True)
+    p_stage.add_argument("--id", required=True)
+    p_stage.add_argument("--name", required=True)
+    p_stage.add_argument("--category", required=True, choices=CATEGORIES)
+    p_stage.add_argument("--provider", required=True)
+    p_stage.add_argument("--cost-tier", default="unknown", choices=COST_TIERS)
+    p_stage.add_argument("--surfaced-by", default="human", choices=SURFACED_BY)
+    p_stage.add_argument("--privacy-tier", choices=PRIVACY_TIERS)
+    p_stage.add_argument("--region")
+    p_stage.add_argument("--specs-json")
+    p_stage.add_argument("--constraints", help="Comma-separated constraints")
+    p_stage.add_argument("--credential-refs", help="Comma-separated ${VAR_NAME} refs")
+    p_stage.add_argument("--source-url")
+    p_stage.add_argument("--verified-at")
+    p_stage.add_argument("--tags", help="Comma-separated tags")
+    p_stage.add_argument("--notes")
+    p_stage.add_argument("--force", action="store_true")
+    p_stage.add_argument("--schema", default=str(DEFAULT_SCHEMA))
+    p_stage.set_defaults(func=cmd_stage)
+
+    p_prom = sub.add_parser(
+        "promote", help="Promote or transition an existing resource status"
+    )
+    p_prom.add_argument("--register", required=True)
+    p_prom.add_argument("--id", required=True)
+    p_prom.add_argument("--status", required=True, choices=PROMOTE_STATUSES)
+    p_prom.add_argument("--verified-at")
+    p_prom.add_argument("--notes")
+    p_prom.add_argument("--schema", default=str(DEFAULT_SCHEMA))
+    p_prom.set_defaults(func=cmd_promote)
+
+    p_qry = sub.add_parser("query", help="Query resources for architecture planning")
+    p_qry.add_argument("--register", required=True)
+    p_qry.add_argument("--status", choices=STATUSES)
+    p_qry.add_argument("--category", choices=CATEGORIES)
+    p_qry.add_argument("--provider")
+    p_qry.add_argument("--cost-tier", choices=COST_TIERS)
+    p_qry.add_argument("--tag")
+    p_qry.add_argument("--format", default="json", choices=("json", "markdown"))
+    p_qry.set_defaults(func=cmd_query)
+
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    return int(args.func(args))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
