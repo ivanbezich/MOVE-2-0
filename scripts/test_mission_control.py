@@ -232,6 +232,71 @@ sys.exit(mc_transition.main())
         self.assertIn("Recheck receipts: M99-test-item", result.stdout)
         self.assertNotIn("evidence incomplete", result.stdout)
 
+    def test_validate_receipt_ref_enforces_path_and_closed_items(self):
+        from scripts.mc_pickup import validate_receipt_ref
+
+        ref = "continuity/receipts/multi.md"
+        receipt = self.tmp / ref
+        receipt.write_text(
+            "---\ntask_id: parent-item\nclosed_items:\n  - M99-child\nstatus: CLOSED\n---\n",
+            encoding="utf-8",
+        )
+        # Bare filename rejected
+        _, err = validate_receipt_ref(self.tmp, "multi.md", "M99-child")
+        self.assertIsNotNone(err)
+        # Absolute path rejected by default, normalized when allowed
+        abs_ref = str(receipt)
+        _, err = validate_receipt_ref(self.tmp, abs_ref, "M99-child", allow_absolute=False)
+        self.assertIn("workspace-relative", err or "")
+        norm, err = validate_receipt_ref(self.tmp, abs_ref, "M99-child", allow_absolute=True)
+        self.assertIsNone(err)
+        self.assertEqual(norm, ref)
+        # Multi-item closed_items accepted, unrelated item rejected
+        norm, err = validate_receipt_ref(self.tmp, ref, "M99-child")
+        self.assertIsNone(err)
+        self.assertEqual(norm, ref)
+        _, err = validate_receipt_ref(self.tmp, ref, "M99-unrelated")
+        self.assertEqual(err, "Receipt does not identify this item.")
+        # Missing CLOSED status rejected
+        receipt.write_text("---\ntask_id: M99-child\n---\n", encoding="utf-8")
+        _, err = validate_receipt_ref(self.tmp, ref, "M99-child")
+        self.assertEqual(err, "Receipt does not record final closure.")
+
+    def test_transition_rejects_invalid_receipt_on_close(self):
+        self._write_item(
+            item_id="M99-close",
+            lane="review",
+            phase="RENDER",
+            gate_status="PENDING",
+            builder_session_id="builder-1",
+            reviewer_session_id="reviewer-1",
+        )
+        bad = self.tmp / "continuity/receipts/bad.md"
+        bad.write_text("---\ntask_id: M99-other\nstatus: CLOSED\n---\n", encoding="utf-8")
+        proc = subprocess.run(
+            [
+                sys.executable,
+                str(TRANSITION_SCRIPT),
+                "transition",
+                "--root", str(self.tmp),
+                "--item-id", "M99-close",
+                "--to-lane", "done",
+                "--to-phase", "EVOLVE",
+                "--to-gate-status", "CLOSED",
+                "--event-type", "closed",
+                "--expected-version", "1",
+                "--session-id", "reviewer-1",
+                "--harness", "human-ivan",
+                "--actor", "human-ivan",
+                "--idempotency-key", "test-close-bad",
+                "--receipt", "continuity/receipts/bad.md",
+            ],
+            capture_output=True,
+            text=True,
+        )
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn("INVALID_RECEIPT_REF", proc.stderr)
+
     def test_pickup_ignores_stale_queue_even_with_copied_hash(self):
         _, _, snapshot = self._pickup_fixture()
         data = json.loads(snapshot.read_bytes())

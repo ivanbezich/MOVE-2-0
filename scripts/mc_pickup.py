@@ -6,6 +6,9 @@ from pathlib import Path
 import yaml
 
 
+ALLOWED_RECEIPT_DIRS = ("continuity/receipts", "workbench/inbox", "workbench/outputs")
+
+
 def digest(data):
     return hashlib.sha256(data).hexdigest()
 
@@ -29,11 +32,48 @@ def receipt_gap(data, item_id):
         fields = yaml.safe_load((text[4:] + "\n").split("\n---\n", 1)[0])
     except (UnicodeError, yaml.YAMLError):
         return "Unreadable receipt metadata."
-    if not isinstance(fields, dict) or fields.get("task_id") != item_id:
+    if not isinstance(fields, dict):
+        return "Receipt does not identify this item."
+    closed_items = fields.get("closed_items")
+    matches_item = fields.get("task_id") == item_id or (
+        isinstance(closed_items, list) and item_id in closed_items
+    )
+    if not matches_item:
         return "Receipt does not identify this item."
     if fields.get("status") != "CLOSED":
         return "Receipt does not record final closure."
     return None
+
+
+def normalize_receipt_ref(root: Path, ref: str) -> str | None:
+    """Return a repo-relative POSIX path if ref is inside ALLOWED_RECEIPT_DIRS, else None."""
+    if not isinstance(ref, str) or not ref.strip():
+        return None
+    root = root.resolve()
+    raw = ref.strip().replace("\\", "/")
+    path = (Path(raw) if Path(raw).is_absolute() else root / raw).resolve()
+    if not any(path.is_relative_to(root / directory) for directory in ALLOWED_RECEIPT_DIRS):
+        return None
+    return path.relative_to(root).as_posix()
+
+
+def validate_receipt_ref(root: Path, ref: str | None, item_id: str, *, allow_absolute: bool = False) -> tuple[str | None, str | None]:
+    """Validate a work-item receipt_ref and return (normalized_posix_ref, error_message)."""
+    if not isinstance(ref, str) or not ref.strip():
+        return None, "Missing receipt_ref."
+    raw = ref.strip().replace("\\", "/")
+    if not allow_absolute and (Path(raw).is_absolute() or (len(raw) >= 2 and raw[1] == ":")):
+        return None, f"receipt_ref must be workspace-relative (got absolute path '{ref}')."
+    root = root.resolve()
+    normalized = normalize_receipt_ref(root, raw)
+    if normalized is None:
+        allowed_str = ", ".join(ALLOWED_RECEIPT_DIRS)
+        return None, f"Missing or outside the allowed local receipt locations ({allowed_str})."
+    data = local_bytes(root, normalized, ALLOWED_RECEIPT_DIRS)
+    gap = receipt_gap(data, item_id)
+    if gap:
+        return normalized, gap
+    return normalized, None
 
 
 def pickup_inputs(root: Path, state, items, events):
@@ -73,7 +113,7 @@ def pickup_inputs(root: Path, state, items, events):
             if item.get("lane") == "done":
                 issues[key] = "No linked receipt. Check the decision record."
             continue
-        content = local_bytes(root, ref, ("continuity/receipts", "workbench/inbox", "workbench/outputs"))
+        content = local_bytes(root, ref, ALLOWED_RECEIPT_DIRS)
         receipts[key] = digest(content) if content is not None else None
         if item.get("lane") == "done":
             gap = receipt_gap(content, key)

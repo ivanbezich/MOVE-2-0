@@ -24,8 +24,10 @@ import jsonschema
 import yaml
 
 if __package__:
+    from .mc_pickup import validate_receipt_ref
     from .mc_storage import commit_transition, replace_bytes, shared_leases_dir, workspace_lock
 else:
+    from mc_pickup import validate_receipt_ref
     from mc_storage import commit_transition, replace_bytes, shared_leases_dir, workspace_lock
 
 
@@ -429,7 +431,14 @@ def _transition(args: argparse.Namespace, state: Path) -> int:
     if reviewer_id is not None:
         item["reviewer_session_id"] = reviewer_id
     if args.receipt:
-        item["receipt_ref"] = args.receipt
+        if is_closing:
+            norm_ref, receipt_err = validate_receipt_ref(root, args.receipt, args.item_id, allow_absolute=True)
+            if receipt_err:
+                print(f"INVALID_RECEIPT_REF: {receipt_err}", file=sys.stderr)
+                return 1
+            item["receipt_ref"] = norm_ref
+        else:
+            item["receipt_ref"] = args.receipt
     if args.needs_ivan is not None:
         item["needs_ivan"] = args.needs_ivan.lower() == "true"
     item["updated_at"] = now_iso

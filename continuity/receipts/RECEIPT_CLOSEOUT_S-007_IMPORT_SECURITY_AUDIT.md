@@ -7,6 +7,10 @@ branch: "import-security-audit"
 based_on_sha: "ebcbe41"
 closed_at_sha: "498ca5c"
 privacy_tier: "tier-0-public"
+status: "CLOSED"
+closed_items:
+  - "OI-harvest-s-007-closeout-gap"
+dec06_waiver: "Commander in-session approval (S-007 same-session self-review waiver recorded in harvest_audit.identity_context)"
 harvest_status: "complete"
 harvest_audit:
   skill_workflow: "Harvest walk complete (governance/harvest-protocol.md §2): cap-security-audit imported into capabilities/skills/security-audit/ (Skill/Workflow = yes); vet_scan+line-by-line+trim workflow noted but not a prompt template (Prompt/Reasoning = partial); OI-harvest-s-007-closeout-gap.yaml item card created (Template/Boilerplate = yes); four durable lessons recorded (Decision/Lesson = yes); no profile/ or identity changes (Identity/Context Delta = no)."

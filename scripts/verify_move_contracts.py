@@ -343,6 +343,19 @@ def check_continuity_contracts(root: Path, errors: list[str]) -> None:
                     errors.append(
                         f"[Check 6/DEC-06] {item_yaml}: CLOSED work item requires distinct builder_session_id != reviewer_session_id"
                     )
+            if item_data.get("lane") == "done" and item_data.get("receipt_ref"):
+                if __package__:
+                    from .mc_pickup import validate_receipt_ref
+                else:
+                    from mc_pickup import validate_receipt_ref
+                _, receipt_err = validate_receipt_ref(
+                    root,
+                    item_data.get("receipt_ref"),
+                    str(item_data.get("item_id", "")),
+                    allow_absolute=False,
+                )
+                if receipt_err:
+                    errors.append(f"[Check 6/Receipt] {item_yaml}: {receipt_err}")
 
     events_path = root / "continuity" / "events.jsonl"
     if events_path.is_file() and event_schema_path.is_file():

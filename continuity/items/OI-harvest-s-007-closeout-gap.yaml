@@ -16,7 +16,7 @@ needs_ivan: true
 builder_session_id: hermes-s-007-session-closeout
 reviewer_session_id: human-ivan
 blueprint_ref: null
-receipt_ref: "RECEIPT_CLOSEOUT_S-007_IMPORT_SECURITY_AUDIT.md"
+receipt_ref: "continuity/receipts/RECEIPT_CLOSEOUT_S-007_IMPORT_SECURITY_AUDIT.md"
 depends_on: []
 execution_hints:
   strength: light

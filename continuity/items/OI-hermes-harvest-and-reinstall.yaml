@@ -14,7 +14,7 @@ needs_ivan: false
 builder_session_id: davinci-session-20261214
 reviewer_session_id: ivan-session-20261214
 blueprint_ref: null
-receipt_ref: C:/src/move/workbench/inbox/RECEIPT_OI-hermes-harvest-and-reinstall-G4.md
+receipt_ref: "workbench/inbox/RECEIPT_OI-hermes-harvest-and-reinstall-G4.md"
 depends_on: []
 execution_hints:
   strength: standard
