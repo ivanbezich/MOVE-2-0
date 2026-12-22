@@ -7,16 +7,16 @@ priority: "P1-high"
 appetite: "s"
 consequence_of_waiting: "moderate"
 title: "Organize Google Drive tier folders and bind GALILEO folder IDs"
-lane: "ready"
-phase: "CONCEIVE"
-gate_status: "PENDING"
+lane: "done"
+phase: "EVOLVE"
+gate_status: "CLOSED"
 wip_weight: 0
 accountable_role: "davinci"
-needs_ivan: true
-builder_session_id: null
-reviewer_session_id: null
+needs_ivan: false
+builder_session_id: "c132b6a9-0e02-49ac-9c62-030fc9c28b50"
+reviewer_session_id: "ivan-bezich-approved-bind-only"
 blueprint_ref: null
-receipt_ref: null
+receipt_ref: "continuity/receipts/RECEIPT_OI-gdrive-organize-and-bind.md"
 depends_on:
   - "OI-galileo-holon-gdrive-index"
 execution_hints:
@@ -26,5 +26,5 @@ execution_hints:
   autonomy: "gated_interactive"
   required_capabilities:
     - "gdrive"
-updated_at: "2026-12-12T15:18:00Z"
-version: 1
+updated_at: "2026-12-22T04:55:00Z"
+version: 2
