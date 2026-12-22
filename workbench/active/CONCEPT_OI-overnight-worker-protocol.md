@@ -7,9 +7,9 @@ Nothing has been written to the repo yet. Approve (or amend) and I'll scaffold e
 | # | Your proposal | What the repo actually has | Conflict / risk | Proposed adjustment |
 |---|---|---|---|---|
 | A | `.agent/skills/overnight-sync/SKILL.md` | No `.agent/` dir. All skills live in `capabilities/skills/<name>/SKILL.md` and are listed in `capabilities/registry.yaml`. `verify_move_contracts.py` **Check 8** enforces registry ↔ frontmatter parity (`name`, `capability_id`, `privacy_tier`). | A `.agent/` skill would sit outside the registry, be invisible to Hermes's skill discovery, and split the skill tree in two. | `capabilities/skills/overnight-sync/SKILL.md` + `cap-overnight-sync` registry entry. |
-| B | `.agent/rules/overnight-handoff.md` | No `.agent/rules/`. The only rule file loaded every session is root `AGENTS.md` (8 constitutional rules). | A rule file outside `AGENTS.md` won't load automatically, so the "check the morning report" trigger would never fire. | Add one short **Rule 9** to `AGENTS.md` that points to the skill. All procedure stays in the skill so the constitution stays short. ⚠️ This edits the constitution, so it needs your explicit OK. |
+| B | `.agent/rules/overnight-handoff.md` | No `.agent/rules/`. Root `AGENTS.md` now has **10 constitutional rules** (Rule 9 = Interactive Next-Step Options; Rule 10 = Proactive Session Hygiene). | A rule file outside `AGENTS.md` won't load automatically, and appending another rule edits the constitution unnecessarily (proposed "Rule 9" number is also taken). | **Drop the `AGENTS.md` edit.** Keep the morning check as a lightweight trigger/hook in `core-gate-router` or `hermes-reconcile-sync` referencing `capabilities/skills/overnight-sync/SKILL.md`. |
 | C | Diff `main..overnight-worker` | Default branch is **`master`**. There's also `feat/oi-move-maintenance-visualizer` (worktree at `.worktrees/oi-visualizer`). | `main` doesn't exist, so the diff would fail. | Use `master..overnight-worker` everywhere. The base branch is a parameter in the skill. |
-| D | Isolated branch `overnight-worker` | `.worktrees/` is already the convention and is already in `.gitignore`. | **A separate branch alone doesn't stop collisions.** If Hermes runs `git checkout overnight-worker` in `C:\src\move`, it swaps files out from under your daytime session. | Hermes works **only** in a worktree at `C:\src\move\.worktrees\overnight-worker`. It never runs `checkout` in the main tree. |
+| D | Isolated branch `overnight-worker` | `.worktrees/` is already the convention and is already in `.gitignore`. | **Report-only tasks don't need a worktree at all**, while code-edit tasks collide if Hermes runs `git checkout overnight-worker` in `C:\src\move`. | **Split into two lanes:** (1) **Report-Only Lane** uses an isolated queue/output dir `workbench/outputs/overnight/<YYYY-MM-DD>/` (zero worktree, zero repo mutation — validated in the `2026-12-22` run); (2) **Code-Edit Lane** runs **only** in `C:\src\move\.worktrees\overnight-worker` and never runs `checkout` in the main tree. |
 | E | `OVERNIGHT_TASKS.md` / `MORNING_REPORT.md` at repo root | Constitution Rule 2: autonomous writes are allowed only under `workbench/{inbox,active,outputs}/`. `workbench/` is tracked. | Root files written by Hermes would break the write boundary and clutter the root. | Queue goes in `workbench/active/OVERNIGHT_TASKS.md`. Report goes in `workbench/outputs/MORNING_REPORT.md`. |
 | F | Both files edited by both agents | — | If you append to the queue on `master` while Hermes ticks boxes on `overnight-worker`, every morning merge conflicts. | **One writer per file per branch.** The queue is written only on `master` (by me); Hermes reads it with `git show master:<path>`. The report is written only on `overnight-worker` (by Hermes); I read it with `git show overnight-worker:<path>`. I update queue statuses on `master` during `/morning-sync`. |
 | G | "Ollama on localhost:11434" | Rule 5: MOVE prescribes no model, provider, or fallback chain. `config/routing.yaml` is forbidden. | Naming a model or endpoint in MOVE files would break Rule 5. | The protocol only defines **task-size budgets**. Model and endpoint choice stays in Hermes's own config. |
@@ -21,12 +21,9 @@ Nothing has been written to the repo yet. Approve (or amend) and I'll scaffold e
 
 ## 2. Proposed diffs
 
-### 2.1 `AGENTS.md` (append Rule 9)
+### 2.1 `AGENTS.md` (no edit proposed)
 
-```diff
- 8. **GALILEO Research Routing (`006`):** All research and deep dives route through GALILEO under the 3-permission boundary (`return_report`, `file_approved_finding`, `adopt_as_authoritative`).
-+9. **Overnight Handoff (`cap-overnight-sync`):** Suggest queuing routine, bounded, non-urgent work (tests, docstrings, formatting, log summaries, dead-code audits) to `workbench/active/OVERNIGHT_TASKS.md` instead of spending daytime quota; every item must name exact file paths and fit the skill's size budget, and multi-file/architectural work is never queued. At the first session of a new day, if `overnight-worker` has commits ahead of `master`, run `morning-sync` before other work. Overnight execution happens only in the `.worktrees/overnight-worker` worktree and never merges or pushes. Procedure: `capabilities/skills/overnight-sync/SKILL.md`.
-```
+Dropped the earlier proposal to append "Rule 9" to `AGENTS.md` (`AGENTS.md` already has Rules 9 and 10). Instead, wire the morning check as a session-start trigger in `core-gate-router` or `hermes-reconcile-sync` pointing to `capabilities/skills/overnight-sync/SKILL.md`.
 
 ### 2.2 `capabilities/registry.yaml` (append entry)
 
@@ -69,14 +66,20 @@ related_skills: ['hermes-reconcile-sync', 'session-closeout-sync', 'core-render-
 
 Moves routine, bounded work from paid daytime quota to Hermes running overnight on a local model. Three modes. One writer per file per branch.
 
-| File | Written by | Branch | Read by |
+| File | Written by | Lane / Branch | Read by |
 |---|---|---|---|
-| `workbench/active/OVERNIGHT_TASKS.md` | Daytime agent | `master` only | Hermes, via `git show master:workbench/active/OVERNIGHT_TASKS.md` |
-| `workbench/outputs/MORNING_REPORT.md` | Hermes | `overnight-worker` only | Daytime agent, via `git show overnight-worker:workbench/outputs/MORNING_REPORT.md` |
-| `workbench/outputs/overnight/*.md` | Hermes | `overnight-worker` only | Report-only task artifacts |
+| `workbench/outputs/overnight/<YYYY-MM-DD>/queue/` | Daytime agent | Report-only (no worktree, no git mutation) | Local runner / Hermes |
+| `workbench/outputs/overnight/<YYYY-MM-DD>/outputs/` | Local runner / Hermes | Report-only (no worktree, no git mutation) | Daytime fresh reviewer (DEC-06) |
+| `workbench/active/OVERNIGHT_TASKS.md` | Daytime agent | Code-edit (`master` only) | Hermes, via `git show master:workbench/active/OVERNIGHT_TASKS.md` |
+| `workbench/outputs/MORNING_REPORT.md` | Hermes | Code-edit (`overnight-worker` only) | Daytime agent, via `git show overnight-worker:workbench/outputs/MORNING_REPORT.md` |
 
-Constants: `BASE=master`, `BRANCH=overnight-worker`, `WT=C:\src\move\.worktrees\overnight-worker`.
+Constants: `BASE=master`, `BRANCH=overnight-worker`, `WT=C:\src\move\.worktrees\overnight-worker` (code-edit lane only).
 The harness owns model and endpoint selection (Rule 5). This skill sets size budgets only.
+
+### Lessons from `2026-12-22` Isolated Report-Only Run
+- **Report-only lane validated (`3/3 done`, zero paid credits, zero repo mutations).** Keep report-only batches out of `.worktrees/overnight-worker`.
+- **DEC-06 fresh-reviewer check is mandatory.** Local models ran cleanly but missed real code paths (`continuity/receipts/` vs `receipts/`), missed receipt frontmatter gaps, and echoed stale rule numbers. Never auto-promote local outputs without verification.
+- **Throughput & power baseline:** `qwen3-hermes:8b` ran at `5.7–5.9 tok/s` (~6–7 min/job), `deepseek-r1:14b` at `2.7 tok/s` (~10.5 min/job), with a 6h 10m gap between jobs 2 and 3 (sleep/suspend). Verify power/sleep policy and keep initial code-edit tasks tightly capped (≤ 1–2 files + mandatory automated R0 test gate).
 
 ## Size budget (Ollama-safe; every task must pass all of these)
 
@@ -185,7 +188,7 @@ Allowed types: `unit-tests`, `docstrings`, `formatting`, `log-summary` (report-o
 
 ## 4. Decisions needed
 
-1. Approve **Rule 9** in `AGENTS.md` (a constitutional edit), or keep the rule only in the skill (the morning trigger then becomes best-effort).
-2. File locations in `workbench/active` and `workbench/outputs` (recommended), or repo root as you originally asked (breaks the Rule 2 write boundary).
-3. Size budget defaults (≤ 3 files / 400 lines / ~6k tokens). Tune these to what `scripts/benchmark_ollama.ps1` shows your box handles.
+1. **Morning trigger location:** confirm dropping any `AGENTS.md` edit (Rules 9 and 10 already exist) and triggering `morning-sync` from `core-gate-router` / `hermes-reconcile-sync` instead.
+2. **Two-lane separation & locations:** keep report-only batches in `workbench/outputs/overnight/<YYYY-MM-DD>/` (no worktree, validated `2026-12-22`) and reserve `.worktrees/overnight-worker` + `workbench/active/OVERNIGHT_TASKS.md` strictly for bounded code-edit runs.
+3. **Code-edit readiness gate:** tune budgets against `2026-12-22` throughput (`2.7–5.9 tok/s`, ≤ 1–2 files + automated R0 test gate for v0.1) and check machine sleep settings before enabling the first dry-run code-edit task.
 4. Should `hermes-reconcile-sync` call `overnight-run` automatically? I'd leave that out of this first version.
