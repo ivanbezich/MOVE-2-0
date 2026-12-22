@@ -17,7 +17,7 @@ permissions:
 metadata:
   hermes:
     tags: ['galileo', 'holon', 'research', 'gdrive-index', 'true-seeker', 'citations']
-    related_skills: ['scriba', 'folio', 'davinci', 'technical-writer', 'grounded-citations', 'precanon-vet']
+    related_skills: ['scriba', 'folio', 'davinci', 'technical-writer', 'grounded-citations', 'precanon-vet', 'web-extract']
 ---
 
 # GALILEO — Holon v1 Research, Knowledge Index & Citation Contract
@@ -69,6 +69,9 @@ Use `scripts/galileo_index.py` for all index mutations and packet emissions:
 **Resource Discovery Handoff (`scripts/resource_register.py`):**
 When an available cloud, compute, storage, SaaS, AI model, or hardware resource surfaces during investigation, stage it into the active workspace's `resources.json` under `return_report` (verified facts, `source_url`, constraints, and `${VAR_NAME}` placeholders only — never literal secrets or silent promotion to `active`):
 - `python scripts/resource_register.py stage --register <active_workspace>/resources.json --id <slug> --name "<name>" --category <cat> --provider "<provider>" --cost-tier <tier> --surfaced-by galileo --source-url <https://...> [--notes "..."]`
+
+**Web Extraction Handoff (`capabilities/skills/web-extract/SKILL.md`):**
+When `task_envelope.allowed_sources` authorizes `web_reference` URLs, delegate page fetching to the atomic `web-extract` (`cap-web-extract`, depth `<= 2`) skill with `output_path` in `<active_workspace>/workbench/active/web-extract-<slug>.md` (use `mode: verbatim-text` when downstream `grounded-citations` quote verification is required). Read the clean extracted file to capture `verified_excerpt` for `galileo_index.py add-entry`, and record any `status: blocked` URL and `block_reason` directly in `citation-packet.gaps[]` without attempting to bypass access gates.
 
 ## Reference Sub-Modules (`references/`)
 

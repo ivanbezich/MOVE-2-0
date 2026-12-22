@@ -206,3 +206,8 @@ capabilities:
     status: "active"
     path: "capabilities/skills/author-skill/SKILL.md"
     privacy_tier: "tier-0-public"
+  - id: "cap-web-extract"
+    name: "web-extract"
+    status: "active"
+    path: "capabilities/skills/web-extract/SKILL.md"
+    privacy_tier: "tier-0-public"
