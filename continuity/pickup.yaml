@@ -1,11 +1,9 @@
 # Local reading index only. These keys do not register topics or grant authority.
-current: session-s-002
-scope: 4-layer parallel-session concurrency (shared leases, worktree isolation, locked/atomic
-  multi-stream handoffs, explicit staging/merge).
+current: session-s-003
+scope: MOVE-selfcheck
 decisions_due: []
-return_point: Session S-002 closed at bd8ff69. 4-layer parallel-session concurrency
-  live on main and verified. Next ranked backlog item remains OI-gdrive-organize-and-bind
-  (B2-high, score 13).
+return_point: C:/src/move — MOVE2.1 project active; AGENTS.md constitutional rules
+  loaded
 supersedes: Reliable Pickup 1.1 handoff preserved in sources.mission-control; earlier
   design prompts remain superseded. All onboarding/pilot/dispatch/spend holds remain
   unchanged.
@@ -27,6 +25,55 @@ sources:
   MC6: workbench/active/CONCEPT_MC6_capacity.md
   session-s-001: workbench/outputs/HANDOFF_S-001_backlog_ranking_and_session_hygiene.md
   session-s-002: workbench/outputs/HANDOFF_S-002_4_layer_parallel_session_concurrency.md
-session_count: 2
-latest_session: S-002
+  session-s-003: workbench/outputs/HANDOFF_S-003_move_selfcheck.md
+  session-s-004: workbench/outputs/HANDOFF_S-004_oi_gdrive_organize_and_bind_bind_only_closeout.md
+  session-s-005: workbench/outputs/HANDOFF_S-005_oi_harness_tool_sync_implemented_and_closed.md
+  session-s-006: workbench/outputs/HANDOFF_S-006_oi_skill_candidates_catalog_catalog_mode_a_vets.md
+session_count: 6
+latest_session: S-006
 last_harness: antigravity
+streams:
+  oi-gdrive-organize-and-bind:
+    current: session-s-004
+    topic: OI-gdrive-organize-and-bind bind-only closeout
+    scope: OI-gdrive-organize-and-bind bind-only closeout
+    decisions_due: []
+    return_point: OI-gdrive-organize-and-bind closed at a51e2c2. Next ranked backlog
+      item is OI-skill-candidates-catalog (B3-medium, score 5).
+    supersedes: Reliable Pickup 1.1 handoff preserved in sources.mission-control;
+      earlier design prompts remain superseded. All onboarding/pilot/dispatch/spend
+      holds remain unchanged.
+    latest_session: S-004
+    last_harness: antigravity
+    status: closed
+    updated_at: '2026-12-22T05:08:03Z'
+  hermes-s-005-harness-tool-sync:
+    current: session-s-005
+    topic: OI-harness-tool-sync implemented and closed
+    scope: OI-harness-tool-sync implemented and closed
+    decisions_due:
+    - Next backlog item selection and needs_ivan clearance
+    return_point: continuity/pickup.yaml return_point; run scripts/mc_transition.py
+      claim + transition to start next item
+    supersedes: Reliable Pickup 1.1 handoff preserved in sources.mission-control;
+      earlier design prompts remain superseded. All onboarding/pilot/dispatch/spend
+      holds remain unchanged.
+    latest_session: S-005
+    last_harness: hermes
+    status: closed
+    updated_at: '2026-12-22T05:40:09Z'
+  oi-skill-candidates-catalog:
+    current: session-s-006
+    topic: OI-skill-candidates-catalog catalog + Mode A vets
+    scope: OI-skill-candidates-catalog catalog + Mode A vets
+    decisions_due: []
+    return_point: C:/src/move — docs/reference/SKILL_CANDIDATES_CATALOG.md live; S-005
+      (OI-harness-tool-sync) still needs receipt verification; next ranked items via
+      compile_mission_control.py --dashboard --top 5
+    supersedes: Reliable Pickup 1.1 handoff preserved in sources.mission-control;
+      earlier design prompts remain superseded. All onboarding/pilot/dispatch/spend
+      holds remain unchanged.
+    latest_session: S-006
+    last_harness: antigravity
+    status: closed
+    updated_at: '2026-12-22T05:43:08Z'

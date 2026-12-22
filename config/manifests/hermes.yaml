@@ -1,0 +1,28 @@
+schema_version: "1.0.0"
+harness:
+  id: hermes
+  name: Hermes Agent
+  routing_owner: harness
+  registration_endpoint: null
+  ttl_seconds: 3600
+tools:
+  - id: read_file
+    name: Read File
+    signature: "(path: str) -> str"
+    exposure: public
+    requires_sandbox: true
+    credential_refs: []
+  - id: shell
+    name: Shell
+    signature: "(command: str, workdir: str) -> {stdout: str, exit_code: int}"
+    exposure: gated
+    requires_sandbox: true
+    credential_refs: []
+  - id: patch
+    name: Patch
+    signature: "(path: str, old_string: str, new_string: str) -> str"
+    exposure: gated
+    requires_sandbox: true
+    credential_refs: []
+privacy_tier: "tier-0-public"
+updated_at: "2026-12-22T06:00:00Z"

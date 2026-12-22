@@ -1,30 +1,31 @@
-item_id: "OI-harness-tool-sync"
-layer: "layer-1"
-workspace_id: "move-common"
-plane: "personal"
-privacy_tier: "tier-0-public"
-priority: "P2-medium"
-appetite: "l"
-consequence_of_waiting: "moderate"
-title: "Harness and tool sync via declarative manifest and thin R0 adapter across Antigravity, Hermes, and future plugged systems"
-lane: "backlog"
-phase: "CONCEIVE"
-gate_status: "PENDING"
+item_id: OI-harness-tool-sync
+layer: layer-1
+workspace_id: move-common
+plane: personal
+privacy_tier: tier-0-public
+priority: P2-medium
+appetite: l
+consequence_of_waiting: moderate
+title: Harness and tool sync via declarative manifest and thin R0 adapter across Antigravity,
+  Hermes, and future plugged systems
+lane: done
+phase: EVOLVE
+gate_status: CLOSED
 wip_weight: 0
-accountable_role: "davinci"
-needs_ivan: true
-builder_session_id: null
-reviewer_session_id: null
+accountable_role: davinci
+needs_ivan: false
+builder_session_id: hermes-s-005-harness-tool-sync
+reviewer_session_id: human-ivan
 blueprint_ref: null
-receipt_ref: null
+receipt_ref: "RECEIPT_OI-harness-tool-sync.md"
 depends_on:
-  - "OI-davinci-holon-and-soul"
+- OI-davinci-holon-and-soul
 execution_hints:
-  strength: "deep"
-  locality: "remote_private_tunneled"
-  scheduling: "deferrable"
-  autonomy: "gated_interactive"
+  strength: deep
+  locality: remote_private_tunneled
+  scheduling: deferrable
+  autonomy: gated_interactive
   required_capabilities:
-    - "shell"
-updated_at: "2026-12-12T18:24:00Z"
-version: 1
+  - shell
+updated_at: '2026-12-22T05:31:03Z'
+version: 5

@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://move.local/config/schema/harness-manifest.schema.json",
+  "title": "MOVE 2.0 Harness Tool Manifest Schema",
+  "description": "Declarative manifest for a harness's exposed tools. Zero model names, provider names, or routing logic (rule 009). Secrets use ${VAR_NAME} placeholders only (Rules 6 & 7).",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "harness",
+    "tools",
+    "privacy_tier",
+    "updated_at"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "harness": {
+      "type": "object",
+      "required": ["id", "name", "routing_owner"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "description": "Stable harness identifier (e.g. antigravity, hermes, cli)."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "routing_owner": {
+          "type": "string",
+          "enum": ["harness"],
+          "description": "Always \"harness\" per rule 009: the active harness decides model routing."
+        },
+        "registration_endpoint": {
+          "type": ["string", "null"],
+          "description": "Optional descriptor registration endpoint; null = static manifest only."
+        },
+        "ttl_seconds": {
+          "type": ["integer", "null"],
+          "minimum": 60,
+          "description": "Descriptor registration TTL in seconds."
+        }
+      }
+    },
+    "tools": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "signature", "exposure", "requires_sandbox"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]*$",
+            "description": "Stable tool identifier within the harness."
+          },
+          "name": {
+            "type": ["string", "null"],
+            "description": "Human-readable display name."
+          },
+          "signature": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Declared parameter signature (informational; harness enforces at invoke time)."
+          },
+          "exposure": {
+            "type": "string",
+            "enum": ["public", "gated", "private"],
+            "description": "public = openly invocable; gated = requires authorization; private = harness-internal only."
+          },
+          "requires_sandbox": {
+            "type": "boolean",
+            "description": "Whether the tool must run in a sandboxed subprocess."
+          },
+          "credential_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^\\$\\{[A-Z0-9_]+\\}$",
+              "description": "Secret references as ${VAR_NAME} placeholders only; never raw values."
+            }
+          }
+        }
+      },
+      "uniqueItems": true
+    },
+    "privacy_tier": {
+      "type": "string",
+      "enum": ["tier-0-public", "tier-1-personal-private", "tier-1-org-private"]
+    },
+    "updated_at": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}
