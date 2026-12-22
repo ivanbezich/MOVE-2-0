@@ -17,7 +17,7 @@ needs_ivan: false
 builder_session_id: hermes-s-005-harness-tool-sync
 reviewer_session_id: human-ivan
 blueprint_ref: null
-receipt_ref: "RECEIPT_OI-harness-tool-sync.md"
+receipt_ref: "continuity/receipts/RECEIPT_OI-harness-tool-sync.md"
 depends_on:
 - OI-davinci-holon-and-soul
 execution_hints:
