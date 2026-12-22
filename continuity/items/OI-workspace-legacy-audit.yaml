@@ -4,6 +4,8 @@ workspace_id: move-common
 plane: engine
 privacy_tier: tier-0-public
 priority: P3-low
+appetite: s
+consequence_of_waiting: moderate
 title: "Audit remaining legacy C:\\Workspace folders for capture, archive, or safe deletion"
 lane: backlog
 phase: CONCEIVE

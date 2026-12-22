@@ -4,6 +4,8 @@ workspace_id: move-common
 plane: personal
 privacy_tier: tier-0-public
 priority: P3-low
+appetite: m
+consequence_of_waiting: low
 title: Personal Holon creation and inheritance — CONCEIVE (AI Bus itself is CLOSED)
 lane: backlog
 phase: CONCEIVE

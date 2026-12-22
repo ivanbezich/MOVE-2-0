@@ -4,6 +4,8 @@ workspace_id: move-common
 plane: engine
 privacy_tier: tier-0-public
 priority: P2-medium
+appetite: m
+consequence_of_waiting: low
 title: "Audit and evaluate 2026-12 Google Drive reference intake drafts for MOVE adoption"
 lane: backlog
 phase: CONCEIVE

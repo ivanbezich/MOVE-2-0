@@ -4,6 +4,8 @@ workspace_id: move-common
 plane: engine
 privacy_tier: tier-0-public
 priority: P2-medium
+appetite: s
+consequence_of_waiting: low
 title: "Review 2026-12-15 skill-vetting reports and establish a formal MOVE 2.0 skill-candidate catalog"
 lane: backlog
 phase: CONCEIVE

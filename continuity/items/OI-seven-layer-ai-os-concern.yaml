@@ -4,6 +4,8 @@ workspace_id: move-common
 plane: engine
 privacy_tier: tier-0-public
 priority: P3-low
+appetite: xs
+consequence_of_waiting: low
 title: "Pending concern — evaluate the seven-layer AI operating system against MOVE"
 lane: backlog
 phase: CONCEIVE
