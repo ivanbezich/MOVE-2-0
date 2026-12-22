@@ -142,7 +142,7 @@ open_items:
     summary: "Increment 2 in RENDER. Neither reader mode qualified at v0.2 preflight. Preserve manual handling. See workbench/outputs/OI-topic-handoff-pilot.md."
   - id: "OI-harness-tool-sync"
     priority: "P2-medium"
-    summary: "Build declarative manifest + thin R0 adapter for cross-harness and tool sync across Antigravity, Hermes, and future plugged systems (Layer 4 under 009)."
+    summary: "Build declarative manifest + thin R0 adapter for cross-harness and tool sync across Antigravity, Hermes, and future plugged systems (Layer 4 under 009). [CLOSED — S-005, see RECEIPT_OI-harness-tool-sync.md; receipt_ref linked on continuity/items/OI-harness-tool-sync.yaml]"
   - id: "OI-move-infra-layer0"
     priority: "P2-medium"
     summary: "MOVE Infrastructure (informal 'Layer 0'): shared private infra workspace for AGY cloud service, cloud accounts, and hosted Hermes serving ivan-bezich + opusmorph planes (clients excluded); not a holon, not in profile/. Open: LAW-06 shared-substrate fit, canon 'Layer 0', naming, relation to OI-harness-tool-sync. Backlog only; COREspark requires separate mandate."
