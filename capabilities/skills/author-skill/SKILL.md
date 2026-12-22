@@ -1,0 +1,94 @@
+---
+name: author-skill
+capability_id: cap-author-skill
+description: >-
+  Authors, refactors, and standardizes vendor-free, harness-agnostic skills for MOVE following strict DAG composition (depth <= 2), privacy-tier placement, deterministic workbench file handoffs, registry parity, and R0 contract verification. Use when creating a new native skill or refactoring an existing MOVE skill.
+version: "1.0.0"
+author: ivan-bezich
+license: MIT
+platforms: [windows, linux, macos]
+domain: capability-engineering
+privacy_tier: tier-0-public
+dependencies: "zero personal-intelligence dependency"
+maturity: active
+provenance:
+  created_by: ivan-bezich
+  created_at: "2026-12-22"
+  source_agent: antigravity
+  source_tool: author-skill
+  context: greenfield-skill-scaffolder
+  imported_from: null
+compatible_participants:
+  - antigravity
+  - hermes
+  - codex
+  - ivan-bezich
+tags: ['author-skill', 'capability-engineering', 'skill-scaffolding', 'dag', 'registry']
+related_skills: ['import-skill', 'harvest', 'core-conceive-spark', 'core-organize-blueprint', 'core-render-guard', 'scriba']
+---
+
+# Author MOVE Skill
+
+## When to Use
+
+Invoke when creating a **new native MOVE skill** from scratch, or when refactoring/standardizing an existing skill to match MOVE contracts.
+
+**Boundary vs. Sibling Skills:**
+- Use `import-skill` when starting from an **existing external** skill (Cursor, Codex, Antigravity plugin, Hermes, or pasted `SKILL.md`).
+- Use `harvest` when extracting a reusable skill delta from **session learnings**.
+- Follow `system-naming` Rule 2: skill slugs must stay **plain, self-explanatory kebab-case** (never dual-layer acronyms).
+
+## Mandatory Design Rules
+
+1. **Vendor & Harness Agnostic (`009` / `P-02`):**
+   - Never hardcode proprietary slash commands, model names, provider routing, or vendor-locked frontmatter blocks.
+   - Describe tool capabilities generically (e.g., *"parallel worker delegation"*, *"web page fetcher"*, *"local shell"*) so Antigravity, Hermes, Codex, and future harnesses can all execute the skill.
+2. **Strict DAG Hierarchy (`depth <= 2`):**
+   - **Orchestrator Skills** coordinate bounded multi-step flows, may declare top-level `requires_skills:` referencing active MOVE skill slugs and relative repo paths (`capabilities/skills/<slug>/SKILL.md`), and respect the max fractal depth cap of `2`.
+   - **Atomic Skills** perform one focused job and **never** invoke other skills or spawn subagents.
+3. **Privacy-Tier Placement (`LAW-06`):**
+   - **`tier-0-public`:** Place at `C:\src\move\capabilities\skills\<slug>\SKILL.md` (use the `domain:` frontmatter key for categorization, never nested `skills/<domain>/` folders), set `dependencies: "zero personal-intelligence dependency"`, and register in `C:\src\move\capabilities\registry.yaml`.
+   - **`tier-1-personal-private`:** Place at `C:\src\users\<user>\skills\<slug>\SKILL.md` (or stage in `C:\src\users\<user>\workbench\inbox\`). **Never** add to `C:\src\move\capabilities\registry.yaml`.
+4. **Deterministic File Handoffs:**
+   - Never rely on long conversational memory between skills.
+   - Route transient or inter-skill artifacts to the active workspace's `workbench/{inbox,active,outputs}/` directory (e.g., `<active_workspace>/workbench/active/<slug>-<artifact>.json`). Never write `./.tmp/` scratch files inside `C:\src\move\`.
+5. **Human-in-the-Loop (HITL) Gate:**
+   - Present the full draft `SKILL.md`, target path, privacy tier, and `registry.yaml` diff (or overwrite diff if refactoring) and wait for explicit user approval before writing any canonical file.
+
+## Inputs
+
+- Target skill intent, trigger conditions, and expected inputs/outputs.
+- Privacy tier (`tier-0-public` or `tier-1-personal-private`).
+- Archetype (`Orchestrator` or `Atomic`) and any child skills (`requires_skills`).
+
+## Execution Steps
+
+1. **Classify Tier & Archetype:** Lock `privacy_tier`, `domain`, and `Orchestrator` vs. `Atomic` classification. Confirm the slug is plain kebab-case.
+2. **Duplicate & Overlap Check:** Scan `C:\src\move\capabilities\registry.yaml`, `C:\src\move\capabilities\skills\*\SKILL.md`, and (if `tier-1-personal-private`) `C:\src\users\<user>\skills\*\SKILL.md` for slug or responsibility collisions before drafting.
+3. **Draft `SKILL.md`:** Author a concise, imperative `SKILL.md` containing:
+   - Required MOVE frontmatter: `name`, `capability_id` (`cap-<slug>`), `description`, `version`, `author`, `license`, `platforms`, `domain`, `privacy_tier`, `dependencies`, `maturity`, `provenance`, `compatible_participants`, `tags`, `related_skills`, and (for Orchestrators) optional `requires_skills`.
+   - Structured body: **When to Use**, **Inputs**, **Execution Steps**, **Outputs**, and **Guardrails**.
+4. **HITL Approval Gate:** Present the complete draft, target path, and registry entry (or diff for refactors). Wait for explicit user approval.
+5. **Write & Register:**
+   - Write the approved `SKILL.md` to its target path.
+   - If `tier-0-public`, append the matching entry to `C:\src\move\capabilities\registry.yaml`:
+     ```yaml
+       - id: "cap-<slug>"
+         name: "<slug>"
+         status: "active"
+         path: "capabilities/skills/<slug>/SKILL.md"
+         privacy_tier: "tier-0-public"
+     ```
+6. **Verify (`R0`):** For `tier-0-public` skills, run `py -3 -B scripts/verify_move_contracts.py --root . --strict` from `C:\src\move\` (or `python3 -B ...` on Unix) and confirm exit code `0` with zero registry parity, frontmatter, or secret-scan errors.
+
+## Outputs
+
+- Validated `SKILL.md` at the tier-appropriate canonical path.
+- Matching `capabilities/registry.yaml` entry (for `tier-0-public` only).
+- Fresh `verify_move_contracts.py --strict` pass confirmation.
+
+## Guardrails
+
+- Never write secrets, literal Drive IDs, or `.env` values into a `SKILL.md` (`${VAR_NAME}` placeholders only).
+- Never introduce active `personal-intelligence` references or dependencies in `tier-0-public` skills.
+- Never silently overwrite existing skills, mutate `profile/`, or commit without user approval.

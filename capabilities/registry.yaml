@@ -201,3 +201,8 @@ capabilities:
     status: "active"
     path: "capabilities/skills/security-audit/SKILL.md"
     privacy_tier: "tier-0-public"
+  - id: "cap-author-skill"
+    name: "author-skill"
+    status: "active"
+    path: "capabilities/skills/author-skill/SKILL.md"
+    privacy_tier: "tier-0-public"
