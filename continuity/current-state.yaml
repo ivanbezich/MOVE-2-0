@@ -157,7 +157,7 @@ open_items:
     summary: "Formalize the MOVE 2.0 Documentation Operating Model: Minimum Gate Floor + Phase-Entry Readiness Pull (1-bounce cap / LAW-04) + BLOCKING_GAP vs NON_BLOCKING_DOC (LAW-03) + Ephemeral vs Living System Docs (5 Extended Ecosystem Role Packs) tracked via docs/catalog.yaml (watched_paths + last_verified_sha R0 staleness check) + unidirectional Git->Platform projection (per-project public_facing_platform for FOLIO) + Late-Night Production Queue. Candidate brief staged in C:/src/users/ivan-bezich/workbench/inbox/2026-12-12-move-doc-operating-model.md; includes reconciling the 8 Notion portfolio pages created 2026-12-12 into Git SoT. Backlog only; COREspark requires separate mandate."
   - id: "OI-harvest-s-007-closeout-gap"
     priority: "P1-high"
-    summary: "Perform the 5-question Harvest walk (governance/harvest-protocol.md §2) for S-007 closeout: security-audit import (cap-security-audit) + S-005/S-006 closeout. NEXT IN LINE — immediate fix. harvest_status was incorrectly marked complete on RECEIPT_CLOSEOUT_S-007_IMPORT_SECURITY_AUDIT.md without walking the 5 questions."
+    summary: "Perform the 5-question Harvest walk (governance/harvest-protocol.md §2) for S-007 closeout: security-audit import (cap-security-audit) + S-005/S-006 closeout. [CLOSED — harvest walk complete, harvest_status on RECEIPT_CLOSEOUT_S-007_IMPORT_SECURITY_AUDIT.md corrected to complete; receipt_ref linked on item yaml.]"
 
 # Constraints by workstream, not a resume queue. Mission Control next step = continuity/pickup.yaml return_point.
 permitted_next:
