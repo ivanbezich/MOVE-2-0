@@ -196,3 +196,8 @@ capabilities:
     status: "active"
     path: "capabilities/skills/project-dashboard/SKILL.md"
     privacy_tier: "tier-0-public"
+  - id: "cap-security-audit"
+    name: "security-audit"
+    status: "active"
+    path: "capabilities/skills/security-audit/SKILL.md"
+    privacy_tier: "tier-0-public"

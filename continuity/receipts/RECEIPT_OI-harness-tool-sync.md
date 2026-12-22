@@ -10,6 +10,12 @@ status: "CLOSED"
 gate_status: "CLOSED"
 privacy_tier: "tier-0-public"
 harvest_status: "complete"
+harvest_audit:
+  skill_workflow: "R0 harness adapter + manifests built and 15/15 unit tests pass; lifecycle transitions verified read-only against continuity/events.jsonl (no mutation of remote systems)."
+  prompt_pattern: "N/A (read-only verification of recorded closure; no agent prompts injected)."
+  template_boilerplate: "N/A (receipt uses the standard RECEIPT_* template; no boilerplate placeholders)."
+  decision_lesson: "Always pair a closed item with a linked receipt (receipt_ref) at close time so the pickup check does not flag 'evidence incomplete'."
+  identity_context: "No profile/ writes needed (profile_write: approval_required preserved)."
 anchored_sha: "963cab5"
 closed_at: "2026-12-22T05:40:09Z"
 events_verified:
