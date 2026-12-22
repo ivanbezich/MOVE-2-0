@@ -77,6 +77,30 @@
       "type": "integer",
       "minimum": 0
     },
+    "priority": {
+      "type": ["string", "null"],
+      "enum": ["P0-critical", "P1-high", "P2-medium", "P3-low", "critical", "high", "medium", "low", null],
+      "description": "Canonical tiers P0-critical..P3-low (legacy aliases critical/high/medium/low accepted and normalized)."
+    },
+    "appetite": {
+      "type": ["string", "null"],
+      "enum": ["xs", "s", "m", "l", "xl", null],
+      "description": "Optional Shape-Up effort bucket: xs (<2h), s (<1d), m (1-3d), l (1w), xl (2w+)."
+    },
+    "due_at": {
+      "type": ["string", "null"],
+      "description": "Optional verified external deadline (ISO-8601). Never auto-invented from age or priority."
+    },
+    "pinned_rank": {
+      "type": ["integer", "null"],
+      "minimum": 1,
+      "description": "Optional Principal LAW-01 manual rank override (1 = top)."
+    },
+    "consequence_of_waiting": {
+      "type": ["string", "null"],
+      "enum": ["low", "moderate", "high", "irreversible", null],
+      "description": "Optional MC5 consequence-of-waiting classification."
+    },
     "accountable_role": {
       "type": "string",
       "minLength": 1

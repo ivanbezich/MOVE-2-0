@@ -1,8 +1,8 @@
 schema_version: "1.0"
 # Technical checkpoint only. For the active Mission Control conversation use continuity/pickup.yaml.
-as_of_checkpoint: "RECEIPT_M09-move-2-1-holonic-architecture.md"
-active_blueprint: "docs/architecture/MOVE_2_1_HOLONIC_ARCHITECTURE.md"
-active_concept: "docs/architecture/MOVE_2_1_HOLONIC_ARCHITECTURE.md"
+as_of_checkpoint: "RECEIPT_OI-backlog-intake-and-triage.md"
+active_blueprint: "docs/blueprints/BLUEPRINT_OI-backlog-intake-and-triage.md"
+active_concept: "docs/blueprints/BLUEPRINT_OI-backlog-intake-and-triage.md"
 phase: "EVOLVE"
 gate_status: "CLOSED"
 
@@ -115,6 +115,8 @@ approved_decisions:
     summary: "Ivan authorized closing OI-personal-workspace-integrity on 2026-12-21 (commit 8a183e8, RECEIPT_OI-personal-workspace-integrity.md): move_ai_bus.py fails closed on invalid/missing/escaping destinations and provision_workspace.py refuses overwriting populated destinations or existing descriptors; 12/12 unit tests pass; fresh SCRIBA DEC-06 Reviewer (0704d864-5d26-4c17-a4a3-509aa8c168a3) != Builder (git-commit-8a183e8). Q3 (local actions without Common schemas) deferred."
   - id: "M09-move-2-1-holonic-architecture-Gate-4"
     summary: "Ivan signed off Gate 4 for M09-move-2-1-holonic-architecture (MOVE 2.1, RECEIPT_M09-move-2-1-holonic-architecture.md) on 2026-12-21: canonized MOVE_2_1_HOLONIC_ARCHITECTURE.md (3-layer Coordination/State Engine/Orchestration choreography, Bootstrap->Ongoing 2-milestone lifecycle, 3 Core Leads, Skill-Mount-First 90% + Depth-1 ephemeral workers 10%, <150 lines progressive-disclosure cap, A2A holon handoffs), upgraded cap-davinci (v0.3.0, 5 Red Lines autonomy), added cap-subsystem-manager (v0.1.0, 37 active capabilities) + SUBSYSTEM_MANAGER.md template, extended workspace.schema.json + provision_workspace.py (--type project, --descriptor-dir, LAW-06 MOVE_ROOT guard), fixed opusmorph.yaml (tier-1-org-private, parked), and upgraded apps/visualizer/ (engine_root vs move_root, Workspace Switcher, Dual-Lens Ops/Command Center toggle, Live Runtime/Sprint swimlanes, derived Gates tab); 110/110 engine pytest, 11/11 backend pytest, frontend build, compile_mission_control --verify, and verify_move_contracts --strict PASS; DEC-06 Builder (592b772d-0290-4615-9e5b-80a7ea63d8be) != Fresh Reviewer (de039d40-6198-4e17-9fed-83d26e6763b0)."
+  - id: "OI-backlog-intake-and-triage-Gate-4"
+    summary: "Ivan signed off Gates 1-4 for OI-backlog-intake-and-triage (RECEIPT_OI-backlog-intake-and-triage.md) on 2026-12-21: shipped deterministic R0 Hybrid Banded DAG Pending Ranker (scripts/mc_ranker.py: Tarjan cycle detection, missing-ref detection, upstream eligibility gate, downstream->upstream effective_priority & verified effective_due_at inheritance, 5 strict zero-inversion bands, within-band leverage scoring, critical_holds, non-inverting stale_alerts), read-only compile_mission_control.py --dashboard (md/json, works on Common & bootstrapped projects) with lease-safe clock-rollover --verify/--pickup, backwards-compatible work-item & snapshot schema extensions, and registered cap-project-dashboard (82 lines, 38 active capabilities, initial draft delegated to local Ollama qwen3:8b); 26/26 unittest, 11/11 visualizer backend pytest, compile_mission_control --verify/--pickup/--dashboard, and verify_move_contracts --strict PASS; DEC-06 Builder (8e5252a8-08aa-4b06-98ca-27c73679d018) != Fresh Reviewer (3a52e1f9-6680-4f3f-8b07-8be70e361bed)."
 
 open_items:
   - id: "OI-pr-ai-bus"
@@ -138,9 +140,6 @@ open_items:
   - id: "OI-topic-handoff-pilot"
     priority: "P2-medium"
     summary: "Increment 2 in RENDER. Neither reader mode qualified at v0.2 preflight. Preserve manual handling. See workbench/outputs/OI-topic-handoff-pilot.md."
-  - id: "OI-backlog-intake-and-triage"
-    priority: "P2-medium"
-    summary: "Formalize backlog intake (OI-* continuation vs S.E.E.D. seed idea) and queue reprioritization whenever new topics enter."
   - id: "OI-harness-tool-sync"
     priority: "P2-medium"
     summary: "Build declarative manifest + thin R0 adapter for cross-harness and tool sync across Antigravity, Hermes, and future plugged systems (Layer 4 under 009)."
@@ -159,6 +158,7 @@ open_items:
 
 # Constraints by workstream, not a resume queue. Mission Control next step = continuity/pickup.yaml return_point.
 permitted_next:
+  - "OI-backlog-intake-and-triage is CLOSED (RECEIPT_OI-backlog-intake-and-triage.md): use compile_mission_control.py --root <ROOT> --dashboard --top 5 or cap-project-dashboard read-only across MOVE Common and bootstrapped projects."
   - "MOVE 2.1 (M09-move-2-1-holonic-architecture) is CLOSED and active: provision isolated personal project workspaces via scripts/provision_workspace.py --type project --descriptor-dir C:/src/users/ivan-bezich/workbench/projects and operate within the 5 Red Lines."
   - "Use governance/everyday-continuity.md for everyday coordinator handoffs."
   - "Runtime engineering is paused. Only after Ivan resumes it, recheck the onboarding evidence matrix when the origin can verify an advisory participant and bind it to a suitably isolated session. Increment 2 still requires separate reader preflight after onboarding closes."

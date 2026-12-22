@@ -1,27 +1,27 @@
-item_id: "OI-backlog-intake-and-triage"
-layer: "layer-1"
-workspace_id: "move-common"
-plane: "personal"
-privacy_tier: "tier-0-public"
-priority: "P2-medium"
-title: "Formalize backlog intake (OI-* vs S.E.E.D.) and queue reprioritization"
-lane: "backlog"
-phase: "CONCEIVE"
-gate_status: "PENDING"
+item_id: OI-backlog-intake-and-triage
+layer: layer-1
+workspace_id: move-common
+plane: personal
+privacy_tier: tier-0-public
+priority: P2-medium
+title: Formalize backlog intake (OI-* vs S.E.E.D.) and queue reprioritization
+lane: done
+phase: EVOLVE
+gate_status: CLOSED
 wip_weight: 0
-accountable_role: "davinci"
-needs_ivan: true
-builder_session_id: null
-reviewer_session_id: null
-blueprint_ref: null
-receipt_ref: null
+accountable_role: davinci
+needs_ivan: false
+builder_session_id: 8e5252a8-08aa-4b06-98ca-27c73679d018
+reviewer_session_id: 3a52e1f9-6680-4f3f-8b07-8be70e361bed
+blueprint_ref: docs/blueprints/BLUEPRINT_OI-backlog-intake-and-triage.md
+receipt_ref: continuity/receipts/RECEIPT_OI-backlog-intake-and-triage.md
 depends_on: []
 execution_hints:
-  strength: "standard"
-  locality: "remote_private_tunneled"
-  scheduling: "deferrable"
-  autonomy: "gated_interactive"
+  strength: standard
+  locality: remote_private_tunneled
+  scheduling: deferrable
+  autonomy: gated_interactive
   required_capabilities:
-    - "shell"
-updated_at: "2026-12-12T16:13:00Z"
-version: 1
+  - shell
+updated_at: '2026-12-22T03:12:50Z'
+version: 2

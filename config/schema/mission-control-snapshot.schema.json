@@ -89,6 +89,32 @@
         "type": "object"
       }
     },
+    "ranking": {
+      "type": "object",
+      "required": [
+        "as_of",
+        "ranked_queue",
+        "waiting_on_upstream",
+        "critical_holds",
+        "stale_alerts",
+        "dependency_health"
+      ],
+      "properties": {
+        "as_of": { "type": "string", "minLength": 1 },
+        "ranked_queue": { "type": "array", "items": { "type": "object" } },
+        "waiting_on_upstream": { "type": "array", "items": { "type": "object" } },
+        "critical_holds": { "type": "array", "items": { "type": "object" } },
+        "stale_alerts": { "type": "array", "items": { "type": "object" } },
+        "dependency_health": {
+          "type": "object",
+          "required": ["cycles", "missing_refs"],
+          "properties": {
+            "cycles": { "type": "array", "items": { "type": "array", "items": { "type": "string" } } },
+            "missing_refs": { "type": "array", "items": { "type": "object" } }
+          }
+        }
+      }
+    },
     "health_checks": {
       "type": "object",
       "required": ["items_count", "events_count", "dec06_violations", "stale_leases"],

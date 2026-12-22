@@ -191,3 +191,8 @@ capabilities:
     status: "active"
     path: "capabilities/skills/subsystem-manager/SKILL.md"
     privacy_tier: "tier-0-public"
+  - id: "cap-project-dashboard"
+    name: "project-dashboard"
+    status: "active"
+    path: "capabilities/skills/project-dashboard/SKILL.md"
+    privacy_tier: "tier-0-public"

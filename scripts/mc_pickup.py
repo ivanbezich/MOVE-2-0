@@ -83,6 +83,17 @@ def pickup_inputs(root: Path, state, items, events):
     return {"versions": versions, "closure_gaps": issues, "ledger_conflicts": sorted(conflicts)}, index
 
 
+def saved_compiled_at(root: Path) -> str | None:
+    cached = root / "continuity/views/mission-control-snapshot.json"
+    try:
+        saved = json.loads(cached.read_bytes())
+    except (OSError, ValueError):
+        return None
+    if isinstance(saved, dict) and isinstance(saved.get("compiled_at"), str):
+        return saved["compiled_at"]
+    return None
+
+
 def differences(saved, fresh):
     # A copied hash does not establish that cached rows or flags are correct.
     return sorted(key for key in fresh if key != "compiled_at" and saved.get(key) != fresh[key])

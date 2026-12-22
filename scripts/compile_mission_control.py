@@ -25,9 +25,17 @@ import yaml
 if __package__:
     from . import mc_pickup
     from .mc_storage import replace_bytes, workspace_lock
+    try:
+        from . import mc_ranker
+    except ImportError:
+        mc_ranker = None
 else:
     import mc_pickup
     from mc_storage import replace_bytes, workspace_lock
+    try:
+        import mc_ranker
+    except ImportError:
+        mc_ranker = None
 
 LANES = ("backlog", "ready", "in-progress", "review", "blocked", "done")
 DEFAULT_WIP_LIMITS: dict[str, int] = {
@@ -146,8 +154,29 @@ def build_snapshot(root: Path, now: datetime | None = None) -> dict[str, Any]:
         return _build_snapshot(root, now)
 
 
-def _build_snapshot(root: Path, now: datetime | None = None, *, context=None) -> dict[str, Any]:
+def _parse_optional_utc(ts: Any) -> datetime | None:
+    if not isinstance(ts, str) or not ts.strip():
+        return None
+    try:
+        dt = parse_iso(ts.strip())
+    except ValueError:
+        return None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(timezone.utc)
+
+
+def _build_snapshot(
+    root: Path,
+    now: datetime | None = None,
+    *,
+    ranking_as_of: datetime | None = None,
+    context=None,
+) -> dict[str, Any]:
     now_dt = now or datetime.now(timezone.utc)
+    if now_dt.tzinfo is None:
+        now_dt = now_dt.replace(tzinfo=timezone.utc)
+    ranking_dt = ranking_as_of or now_dt
     items = load_items(root)
     sprints = load_sprints(root)
     events = load_events(root)
@@ -207,7 +236,7 @@ def _build_snapshot(root: Path, now: datetime | None = None, *, context=None) ->
     projection_hash = compute_projection_hash(items, events, current_state, receipts, active_leases,
                                               sprints=sprints, pickup=pickup)
 
-    return {
+    snapshot: dict[str, Any] = {
         "schema_version": "1.0",
         "compiled_at": now_dt.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "source_repo": str(root.resolve()),
@@ -228,6 +257,9 @@ def _build_snapshot(root: Path, now: datetime | None = None, *, context=None) ->
             "stale_leases": stale_leases,
         },
     }
+    if mc_ranker is not None:
+        snapshot["ranking"] = mc_ranker.evaluate_pending_ranker(items, as_of=ranking_dt)
+    return snapshot
 
 
 def render_board_md(snapshot: dict[str, Any]) -> str:
@@ -257,6 +289,29 @@ def render_board_md(snapshot: dict[str, Any]) -> str:
         lines.append("## Needs Ivan Queue")
         for q in snapshot["needs_ivan_queue"]:
             lines.append(f"- `{q['item_id']}` ({q['lane']} / `{q['gate_status']}`): {q['title']}")
+        lines.append("")
+
+    ranking = snapshot.get("ranking") or {}
+    dep_health = ranking.get("dependency_health") or {}
+    if dep_health.get("cycles") or dep_health.get("missing_refs") or ranking.get("critical_holds"):
+        lines.append("## Dependency Health & Critical Holds")
+        for cyc in dep_health.get("cycles", []):
+            lines.append(f"- **CYCLE:** `{' -> '.join(cyc)}`")
+        for ref in dep_health.get("missing_refs", []):
+            lines.append(f"- **MISSING DEP:** `{ref['item_id']}` -> `{ref['missing_dep']}`")
+        for ch in ranking.get("critical_holds", []):
+            lines.append(f"- **CRITICAL HOLD:** `{ch['item_id']}` ({ch['effective_priority']}) — {ch['reason']}")
+        lines.append("")
+
+    ranked_queue = ranking.get("ranked_queue") or []
+    if ranked_queue:
+        lines.append("## Recommended Next (Top 5 Actionable)")
+        for rec in ranked_queue[:5]:
+            reasons_txt = "; ".join(rec.get("reasons", []))
+            lines.append(
+                f"{rec['rank']}. **`{rec['item_id']}`** [`{rec['band_label']}` | `{rec['effective_priority']}` | score={rec['leverage_score']}] "
+                f"— {rec['title']} ({reasons_txt})"
+            )
         lines.append("")
 
     by_lane: dict[str, list[dict[str, Any]]] = {lane: [] for lane in LANES}
@@ -347,7 +402,8 @@ def _verify_mission_control(root: Path) -> tuple[bool, list[str]]:
     except jsonschema.ValidationError as exc:
         errors.append(f"Snapshot schema invalid: {exc.message}")
 
-    fresh_snapshot = _build_snapshot(root)
+    saved_as_of = _parse_optional_utc(existing_snapshot.get("compiled_at"))
+    fresh_snapshot = _build_snapshot(root, ranking_as_of=saved_as_of)
     changed = mc_pickup.differences(existing_snapshot, fresh_snapshot)
     if changed:
         errors.append(f"Snapshot mismatch in fields: {', '.join(changed)}")
@@ -376,9 +432,33 @@ def main() -> int:
     )
     parser.add_argument("--pickup", action="store_true", help="Check current sources without publishing")
     parser.add_argument("--topic", help="Explicit pickup key, e.g. MC1 (requires --pickup)")
+    parser.add_argument(
+        "--dashboard",
+        action="store_true",
+        help="Render a read-only on-screen project dashboard with ranked next topics (never writes files)",
+    )
+    parser.add_argument(
+        "--dashboard-format",
+        default="md",
+        choices=["md", "json"],
+        help="Output format for --dashboard (default: md)",
+    )
+    parser.add_argument(
+        "--top",
+        type=int,
+        default=5,
+        help="Maximum number of ranked recommendations to show in --dashboard (default: 5)",
+    )
+    parser.add_argument(
+        "--as-of",
+        help="Optional ISO-8601 UTC timestamp for deterministic ranking/dashboard evaluation",
+    )
     args = parser.parse_args()
-    if (args.pickup and args.verify) or (args.topic and not args.pickup):
-        parser.error("Use --pickup [--topic KEY] separately from --verify")
+    modes = sum(bool(flag) for flag in (args.pickup, args.verify, args.dashboard))
+    if modes > 1 or (args.topic and not args.pickup):
+        parser.error("Use --pickup [--topic KEY], --verify, and --dashboard separately")
+    if args.top < 0:
+        parser.error("--top must be >= 0")
 
     root = Path(args.root)
     if not root.is_dir():
@@ -394,10 +474,35 @@ def main() -> int:
 
 
 def _compile(root: Path, args: argparse.Namespace, local: Path) -> int:
+    as_of_dt: datetime | None = None
+    if args.as_of:
+        as_of_dt = _parse_optional_utc(args.as_of)
+        if as_of_dt is None:
+            print(f"ERROR: invalid --as-of timestamp: {args.as_of}", file=sys.stderr)
+            return 2
+
     if args.pickup:
-        context = {}
-        snapshot = _build_snapshot(root, context=context)
+        context: dict[str, Any] = {}
+        saved_as_of = _parse_optional_utc(mc_pickup.saved_compiled_at(root))
+        snapshot = _build_snapshot(root, now=as_of_dt, ranking_as_of=as_of_dt or saved_as_of, context=context)
         return mc_pickup.report(root, snapshot, **context, topic=args.topic)
+    if args.dashboard:
+        if mc_ranker is None:
+            print("ERROR: mc_ranker.py is required for --dashboard", file=sys.stderr)
+            return 2
+        context = {}
+        snapshot = _build_snapshot(root, now=as_of_dt, context=context)
+        payload = mc_ranker.build_dashboard_payload(
+            snapshot,
+            current_state=context.get("state") or {},
+            pickup_index=context.get("index") or {},
+            top=args.top,
+        )
+        if args.dashboard_format == "json":
+            print(json.dumps(payload, indent=2))
+        else:
+            print(mc_ranker.render_dashboard_md(payload, top=args.top), end="")
+        return 0
     if args.verify:
         ok, errors = _verify_mission_control(root)
         if not ok:
@@ -408,7 +513,7 @@ def _compile(root: Path, args: argparse.Namespace, local: Path) -> int:
         print("MISSION CONTROL VERIFY PASSED")
         return 0
 
-    snapshot = _build_snapshot(root)
+    snapshot = _build_snapshot(root, now=as_of_dt)
     views_dir = root / "continuity" / "views"
     views_dir.mkdir(parents=True, exist_ok=True)
 
