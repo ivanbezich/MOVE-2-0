@@ -7,13 +7,13 @@ branch: "import-security-audit"
 based_on_sha: "ebcbe41"
 closed_at_sha: "498ca5c"
 privacy_tier: "tier-0-public"
-harvest_status: "complete"
+harvest_status: "deferred"
 harvest_audit:
-  skill_workflow: "Mode A precanon-vet of cloudflare/security-audit-skill (vet_scan.py: 0 constitutional flags, 0 secret-skipped, ADOPT_CANDIDATE bucket); import-skill normalization (SKILL.md trimmed 288->133 lines under MOVE <150 cap, domain guides under references/); registry.yaml entry added; verify_move_contracts --strict PASS."
-  prompt_pattern: "N/A (no agent prompts injected into target; decisions taken via text chat with user HITL ruling)."
-  template_boilerplate: "N/A (receipt uses standard RECEIPT_* template; no boilerplate placeholders)."
-  decision_lesson: "Always pair a closed item with a linked receipt (receipt_ref) at close time so the pickup check does not flag 'evidence incomplete'; trim imported SKILL.md to the MOVE <150-line progressive-disclosure cap before registry registration."
-  identity_context: "Same-session self-review (builder == reviewer); DEC-06 same-session warning emitted; Commander (user) directed all approvals in-session. No profile/ writes."
+  skill_workflow: "HARVEST NOT PERFORMED — harvest_status was incorrectly set to complete without walking the 5 Harvest questions (governance/harvest-protocol.md §2). Tracked as OI-harvest-s-007-closeout-gap (P1-high, next in line for immediate fix)."
+  prompt_pattern: "N/A"
+  template_boilerplate: "N/A"
+  decision_lesson: "Never mark harvest_status: complete without explicitly walking all 5 Harvest questions as a Proposal-Before-Edit table. This receipt was corrected after the closeout commit."
+  identity_context: "Same-session self-review (builder == reviewer); DEC-06 same-session warning emitted; Commander in-session approval treated as waiver."
 lessons_learned:
   - "OI-harness-tool-sync closure (S-005) had receipt_ref=null and was flagged 'evidence incomplete' by both the pickup check and the S-006 handoff; RECEIPT_OI-harness-tool-sync.md now closes that gap and is linked on the item yaml."
   - "The cap-harness-adapter registry entry from S-005 was removed in S-006 (not a valid SKILL.md entry, broke Check 8); verify_move_contracts --strict passes with it removed."
@@ -59,6 +59,7 @@ Closeout of session work: S-005/S-006 (OI-harness-tool-sync receipt + AGENTS.md 
 
 ## Missing
 - `system-evaluator` post-rollout evaluation (007 Cold-Boot + Role-Handoff Dry Run + cross-skill drift scan) — trigger fired, fresh-reviewer context required, did not run this session.
+- `5-question Harvest walk` (governance/harvest-protocol.md §2) — NOT performed despite `harvest_status` previously marked complete; receipt corrected to `deferred`. Tracked as `OI-harvest-s-007-closeout-gap` (P1-high, next in line for immediate fix).
 - Merge `import-security-audit` -> `main` and push to `origin/main` (branch is 1 commit ahead, local only).
 - Next backlog item selection via `compile_mission_control.py --dashboard --top 5`.
 

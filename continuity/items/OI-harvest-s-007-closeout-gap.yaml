@@ -1,0 +1,29 @@
+item_id: OI-harvest-s-007-closeout-gap
+layer: layer-1
+workspace_id: move-common
+plane: personal
+privacy_tier: tier-0-public
+priority: P1-high
+appetite: s
+consequence_of_waiting: high
+title: Perform the 5-question Harvest walk for S-007 closeout (security-audit import + S-005/S-006 closeout)
+lane: backlog
+phase: CONCEIVE
+gate_status: PENDING
+wip_weight: 0
+accountable_role: davinci
+needs_ivan: true
+builder_session_id: null
+reviewer_session_id: null
+blueprint_ref: null
+receipt_ref: null
+depends_on: []
+execution_hints:
+  strength: light
+  locality: local_only
+  scheduling: interactive
+  autonomy: gated_interactive
+  required_capabilities:
+  - shell
+updated_at: '2026-12-22T06:00:00Z'
+version: 1
