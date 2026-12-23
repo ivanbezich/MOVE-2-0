@@ -96,7 +96,7 @@ Confirm irreversible external actions (`git push`, Notion writes, `profile/` mut
 End every production closeout with a **Checkpoint Receipt** (`Task`, `Achieved`, `Missing`, `Critical Issues`, `Git`, `Local Continuity`, `Quarantine Seal`, `VNV Gate`, `Next Session`, `Safe-to-Archive Verdict`) and present the **3-Way User Choice** in plain language (never instruct the user to run raw `.py` commands):
 1. **Archive / close the session**
 2. **Stay in session**
-3. **Resume in a fresh session** (provide plain-language copy-paste prompt)
+3. **Resume in a fresh session** (present the plain-language copy-paste resume prompt inside a fenced `` ```markdown `` code block for one-click mouseover copying — never a `>` blockquote)
 
 ### Mandatory End-of-Session Closing Banner (Final Block)
 Always place one of these banners as the **very last block** of the closing reply (after the summary and copy-paste resume prompt) so the user never has to guess whether the session is closed:
