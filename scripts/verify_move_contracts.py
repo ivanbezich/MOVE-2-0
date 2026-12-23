@@ -428,6 +428,81 @@ def check_registry_parity(root: Path, errors: list[str]) -> None:
                     errors.append(f"[Check 8/Registry] {skill_path}: related_skill '{rel_skill}' not active in registry.yaml")
 
 
+def _skill_refs(value: Any) -> list[Any]:
+    if value is None:
+        return []
+    if isinstance(value, list):
+        return value
+    return [value]
+
+
+def check_top_level_skill_references(root: Path, errors: list[str]) -> None:
+    """Validate top-level related_skills / requires_skills on skill SKILL.md frontmatter
+    and registry.yaml entries against the active capability registry."""
+    reg_path = root / "capabilities" / "registry.yaml"
+    if not reg_path.is_file():
+        return
+    try:
+        reg = yaml.safe_load(reg_path.read_text(encoding="utf-8"))
+    except Exception:
+        return
+    caps = reg.get("capabilities", []) if isinstance(reg, dict) else []
+    active_names = {
+        c.get("name") for c in caps if isinstance(c, dict) and c.get("status") == "active" and c.get("name")
+    }
+
+    def check_refs(
+        skill_path: Path,
+        source: str,
+        refs: list[Any],
+        *,
+        path_check: bool,
+    ) -> None:
+        for ref in refs:
+            if not isinstance(ref, str) or not ref.strip():
+                errors.append(f"[Check 12/Registry] {skill_path}: {source} entry is not a non-empty string")
+                continue
+            name = ref.strip()
+            if path_check and ("/" in name or "\\" in name or name.endswith(".md")):
+                candidate = root / name
+                if not candidate.is_file():
+                    errors.append(f"[Check 12/Registry] {skill_path}: {source} path '{ref}' does not exist")
+                    continue
+                name = candidate.parent.name
+            if name not in active_names:
+                errors.append(f"[Check 12/Registry] {skill_path}: {source} '{ref}' is not an active capability in registry.yaml")
+
+    for cap in caps:
+        if not isinstance(cap, dict):
+            continue
+        rel_path = cap.get("path")
+        if not rel_path:
+            continue
+        skill_path = root / rel_path
+        if not skill_path.is_file():
+            continue
+        try:
+            fm = parse_frontmatter(skill_path)
+        except Exception:
+            continue
+
+        meta = fm.get("metadata")
+        hermes = meta.get("hermes") if isinstance(meta, dict) else {}
+        related = fm.get("related_skills")
+        if related is None:
+            related = hermes.get("related_skills", []) if isinstance(hermes, dict) else []
+        check_refs(skill_path, "top-level related_skills", _skill_refs(related), path_check=False)
+
+        requires = fm.get("requires_skills")
+        check_refs(skill_path, "top-level requires_skills", _skill_refs(requires), path_check=True)
+
+        for source, key in (
+            ("registry related_skills", "related_skills"),
+            ("registry requires_skills", "requires_skills"),
+        ):
+            check_refs(skill_path, source, _skill_refs(cap.get(key)), path_check=(key == "requires_skills"))
+
+
 def check_g4b_drift(root: Path, errors: list[str]) -> None:
     g4b_dir = root / "templates" / "g4b"
     if not g4b_dir.is_dir():
@@ -524,6 +599,7 @@ def main() -> int:
     check_private_vault_remotes(root, sibling_users_root, errors)
     check_continuity_contracts(root, errors)
     check_registry_parity(root, errors)
+    check_top_level_skill_references(root, errors)
     check_g4b_drift(root, errors)
     check_galileo_knowledge_index(root, errors)
     check_ai_bus_contracts(root, errors)
