@@ -30,6 +30,16 @@
       "type": "string",
       "enum": ["bootstrap", "ongoing"]
     },
+    "engine_version": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[A-Za-z0-9.-]+)?$",
+      "description": "MOVE Common engine version this workspace was provisioned or upgraded against."
+    },
+    "min_engine_version": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[A-Za-z0-9.-]+)?$",
+      "description": "Minimum MOVE Common engine version required by this workspace."
+    },
     "manager_charter_path": {
       "type": "string",
       "minLength": 1

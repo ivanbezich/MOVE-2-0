@@ -179,6 +179,25 @@ def check_workspace_schemas(root: Path, sibling_users_root: Path, errors: list[s
         else:
             errors.append(f"[Check 5] Missing sibling workspace manifest: {ivan_ws}")
 
+    manifest_path = root / "manifest.yaml"
+    engine_version = "2.1.0"
+    if manifest_path.is_file():
+        try:
+            mdata = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
+            if isinstance(mdata, dict) and isinstance(mdata.get("move_version"), str):
+                engine_version = mdata["move_version"].strip()
+        except Exception:
+            pass
+
+    def _semver(v: str) -> tuple[int, int, int] | None:
+        core = v.strip().split("-", 1)[0]
+        parts = core.split(".")
+        if len(parts) == 3 and all(p.isdigit() for p in parts):
+            return (int(parts[0]), int(parts[1]), int(parts[2]))
+        return None
+
+    eng_tuple = _semver(engine_version)
+
     for target in targets:
         if not target.is_file():
             errors.append(f"[Check 5] Missing workspace manifest/descriptor: {target}")
@@ -188,6 +207,22 @@ def check_workspace_schemas(root: Path, sibling_users_root: Path, errors: list[s
             jsonschema.validate(instance=data, schema=schema)
         except jsonschema.ValidationError as exc:
             errors.append(f"[Check 5] Schema validation failed for {target}: {exc.message}")
+            continue
+        if isinstance(data, dict) and eng_tuple is not None:
+            ws_eng = data.get("engine_version")
+            if isinstance(ws_eng, str) and ws_eng.strip():
+                ws_t = _semver(ws_eng)
+                if ws_t is not None and ws_t[0] != eng_tuple[0]:
+                    errors.append(
+                        f"[Check 5/Version] {target}: engine_version '{ws_eng}' major mismatch with engine '{engine_version}'"
+                    )
+            min_eng = data.get("min_engine_version")
+            if isinstance(min_eng, str) and min_eng.strip():
+                min_t = _semver(min_eng)
+                if min_t is not None and min_t > eng_tuple:
+                    errors.append(
+                        f"[Check 5/Version] {target}: min_engine_version '{min_eng}' exceeds engine '{engine_version}'"
+                    )
 
 
 def check_secret_scan(dirs_to_check: list[Path], errors: list[str]) -> None:
@@ -575,6 +610,19 @@ def check_ai_bus_contracts(root: Path, errors: list[str]) -> None:
         errors.append(f"[Check 11/AI-Bus] {charter_path} must not contain literal Google Drive folder IDs")
 
 
+def check_ipc_contracts(root: Path, errors: list[str]) -> None:
+    schema_path = root / "config" / "schema" / "upgrade-request.schema.json"
+    if not schema_path.is_file():
+        errors.append(f"[Check 12/IPC] Missing schema: {schema_path}")
+        return
+    try:
+        parsed = json.loads(schema_path.read_text(encoding="utf-8"))
+        if not isinstance(parsed, dict):
+            errors.append(f"[Check 12/IPC] Schema must be a JSON object: {schema_path}")
+    except Exception as exc:
+        errors.append(f"[Check 12/IPC] Invalid JSON in {schema_path}: {exc}")
+
+
 def check_strict_skill_and_quarantine(root: Path, target: list[str]) -> None:
     """Enforce <150-line SKILL.md budget, clean skill root layout, and quarantine seal schemas."""
     legacy_over_150 = {
@@ -658,6 +706,7 @@ def main() -> int:
     check_g4b_drift(root, errors)
     check_galileo_knowledge_index(root, errors)
     check_ai_bus_contracts(root, errors)
+    check_ipc_contracts(root, errors)
     check_strict_skill_and_quarantine(root, errors if args.strict else warnings)
 
     if warnings and not args.strict:

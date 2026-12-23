@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://move.local/config/schema/upgrade-request.schema.json",
+  "title": "MOVE 2.1 Cross-Holon Upgrade & Escalation Request Schema",
+  "type": "object",
+  "required": [
+    "request_id",
+    "source_workspace_id",
+    "source_engine_version",
+    "target_engine_version",
+    "category",
+    "rationale",
+    "risk_tier",
+    "status",
+    "created_at"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "request_id": {
+      "type": "string",
+      "pattern": "^UPG-[A-Za-z0-9._-]+$"
+    },
+    "source_workspace_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_engine_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[A-Za-z0-9.-]+)?$"
+    },
+    "target_engine_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?:-[A-Za-z0-9.-]+)?$"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "engine_upgrade",
+        "schema_migration",
+        "capability_request",
+        "policy_escalation",
+        "boundary_ruling"
+      ]
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 1
+    },
+    "risk_tier": {
+      "type": "string",
+      "enum": ["low", "medium", "high", "red_line"]
+    },
+    "status": {
+      "type": "string",
+      "enum": ["proposed", "under_review", "approved", "rejected", "applied"]
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "decided_by": {
+      "type": ["string", "null"]
+    },
+    "decided_at": {
+      "type": ["string", "null"]
+    },
+    "target_plane": {
+      "type": "string",
+      "enum": ["engine", "personal", "organization"]
+    }
+  }
+}

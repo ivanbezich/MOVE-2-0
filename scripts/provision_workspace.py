@@ -23,6 +23,55 @@ def render_template(text: str, mapping: dict[str, str]) -> str:
     return text
 
 
+def get_engine_version(move_root: Path) -> str:
+    manifest_path = move_root / "manifest.yaml"
+    if manifest_path.is_file():
+        try:
+            data = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
+            if isinstance(data, dict) and isinstance(data.get("move_version"), str) and data["move_version"].strip():
+                return data["move_version"].strip()
+        except Exception:
+            pass
+    return "2.1.0"
+
+
+def parse_semver(version: str) -> tuple[int, int, int]:
+    core = version.strip().split("-", 1)[0]
+    parts = core.split(".")
+    if len(parts) != 3 or not all(p.isdigit() for p in parts):
+        raise ValueError(f"Invalid semver string: '{version}'")
+    return (int(parts[0]), int(parts[1]), int(parts[2]))
+
+
+def check_engine_compat(workspace_yaml: Path, engine_version: str) -> tuple[bool, str]:
+    if not workspace_yaml.is_file():
+        return False, f"Workspace manifest not found: {workspace_yaml}"
+    data = yaml.safe_load(workspace_yaml.read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        return False, f"Invalid workspace YAML mapping: {workspace_yaml}"
+
+    eng_tuple = parse_semver(engine_version)
+    ws_eng = data.get("engine_version")
+    if isinstance(ws_eng, str) and ws_eng.strip():
+        ws_tuple = parse_semver(ws_eng)
+        if ws_tuple[0] != eng_tuple[0]:
+            return False, (
+                f"Major engine_version mismatch in {workspace_yaml}: "
+                f"workspace={ws_eng} vs engine={engine_version}"
+            )
+
+    min_eng = data.get("min_engine_version")
+    if isinstance(min_eng, str) and min_eng.strip():
+        min_tuple = parse_semver(min_eng)
+        if min_tuple > eng_tuple:
+            return False, (
+                f"Incompatible min_engine_version in {workspace_yaml}: "
+                f"requires >= {min_eng}, current engine is {engine_version}"
+            )
+
+    return True, f"COMPATIBLE: {workspace_yaml} (engine={engine_version})"
+
+
 def load_acl(owners: list[str] | None, acl_file: str | None) -> dict[str, object] | None:
     """Build declarative acl metadata from --owner and/or --acl-file."""
     acl: dict[str, object] = {}
@@ -45,15 +94,19 @@ def load_acl(owners: list[str] | None, acl_file: str | None) -> dict[str, object
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Provision a MOVE 2.1 user, project, or organization workspace.")
-    parser.add_argument("--type", required=True, choices=["user", "project", "organization"], help="Workspace type")
-    parser.add_argument("--id", required=True, help="Workspace slug (lowercase alphanumeric + hyphens)")
-    parser.add_argument("--display-name", required=True, help="Human-readable display name")
+    parser.add_argument("--type", choices=["user", "project", "organization"], help="Workspace type")
+    parser.add_argument("--id", help="Workspace slug (lowercase alphanumeric + hyphens)")
+    parser.add_argument("--display-name", help="Human-readable display name")
     parser.add_argument(
         "--workspace",
         "--dest",
         dest="dest",
-        required=True,
         help="Destination workspace directory path (--dest is a backward-compatible alias)",
+    )
+    parser.add_argument(
+        "--check-compat",
+        default=None,
+        help="Check engine_version / min_engine_version compatibility for an existing workspace.yaml",
     )
     parser.add_argument(
         "--privacy-tier",
@@ -84,6 +137,20 @@ def main() -> int:
     )
     parser.add_argument("--dry-run", action="store_true", help="Validate and print plan without writing files")
     args = parser.parse_args()
+
+    engine_version = get_engine_version(MOVE_ROOT)
+    if args.check_compat:
+        ok, msg = check_engine_compat(Path(args.check_compat), engine_version)
+        if ok:
+            print(msg)
+            return 0
+        print(f"ERROR: {msg}", file=sys.stderr)
+        return 1
+
+    missing = [flag for flag, val in (("--type", args.type), ("--id", args.id), ("--display-name", args.display_name), ("--workspace/--dest", args.dest)) if not val]
+    if missing:
+        print(f"ERROR: Missing required provisioning arguments: {', '.join(missing)}", file=sys.stderr)
+        return 2
 
     if not WORKSPACE_ID_RE.match(args.id) or args.id.startswith("org_"):
         print(f"ERROR: Invalid workspace id '{args.id}' (must match ^[a-z0-9][a-z0-9-]*$ and not start with org_)", file=sys.stderr)
@@ -129,6 +196,7 @@ def main() -> int:
         "workspace_type": args.type,
         "display_name": args.display_name,
         "isolation_tier": args.privacy_tier,
+        "engine_version": engine_version,
         "profile_write": "approval_required",
         "workbench_write": "autonomous",
         "secret_env_path": "${MOVE_WORKSPACE_ENV_PATH}",
