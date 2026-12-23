@@ -10,16 +10,16 @@ consequence_of_waiting: high
 milestone_id: M11
 execution_mode: governed
 title: M11 — Zero-Tax R0 Guardrails, Cross-Holon IPC & Cockpit Upgrades
-lane: in-progress
-phase: RENDER
-gate_status: GATE_2_APPROVED
-wip_weight: 1
+lane: done
+phase: EVOLVE
+gate_status: CLOSED
+wip_weight: 0
 accountable_role: davinci
 needs_ivan: false
 builder_session_id: S-014
-reviewer_session_id: null
+reviewer_session_id: 2cf5e3f4-08af-44fb-b278-70e080deb818
 blueprint_ref: docs/blueprints/BLUEPRINT_M11-zero-tax-guardrails-ipc-cockpit.md
-receipt_ref: null
+receipt_ref: continuity/receipts/RECEIPT_M11-zero-tax-guardrails-ipc-cockpit.md
 depends_on:
 - M10-move-2-1-unification
 sprint_id: SPRINT-M11-guardrails-cockpit
@@ -31,6 +31,7 @@ execution_hints:
   required_capabilities:
   - shell
 summary: Execute Slices M11.0-M11.3 against Gate-2 approved BLUEPRINT_M11-zero-tax-guardrails-ipc-cockpit.md,
-  followed by temp-holon smoke test and fresh-context DEC-06 verification in Slice M11.4.
-updated_at: '2026-12-23T04:10:00Z'
-version: 1
+  followed by temp-holon smoke test and fresh-context DEC-06 verification in Slice
+  M11.4.
+updated_at: '2026-12-23T04:50:13Z'
+version: 2

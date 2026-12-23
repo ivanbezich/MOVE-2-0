@@ -1,7 +1,7 @@
 sprint_id: "SPRINT-M11-guardrails-cockpit"
 title: "M11 — Zero-Tax R0 Guardrails, Cross-Holon IPC & Cockpit Upgrades"
 goal: "Shift Red Lines into <2s R0 git hooks and strict contract checks, add cross-holon versioning/IPC schemas, and surface Milestones + Quarantine in the Visual Cockpit."
-status: "active"
+status: "completed"
 milestone_id: "M11"
 start_date: "2026-12-22"
 end_date: "2026-12-29"

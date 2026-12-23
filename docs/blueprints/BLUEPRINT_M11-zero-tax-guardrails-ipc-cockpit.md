@@ -1,14 +1,14 @@
 ---
 corestream_state:
   item_id: "M11-zero-tax-guardrails-ipc-cockpit"
-  phase: "RENDER"
+  phase: "EVOLVE"
   subsystem: "COREpump"
-  gate_status: "GATE_2_APPROVED"
+  gate_status: "CLOSED"
   privacy_tier: "tier-0-public"
   active_agent: "unassigned"
   artifact_pointer: "docs/blueprints/BLUEPRINT_M11-zero-tax-guardrails-ipc-cockpit.md"
-  builder_session_id: "TBD"
-  reviewer_session_id: "TBD"
+  builder_session_id: "S-014 (82e0355..6365560)"
+  reviewer_session_id: "2cf5e3f4-08af-44fb-b278-70e080deb818"
 ---
 
 # Gate-2 Execution Blueprint — Zero-Tax `R0` Guardrails, Cross-Holon IPC & Cockpit Upgrades (`M11-zero-tax-guardrails-ipc-cockpit`)

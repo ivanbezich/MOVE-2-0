@@ -29,7 +29,23 @@ function Test-PortListening {
     }
 }
 
-$BackendCmd = "py -3 -B -m uvicorn app.main:app --host 127.0.0.1 --port $BackendPort"
+function Resolve-UvicornPython {
+    foreach ($candidate in @(
+        @{ Exe = "python"; Args = @("-B") },
+        @{ Exe = "py"; Args = @("-3", "-B") }
+    )) {
+        if (Get-Command $candidate.Exe -ErrorAction SilentlyContinue) {
+            & $candidate.Exe @($candidate.Args + @("-c", "import uvicorn, fastapi")) 2>$null
+            if ($LASTEXITCODE -eq 0) {
+                return ($candidate.Exe + " " + ($candidate.Args -join " "))
+            }
+        }
+    }
+    throw "No Python interpreter with 'uvicorn' and 'fastapi' found on PATH (checked 'python' and 'py -3')."
+}
+
+$PythonCmd = Resolve-UvicornPython
+$BackendCmd = "$PythonCmd -m uvicorn app.main:app --host 127.0.0.1 --port $BackendPort"
 $FrontendCmd = "npm --prefix `"$FrontendDir`" run dev -- --host 127.0.0.1 --port $FrontendPort"
 
 if ($DryRun) {
@@ -44,7 +60,7 @@ if ($DryRun) {
 if (-not (Test-PortListening -Port $BackendPort)) {
     Write-Host "Starting MOVE 2.1 Sync-Tower backend on 127.0.0.1:$BackendPort..."
     Start-Process -FilePath "powershell.exe" `
-        -ArgumentList "-NoExit", "-Command", "Set-Location '$BackendDir'; $env:MOVE_ROOT='$RepoRoot'; $BackendCmd" | Out-Null
+        -ArgumentList "-NoExit", "-Command", "Set-Location '$BackendDir'; `$env:MOVE_ROOT='$RepoRoot'; $BackendCmd" | Out-Null
 } else {
     Write-Host "Backend already listening on 127.0.0.1:$BackendPort."
 }
