@@ -1,44 +1,52 @@
-item_id: "OI-move-infra-layer0"
-layer: "layer-1"
-workspace_id: "move-common"
-plane: "engine"
-privacy_tier: "tier-0-public"
-priority: "P2-medium"
-appetite: "l"
-consequence_of_waiting: "moderate"
-title: "MOVE Infrastructure (informal 'Layer 0'): shared private infra workspace for AGY cloud service, cloud accounts, and hosted Hermes, serving ivan-bezich and opusmorph planes (clients excluded)"
-lane: "review"
-phase: "EVOLVE"
-gate_status: "PENDING"
+item_id: OI-move-infra-layer0
+layer: layer-1
+workspace_id: move-common
+plane: engine
+privacy_tier: tier-0-public
+priority: P2-medium
+appetite: l
+consequence_of_waiting: moderate
+title: 'MOVE Infrastructure (informal ''Layer 0''): shared private infra workspace
+  for AGY cloud service, cloud accounts, and hosted Hermes, serving ivan-bezich and
+  opusmorph planes (clients excluded)'
+lane: done
+phase: EVOLVE
+gate_status: CLOSED
 wip_weight: 0
-accountable_role: "davinci"
+accountable_role: davinci
 needs_ivan: false
-builder_session_id: "S-016"
-reviewer_session_id: null
-blueprint_ref: "docs/blueprints/BLUEPRINT_M12-real-holon-dogfooding-and-layer0.md"
-receipt_ref: null
+builder_session_id: S-016
+reviewer_session_id: b3ec6808-9b5d-4852-b68f-efa2c4281d3d
+blueprint_ref: docs/blueprints/BLUEPRINT_M12-real-holon-dogfooding-and-layer0.md
+receipt_ref: continuity/receipts/RECEIPT_M12-real-holon-dogfooding-and-layer0.md
 depends_on:
-  - "OI-davinci-holon-and-soul"
+- OI-davinci-holon-and-soul
 related_items:
-  - "OI-harness-tool-sync"
+- OI-harness-tool-sync
 settled_framing:
-  - "MOVE infrastructure project, not a holon; an infra-steward role (harness-agnostic) may follow later."
-  - "Not in ivan-bezich profile/: OpusMorph will consume it and org workspaces never mount a principal's Soul."
-  - "Serves ivan-bezich (personal) and opusmorph planes; clients keep their own architecture (non-goal)."
-  - "AGY is the first operator, not the owner (009 harness neutrality)."
+- MOVE infrastructure project, not a holon; an infra-steward role (harness-agnostic)
+  may follow later.
+- 'Not in ivan-bezich profile/: OpusMorph will consume it and org workspaces never
+  mount a principal''s Soul.'
+- Serves ivan-bezich (personal) and opusmorph planes; clients keep their own architecture
+  (non-goal).
+- AGY is the first operator, not the owner (009 harness neutrality).
 open_questions:
-  - "Does a shared-substrate / per-plane-separated model satisfy LAW-06 as written, or need a clarifying amendment?"
-  - "Formalize 'Layer 0' in canon vs keep informal (canon change requires separate approval)."
-  - "Workspace name/location (e.g. C:/src/organizations/<name>/), declarative acl, and system-naming pass."
-  - "Absorb or depend on OI-harness-tool-sync for harness access rules."
-  - "Migrate move-cloud-node, opusmorph.com and cloud-account entries out of profile/resource-registry.yaml (profile_write approval required)."
+- Does a shared-substrate / per-plane-separated model satisfy LAW-06 as written, or
+  need a clarifying amendment?
+- Formalize 'Layer 0' in canon vs keep informal (canon change requires separate approval).
+- Workspace name/location (e.g. C:/src/organizations/<name>/), declarative acl, and
+  system-naming pass.
+- Absorb or depend on OI-harness-tool-sync for harness access rules.
+- Migrate move-cloud-node, opusmorph.com and cloud-account entries out of profile/resource-registry.yaml
+  (profile_write approval required).
 execution_hints:
-  strength: "frontier"
-  locality: "any_approved"
-  scheduling: "interactive"
-  autonomy: "gated_interactive"
+  strength: frontier
+  locality: any_approved
+  scheduling: interactive
+  autonomy: gated_interactive
   required_capabilities:
-    - "shell"
-    - "browser"
-updated_at: "2026-12-23T05:15:00Z"
-version: 2
+  - shell
+  - browser
+updated_at: '2026-12-23T10:33:34Z'
+version: 3

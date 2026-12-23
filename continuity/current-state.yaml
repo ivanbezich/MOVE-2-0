@@ -1,10 +1,10 @@
 schema_version: "1.0"
 # Technical checkpoint only. For the active Mission Control conversation use continuity/pickup.yaml.
-as_of_checkpoint: "RECEIPT_M11-zero-tax-guardrails-ipc-cockpit.md"
+as_of_checkpoint: "RECEIPT_M12-real-holon-dogfooding-and-layer0.md"
 active_blueprint: "docs/blueprints/BLUEPRINT_M12-real-holon-dogfooding-and-layer0.md"
 active_concept: "docs/ROADMAP.md"
-phase: "RENDER"
-gate_status: "GATE_2_APPROVED"
+phase: "EVOLVE"
+gate_status: "CLOSED"
 
 approved_decisions:
   - id: "MC1-topic-identity-and-home"
@@ -127,24 +127,20 @@ approved_decisions:
     summary: "Ivan signed off Gate 4 for M11-zero-tax-guardrails-ipc-cockpit (RECEIPT_M11-zero-tax-guardrails-ipc-cockpit.md) on 2026-12-22: shipped R0 git hooks (install_git_hooks.py + test_git_hooks.py) and --strict verifier hardening (M11.1, with security-audit flat-layout deviation waived), cross-holon engine_version compat + upgrade-request.schema.json + test_cross_holon_ipc.py (M11.2), MOVE 2.1 Sync-Tower GET /api/quarantine + Milestone/Quarantine UI + start_sync_tower.ps1 launcher fix (M11.3), and test_holon_lifecycle_smoke.py wired into system-evaluator (M11.4); 155/155 unittest, 12/12 visualizer pytest, frontend build, compile_mission_control --verify, and verify_move_contracts --strict PASS; DEC-06 Builder (S-014) != Fresh Reviewer (2cf5e3f4-08af-44fb-b278-70e080deb818); remote push remains held."
   - id: "M12-Gate-2"
     summary: "Ivan approved Gate 2 for BLUEPRINT_M12-real-holon-dogfooding-and-layer0.md on 2026-12-22 (S-016) and locked rulings A1-A4: clarifying LAW-06 Shared-Substrate Per-Plane Isolation amendment (keep Layer 0 informal, defer profile/resource-registry.yaml migration), provision opusmorph + move-infra in M12 (hold mariangeles-bezich for separate personal mandate), ship bounded governance/holon-inheritance.md + optional workspace.schema.json lineage fields (defer multi-user web auth/email), and add lean cap-devops (registry 37->38)."
+  - id: "M12-Gate-4"
+    summary: "Ivan approved Gate 4 and local closure for M12-real-holon-dogfooding-and-layer0 (RECEIPT_M12-real-holon-dogfooding-and-layer0.md) on 2026-12-23: shipped LAW-06 Shared Substrate, Per-Plane Isolation amendment, governance/holon-inheritance.md + workspace.schema.json lineage fields, cap-devops (38 active capabilities), and provisioned independent sibling org holons move-infra (2af0c51) and opusmorph (fc708f8) with UPGRADE_REQUEST_opusmorph-001.json; 158/158 unittest, 12/12 visualizer pytest, 007 Cold-Boot PASS, and verify_move_contracts --strict PASS; DEC-06 Builder (S-016, b99c5c4) != Fresh Reviewer (b3ec6808-9b5d-4852-b68f-efa2c4281d3d); remote push remains held."
 
 # Authoritative live item queue = continuity/items/*.yaml compiled to continuity/views/mission-control-snapshot.json.
 open_items:
   - id: "OI-documentation-system"
     priority: "P2-medium"
     summary: "MOVE Documentation Operating Model (Proportionality Tiers & canon freshness partially delivered by M10; remaining docs/catalog.yaml staleness checker and FOLIO target tracking remain in backlog)."
-  - id: "OI-devops-capability"
-    priority: "P2-medium"
-    summary: "Add elastic cap-devops specialist for CI/CD, app packaging, one-command launchers, and deploy/auth boundaries (scheduled for M12 alongside OI-move-infra-layer0)."
-  - id: "OI-move-infra-layer0"
-    priority: "P2-medium"
-    summary: "Shared private infrastructure workspace for AGY cloud, cloud accounts, and hosted Hermes (scheduled for M12; open LAW-06 shared-substrate ruling)."
   - id: "OI-future-repos"
     priority: "P2-medium"
-    summary: "Provision mariangeles-bezich and opusmorph sibling repositories (scheduled for M12 holon dogfooding; awaits per-repo mandates)."
+    summary: "Provision mariangeles-bezich sibling repository (opusmorph & move-infra provisioned in M12; mariangeles-bezich held for separate personal mandate)."
   - id: "OI-pr-ai-bus"
     priority: "P3-low"
-    summary: "Personal Holon creation and inheritance (scheduled for M12; AI Bus itself is CLOSED)."
+    summary: "Personal Holon creation and inheritance (bounded governance/holon-inheritance.md + optional schema lineage shipped in M12; multi-user web auth and email approvals remain deferred; AI Bus itself is CLOSED)."
   - id: "OI-gdrive-concept-intake-audit"
     priority: "P2-medium"
     summary: "Parked in M10-M12 Roadmap tail: pull individual 2026-12 Google Drive intake drafts via GALILEO only when needed by an active milestone."
@@ -163,7 +159,8 @@ open_items:
 
 # Constraints by workstream, not a resume queue. Mission Control next step = continuity/pickup.yaml return_point.
 permitted_next:
-  - "M11-zero-tax-guardrails-ipc-cockpit is CLOSED (RECEIPT_M11-zero-tax-guardrails-ipc-cockpit.md): ready to plan M12 (docs/ROADMAP.md) or run async cap-harvest on continuity/quarantine/S-014.json (remote push remains held)."
+  - "M12-real-holon-dogfooding-and-layer0 is CLOSED locally (RECEIPT_M12-real-holon-dogfooding-and-layer0.md): ready for async cap-harvest on continuity/quarantine/ S-014..S-016 or authorizing remote git push."
+  - "M11-zero-tax-guardrails-ipc-cockpit is CLOSED (RECEIPT_M11-zero-tax-guardrails-ipc-cockpit.md)."
   - "M10-move-2-1-unification is CLOSED (RECEIPT_M10-move-2-1-unification.md); OI-participant-onboarding and OI-topic-handoff-pilot are archived (0 remaining HALTED items)."
   - "OI-backlog-intake-and-triage is CLOSED (RECEIPT_OI-backlog-intake-and-triage.md): use compile_mission_control.py --root <ROOT> --dashboard --top 5 or cap-project-dashboard read-only across MOVE Common and bootstrapped projects."
   - "MOVE 2.1 (M09-move-2-1-holonic-architecture) is CLOSED and active: provision isolated personal project workspaces via scripts/provision_workspace.py --type project --descriptor-dir C:/src/users/ivan-bezich/workbench/projects and operate within the 5 Red Lines."

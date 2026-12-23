@@ -1,13 +1,14 @@
 ---
 corestream_state:
   item_id: "M12-real-holon-dogfooding-and-layer0"
-  phase: "RENDER"
-  subsystem: "COREpump"
-  gate_status: "GATE_2_APPROVED"
+  phase: "EVOLVE"
+  subsystem: "COREpurify"
+  gate_status: "CLOSED"
   privacy_tier: "tier-0-public"
   active_agent: "unassigned"
   artifact_pointer: "docs/blueprints/BLUEPRINT_M12-real-holon-dogfooding-and-layer0.md"
   builder_session_id: "S-016"
+  reviewer_session_id: "b3ec6808-9b5d-4852-b68f-efa2c4281d3d"
 ---
 
 # Gate-2 Execution Blueprint — Real Holon Dogfooding & Layer-0 Substrate (`M12-real-holon-dogfooding-and-layer0`)

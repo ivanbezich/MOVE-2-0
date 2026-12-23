@@ -1,7 +1,7 @@
 sprint_id: "SPRINT-M12-holon-dogfooding-layer0"
 title: "M12 — Real Holon Dogfooding & Layer-0 Substrate"
 goal: "Resolve LAW-06 shared-substrate & holon inheritance canon, add cap-devops, and provision + dogfood real opusmorph and move-infra sibling org holons."
-status: "active"
+status: "completed"
 milestone_id: "M12"
 start_date: "2026-12-22"
 end_date: "2026-12-29"
