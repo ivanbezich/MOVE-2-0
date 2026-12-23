@@ -31,6 +31,10 @@ settled_framing:
 - Serves ivan-bezich (personal) and opusmorph planes; clients keep their own architecture
   (non-goal).
 - AGY is the first operator, not the owner (009 harness neutrality).
+- 'Resource ownership ruling (2026-12-23): shared MOVE tech-layer resources (cloud
+  accounts, GitHub, Notion, Linear, shared tunnels/domains) live once in move-infra/resources.json
+  (tier-1-org-private); personal credential bindings remain owned by ivan-bezich;
+  opusmorph maintains its own future accounts/resources (LAW-06).'
 open_questions:
 - Does a shared-substrate / per-plane-separated model satisfy LAW-06 as written, or
   need a clarifying amendment?
