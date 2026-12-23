@@ -211,3 +211,8 @@ capabilities:
     status: "active"
     path: "capabilities/skills/move-ai-bus-intake/SKILL.md"
     privacy_tier: "tier-0-public"
+  - id: "cap-docs-staleness"
+    name: "docs-staleness"
+    status: "active"
+    path: "capabilities/skills/docs-staleness/SKILL.md"
+    privacy_tier: "tier-0-public"

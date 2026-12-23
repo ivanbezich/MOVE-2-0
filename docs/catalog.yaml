@@ -1,0 +1,113 @@
+# MOVE 2.0 Documentation Operating Model — Living System Docs Staleness Catalog
+# Gate-1 artifact for OI-documentation-system. Deterministic R0 staleness checks run at closeout.
+# Schema: owner, watched_paths (git-relative), last_verified_sha (git SHA of watched paths at last verification)
+# R0 check: compare current git SHA of watched_paths against last_verified_sha; mismatch = stale.
+
+catalog_version: "1.0"
+generated_at: "2026-12-23T15:30:00Z"
+accountable_role: davinci
+
+living_system_docs:
+  - id: "doc-move-2-0-system-manual"
+    name: "MOVE 2.0 System Manual"
+    owner: "davinci"
+    privacy_tier: "tier-0-public"
+    watched_paths:
+      - "docs/architecture/MOVE_2_0_SYSTEM_MANUAL.md"
+    last_verified_sha: "f2da09282783210be14ce77f23c9b1988a1b0afe31de000a015670af78ad428a"
+    status: "active"
+    notes: "Constitutional rules and operational reference for MOVE 2.0."
+
+  - id: "doc-move-2-1-holonic-architecture"
+    name: "MOVE 2.1 Holonic Architecture"
+    owner: "davinci"
+    privacy_tier: "tier-0-public"
+    watched_paths:
+      - "docs/architecture/MOVE_2_1_HOLONIC_ARCHITECTURE.md"
+    last_verified_sha: "4984c895e3d92a0cea9bc5178c043f06af2535f288fcdc0cd71e247ca4135102"
+    status: "active"
+    notes: "3-layer Coordination/State Engine/Orchestration choreography, Skill-Mount-First model."
+
+  - id: "doc-core-corestream-whitepaper"
+    name: "COREstream Engine Whitepaper"
+    owner: "solution-architect"
+    privacy_tier: "tier-0-public"
+    watched_paths:
+      - "docs/architecture/CORE_COREstream_Engine_Whitepaper.md"
+    last_verified_sha: "e7ef6fb3999fcca280fcc59aec6c50280433d82d1c5fdb341e90443b2ad7046f"
+    status: "active"
+    notes: "CONCEIVE→ORGANIZE→RENDER→EVOLVE lifecycle engine, Max Fractal Depth 2, LAW-01 gates."
+
+  - id: "doc-move-roadmap"
+    name: "MOVE 2.1 Roadmap (M10–M12 + Parked Tail)"
+    owner: "davinci"
+    privacy_tier: "tier-0-public"
+    watched_paths:
+      - "docs/ROADMAP.md"
+    last_verified_sha: "11f41a20ed4243bc1b2ac6ce369013107cb688db7255a63f2003e1452aaa7244"
+    status: "active"
+    notes: "Canonical milestone roadmap, Fast-Track vs Governed proportionality."
+
+  - id: "doc-galileo-index"
+    name: "GALILEO Knowledge Index"
+    owner: "galileo"
+    privacy_tier: "tier-0-public"
+    watched_paths:
+      - "docs/knowledge/galileo-index.json"
+    last_verified_sha: "ea57a4679584988692fd45d1cf540b151c0f77160efa37c620b078da23897f0a"
+    status: "active"
+    notes: "Citation packets, research delegation entries (gal-delegation-*)."
+
+# 5 Extended Ecosystem Role Packs — placeholders pending content creation
+role_packs:
+  - id: "rolepack-security-dpia"
+    name: "Security / DPIA Role Pack"
+    owner: "security-audit"
+    privacy_tier: "tier-0-public"
+    watched_paths: []
+    last_verified_sha: null
+    status: "placeholder"
+    notes: "Not yet authored. Content to be drafted under Gate-2 blueprint."
+
+  - id: "rolepack-ai-prompt-memory"
+    name: "AI / Prompt / Memory Role Pack"
+    owner: "galileo"
+    privacy_tier: "tier-0-public"
+    watched_paths: []
+    last_verified_sha: null
+    status: "placeholder"
+    notes: "Not yet authored."
+
+  - id: "rolepack-qa-evals"
+    name: "QA / Evals Role Pack"
+    owner: "system-evaluator"
+    privacy_tier: "tier-0-public"
+    watched_paths: []
+    last_verified_sha: null
+    status: "placeholder"
+    notes: "Not yet authored."
+
+  - id: "rolepack-devops-sre-finops"
+    name: "DevOps / SRE / FinOps Role Pack"
+    owner: "devops"
+    privacy_tier: "tier-0-public"
+    watched_paths: []
+    last_verified_sha: null
+    status: "placeholder"
+    notes: "Not yet authored. cap-devops (added M12) is the accountable capability."
+
+  - id: "rolepack-operator-end-user"
+    name: "Operator & End-User Guides Role Pack"
+    owner: "technical-writer"
+    privacy_tier: "tier-0-public"
+    watched_paths: []
+    last_verified_sha: null
+    status: "placeholder"
+    notes: "Not yet authored."
+
+# Projection targets (declared per project in workspace descriptor; FOLIO asks if unset)
+projection:
+  default_public_facing_platform: "notion"
+  schema: "projection-delta.schema.json"
+  gate: "human_publish_gate"
+  direction: "unidirectional_git_to_platform"
