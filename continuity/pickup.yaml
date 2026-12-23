@@ -1,18 +1,19 @@
 # Local reading index only. These keys do not register topics or grant authority.
-current: session-s-012
-scope: M11 planning or async cap-harvest on S-011/S-012
+current: session-s-013
+scope: Execute Milestone M11 (docs/blueprints/BLUEPRINT_M11-zero-tax-guardrails-ipc-cockpit.md
+  Slices M11.1-M11.4) within the 5 Red Lines.
 decisions_due: &id001 []
-return_point: C:/src/move (main @ ece24a6) — M10 closed; ready for M11 planning, async
-  Harvest on S-011/S-012, or authorized remote push.
-supersedes: Supersedes the S-007 blanket engineering hold for M10 scope; preserves
-  holds on OI-participant-onboarding, OI-topic-handoff-pilot, unapproved spend, unauthorized
-  remote push, and unattended code-edit daemons.
+return_point: C:/src/move (main) — M11.0 complete (BLUEPRINT_M11 Gate-2 approved,
+  SPRINT-M11-guardrails-cockpit active, OI-participant-onboarding and OI-topic-handoff-pilot
+  archived); ready to execute Slices M11.1-M11.4.
+supersedes: Supersedes S-013 pickup scope and closed M10 Gate-2 authorization; archives
+  OI-participant-onboarding and OI-topic-handoff-pilot holds; preserves holds on unapproved
+  spend, unauthorized remote push, and unattended code-edit daemons.
 holds:
-- No onboarding restart (OI-participant-onboarding and OI-topic-handoff-pilot remain
-  HALTED), unapproved external spending, remote git push without authorization, or
-  unattended code-edit daemons.
-- MOVE 2.1 M10 execution (docs/blueprints/BLUEPRINT_M10-move-2-1-unification.md Slices
-  M10.1-M10.4) is authorized at Gate 2 within the 5 Red Lines across any 009-compliant
+- No unapproved external spending, remote git push without authorization, or unattended
+  code-edit daemons.
+- MOVE 2.1 M11 execution (docs/blueprints/BLUEPRINT_M11-zero-tax-guardrails-ipc-cockpit.md
+  Slices M11.1-M11.4) is authorized at Gate 2 within the 5 Red Lines across any 009-compliant
   harness or model.
 sources:
   mission-control: workbench/outputs/HANDOFF_reliable_pickup.md
@@ -38,8 +39,9 @@ sources:
   session-s-010: workbench/outputs/HANDOFF_S-010_move_2_1_roadmap_m10_m12_gate_2_m10_blueprint_m1.md
   session-s-011: workbench/outputs/HANDOFF_S-011_m10_slices_m10_1_m10_3_complete_dec_06_handoff_f.md
   session-s-012: workbench/outputs/HANDOFF_S-012_m10_move_2_1_unification_gate_4_closed_at_ece24a.md
-session_count: 12
-latest_session: S-012
+  session-s-013: workbench/outputs/HANDOFF_S-013_s_011_s_012_async_harvest_complete_at_790b20f_re.md
+session_count: 13
+latest_session: S-013
 last_harness: antigravity
 streams:
   oi-gdrive-organize-and-bind:
@@ -87,19 +89,22 @@ streams:
     status: closed
     updated_at: '2026-12-22T05:43:08Z'
   default:
-    current: session-s-012
-    topic: M10-move-2-1-unification Gate-4 closed at ece24a6
-    scope: M11 planning or async cap-harvest on S-011/S-012
+    current: session-s-013
+    topic: M11.0 complete; ready to execute M11 Slices M11.1-M11.4
+    scope: Execute Milestone M11 (docs/blueprints/BLUEPRINT_M11-zero-tax-guardrails-ipc-cockpit.md
+      Slices M11.1-M11.4) within the 5 Red Lines.
     decisions_due: *id001
-    return_point: C:/src/move (main @ ece24a6) — M10 closed; ready for M11 planning,
-      async Harvest on S-011/S-012, or authorized remote push.
-    supersedes: Supersedes the S-007 blanket engineering hold for M10 scope; preserves
-      holds on OI-participant-onboarding, OI-topic-handoff-pilot, unapproved spend,
-      unauthorized remote push, and unattended code-edit daemons.
-    latest_session: S-012
+    return_point: C:/src/move (main) — M11.0 complete (BLUEPRINT_M11 Gate-2 approved,
+      SPRINT-M11-guardrails-cockpit active, OI-participant-onboarding and OI-topic-handoff-pilot
+      archived); ready to execute Slices M11.1-M11.4.
+    supersedes: Supersedes S-013 pickup scope and closed M10 Gate-2 authorization;
+      archives OI-participant-onboarding and OI-topic-handoff-pilot holds; preserves
+      holds on unapproved spend, unauthorized remote push, and unattended code-edit
+      daemons.
+    latest_session: S-013
     last_harness: antigravity
     status: closed
-    updated_at: '2026-12-23T03:43:58Z'
+    updated_at: '2026-12-23T03:50:38Z'
   skill-authoring-and-galileo-research:
     current: session-s-009
     topic: MOVE contract verification extended for top-level related_skills / requires_skills

@@ -5,16 +5,17 @@ plane: engine
 privacy_tier: tier-0-public
 priority: P2-medium
 title: Mission Control increment 2 — two-session topic handoff
-lane: blocked
-phase: RENDER
-gate_status: HALTED
+lane: done
+phase: EVOLVE
+gate_status: CLOSED
 wip_weight: 0
 accountable_role: davinci
 needs_ivan: false
 builder_session_id: /root/eligibility_builder
 reviewer_session_id: null
 blueprint_ref: docs/blueprints/BLUEPRINT_OI-topic-handoff-pilot.md
-receipt_ref: continuity/receipts/RECEIPT_OI-topic-handoff-pilot-G2-v02.md
+receipt_ref: null
+dec06_waiver: Principal descoped and archived in S-014 (upstream OI-participant-onboarding descoped; superseded by MOVE 2.1 everyday-continuity + Quarantine seals)
 concept_ref: workbench/active/CONCEPT_OI-topic-handoff-pilot.md
 depends_on:
 - OI-cross-session-awareness
@@ -26,5 +27,6 @@ open_questions:
 - Can one coordinator hand a public question to a fresh read-only participant, reconcile
   a stale return once and resume the initiating conversation without reconstructing
   its history?
-updated_at: '2026-12-14T05:36:23Z'
-version: 9
+summary: "Descoped and archived by Principal in S-014 alongside upstream OI-participant-onboarding (prior G2 receipt: continuity/receipts/RECEIPT_OI-topic-handoff-pilot-G2-v02.md)."
+updated_at: '2026-12-23T04:10:00Z'
+version: 10

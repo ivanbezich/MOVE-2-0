@@ -5,16 +5,17 @@ plane: engine
 privacy_tier: tier-0-public
 priority: P2-medium
 title: Participant Onboarding and Runtime Recognition
-lane: blocked
-phase: RENDER
-gate_status: HALTED
+lane: done
+phase: EVOLVE
+gate_status: CLOSED
 wip_weight: 0
 accountable_role: davinci
-needs_ivan: true
+needs_ivan: false
 builder_session_id: /root/onboarding_builder
 reviewer_session_id: null
 blueprint_ref: docs/blueprints/BLUEPRINT_OI-participant-onboarding.md
-receipt_ref: continuity/receipts/RECEIPT_OI-participant-onboarding-G2.md
+receipt_ref: null
+dec06_waiver: Principal descoped and archived in S-014 (superseded by MOVE 2.1 worktrees and Stage 3.5 Quarantine seals)
 concept_ref: workbench/active/CONCEPT_OI-participant-onboarding.md
 depends_on: []
 related_items:
@@ -23,5 +24,6 @@ related_items:
 open_questions:
 - Can a fresh session prove its origin and effective limits to the existing evaluator
   without repeat enrollment or a copied grant?
-updated_at: '2026-12-14T05:41:13Z'
-version: 5
+summary: "Descoped and archived by Principal in S-014; superseded by MOVE 2.1 harness-native subagents, isolated git worktrees, and Stage 3.5 Quarantine seals (prior G2 receipt: continuity/receipts/RECEIPT_OI-participant-onboarding-G2.md)."
+updated_at: '2026-12-23T04:10:00Z'
+version: 6

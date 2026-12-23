@@ -1,0 +1,21 @@
+{
+  "session_id": "S-013",
+  "workspace_id": "move",
+  "harness": "antigravity",
+  "stream": "default",
+  "start_sha": "ece24a6",
+  "end_sha": "790b20f",
+  "touched_paths": [
+    "README.md",
+    "continuity/pickup.yaml",
+    "continuity/quarantine/S-011.json",
+    "continuity/quarantine/S-012.json",
+    "continuity/receipts/RECEIPT_M10-move-2-1-unification.md"
+  ],
+  "execution_mode": "fast-track",
+  "harvest_status": "none",
+  "candidate_paths": [],
+  "created_at": "2026-12-23T03:50:38Z",
+  "harvested_at": null,
+  "harvest_receipt_ref": null
+}
