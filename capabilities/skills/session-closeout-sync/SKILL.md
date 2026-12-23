@@ -97,3 +97,21 @@ End every production closeout with a **Checkpoint Receipt** (`Task`, `Achieved`,
 1. **Archive / close the session**
 2. **Stay in session**
 3. **Resume in a fresh session** (provide plain-language copy-paste prompt)
+
+### Mandatory End-of-Session Closing Banner (Final Block)
+Always place one of these banners as the **very last block** of the closing reply (after the summary and copy-paste resume prompt) so the user never has to guess whether the session is closed:
+
+```markdown
+---
+### ✅ SESSION CLOSED — SAFE TO ARCHIVE (`S-XXX`)
+- **Status:** Closed & handed off (`HANDOFF_S-XXX_...md` + `continuity/quarantine/S-XXX.json`)
+- **Safe to Archive:** **YES** — you can close and archive this chat now.
+```
+
+If any check failed or a closeout step is incomplete, emit instead:
+
+```markdown
+---
+### ⚠️ SESSION NOT CLOSED — DO NOT ARCHIVE YET
+- **Blocker:** <exact missing check, uncommitted change, or unresolved hold>
+```
