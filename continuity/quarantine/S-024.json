@@ -1,0 +1,25 @@
+{
+  "session_id": "S-024",
+  "workspace_id": "move",
+  "harness": "antigravity",
+  "stream": "default",
+  "start_sha": "d49c70d",
+  "end_sha": "e6dc20d",
+  "touched_paths": [
+    "capabilities/skills/move-ai-bus-refresh/SKILL.md",
+    "continuity/items/OI-multiharness-protocol.yaml",
+    "continuity/sprints/SPRINT-M13-cross-harness-nervous-system.yaml",
+    "docs/ROADMAP.md",
+    "docs/ai-bus/BUS_AGENTS.md",
+    "docs/knowledge/galileo-index.json",
+    "governance/onboarding-protocol.md",
+    "scripts/move_ai_bus.py",
+    "scripts/test_move_ai_bus.py"
+  ],
+  "execution_mode": "fast-track",
+  "harvest_status": "pending_audit",
+  "candidate_paths": [],
+  "created_at": "2026-12-23T13:50:37Z",
+  "harvested_at": null,
+  "harvest_receipt_ref": null
+}

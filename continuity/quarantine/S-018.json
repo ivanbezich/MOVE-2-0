@@ -1,0 +1,27 @@
+{
+  "session_id": "S-018",
+  "workspace_id": "move",
+  "harness": "antigravity",
+  "stream": "default",
+  "start_sha": "853919a",
+  "end_sha": "75d8d87",
+  "touched_paths": [
+    "AGENTS.md",
+    "capabilities/registry.yaml",
+    "capabilities/skills/devops/references/deploy-and-auth-boundaries.md",
+    "capabilities/skills/help-me-understand/SKILL.md",
+    "continuity/quarantine/S-014.json",
+    "continuity/quarantine/S-015.json",
+    "continuity/quarantine/S-016.json",
+    "continuity/receipts/RECEIPT_M11-zero-tax-guardrails-ipc-cockpit.md",
+    "continuity/receipts/RECEIPT_M12-real-holon-dogfooding-and-layer0.md",
+    "governance/holon-inheritance.md",
+    "workspaces/_template/AGENTS.md"
+  ],
+  "execution_mode": "fast-track",
+  "harvest_status": "harvested",
+  "candidate_paths": [],
+  "created_at": "2026-12-23T11:12:37Z",
+  "harvested_at": null,
+  "harvest_receipt_ref": null
+}

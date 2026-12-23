@@ -1,0 +1,15 @@
+{
+  "session_id": "S-017",
+  "workspace_id": "move",
+  "harness": "antigravity",
+  "stream": "default",
+  "start_sha": "853919a",
+  "end_sha": "853919a",
+  "touched_paths": [],
+  "execution_mode": "governed",
+  "harvest_status": "none",
+  "candidate_paths": [],
+  "created_at": "2026-12-23T10:44:36Z",
+  "harvested_at": null,
+  "harvest_receipt_ref": null
+}

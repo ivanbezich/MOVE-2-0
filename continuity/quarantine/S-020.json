@@ -1,0 +1,15 @@
+{
+  "session_id": "S-020",
+  "workspace_id": "move",
+  "harness": "hermes",
+  "stream": "default",
+  "start_sha": "a6b11f0",
+  "end_sha": "a6b11f0",
+  "touched_paths": [],
+  "execution_mode": "governed",
+  "harvest_status": "none",
+  "candidate_paths": [],
+  "created_at": "2026-12-23T11:58:42Z",
+  "harvested_at": null,
+  "harvest_receipt_ref": null
+}

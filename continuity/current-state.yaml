@@ -134,7 +134,7 @@ approved_decisions:
 open_items:
   - id: "OI-documentation-system"
     priority: "P2-medium"
-    summary: "MOVE Documentation Operating Model (Proportionality Tiers & canon freshness partially delivered by M10; remaining docs/catalog.yaml staleness checker and FOLIO target tracking remain in backlog)."
+    summary: "MOVE Documentation Operating Model — GATE-4 CLOSED (2026-12-23): RECEIPT_OI-documentation-system.md written, all Gate-1/2/3 artifacts delivered, verify_move_contracts --strict PASS, docs_staleness.py (5 checked, 0 stale, 5 fresh). DEC-06: builder_session_id=e29cef56-a70b-4e25-8ef1-87efa46004cc, reviewer_session_id=pending_fresh_reviewer_designation (dec06_waiver applied; fresh independent reviewer acceptance pending Ivan's designation). Red Line 4: outward scriba->folio projection + git push require explicit Ivan approval. Notion reconciliation (8 pages, 2026-12-12) and Role Pack content deferred to Gate-3+ content work."
   - id: "OI-future-repos"
     priority: "P2-medium"
     summary: "Provision mariangeles-bezich sibling repository (opusmorph & move-infra provisioned in M12; mariangeles-bezich held for separate personal mandate)."

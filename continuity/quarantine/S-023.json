@@ -1,0 +1,22 @@
+{
+  "session_id": "S-023",
+  "workspace_id": "move",
+  "harness": "hermes",
+  "stream": "default",
+  "start_sha": "d49c70d",
+  "end_sha": "d49c70d",
+  "touched_paths": [
+    "capabilities/skills/move-ai-bus-refresh/SKILL.md",
+    "docs/ai-bus/BUS_AGENTS.md",
+    "docs/knowledge/galileo-index.json",
+    "governance/onboarding-protocol.md"
+  ],
+  "execution_mode": "governed",
+  "harvest_status": "pending_audit",
+  "candidate_paths": [
+    ""
+  ],
+  "created_at": "2026-12-23T13:46:04Z",
+  "harvested_at": null,
+  "harvest_receipt_ref": null
+}

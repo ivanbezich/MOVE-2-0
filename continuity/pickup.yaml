@@ -1,12 +1,13 @@
 # Local reading index only. These keys do not register topics or grant authority.
-current: session-s-015
-scope: M12 Gate-2 approved; executing Slices M12.0-M12.3 against BLUEPRINT_M12-real-holon-dogfooding-and-layer0.md
+current: session-s-028
+scope: M13.1b DAVINCI hygiene, dec06_waiver fix, and MOVE 2.2 roadmap update
 decisions_due: &id001 []
-return_point: C:/src/move (main) — M12 Gate-2 approved (S-016); Slices M12.0-M12.4
-  in progress (handoff to fresh DEC-06 reviewer at Gate 3).
-supersedes: Supersedes S-014 pickup scope and closed M10/M11 Gate-2 authorizations;
-  preserves holds on unapproved external spending, unauthorized remote git push, and
-  unattended code-edit daemons.
+return_point: C:/src/move (main @ cd5bff0) — M13.1, M13.1b, M13.2, and M13.3 supply-side
+  landed; ready for M13.3b Deterministic Claim-Time Router or reviewing/committing
+  Hermes's uncommitted OI-documentation-system work.
+supersedes: Supersedes S-022 remote push hold for a6b11f0..d49c70d (now pushed to
+  origin/main); preserves holds on unapproved external spending, future unauthorized
+  remote git pushes, unattended code-edit daemons, and unapproved profile/ writes.
 holds:
 - No unapproved external spending, remote git push without authorization, or unattended
   code-edit daemons.
@@ -37,8 +38,21 @@ sources:
   session-s-013: workbench/outputs/HANDOFF_S-013_s_011_s_012_async_harvest_complete_at_790b20f_re.md
   session-s-014: workbench/outputs/HANDOFF_S-014_m11_slices_m11_0_m11_3_m11_4_smoke_test_complete.md
   session-s-015: workbench/outputs/HANDOFF_S-015_m11_gate_4_closed_and_pushed_at_6b7c7a7_local_r0.md
-session_count: 15
-latest_session: S-015
+  session-s-016: workbench/outputs/HANDOFF_S-016_m12_slices_m12_0_m12_3_and_m12_4_dry_run_complet.md
+  session-s-017: workbench/outputs/HANDOFF_S-017_m12_gate_4_closed_locally_at_853919a_sync_tower_.md
+  session-s-018: workbench/outputs/HANDOFF_S-018_move_communication_standard_help_me_understand_s.md
+  session-s-019: workbench/outputs/HANDOFF_S-019_vendor_free_sync_tower_launcher_and_origin_main_.md
+  session-s-020: workbench/outputs/HANDOFF_S-020_ai_participant_posture_wake_up_protocol_move_ai_.md
+  session-s-021: workbench/outputs/HANDOFF_S-021_sync_tower_windows_health_fix_and_quarantine_sea.md
+  session-s-022: workbench/outputs/HANDOFF_S-022_move_ai_bus_intake_skill_ttl_cached_intake_peek_.md
+  session-s-023: workbench/outputs/HANDOFF_S-023_intake_curation_complete_quarantine_seals_s_021_.md
+  session-s-024: workbench/outputs/HANDOFF_S-024_move_2_2_roadmap_m13_m15_sprint_m13_activation_m.md
+  session-s-025: workbench/outputs/HANDOFF_S-025_oracle_cloud_always_free_arm64_ollama_endpoint_s.md
+  session-s-026: workbench/outputs/HANDOFF_S-026_m13_implementation_m13_2_dispatch_bridge_m13_3_r.md
+  session-s-027: workbench/outputs/HANDOFF_S-027_private_resource_account_registry_reconciliation.md
+  session-s-028: workbench/outputs/HANDOFF_S-028_m13_1b_davinci_hygiene_dec06_waiver_fix_and_move.md
+session_count: 28
+latest_session: S-028
 last_harness: antigravity
 streams:
   oi-gdrive-organize-and-bind:
@@ -86,21 +100,20 @@ streams:
     status: closed
     updated_at: '2026-12-22T05:43:08Z'
   default:
-    current: session-s-015
-    topic: M11 Gate-4 closed and pushed at 6b7c7a7; local R0 hooks installed; ready
-      for M12 planning
-    scope: M11 Gate-4 closed and pushed at 6b7c7a7; local R0 hooks installed; ready
-      for M12 planning
+    current: session-s-028
+    topic: M13.1b DAVINCI hygiene, dec06_waiver fix, and MOVE 2.2 roadmap update
+    scope: M13.1b DAVINCI hygiene, dec06_waiver fix, and MOVE 2.2 roadmap update
     decisions_due: *id001
-    return_point: C:/src/move (main @ 6b7c7a7, synced with origin/main) — M10 and
-      M11 CLOSED; ready to plan Milestone M12 (docs/ROADMAP.md) or run async cap-harvest.
-    supersedes: Supersedes S-014 pickup scope and closed M10/M11 Gate-2 authorizations;
-      preserves holds on unapproved external spending, unauthorized remote git push,
-      and unattended code-edit daemons.
-    latest_session: S-015
+    return_point: C:/src/move (main @ cd5bff0) — M13.1, M13.1b, M13.2, and M13.3 supply-side
+      landed; ready for M13.3b Deterministic Claim-Time Router or reviewing/committing
+      Hermes's uncommitted OI-documentation-system work.
+    supersedes: Supersedes S-022 remote push hold for a6b11f0..d49c70d (now pushed
+      to origin/main); preserves holds on unapproved external spending, future unauthorized
+      remote git pushes, unattended code-edit daemons, and unapproved profile/ writes.
+    latest_session: S-028
     last_harness: antigravity
     status: paused
-    updated_at: '2026-12-23T04:53:17Z'
+    updated_at: '2026-12-23T21:40:15Z'
   skill-authoring-and-galileo-research:
     current: session-s-009
     topic: MOVE contract verification extended for top-level related_skills / requires_skills
@@ -115,3 +128,17 @@ streams:
     last_harness: antigravity
     status: closed
     updated_at: '2026-12-23T02:34:53Z'
+  oracle-ollama-endpoint:
+    current: session-s-025
+    topic: Oracle Cloud Always Free ARM64 Ollama endpoint setup (Tier-1 resource registered)
+    scope: Oracle Cloud Always Free ARM64 Ollama endpoint setup (Tier-1 resource registered)
+    decisions_due: []
+    return_point: Personal Tier-1 workspace resources.json (oracle-ollama-arm-01);
+      MOVE Common main stream remains at S-024.
+    supersedes: Supersedes S-022 remote push hold for a6b11f0..d49c70d (now pushed
+      to origin/main); preserves holds on unapproved external spending, future unauthorized
+      remote git pushes, unattended code-edit daemons, and unapproved profile/ writes.
+    latest_session: S-025
+    last_harness: antigravity
+    status: closed
+    updated_at: '2026-12-23T21:13:32Z'
