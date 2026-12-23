@@ -25,9 +25,11 @@ import yaml
 
 if __package__:
     from .mc_pickup import validate_receipt_ref
+    from .mc_router import evaluate_claim_route, load_resource_register
     from .mc_storage import commit_transition, replace_bytes, shared_leases_dir, workspace_lock
 else:
     from mc_pickup import validate_receipt_ref
+    from mc_router import evaluate_claim_route, load_resource_register
     from mc_storage import commit_transition, replace_bytes, shared_leases_dir, workspace_lock
 
 
@@ -200,8 +202,56 @@ def _claim(args: argparse.Namespace, state: Path) -> int:
     if claimed_paths:
         lease["claimed_paths"] = claimed_paths
 
+    reg_path = getattr(args, "resource_register", None)
+    strict_route = bool(getattr(args, "strict_route", False))
+    if reg_path or strict_route:
+        item = yaml.safe_load(item_path.read_text(encoding="utf-8"))
+        resources = load_resource_register(Path(reg_path)) if reg_path else None
+        route_res = evaluate_claim_route(
+            item,
+            resources,
+            caller_capabilities=getattr(args, "caller_cap", None),
+        )
+        if strict_route and route_res["decision"] == "hold_for_human":
+            print(
+                f"ROUTE_HOLD: Item '{args.item_id}' routed to hold_for_human: "
+                f"{'; '.join(route_res['reasons'])}",
+                file=sys.stderr,
+            )
+            return 2
+        lease["route_decision"] = route_res["decision"]
+        lease["unattended_eligible"] = route_res["unattended_eligible"]
+
     replace_bytes(state, lease_path, (json.dumps(lease, indent=2) + "\n").encode())
     print(f"CLAIMED {args.item_id} for session={args.session_id} until={lease['expires_at']}")
+    return 0
+
+
+def cmd_route(args: argparse.Namespace) -> int:
+    root = Path(args.root).resolve()
+    item_path = root / "continuity" / "items" / f"{args.item_id}.yaml"
+    if not item_path.is_file():
+        print(f"ERROR: Item not found: {item_path}", file=sys.stderr)
+        return 1
+    item = yaml.safe_load(item_path.read_text(encoding="utf-8"))
+    resources = load_resource_register(Path(args.resource_register)) if args.resource_register else None
+    result = evaluate_claim_route(
+        item,
+        resources,
+        caller_capabilities=args.caller_cap,
+    )
+    if args.json:
+        print(json.dumps(result, indent=2))
+    else:
+        matched = ", ".join(r["resource_id"] for r in result["matched_resources"]) or "none"
+        print(
+            f"ROUTE {args.item_id}: decision={result['decision']} "
+            f"unattended_eligible={result['unattended_eligible']} matched=[{matched}]"
+        )
+        for reason in result["reasons"]:
+            print(f"  - {reason}")
+    if args.strict_route and result["decision"] == "hold_for_human":
+        return 2
     return 0
 
 
@@ -520,6 +570,17 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="Optional repo-relative path or directory prefix to guard against overlapping writers (repeatable)",
     )
+    p_claim.add_argument("--resource-register", help="Optional explicit resource-register JSON path for claim-time routing")
+    p_claim.add_argument("--caller-cap", action="append", default=None, help="Caller capability available locally (repeatable)")
+    p_claim.add_argument("--strict-route", action="store_true", help="Exit 2 and refuse claim if router returns hold_for_human")
+
+    p_route = subparsers.add_parser("route", help="Evaluate deterministic claim-time route for an item")
+    p_route.add_argument("--root", required=True, help="Path to MOVE workspace root")
+    p_route.add_argument("--item-id", required=True, help="Work item ID")
+    p_route.add_argument("--resource-register", help="Optional explicit resource-register JSON path")
+    p_route.add_argument("--caller-cap", action="append", default=None, help="Caller capability available locally (repeatable)")
+    p_route.add_argument("--json", action="store_true", help="Emit JSON output")
+    p_route.add_argument("--strict-route", action="store_true", help="Exit 2 if decision is hold_for_human")
 
     p_renew = subparsers.add_parser("renew", parents=[common], help="Extend an active item lease")
     p_renew.add_argument("--ttl", type=int, default=900, help="New TTL in seconds from now (default: 900)")
@@ -576,6 +637,8 @@ def main() -> int:
         return cmd_release(args)
     if args.command == "list":
         return cmd_list(args)
+    if args.command == "route":
+        return cmd_route(args)
     if args.command == "transition":
         return cmd_transition(args)
     return 2
