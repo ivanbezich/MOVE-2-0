@@ -105,7 +105,8 @@ class GDriveTransport:
         )
 
     def _run(self, args: list[str]) -> str:
-        cmd = [self.gdrive_bin] + args
+        resolved_bin = shutil.which(self.gdrive_bin) or self.gdrive_bin
+        cmd = [resolved_bin] + args
         if self.quota_project_id and "--quota_project_id" not in cmd:
             cmd.extend(["--quota_project_id", self.quota_project_id])
         last_err = ""
@@ -916,8 +917,60 @@ def collect_intake_status(ctx: dict[str, Any], lane_filter: str = "all") -> dict
     }
 
 
+def _load_cached_intake_status(status_path: Path, ttl_seconds: int) -> dict[str, Any] | None:
+    """Return cached intake-check JSON if valid, status=='ok', and within ttl_seconds."""
+    if ttl_seconds <= 0 or not status_path.is_file():
+        return None
+    try:
+        cached = load_json(status_path)
+    except Exception:
+        return None
+    if (
+        not isinstance(cached, dict)
+        or cached.get("status") != "ok"
+        or not isinstance(cached.get("pending_remote"), dict)
+        or not isinstance(cached.get("staged"), dict)
+        or not isinstance(cached.get("checked_at"), str)
+    ):
+        return None
+    try:
+        checked_dt = parse_iso_utc(cached["checked_at"])
+    except Exception:
+        return None
+    age = (datetime.now(timezone.utc) - checked_dt).total_seconds()
+    if 0 <= age < ttl_seconds:
+        return cached
+    return None
+
+
+def _emit_intake_check(summary: dict[str, Any], as_json: bool) -> None:
+    if as_json:
+        print(json.dumps(summary, indent=2))
+        return
+    p = summary["pending_remote"]
+    s = summary["staged"]
+    cache_tag = ", cached" if summary.get("cached") else ""
+    print(
+        f"AI_BUS_INTAKE [{summary['status']}{cache_tag}]: pending_remote={p['total']} "
+        f"(tier0={p['tier0']}, tier1={p['tier1']}) | staged={s['total']} "
+        f"(clean={s['vetted_clean']}, needs_stamp={s['needs_stamp']}, quarantined={s['quarantined']})"
+    )
+
+
 def cmd_intake_check(args: argparse.Namespace) -> int:
     ctx = resolve_runtime_context(args)
+    ttl_seconds = getattr(args, "ttl_seconds", 0) or 0
+    force = bool(getattr(args, "force", False))
+
+    if ttl_seconds > 0 and args.write_status and not force:
+        cached = _load_cached_intake_status(Path(args.write_status), ttl_seconds)
+        if cached is not None:
+            summary = dict(cached)
+            summary["staged"] = count_local_staged(ctx["staging_root"])
+            summary["cached"] = True
+            _emit_intake_check(summary, args.json)
+            return 0
+
     try:
         summary = collect_intake_status(ctx)
     except Exception as exc:
@@ -937,19 +990,13 @@ def cmd_intake_check(args: argparse.Namespace) -> int:
         print("ERROR: AI Bus transport/folder references are not configured.", file=sys.stderr)
         return 2
 
+    if ttl_seconds > 0:
+        summary["cached"] = False
+
     if args.write_status:
         atomic_write_text(Path(args.write_status), json.dumps(summary, indent=2) + "\n")
 
-    if args.json:
-        print(json.dumps(summary, indent=2))
-    else:
-        p = summary["pending_remote"]
-        s = summary["staged"]
-        print(
-            f"AI_BUS_INTAKE [{summary['status']}]: pending_remote={p['total']} "
-            f"(tier0={p['tier0']}, tier1={p['tier1']}) | staged={s['total']} "
-            f"(clean={s['vetted_clean']}, needs_stamp={s['needs_stamp']}, quarantined={s['quarantined']})"
-        )
+    _emit_intake_check(summary, args.json)
     return 0
 
 
@@ -1222,6 +1269,8 @@ def build_parser() -> argparse.ArgumentParser:
     add_common(p_chk, include_tier1=True)
     p_chk.add_argument("--staging-root", help="Override local staging directory")
     p_chk.add_argument("--write-status", help="Write JSON status snapshot to path")
+    p_chk.add_argument("--ttl-seconds", type=int, default=0, help="Reuse cached --write-status JSON when status=ok and age < TTL seconds (0=disabled)")
+    p_chk.add_argument("--force", action="store_true", help="Bypass --ttl-seconds cache and force a live check")
     p_chk.add_argument("--json", action="store_true", help="Emit JSON output")
     p_chk.add_argument("--allow-unconfigured", action="store_true", help="Exit 0 with status=unconfigured if unbound")
 

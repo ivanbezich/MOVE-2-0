@@ -562,6 +562,85 @@ class MoveAiBusTests(unittest.TestCase):
         # MOVE Common fake root must remain untouched
         self.assertFalse((fake_common / "workbench").exists())
 
+    def test_intake_check_ttl_cache_and_force(self) -> None:
+        status_out = self.base / "ai-bus-ttl-status.json"
+        call_count = {"list": 0}
+        real_transport = move_ai_bus.LocalTransport()
+
+        class CountingTransport:
+            mode = "local"
+
+            def list_folder(self, folder_ref: str) -> list[move_ai_bus.RemoteItem]:
+                call_count["list"] += 1
+                return real_transport.list_folder(folder_ref)
+
+            def ensure_subfolder(self, parent_ref: str, name: str) -> str:
+                return real_transport.ensure_subfolder(parent_ref, name)
+
+            def upload_or_update(self, local_path: Path, parent_ref: str, remote_name: str) -> str:
+                return real_transport.upload_or_update(local_path, parent_ref, remote_name)
+
+            def download_file(self, item: move_ai_bus.RemoteItem, dest_path: Path) -> Path:
+                return real_transport.download_file(item, dest_path)
+
+        (self.tier0 / "03_Inbox").mkdir(parents=True, exist_ok=True)
+        mock_ctx = {
+            "root": move_ai_bus.REPO_ROOT,
+            "transport": CountingTransport(),
+            "tier0_ref": str(self.tier0),
+            "tier1_ref": str(self.tier1),
+            "staging_root": self.staging,
+            "lane": "all",
+            "descriptor": {},
+            "ai_bus_cfg": {},
+        }
+
+        with mock.patch("move_ai_bus.resolve_runtime_context", return_value=mock_ctx):
+            # 1. First call populates cache (live check)
+            rc, out1 = self._run_cli([
+                "intake-check", "--write-status", str(status_out),
+                "--ttl-seconds", "300", "--json",
+            ])
+            self.assertEqual(rc, 0)
+            data1 = json.loads(out1)
+            self.assertFalse(data1["cached"])
+            self.assertGreater(call_count["list"], 0)
+            calls_after_first = call_count["list"]
+
+            # 2. Second call within TTL uses cache (0 transport calls)
+            rc, out2 = self._run_cli([
+                "intake-check", "--write-status", str(status_out),
+                "--ttl-seconds", "300", "--json",
+            ])
+            self.assertEqual(rc, 0)
+            data2 = json.loads(out2)
+            self.assertTrue(data2["cached"])
+            self.assertEqual(call_count["list"], calls_after_first)
+
+            # 3. --force bypasses cache
+            rc, out3 = self._run_cli([
+                "intake-check", "--write-status", str(status_out),
+                "--ttl-seconds", "300", "--force", "--json",
+            ])
+            self.assertEqual(rc, 0)
+            data3 = json.loads(out3)
+            self.assertFalse(data3["cached"])
+            self.assertGreater(call_count["list"], calls_after_first)
+            calls_after_force = call_count["list"]
+
+            # 4. Expired checked_at bypasses cache
+            cached_payload = json.loads(status_out.read_text(encoding="utf-8"))
+            cached_payload["checked_at"] = "2020-01-01T00:00:00Z"
+            status_out.write_text(json.dumps(cached_payload, indent=2), encoding="utf-8")
+            rc, out4 = self._run_cli([
+                "intake-check", "--write-status", str(status_out),
+                "--ttl-seconds", "300", "--json",
+            ])
+            self.assertEqual(rc, 0)
+            data4 = json.loads(out4)
+            self.assertFalse(data4["cached"])
+            self.assertGreater(call_count["list"], calls_after_force)
+
 
 if __name__ == "__main__":
     unittest.main()
