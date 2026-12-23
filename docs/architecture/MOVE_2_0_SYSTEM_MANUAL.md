@@ -39,6 +39,8 @@ All MOVE 2.0 repositories live as **independent sibling repositories** under `<S
 
 **Commercial Plane Isolation (`LAW-06`):** `personal` and `domain-advisory` / `opusmorph` planes never mix.
 
+**Shared Substrate, Per-Plane Isolation (`LAW-06` Amendment, M12):** A dedicated `tier-1-org-private` infrastructure workspace (`C:\src\organizations\move-infra\`, informal "Layer 0") may serve both the `ivan-bezich` personal plane and `opusmorph` org plane when credentials, namespaces, and data remain strictly per-plane isolated, zero personal `profile/` Soul is mounted, and external clients are excluded.
+
 ### 4-Layer Operating Model & Principal Holon ("Soul") Mount Contract
 1. **Layer 1 — Git SoT & Continuity (`continuity/`):** `current-state.yaml`, `items/*.yaml`, `events.jsonl`, `receipts/*.md`, and derived `views/mission-control-snapshot.json`.
 2. **Layer 2 — Capabilities & Holons (`capabilities/`):** Role contracts (`cap-davinci`, `cap-galileo`, `cap-scriba`, `cap-folio`, `cap-system-evaluator`, etc.) with `R0` CLI bindings.
@@ -83,6 +85,7 @@ C.O.R.E. defines **lifecycle states**; capabilities define **role responsibiliti
 | **`scriba`** | `cap-scriba` | Git/GitHub Ops (`gh` CLI, PRs, `DEC-06` checks, CI, `vX.Y.Z` tags/releases, `LAW-05` `private-vault` ban), Git SoT truth-checking, `scriba-folio-ready` cert, generic projection deltas |
 | **`folio`** | `cap-folio` | Outward `tier-0-public` bundles & DevRel tutorials/quickstarts (consumes `scriba`-certified inputs only; explicit split trigger for `cap-devrel` if public SDKs/APIs launch) |
 | **`system-evaluator`** | `cap-system-evaluator` | Universal system & org readiness evaluator (5-dimension Before/After Scorecard, `007` Cold-Boot Test, bounded Live Role-Handoff Dry Run, target-specific `R0` checks) |
+| **`devops`** | `cap-devops` | App packaging, 1-command local launchers, deploy/auth/tunnel boundaries, and shared-substrate infra runbooks |
 
 **Author → Certifier → Publisher Chain:** `technical-writer` authors canonical docs → `scriba` truth-checks against Git SoT and stamps `scriba-folio-ready` → `folio` produces outward `tier-0-public` bundles and DevRel tutorials under `R0` leak checks and a mandatory Human Publish Gate.
 

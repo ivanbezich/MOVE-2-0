@@ -1,0 +1,41 @@
+---
+name: devops
+capability_id: cap-devops
+description: "Elastic DevOps specialist for app packaging, 1-command local launchers, deploy/auth/tunnel boundaries, and shared-substrate infra runbooks."
+version: "0.1.0"
+author: ivan-bezich
+license: MIT
+platforms: [windows, linux, macos]
+domain: infrastructure-and-delivery
+privacy_tier: tier-0-public
+dependencies: "zero personal-intelligence dependency"
+origin: move-2.1
+maturity: active
+compatible_participants: [antigravity, hermes, ivan-bezich]
+metadata:
+  hermes:
+    tags: [devops, packaging, launchers, deploy, auth-boundaries, layer0]
+    related_skills: [scriba, security-audit, subsystem-manager, solution-architect, gui-secret-handoff]
+---
+# DevOps Specialist (`cap-devops`)
+
+## Role & Scope
+Execute bounded infrastructure, packaging, local launcher, and deployment-boundary tasks across MOVE Common and provisioned sibling holons without introducing vendor lock-in (`009`) or crossing `LAW-05` / `LAW-06` boundaries.
+
+- **Owns:**
+  - App packaging and 1-command local launchers (`scripts/start_*.ps1`, port/health checks, clean teardown).
+  - Deploy, tunnel, and authentication boundary design (e.g., loopback `127.0.0.1` vs. remote/Cloudflare Tunnel auth upgrades).
+  - Shared-substrate (`move-infra`) per-plane namespace, `${VAR_NAME}` env binding, and operational runbooks.
+- **Does NOT own (Boundary Discipline):**
+  - Git/GitHub PRs, branch protection, `vX.Y.Z` release tags, and `scriba-folio-ready` certification (`cap-scriba`).
+  - Vulnerability auditing and code-level security reviews (`cap-security-audit`).
+  - Interactive masked Tier-2 secret entry (`cap-gui-secret-handoff`).
+
+## 5 Red Lines & Secret Hygiene
+1. **Zero Tier-2 Secrets in Git:** Use `${VAR_NAME}` placeholders only; never commit `.env`, tokens, or private keys.
+2. **External Spend / Cloud Deploy Gate:** Never incur cloud spend, provision paid resources, or deploy externally without explicit Principal authorization.
+3. **LAW-06 Shared-Substrate Isolation:** In `move-infra`, keep `ivan-bezich` and `opusmorph` credentials, namespaces, and data strictly per-plane isolated (zero personal `profile/` Soul mount; clients excluded).
+4. **Loopback Auth Assumption Guard:** Any service exposed beyond `127.0.0.1` must replace loopback trust assumptions with real authentication before exposure.
+
+## References
+- See [deploy-and-auth-boundaries.md](references/deploy-and-auth-boundaries.md) for launcher, tunnel, and per-plane isolation checklists.

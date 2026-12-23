@@ -1,10 +1,10 @@
 schema_version: "1.0"
 # Technical checkpoint only. For the active Mission Control conversation use continuity/pickup.yaml.
 as_of_checkpoint: "RECEIPT_M11-zero-tax-guardrails-ipc-cockpit.md"
-active_blueprint: "docs/blueprints/BLUEPRINT_M11-zero-tax-guardrails-ipc-cockpit.md"
+active_blueprint: "docs/blueprints/BLUEPRINT_M12-real-holon-dogfooding-and-layer0.md"
 active_concept: "docs/ROADMAP.md"
-phase: "EVOLVE"
-gate_status: "CLOSED"
+phase: "RENDER"
+gate_status: "GATE_2_APPROVED"
 
 approved_decisions:
   - id: "MC1-topic-identity-and-home"
@@ -125,6 +125,8 @@ approved_decisions:
     summary: "Ivan authorized pushing 84fbfd5..790b20f to origin/main, approved Gate 2 for BLUEPRINT_M11-zero-tax-guardrails-ipc-cockpit.md (Slices M11.0-M11.4), and ruled to descope and archive OI-participant-onboarding and OI-topic-handoff-pilot (superseded by MOVE 2.1 worktrees and Stage 3.5 Quarantine seals) on 2026-12-22 (S-014)."
   - id: "M11-Gate-4"
     summary: "Ivan signed off Gate 4 for M11-zero-tax-guardrails-ipc-cockpit (RECEIPT_M11-zero-tax-guardrails-ipc-cockpit.md) on 2026-12-22: shipped R0 git hooks (install_git_hooks.py + test_git_hooks.py) and --strict verifier hardening (M11.1, with security-audit flat-layout deviation waived), cross-holon engine_version compat + upgrade-request.schema.json + test_cross_holon_ipc.py (M11.2), MOVE 2.1 Sync-Tower GET /api/quarantine + Milestone/Quarantine UI + start_sync_tower.ps1 launcher fix (M11.3), and test_holon_lifecycle_smoke.py wired into system-evaluator (M11.4); 155/155 unittest, 12/12 visualizer pytest, frontend build, compile_mission_control --verify, and verify_move_contracts --strict PASS; DEC-06 Builder (S-014) != Fresh Reviewer (2cf5e3f4-08af-44fb-b278-70e080deb818); remote push remains held."
+  - id: "M12-Gate-2"
+    summary: "Ivan approved Gate 2 for BLUEPRINT_M12-real-holon-dogfooding-and-layer0.md on 2026-12-22 (S-016) and locked rulings A1-A4: clarifying LAW-06 Shared-Substrate Per-Plane Isolation amendment (keep Layer 0 informal, defer profile/resource-registry.yaml migration), provision opusmorph + move-infra in M12 (hold mariangeles-bezich for separate personal mandate), ship bounded governance/holon-inheritance.md + optional workspace.schema.json lineage fields (defer multi-user web auth/email), and add lean cap-devops (registry 37->38)."
 
 # Authoritative live item queue = continuity/items/*.yaml compiled to continuity/views/mission-control-snapshot.json.
 open_items:

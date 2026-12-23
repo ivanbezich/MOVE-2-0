@@ -1,14 +1,12 @@
 # Local reading index only. These keys do not register topics or grant authority.
-current: session-s-014
-scope: M11-zero-tax-guardrails-ipc-cockpit Gate-4 CLOSED locally (DEC-06 M11.4
-  complete; start_sync_tower.ps1 fixed; security-audit flat-layout deviation waived)
+current: session-s-015
+scope: M12 Gate-2 approved; executing Slices M12.0-M12.3 against BLUEPRINT_M12-real-holon-dogfooding-and-layer0.md
 decisions_due: &id001 []
-return_point: C:/src/move (main) — M11 Gate-4 CLOSED locally (RECEIPT_M11-zero-tax-guardrails-ipc-cockpit.md);
-  ready for M12 planning or async cap-harvest on S-014.json (remote push held).
-supersedes: Supersedes S-013 pickup scope and closed M10/M11 Gate-2 authorizations;
-  archives OI-participant-onboarding and OI-topic-handoff-pilot holds; preserves
-  holds on unapproved spend, unauthorized remote push, and unattended code-edit
-  daemons.
+return_point: C:/src/move (main) — M12 Gate-2 approved (S-016); Slices M12.0-M12.4
+  in progress (handoff to fresh DEC-06 reviewer at Gate 3).
+supersedes: Supersedes S-014 pickup scope and closed M10/M11 Gate-2 authorizations;
+  preserves holds on unapproved external spending, unauthorized remote git push, and
+  unattended code-edit daemons.
 holds:
 - No unapproved external spending, remote git push without authorization, or unattended
   code-edit daemons.
@@ -38,8 +36,9 @@ sources:
   session-s-012: workbench/outputs/HANDOFF_S-012_m10_move_2_1_unification_gate_4_closed_at_ece24a.md
   session-s-013: workbench/outputs/HANDOFF_S-013_s_011_s_012_async_harvest_complete_at_790b20f_re.md
   session-s-014: workbench/outputs/HANDOFF_S-014_m11_slices_m11_0_m11_3_m11_4_smoke_test_complete.md
-session_count: 14
-latest_session: S-014
+  session-s-015: workbench/outputs/HANDOFF_S-015_m11_gate_4_closed_and_pushed_at_6b7c7a7_local_r0.md
+session_count: 15
+latest_session: S-015
 last_harness: antigravity
 streams:
   oi-gdrive-organize-and-bind:
@@ -87,21 +86,21 @@ streams:
     status: closed
     updated_at: '2026-12-22T05:43:08Z'
   default:
-    current: session-s-014
-    topic: M11-zero-tax-guardrails-ipc-cockpit Gate-4 CLOSED locally (DEC-06 M11.4)
-    scope: M11-zero-tax-guardrails-ipc-cockpit Gate-4 CLOSED locally (DEC-06 M11.4
-      complete; start_sync_tower.ps1 fixed; security-audit flat-layout deviation waived)
+    current: session-s-015
+    topic: M11 Gate-4 closed and pushed at 6b7c7a7; local R0 hooks installed; ready
+      for M12 planning
+    scope: M11 Gate-4 closed and pushed at 6b7c7a7; local R0 hooks installed; ready
+      for M12 planning
     decisions_due: *id001
-    return_point: C:/src/move (main) — M11 Gate-4 CLOSED locally (RECEIPT_M11-zero-tax-guardrails-ipc-cockpit.md);
-      ready for M12 planning or async cap-harvest on S-014.json (remote push held).
-    supersedes: Supersedes S-013 pickup scope and closed M10/M11 Gate-2 authorizations;
-      archives OI-participant-onboarding and OI-topic-handoff-pilot holds; preserves
-      holds on unapproved spend, unauthorized remote push, and unattended code-edit
-      daemons.
-    latest_session: S-014
+    return_point: C:/src/move (main @ 6b7c7a7, synced with origin/main) — M10 and
+      M11 CLOSED; ready to plan Milestone M12 (docs/ROADMAP.md) or run async cap-harvest.
+    supersedes: Supersedes S-014 pickup scope and closed M10/M11 Gate-2 authorizations;
+      preserves holds on unapproved external spending, unauthorized remote git push,
+      and unattended code-edit daemons.
+    latest_session: S-015
     last_harness: antigravity
-    status: closed
-    updated_at: '2026-12-23T04:42:44Z'
+    status: paused
+    updated_at: '2026-12-23T04:53:17Z'
   skill-authoring-and-galileo-research:
     current: session-s-009
     topic: MOVE contract verification extended for top-level related_skills / requires_skills

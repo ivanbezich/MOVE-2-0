@@ -191,3 +191,8 @@ capabilities:
     status: "active"
     path: "capabilities/skills/web-extract/SKILL.md"
     privacy_tier: "tier-0-public"
+  - id: "cap-devops"
+    name: "devops"
+    status: "active"
+    path: "capabilities/skills/devops/SKILL.md"
+    privacy_tier: "tier-0-public"

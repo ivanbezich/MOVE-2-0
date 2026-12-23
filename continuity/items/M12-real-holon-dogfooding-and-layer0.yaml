@@ -1,0 +1,37 @@
+item_id: M12-real-holon-dogfooding-and-layer0
+layer: layer-1
+workspace_id: move-common
+plane: engine
+privacy_tier: tier-0-public
+priority: P0-critical
+appetite: m
+pinned_rank: 1
+consequence_of_waiting: high
+milestone_id: M12
+execution_mode: governed
+title: M12 — Real Holon Dogfooding & Layer-0 Substrate
+lane: review
+phase: EVOLVE
+gate_status: AWAITING_GATE_3
+wip_weight: 1
+accountable_role: davinci
+needs_ivan: false
+builder_session_id: S-016
+reviewer_session_id: null
+blueprint_ref: docs/blueprints/BLUEPRINT_M12-real-holon-dogfooding-and-layer0.md
+receipt_ref: null
+depends_on:
+- M11-zero-tax-guardrails-ipc-cockpit
+sprint_id: SPRINT-M12-holon-dogfooding-layer0
+execution_hints:
+  strength: standard
+  locality: any_approved
+  scheduling: interactive
+  autonomy: draft_patch
+  required_capabilities:
+  - shell
+summary: Execute Slices M12.0-M12.3 against Gate-2 approved BLUEPRINT_M12-real-holon-dogfooding-and-layer0.md,
+  followed by live upgrade-request dry-run and fresh-context DEC-06 verification in Slice
+  M12.4.
+updated_at: '2026-12-23T05:15:00Z'
+version: 2

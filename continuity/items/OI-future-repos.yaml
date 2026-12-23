@@ -6,7 +6,7 @@ privacy_tier: "tier-0-public"
 priority: "P2-medium"
 appetite: "m"
 consequence_of_waiting: "low"
-title: "Provision mariangeles-bezich and opusmorph sibling repositories"
+title: "Provision mariangeles-bezich sibling repository (opusmorph & move-infra provisioned in M12)"
 lane: "backlog"
 phase: "CONCEIVE"
 gate_status: "PENDING"
@@ -25,5 +25,5 @@ execution_hints:
   autonomy: "gated_interactive"
   required_capabilities:
     - "shell"
-updated_at: "2026-12-12T08:45:00Z"
-version: 1
+updated_at: "2026-12-23T05:15:00Z"
+version: 2

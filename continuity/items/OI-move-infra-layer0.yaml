@@ -7,15 +7,15 @@ priority: "P2-medium"
 appetite: "l"
 consequence_of_waiting: "moderate"
 title: "MOVE Infrastructure (informal 'Layer 0'): shared private infra workspace for AGY cloud service, cloud accounts, and hosted Hermes, serving ivan-bezich and opusmorph planes (clients excluded)"
-lane: "backlog"
-phase: "CONCEIVE"
+lane: "review"
+phase: "EVOLVE"
 gate_status: "PENDING"
 wip_weight: 0
 accountable_role: "davinci"
-needs_ivan: true
-builder_session_id: null
+needs_ivan: false
+builder_session_id: "S-016"
 reviewer_session_id: null
-blueprint_ref: null
+blueprint_ref: "docs/blueprints/BLUEPRINT_M12-real-holon-dogfooding-and-layer0.md"
 receipt_ref: null
 depends_on:
   - "OI-davinci-holon-and-soul"
@@ -40,5 +40,5 @@ execution_hints:
   required_capabilities:
     - "shell"
     - "browser"
-updated_at: "2026-12-12T19:11:22Z"
-version: 1
+updated_at: "2026-12-23T05:15:00Z"
+version: 2

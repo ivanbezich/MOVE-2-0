@@ -14,6 +14,7 @@ import jsonschema
 import yaml
 
 WORKSPACE_ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
+CAPABILITY_ID_RE = re.compile(r"^cap-[a-z0-9-]+$")
 MOVE_ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -135,6 +136,17 @@ def main() -> int:
         default=None,
         help="Optional directory for private project descriptors (e.g. C:/src/users/<user>/workbench/projects)",
     )
+    parser.add_argument(
+        "--parent-workspace",
+        default=None,
+        help="Optional parent holon workspace_id for lineage metadata (grants no authority or Soul access)",
+    )
+    parser.add_argument(
+        "--inherit-capability",
+        action="append",
+        default=[],
+        help="Optional MOVE Common capability ID inherited by this holon (repeatable, e.g. cap-devops)",
+    )
     parser.add_argument("--dry-run", action="store_true", help="Validate and print plan without writing files")
     args = parser.parse_args()
 
@@ -155,6 +167,25 @@ def main() -> int:
     if not WORKSPACE_ID_RE.match(args.id) or args.id.startswith("org_"):
         print(f"ERROR: Invalid workspace id '{args.id}' (must match ^[a-z0-9][a-z0-9-]*$ and not start with org_)", file=sys.stderr)
         return 2
+
+    if args.parent_workspace is not None:
+        if not WORKSPACE_ID_RE.match(args.parent_workspace) or args.parent_workspace.startswith("org_"):
+            print(
+                f"ERROR: Invalid --parent-workspace '{args.parent_workspace}' (must match ^[a-z0-9][a-z0-9-]*$ and not start with org_)",
+                file=sys.stderr,
+            )
+            return 2
+
+    inherited_caps: list[str] = []
+    for cap_id in args.inherit_capability:
+        if not CAPABILITY_ID_RE.match(cap_id):
+            print(
+                f"ERROR: Invalid --inherit-capability '{cap_id}' (must match ^cap-[a-z0-9-]+$)",
+                file=sys.stderr,
+            )
+            return 2
+        if cap_id not in inherited_caps:
+            inherited_caps.append(cap_id)
 
     dest = Path(args.dest)
     template_dir = MOVE_ROOT / "workspaces" / "_template"
@@ -216,6 +247,10 @@ def main() -> int:
     if args.type in ("project", "organization"):
         workspace_data["lifecycle_milestone"] = "bootstrap"
         workspace_data["manager_charter_path"] = "SUBSYSTEM_MANAGER.md"
+    if args.parent_workspace is not None:
+        workspace_data["parent_workspace_id"] = args.parent_workspace
+    if inherited_caps:
+        workspace_data["inherited_capabilities"] = inherited_caps
 
     jsonschema.validate(instance=workspace_data, schema=schema)
 

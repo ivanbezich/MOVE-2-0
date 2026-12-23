@@ -2,14 +2,30 @@ workspace_id: "opusmorph"
 workspace_type: "organization"
 display_name: "OpusMorph"
 isolation_tier: "tier-1-org-private"
+engine_version: "2.1.0"
+lifecycle_milestone: "bootstrap"
+manager_charter_path: "SUBSYSTEM_MANAGER.md"
 profile_write: "approval_required"
 workbench_write: "autonomous"
 secret_env_path: "${MOVE_OPUSMORPH_ENV_PATH}"
 external_repo_path: "C:/src/organizations/opusmorph/"
-provisioning_status: "schema-only-deferred"
+provisioning_status: "provisioned"
+inherited_capabilities:
+  - "cap-subsystem-manager"
+  - "cap-product-manager"
+acl:
+  owners:
+    - "ivan-bezich"
 roots:
   profile: "profile/"
   skills: "skills/"
   workbench_inbox: "workbench/inbox/"
   workbench_active: "workbench/active/"
   workbench_outputs: "workbench/outputs/"
+  operations: "operations/"
+  data_rooms: "data-rooms/"
+knowledge_index:
+  drive_folders:
+    tier0_public: "${MOVE_GDRIVE_TIER0_FOLDER_ID}"
+    tier1_org_private: "${MOVE_GDRIVE_TIER1_ORG_FOLDER_ID}"
+  index_path: "workbench/active/galileo-index.json"

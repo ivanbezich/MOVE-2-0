@@ -1,0 +1,30 @@
+workspace_id: move-infra
+workspace_type: organization
+display_name: MOVE Infrastructure
+isolation_tier: tier-1-org-private
+engine_version: 2.1.0
+profile_write: approval_required
+workbench_write: autonomous
+secret_env_path: ${MOVE_WORKSPACE_ENV_PATH}
+roots:
+  profile: profile/
+  skills: skills/
+  workbench_inbox: workbench/inbox/
+  workbench_active: workbench/active/
+  workbench_outputs: workbench/outputs/
+  operations: operations/
+  data_rooms: data-rooms/
+knowledge_index:
+  drive_folders:
+    tier0_public: ${MOVE_GDRIVE_TIER0_FOLDER_ID}
+    tier1_org_private: ${MOVE_GDRIVE_TIER1_ORG_FOLDER_ID}
+  index_path: workbench/active/galileo-index.json
+acl:
+  owners:
+  - ivan-bezich
+lifecycle_milestone: bootstrap
+manager_charter_path: SUBSYSTEM_MANAGER.md
+inherited_capabilities:
+- cap-subsystem-manager
+- cap-devops
+external_repo_path: C:/src/organizations/move-infra/

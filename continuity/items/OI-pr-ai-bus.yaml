@@ -32,6 +32,7 @@ settled_framing:
   is carrying approved context into a fresh authorized session.
 - Keep private payloads outside MOVE Common and the public bus. Profile changes require
   explicit human approval.
+- M12 shipped bounded governance/holon-inheritance.md and optional workspace.schema.json lineage fields (multi-user web auth and email approvals remain deferred).
 open_questions:
 - Which capabilities and obligations does an autonomous Holon inherit, adapt or pass
   on? Who grants creation authority?
@@ -43,5 +44,5 @@ open_questions:
   context or writing directly to the profile?
 - Does a reusable digest provide enough additional value over a manual handoff to
   justify its exposure and maintenance costs?
-updated_at: '2026-12-21T21:06:08Z'
-version: 3
+updated_at: '2026-12-23T05:15:00Z'
+version: 4

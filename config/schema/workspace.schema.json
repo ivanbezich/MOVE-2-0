@@ -44,6 +44,19 @@
       "type": "string",
       "minLength": 1
     },
+    "parent_workspace_id": {
+      "type": ["string", "null"],
+      "pattern": "^[a-z0-9][a-z0-9-]*$",
+      "description": "Optional parent holon workspace_id for lineage tracking (grants no automatic authority or Soul access)."
+    },
+    "inherited_capabilities": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^cap-[a-z0-9-]+$"
+      },
+      "description": "Optional list of MOVE Common capability IDs inherited by this holon."
+    },
     "display_name": {
       "type": "string",
       "minLength": 1
