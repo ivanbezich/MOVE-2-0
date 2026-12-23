@@ -36,9 +36,9 @@ metadata:
 
 Find vulnerabilities that violate a real trust boundary, then give owners source evidence, safe reproduction, priority, and the smallest effective fix. A candidate without a concrete affected principal, resource, or security outcome is not a confirmed finding.
 
-## Companion domain guides (`references/`)
+## Companion domain guides
 
-Depth lives in `references/`, one file per domain:
+Depth lives alongside `SKILL.md` in this upstream bundle, one file per domain:
 
 | Guide | Covers |
 |---|---|

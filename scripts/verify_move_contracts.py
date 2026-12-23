@@ -575,6 +575,60 @@ def check_ai_bus_contracts(root: Path, errors: list[str]) -> None:
         errors.append(f"[Check 11/AI-Bus] {charter_path} must not contain literal Google Drive folder IDs")
 
 
+def check_strict_skill_and_quarantine(root: Path, target: list[str]) -> None:
+    """Enforce <150-line SKILL.md budget, clean skill root layout, and quarantine seal schemas."""
+    legacy_over_150 = {
+        "core-render-debug",
+        "core-render-tdd",
+        "core-render-verify",
+        "core-render-worktree",
+        "grounded-citations",
+    }
+    legacy_layout = {
+        "core-render-debug",
+        "core-render-tdd",
+        "security-audit",
+    }
+    allowed_subdirs = {"references", "scripts", "assets", "examples", "templates"}
+
+    skills_dir = root / "capabilities" / "skills"
+    if skills_dir.is_dir():
+        for skill_dir in sorted(p for p in skills_dir.iterdir() if p.is_dir()):
+            skill_name = skill_dir.name
+            skill_md = skill_dir / "SKILL.md"
+            if skill_md.is_file() and skill_name not in legacy_over_150:
+                line_count = len(skill_md.read_text(encoding="utf-8").splitlines())
+                if line_count > 150:
+                    target.append(
+                        f"[Strict/SkillBudget] {skill_md}: {line_count} lines exceeds 150-line entry SKILL.md budget"
+                    )
+            if skill_name not in legacy_layout:
+                for entry in sorted(skill_dir.iterdir()):
+                    if entry.is_dir():
+                        if entry.name not in allowed_subdirs:
+                            target.append(
+                                f"[Strict/SkillLayout] {skill_dir}: unexpected directory '{entry.name}' at skill root"
+                            )
+                    elif entry.name != "SKILL.md":
+                        target.append(
+                            f"[Strict/SkillLayout] {skill_dir}: unexpected file '{entry.name}' at skill root"
+                        )
+
+    quarantine_dir = root / "continuity" / "quarantine"
+    q_schema_path = root / "config" / "schema" / "quarantine-seal.schema.json"
+    if quarantine_dir.is_dir():
+        if not q_schema_path.is_file():
+            target.append(f"[Strict/Quarantine] Missing schema: {q_schema_path}")
+        else:
+            q_schema = json.loads(q_schema_path.read_text(encoding="utf-8"))
+            for seal_path in sorted(quarantine_dir.glob("*.json")):
+                try:
+                    seal_data = json.loads(seal_path.read_text(encoding="utf-8"))
+                    jsonschema.validate(instance=seal_data, schema=q_schema)
+                except Exception as exc:
+                    target.append(f"[Strict/Quarantine] Invalid quarantine seal {seal_path}: {exc}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Verify MOVE 2.0 contracts.")
     parser.add_argument("--root", required=True, help="Path to MOVE Common repo (e.g. C:\\src\\move)")
@@ -590,6 +644,7 @@ def main() -> int:
     sibling_ivan = sibling_users_root / "ivan-bezich"
 
     errors: list[str] = []
+    warnings: list[str] = []
     check_required_files(root, errors)
     check_forbidden_files(root, errors)
     check_nested_git([root, sibling_ivan], errors)
@@ -603,6 +658,12 @@ def main() -> int:
     check_g4b_drift(root, errors)
     check_galileo_knowledge_index(root, errors)
     check_ai_bus_contracts(root, errors)
+    check_strict_skill_and_quarantine(root, errors if args.strict else warnings)
+
+    if warnings and not args.strict:
+        print("MOVE CONTRACT WARNINGS (non-strict):", file=sys.stderr)
+        for warn in warnings:
+            print(f"  - {warn}", file=sys.stderr)
 
     if errors:
         print("MOVE CONTRACT VERIFICATION FAILED:", file=sys.stderr)
