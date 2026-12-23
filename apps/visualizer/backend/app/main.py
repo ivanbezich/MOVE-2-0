@@ -7,9 +7,10 @@ from pathlib import Path
 from typing import Any
 
 import uvicorn
-from fastapi import FastAPI, Query
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
+from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.config import VisualizerSettings
 from app.models import (
@@ -170,6 +171,23 @@ def create_app(settings: VisualizerSettings | None = None) -> FastAPI:
             media_type="text/event-stream",
             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
         )
+
+    dist_dir = (Path(__file__).resolve().parents[2] / "frontend" / "dist").resolve()
+    index_file = dist_dir / "index.html"
+    if index_file.is_file():
+        assets_dir = dist_dir / "assets"
+        if assets_dir.is_dir():
+            app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets")
+
+        @app.get("/{full_path:path}", include_in_schema=False)
+        def serve_spa(full_path: str) -> FileResponse:
+            if full_path == "api" or full_path.startswith("api/"):
+                raise HTTPException(status_code=404, detail="Not Found")
+            if full_path:
+                candidate = (dist_dir / full_path).resolve()
+                if candidate.is_file() and candidate.is_relative_to(dist_dir):
+                    return FileResponse(candidate)
+            return FileResponse(index_file)
 
     return app
 

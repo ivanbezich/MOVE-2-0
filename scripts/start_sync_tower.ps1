@@ -1,5 +1,5 @@
 param(
-    [int]$BackendPort = 8765,
+    [int]$BackendPort = 8787,
     [int]$FrontendPort = 5173,
     [switch]$NoBrowser,
     [switch]$DryRun

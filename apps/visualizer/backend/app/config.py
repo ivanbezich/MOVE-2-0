@@ -64,7 +64,7 @@ class VisualizerSettings:
         if host not in {"127.0.0.1", "localhost", "::1"}:
             # Enforce loopback-only binding guardrail in MVP
             host = "127.0.0.1"
-        port = int(os.environ.get("VISUALIZER_PORT", "8787"))
+        port = int(os.environ.get("ANTIGRAVITY_SIDECAR_WEB_PORT") or os.environ.get("VISUALIZER_PORT") or "8787")
 
         outbox_env = os.environ.get("VISUALIZER_OUTBOX_DIR")
         outbox_dir = Path(outbox_env).resolve() if outbox_env else (root / "workbench" / "active" / "outbox")
