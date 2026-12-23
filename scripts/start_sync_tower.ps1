@@ -1,6 +1,7 @@
 param(
     [int]$BackendPort = 8787,
     [int]$FrontendPort = 5173,
+    [switch]$Dev,
     [switch]$NoBrowser,
     [switch]$DryRun
 )
@@ -9,7 +10,8 @@ $ErrorActionPreference = "Stop"
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 $BackendDir = Join-Path $RepoRoot "apps\visualizer\backend"
 $FrontendDir = Join-Path $RepoRoot "apps\visualizer\frontend"
-$Url = "http://127.0.0.1:$FrontendPort"
+$SyncTowerScript = Join-Path $PSScriptRoot "sync_tower.py"
+$Url = if ($Dev) { "http://127.0.0.1:$FrontendPort" } else { "http://127.0.0.1:$BackendPort" }
 
 function Test-PortListening {
     param([int]$Port)
@@ -27,6 +29,38 @@ function Test-PortListening {
     } finally {
         $client.Close()
     }
+}
+
+function Resolve-LauncherPython {
+    foreach ($candidate in @(
+        @{ Exe = "python"; Args = @("-B") },
+        @{ Exe = "py"; Args = @("-3", "-B") }
+    )) {
+        if (Get-Command $candidate.Exe -ErrorAction SilentlyContinue) {
+            return $candidate
+        }
+    }
+    throw "No Python interpreter found on PATH (checked 'python' and 'py')."
+}
+
+if (-not $Dev) {
+    $Launcher = Resolve-LauncherPython
+    if ($DryRun) {
+        Write-Host "[DRY-RUN] MOVE 2.1 Sync-Tower Launcher (single-process)"
+        Write-Host "  RepoRoot : $RepoRoot"
+        Write-Host "  Command  : $($Launcher.Exe) $($Launcher.Args -join ' ') $SyncTowerScript ensure --root $RepoRoot --port $BackendPort"
+        Write-Host "  URL      : $Url"
+        exit 0
+    }
+
+    & $Launcher.Exe @($Launcher.Args + @($SyncTowerScript, "ensure", "--root", $RepoRoot, "--port", "$BackendPort", "--strict"))
+    if ($LASTEXITCODE -ne 0) {
+        exit $LASTEXITCODE
+    }
+    if (-not $NoBrowser) {
+        Start-Process $Url | Out-Null
+    }
+    exit 0
 }
 
 function Resolve-UvicornPython {
@@ -49,7 +83,7 @@ $BackendCmd = "$PythonCmd -m uvicorn app.main:app --host 127.0.0.1 --port $Backe
 $FrontendCmd = "npm --prefix `"$FrontendDir`" run dev -- --host 127.0.0.1 --port $FrontendPort"
 
 if ($DryRun) {
-    Write-Host "[DRY-RUN] MOVE 2.1 Sync-Tower Launcher"
+    Write-Host "[DRY-RUN] MOVE 2.1 Sync-Tower Launcher (dev mode)"
     Write-Host "  RepoRoot : $RepoRoot"
     Write-Host "  Backend  : $BackendCmd (cwd: $BackendDir)"
     Write-Host "  Frontend : $FrontendCmd"
