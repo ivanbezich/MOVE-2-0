@@ -120,9 +120,21 @@ def validate_register_data(
     return errors
 
 
-def _format_markdown(entries: list[dict[str, Any]]) -> str:
+def _format_markdown(entries: list[dict[str, Any]], include_source: bool = False) -> str:
     if not entries:
         return "No matching resources found."
+    if include_source:
+        lines = [
+            "| ID | Name | Category | Provider | Status | Cost | Region | Source | Access |",
+            "| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
+        ]
+        for e in entries:
+            lines.append(
+                f"| `{e['resource_id']}` | {e['name']} | {e['category']} | {e['provider']} | "
+                f"{e['status']} | {e['cost_tier']} | {e.get('region', '-')} | "
+                f"{e.get('source_workspace', '-')} | {e.get('access_mode', '-')} |"
+            )
+        return "\n".join(lines)
     lines = [
         "| ID | Name | Category | Provider | Status | Cost | Region |",
         "| :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
@@ -302,32 +314,91 @@ def cmd_promote(args: argparse.Namespace) -> int:
     return 0
 
 
+def _matches_query(entry: dict[str, Any], args: argparse.Namespace) -> bool:
+    if args.status and entry.get("status") != args.status:
+        return False
+    if args.category and entry.get("category") != args.category:
+        return False
+    if args.provider and entry.get("provider", "").lower() != args.provider.lower():
+        return False
+    if args.cost_tier and entry.get("cost_tier") != args.cost_tier:
+        return False
+    if args.tag and args.tag not in entry.get("tags", []):
+        return False
+    if args.capability and args.capability not in entry.get("capabilities", []):
+        return False
+    if args.zdr_status and entry.get("zdr_status") != args.zdr_status:
+        return False
+    return True
+
+
 def cmd_query(args: argparse.Namespace) -> int:
     reg_path = Path(args.register)
     if not reg_path.is_file():
         print(f"ERROR: Register file not found: {reg_path}", file=sys.stderr)
         return 1
+    schema_path = Path(args.schema)
     data = load_json(reg_path)
+    reg_tier = data.get("privacy_tier")
+    include_paths = [Path(p) for p in (args.include_register or [])]
+
+    if not include_paths:
+        results = [e for e in data.get("resources", []) if _matches_query(e, args)]
+        if args.format == "markdown":
+            print(_format_markdown(results))
+        else:
+            print(json.dumps(results, indent=2))
+        return 0
+
     results = []
+    seen_ids: set[str] = set()
+    primary_ws = data.get("workspace_id", "")
     for entry in data.get("resources", []):
-        if args.status and entry.get("status") != args.status:
-            continue
-        if args.category and entry.get("category") != args.category:
-            continue
-        if args.provider and entry.get("provider", "").lower() != args.provider.lower():
-            continue
-        if args.cost_tier and entry.get("cost_tier") != args.cost_tier:
-            continue
-        if args.tag and args.tag not in entry.get("tags", []):
-            continue
-        if args.capability and args.capability not in entry.get("capabilities", []):
-            continue
-        if args.zdr_status and entry.get("zdr_status") != args.zdr_status:
-            continue
-        results.append(entry)
+        rid = entry.get("resource_id")
+        if rid:
+            seen_ids.add(rid)
+        if _matches_query(entry, args):
+            row = dict(entry)
+            row["source_workspace"] = primary_ws
+            row["access_mode"] = "local"
+            results.append(row)
+
+    for inc_path in include_paths:
+        if not inc_path.is_file():
+            print(f"ERROR: Included register file not found: {inc_path}", file=sys.stderr)
+            return 1
+        try:
+            inc_data = load_json(inc_path)
+        except Exception as exc:
+            print(f"ERROR: Failed to parse JSON in {inc_path}: {exc}", file=sys.stderr)
+            return 1
+        errors = validate_register_data(inc_data, schema_path)
+        if errors:
+            for err in errors:
+                print(f"ERROR: Invalid included register {inc_path}: {err}", file=sys.stderr)
+            return 1
+        if reg_tier == "tier-0-public" and inc_data.get("privacy_tier") != "tier-0-public":
+            print(
+                f"ERROR: Tier leak: cannot include '{inc_data.get('privacy_tier')}' register "
+                f"({inc_path}) into a 'tier-0-public' query",
+                file=sys.stderr,
+            )
+            return 1
+        inc_ws = inc_data.get("workspace_id", "")
+        for entry in inc_data.get("resources", []):
+            rid = entry.get("resource_id")
+            if rid and rid in seen_ids:
+                continue
+            if rid:
+                seen_ids.add(rid)
+            if _matches_query(entry, args):
+                row = dict(entry)
+                row["source_workspace"] = inc_ws
+                row["access_mode"] = "shared-readonly"
+                results.append(row)
 
     if args.format == "markdown":
-        print(_format_markdown(results))
+        print(_format_markdown(results, include_source=True))
     else:
         print(json.dumps(results, indent=2))
     return 0
@@ -394,6 +465,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_qry = sub.add_parser("query", help="Query resources for architecture planning")
     p_qry.add_argument("--register", required=True)
+    p_qry.add_argument(
+        "--include-register",
+        action="append",
+        help="Optional read-only shared register overlay (repeatable; active --register wins on ID collision)",
+    )
     p_qry.add_argument("--status", choices=STATUSES)
     p_qry.add_argument("--category", choices=CATEGORIES)
     p_qry.add_argument("--provider")
@@ -406,6 +482,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="Filter resources by zero-data-retention status",
     )
     p_qry.add_argument("--format", default="json", choices=("json", "markdown"))
+    p_qry.add_argument("--schema", default=str(DEFAULT_SCHEMA))
     p_qry.set_defaults(func=cmd_query)
 
     return parser

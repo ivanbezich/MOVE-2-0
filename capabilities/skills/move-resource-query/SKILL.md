@@ -51,6 +51,7 @@ Use `scripts/resource_register.py` to query, stage, promote, and validate worksp
 
 ```powershell
 python C:\src\move\scripts\resource_register.py query --register <active_workspace>\resources.json --status active --format markdown
+python C:\src\move\scripts\resource_register.py query --register <active_workspace>\resources.json --include-register C:\src\organizations\move-infra\resources.json --format markdown
 python C:\src\move\scripts\resource_register.py stage --register <active_workspace>\resources.json --id <slug> --name "<name>" --category <compute|cloud|storage|network|domain|ai_model|saas|database|hardware|integration|other> --provider "<provider>" --cost-tier <always_free|free|trial_credit|paid|local_owned|unknown> --surfaced-by <galileo|solution-architect|davinci|human>
 python C:\src\move\scripts\resource_register.py promote --register <active_workspace>\resources.json --id <slug> --status active
 python C:\src\move\scripts\resource_register.py validate --register <active_workspace>\resources.json
@@ -59,6 +60,7 @@ python C:\src\move\scripts\resource_register.py validate --register <active_work
 Rules:
 - Never store literal secrets, API keys, or cloud OCIDs in `resources.json` (`${VAR_NAME}` placeholders only).
 - Keep `tier-1-*` resources strictly inside their owning workspace — never in `tier-0-public` `C:\src\move\`.
+- Shared MOVE tech-layer resources (cloud accounts, GitHub, Notion, Linear, shared tunnels/domains) live once in `C:\src\organizations\move-infra\resources.json` (`tier-1-org-private`); personal credential bindings remain owned by `ivan-bezich`. Use repeatable `--include-register` on `query` for explicit read-only overlay (`shared-readonly`; never grants write access or inherits credentials, and never auto-include in external client workspaces or `tier-0-public` queries).
 - Newly surfaced resources are **staged** (`status: staged`) first; promotion to `active` requires explicit human confirmation.
 
 ## Query Interface (Python `R0`)

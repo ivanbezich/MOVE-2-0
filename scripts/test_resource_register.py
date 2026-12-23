@@ -311,6 +311,134 @@ class ResourceRegisterTests(unittest.TestCase):
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["resource_id"], "model-a")
 
+    def test_query_include_register_overlay_and_guards(self) -> None:
+        shared_path = Path(self._tmp.name) / "shared.json"
+        public_path = Path(self._tmp.name) / "public.json"
+
+        run_cli(
+            "init",
+            "--path",
+            str(self.reg_path),
+            "--workspace-id",
+            "ivan-bezich",
+            "--privacy-tier",
+            "tier-1-personal-private",
+        )
+        run_cli(
+            "init",
+            "--path",
+            str(shared_path),
+            "--workspace-id",
+            "move-infra",
+            "--privacy-tier",
+            "tier-1-org-private",
+        )
+        run_cli(
+            "init",
+            "--path",
+            str(public_path),
+            "--workspace-id",
+            "move-common",
+            "--privacy-tier",
+            "tier-0-public",
+        )
+
+        # Same ID in both registers -> active register wins
+        run_cli(
+            "stage",
+            "--register",
+            str(self.reg_path),
+            "--id",
+            "shared-cloud",
+            "--name",
+            "Local Override",
+            "--category",
+            "cloud",
+            "--provider",
+            "Oracle",
+        )
+        run_cli(
+            "stage",
+            "--register",
+            str(shared_path),
+            "--id",
+            "shared-cloud",
+            "--name",
+            "Shared Oracle",
+            "--category",
+            "cloud",
+            "--provider",
+            "Oracle",
+        )
+        run_cli(
+            "stage",
+            "--register",
+            str(shared_path),
+            "--id",
+            "github-saas",
+            "--name",
+            "GitHub",
+            "--category",
+            "saas",
+            "--provider",
+            "GitHub",
+            "--capabilities",
+            "git-hosting",
+        )
+
+        # Overlay returns local override + shared-readonly entry
+        r_ov = run_cli(
+            "query",
+            "--register",
+            str(self.reg_path),
+            "--include-register",
+            str(shared_path),
+        )
+        self.assertEqual(r_ov.returncode, 0, r_ov.stderr)
+        rows = {r["resource_id"]: r for r in json.loads(r_ov.stdout)}
+        self.assertEqual(set(rows.keys()), {"shared-cloud", "github-saas"})
+        self.assertEqual(rows["shared-cloud"]["name"], "Local Override")
+        self.assertEqual(rows["shared-cloud"]["source_workspace"], "ivan-bezich")
+        self.assertEqual(rows["shared-cloud"]["access_mode"], "local")
+        self.assertEqual(rows["github-saas"]["source_workspace"], "move-infra")
+        self.assertEqual(rows["github-saas"]["access_mode"], "shared-readonly")
+
+        # Markdown format shows Source and Access columns
+        r_md = run_cli(
+            "query",
+            "--register",
+            str(self.reg_path),
+            "--include-register",
+            str(shared_path),
+            "--format",
+            "markdown",
+        )
+        self.assertEqual(r_md.returncode, 0, r_md.stderr)
+        self.assertIn("| Source | Access |", r_md.stdout)
+        self.assertIn("shared-readonly", r_md.stdout)
+
+        # Missing included register fails closed
+        r_miss = run_cli(
+            "query",
+            "--register",
+            str(self.reg_path),
+            "--include-register",
+            str(Path(self._tmp.name) / "missing.json"),
+        )
+        self.assertNotEqual(r_miss.returncode, 0)
+        self.assertIn("not found", r_miss.stderr)
+
+        # Tier-0-public primary register rejects tier-1 included register
+        r_leak = run_cli(
+            "query",
+            "--register",
+            str(public_path),
+            "--include-register",
+            str(shared_path),
+        )
+        self.assertNotEqual(r_leak.returncode, 0)
+        self.assertIn("Tier leak", r_leak.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
