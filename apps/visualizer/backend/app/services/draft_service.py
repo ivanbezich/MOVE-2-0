@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
@@ -9,7 +10,13 @@ from pathlib import Path
 from fastapi import HTTPException
 
 from app.config import VisualizerSettings
-from app.models import DraftContentResponse, DraftDiffResponse, DraftEntry
+from app.models import (
+    DraftContentResponse,
+    DraftDiffResponse,
+    DraftEntry,
+    QuarantineResponse,
+    QuarantineSealSummary,
+)
 
 ALLOWED_ROOTS: tuple[str, ...] = (
     "workbench",
@@ -100,4 +107,30 @@ class DraftService:
             path=normalized,
             diff=diff_text,
             has_changes=bool(diff_text.strip()),
+        )
+
+    def list_quarantine(self) -> QuarantineResponse:
+        quarantine_dir = (self.move_root / "continuity" / "quarantine").resolve()
+        if not quarantine_dir.is_dir():
+            return QuarantineResponse(pending_audit_count=0, total_seals=0, advisory=None, seals=[])
+
+        seals: list[QuarantineSealSummary] = []
+        for path in sorted(quarantine_dir.glob("*.json"), reverse=True):
+            try:
+                raw = json.loads(path.read_text(encoding="utf-8"))
+                seals.append(QuarantineSealSummary.model_validate(raw))
+            except Exception:
+                continue
+
+        pending_count = sum(1 for s in seals if s.harvest_status == "pending_audit")
+        advisory = (
+            f"{pending_count} quarantine seals are pending_audit; run batch cap-harvest."
+            if pending_count >= 3
+            else None
+        )
+        return QuarantineResponse(
+            pending_audit_count=pending_count,
+            total_seals=len(seals),
+            advisory=advisory,
+            seals=seals,
         )

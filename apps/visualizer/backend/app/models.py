@@ -32,6 +32,7 @@ class SprintSummary(BaseModel):
     title: str
     goal: str | None = None
     status: Literal["planned", "active", "completed", "archived"]
+    milestone_id: str | None = None
     start_date: str
     end_date: str
     workspace_id: str | None = None
@@ -114,3 +115,26 @@ class DraftDiffResponse(BaseModel):
     path: str
     diff: str
     has_changes: bool
+
+
+class QuarantineSealSummary(BaseModel):
+    session_id: str
+    workspace_id: str
+    harness: str
+    stream: str = "default"
+    start_sha: str
+    end_sha: str
+    touched_paths: list[str] = Field(default_factory=list)
+    execution_mode: str
+    harvest_status: Literal["pending_audit", "harvested", "none"]
+    candidate_paths: list[str] = Field(default_factory=list)
+    created_at: str
+    harvested_at: str | None = None
+    harvest_receipt_ref: str | None = None
+
+
+class QuarantineResponse(BaseModel):
+    pending_audit_count: int
+    total_seals: int
+    advisory: str | None = None
+    seals: list[QuarantineSealSummary] = Field(default_factory=list)

@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -69,3 +72,42 @@ def test_drafts_allowed_roots_and_traversal_blocked(client: TestClient) -> None:
 
         d = client.get("/api/drafts/diff", params={"path": forbidden})
         assert d.status_code == 403
+
+
+def test_quarantine_endpoint_summary_and_advisory(client: TestClient, temp_move_root: Path) -> None:
+    empty_res = client.get("/api/quarantine")
+    assert empty_res.status_code == 200
+    assert empty_res.json() == {
+        "pending_audit_count": 0,
+        "total_seals": 0,
+        "advisory": None,
+        "seals": [],
+    }
+
+    qdir = temp_move_root / "continuity" / "quarantine"
+    qdir.mkdir(parents=True, exist_ok=True)
+    for idx, status in enumerate(("pending_audit", "pending_audit", "pending_audit", "harvested"), start=1):
+        seal = {
+            "session_id": f"S-{idx:03d}",
+            "workspace_id": "move",
+            "harness": "antigravity",
+            "stream": "default",
+            "start_sha": "aaaaaaa",
+            "end_sha": "bbbbbbb",
+            "touched_paths": ["README.md"],
+            "execution_mode": "fast-track",
+            "harvest_status": status,
+            "candidate_paths": [],
+            "created_at": f"2026-12-23T0{idx}:00:00Z",
+            "harvested_at": "2026-12-23T05:00:00Z" if status == "harvested" else None,
+            "harvest_receipt_ref": None,
+        }
+        (qdir / f"S-{idx:03d}.json").write_text(json.dumps(seal), encoding="utf-8")
+
+    res = client.get("/api/quarantine")
+    assert res.status_code == 200
+    body = res.json()
+    assert body["pending_audit_count"] == 3
+    assert body["total_seals"] == 4
+    assert body["advisory"] is not None
+    assert body["seals"][0]["session_id"] == "S-004"

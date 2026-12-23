@@ -26,6 +26,7 @@ import type {
   MissionControlSnapshot,
   OutboxDispatchRequest,
   OutboxMessage,
+  QuarantineResponse,
   SprintSummary,
   TargetRole,
   TransitionRequest,
@@ -41,6 +42,7 @@ export default function App() {
   const [sprints, setSprints] = useState<SprintSummary[]>([]);
   const [sessions, setSessions] = useState<LiveSession[]>([]);
   const [outboxMessages, setOutboxMessages] = useState<OutboxMessage[]>([]);
+  const [quarantine, setQuarantine] = useState<QuarantineResponse | null>(null);
 
   const [lens, setLens] = useState<LensMode>("ops");
   const [groupingMode, setGroupingMode] = useState<GroupingMode>("flat");
@@ -72,6 +74,11 @@ export default function App() {
     setOutboxMessages(res.messages);
   }, []);
 
+  const loadQuarantine = useCallback(async () => {
+    const res = await apiClient.getQuarantine();
+    setQuarantine(res);
+  }, []);
+
   const refreshAll = useCallback(async () => {
     try {
       setError(null);
@@ -82,15 +89,16 @@ export default function App() {
         loadSnapshot(selectedSprintId),
         loadSessions(),
         loadOutbox(),
+        loadQuarantine(),
       ]);
       setHealth(h);
       setWorkspaces(ws.workspaces);
       setActiveWorkspaceId(ws.active_workspace_id);
       setSprints(sp.sprints);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load MOVE 2.1 Visualizer data");
+      setError(err instanceof Error ? err.message : "Failed to load MOVE 2.1 Sync-Tower data");
     }
-  }, [loadOutbox, loadSessions, loadSnapshot, selectedSprintId]);
+  }, [loadOutbox, loadQuarantine, loadSessions, loadSnapshot, selectedSprintId]);
 
   useEffect(() => {
     void refreshAll();
@@ -172,6 +180,20 @@ export default function App() {
           i.gate_status === "HALTED")
     ).length ?? 0;
 
+  const milestoneProgress = (["M10", "M11", "M12"] as const).map((mid) => {
+    const mItems = snapshot?.items.filter((i) => i.milestone_id === mid || i.item_id.startsWith(`${mid}-`)) ?? [];
+    const mSprint = sprints.find((s) => s.milestone_id === mid || s.sprint_id.includes(mid));
+    let state: "done" | "active" | "planned" = "planned";
+    if (mItems.length > 0 && mItems.every((i) => i.lane === "done")) {
+      state = "done";
+    } else if (mSprint?.status === "completed") {
+      state = "done";
+    } else if (mItems.some((i) => i.lane === "in-progress" || i.lane === "review") || mSprint?.status === "active") {
+      state = "active";
+    }
+    return { id: mid, state };
+  });
+
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
       <header className="sticky top-0 z-30 border-b border-slate-800 bg-slate-950/90 backdrop-blur">
@@ -180,7 +202,7 @@ export default function App() {
             <Activity className="h-5 w-5 text-sky-400" />
             <div>
               <h1 className="text-sm font-bold tracking-tight text-slate-100">
-                MOVE 2.1 Holonic Cockpit
+                MOVE 2.1 Sync-Tower
               </h1>
               <p className="font-mono text-[11px] text-slate-400">
                 sha:{health?.anchored_sha ?? "..."} · hash:{snapshot?.projection_hash ?? "..."} ·{" "}
@@ -271,7 +293,12 @@ export default function App() {
               }`}
             >
               <FileSearch className="h-3.5 w-3.5" />
-              Drafts
+              Drafts &amp; Quarantine
+              {quarantine && quarantine.pending_audit_count > 0 && (
+                <span className="rounded bg-amber-500/25 px-1.5 py-0.5 text-[10px] font-semibold text-amber-200">
+                  {quarantine.pending_audit_count}
+                </span>
+              )}
             </button>
 
             {lens === "command" && (
@@ -318,6 +345,27 @@ export default function App() {
             >
               <RefreshCw className="h-3.5 w-3.5" />
             </button>
+          </div>
+        </div>
+        <div className="border-t border-slate-800/80 bg-slate-900/50">
+          <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-2 px-4 py-1.5 text-[11px]">
+            <span className="font-semibold uppercase tracking-wider text-slate-400">
+              Roadmap
+            </span>
+            {milestoneProgress.map((m) => (
+              <span
+                key={m.id}
+                className={`inline-flex items-center gap-1 rounded px-2 py-0.5 font-mono font-medium ${
+                  m.state === "done"
+                    ? "bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30"
+                    : m.state === "active"
+                      ? "bg-sky-500/20 text-sky-200 ring-1 ring-sky-500/40"
+                      : "bg-slate-800 text-slate-400"
+                }`}
+              >
+                {m.id}: {m.state === "done" ? "Done" : m.state === "active" ? "Active" : "Planned"}
+              </span>
+            ))}
           </div>
         </div>
       </header>

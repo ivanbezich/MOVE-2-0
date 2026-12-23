@@ -7,6 +7,7 @@ import type {
   MissionControlSnapshot,
   OutboxDispatchRequest,
   OutboxMessage,
+  QuarantineResponse,
   SprintSummary,
   SseEventName,
   TransitionRequest,
@@ -78,6 +79,9 @@ export const apiClient = {
 
   diffDraft: (path: string): Promise<DraftDiffResponse> =>
     requestJson<DraftDiffResponse>(`/api/drafts/diff?path=${encodeURIComponent(path)}`),
+
+  getQuarantine: (): Promise<QuarantineResponse> =>
+    requestJson<QuarantineResponse>("/api/quarantine"),
 
   listSessions: (subagentsOnly = false): Promise<{ sessions: LiveSession[] }> =>
     requestJson<{ sessions: LiveSession[] }>(`/api/sessions?subagents_only=${subagentsOnly ? "true" : "false"}`),

@@ -47,6 +47,14 @@ export interface WorkItem {
   receipt_ref: string | null;
   depends_on: string[];
   sprint_id?: string | null;
+  milestone_id?: string | null;
+  execution_mode?: "fast-track" | "governed" | null;
+  execution_hints?: {
+    strength?: string;
+    locality?: string;
+    scheduling?: string;
+    autonomy?: string;
+  } | null;
   updated_at: string;
   version: number;
 }
@@ -56,6 +64,7 @@ export interface SprintSummary {
   title: string;
   goal?: string | null;
   status: "planned" | "active" | "completed" | "archived";
+  milestone_id?: string | null;
   start_date: string;
   end_date: string;
   workspace_id?: string | null;
@@ -180,6 +189,29 @@ export interface DraftDiffResponse {
   path: string;
   diff: string;
   has_changes: boolean;
+}
+
+export interface QuarantineSeal {
+  session_id: string;
+  workspace_id: string;
+  harness: string;
+  stream: string;
+  start_sha: string;
+  end_sha: string;
+  touched_paths: string[];
+  execution_mode: string;
+  harvest_status: "pending_audit" | "harvested" | "none";
+  candidate_paths: string[];
+  created_at: string;
+  harvested_at?: string | null;
+  harvest_receipt_ref?: string | null;
+}
+
+export interface QuarantineResponse {
+  pending_audit_count: number;
+  total_seals: number;
+  advisory?: string | null;
+  seals: QuarantineSeal[];
 }
 
 export type SseEventName = "snapshot_updated" | "sessions_updated" | "outbox_updated" | "heartbeat";

@@ -19,6 +19,7 @@ from app.models import (
     LiveSession,
     OutboxDispatchRequest,
     OutboxMessage,
+    QuarantineResponse,
     SprintSummary,
     TransitionRequest,
     TransitionResponse,
@@ -49,7 +50,7 @@ def _get_anchored_sha(move_root: Path) -> str:
 
 def create_app(settings: VisualizerSettings | None = None) -> FastAPI:
     initial_cfg = settings or VisualizerSettings.from_env()
-    app = FastAPI(title="MOVE 2.1 Holonic Visualizer", version="0.2.0")
+    app = FastAPI(title="MOVE 2.1 Sync-Tower", version="0.3.0")
 
     app.add_middleware(
         CORSMiddleware,
@@ -150,6 +151,11 @@ def create_app(settings: VisualizerSettings | None = None) -> FastAPI:
     def diff_draft(path: str = Query(...)) -> DraftDiffResponse:
         _, _, _, _, draft_svc, *_ = _services()
         return draft_svc.get_diff(path)
+
+    @app.get("/api/quarantine", response_model=QuarantineResponse)
+    def list_quarantine() -> QuarantineResponse:
+        _, _, _, _, draft_svc, *_ = _services()
+        return draft_svc.list_quarantine()
 
     @app.get("/api/sessions")
     def list_sessions(subagents_only: bool = Query(default=False)) -> dict[str, list[LiveSession]]:

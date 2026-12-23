@@ -145,6 +145,27 @@ export function ScrumbanBoard({
                               {item.sprint_id}
                             </span>
                           )}
+                          {item.milestone_id && (
+                            <span className="rounded bg-sky-500/15 px-1.5 py-0.5 font-mono text-sky-300">
+                              {item.milestone_id}
+                            </span>
+                          )}
+                          {item.execution_mode && (
+                            <span
+                              className={`rounded px-1.5 py-0.5 font-medium ${
+                                item.execution_mode === "fast-track"
+                                  ? "bg-emerald-500/20 text-emerald-300"
+                                  : "bg-indigo-500/20 text-indigo-300"
+                              }`}
+                            >
+                              {item.execution_mode}
+                            </span>
+                          )}
+                          {item.execution_hints?.strength && (
+                            <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-slate-300">
+                              {item.execution_hints.strength}
+                            </span>
+                          )}
                           {item.needs_ivan && (
                             <span className="inline-flex items-center gap-1 rounded bg-rose-500/20 px-1.5 py-0.5 text-rose-300">
                               <ShieldAlert className="h-3 w-3" />
