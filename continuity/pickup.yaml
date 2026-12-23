@@ -1,10 +1,10 @@
 # Local reading index only. These keys do not register topics or grant authority.
-current: session-s-028
-scope: M13.1b DAVINCI hygiene, dec06_waiver fix, and MOVE 2.2 roadmap update
+current: session-s-029
+scope: OI-documentation-system commit + DEC-06 sign-off, Hermes backlog sync, and
+  M13.3b Deterministic Claim-Time Router
 decisions_due: &id001 []
-return_point: C:/src/move (main @ cd5bff0) — M13.1, M13.1b, M13.2, and M13.3 supply-side
-  landed; ready for M13.3b Deterministic Claim-Time Router or reviewing/committing
-  Hermes's uncommitted OI-documentation-system work.
+return_point: C:/src/move (main @ 250502f) — M13 (M13.1, M13.1b, M13.2, M13.3, M13.3b)
+  complete; ready for M14.1-M14.3 or cap-harvest.
 supersedes: Supersedes S-022 remote push hold for a6b11f0..d49c70d (now pushed to
   origin/main); preserves holds on unapproved external spending, future unauthorized
   remote git pushes, unattended code-edit daemons, and unapproved profile/ writes.
@@ -51,8 +51,9 @@ sources:
   session-s-026: workbench/outputs/HANDOFF_S-026_m13_implementation_m13_2_dispatch_bridge_m13_3_r.md
   session-s-027: workbench/outputs/HANDOFF_S-027_private_resource_account_registry_reconciliation.md
   session-s-028: workbench/outputs/HANDOFF_S-028_m13_1b_davinci_hygiene_dec06_waiver_fix_and_move.md
-session_count: 28
-latest_session: S-028
+  session-s-029: workbench/outputs/HANDOFF_S-029_oi_documentation_system_commit_dec_06_sign_off_h.md
+session_count: 29
+latest_session: S-029
 last_harness: antigravity
 streams:
   oi-gdrive-organize-and-bind:
@@ -100,20 +101,21 @@ streams:
     status: closed
     updated_at: '2026-12-22T05:43:08Z'
   default:
-    current: session-s-028
-    topic: M13.1b DAVINCI hygiene, dec06_waiver fix, and MOVE 2.2 roadmap update
-    scope: M13.1b DAVINCI hygiene, dec06_waiver fix, and MOVE 2.2 roadmap update
+    current: session-s-029
+    topic: OI-documentation-system commit + DEC-06 sign-off, Hermes backlog sync,
+      and M13.3b Deterministic Claim-Time Router
+    scope: OI-documentation-system commit + DEC-06 sign-off, Hermes backlog sync,
+      and M13.3b Deterministic Claim-Time Router
     decisions_due: *id001
-    return_point: C:/src/move (main @ cd5bff0) — M13.1, M13.1b, M13.2, and M13.3 supply-side
-      landed; ready for M13.3b Deterministic Claim-Time Router or reviewing/committing
-      Hermes's uncommitted OI-documentation-system work.
+    return_point: C:/src/move (main @ 250502f) — M13 (M13.1, M13.1b, M13.2, M13.3,
+      M13.3b) complete; ready for M14.1-M14.3 or cap-harvest.
     supersedes: Supersedes S-022 remote push hold for a6b11f0..d49c70d (now pushed
       to origin/main); preserves holds on unapproved external spending, future unauthorized
       remote git pushes, unattended code-edit daemons, and unapproved profile/ writes.
-    latest_session: S-028
+    latest_session: S-029
     last_harness: antigravity
     status: paused
-    updated_at: '2026-12-23T21:40:15Z'
+    updated_at: '2026-12-23T21:54:43Z'
   skill-authoring-and-galileo-research:
     current: session-s-009
     topic: MOVE contract verification extended for top-level related_skills / requires_skills
