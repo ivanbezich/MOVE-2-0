@@ -196,3 +196,8 @@ capabilities:
     status: "active"
     path: "capabilities/skills/devops/SKILL.md"
     privacy_tier: "tier-0-public"
+  - id: "cap-help-me-understand"
+    name: "help-me-understand"
+    status: "active"
+    path: "capabilities/skills/help-me-understand/SKILL.md"
+    privacy_tier: "tier-0-public"
