@@ -230,6 +230,93 @@ class TestMcQuarantine(unittest.TestCase):
             snap = compile_mission_control.build_snapshot(root)
             self.assertEqual(snap["health_checks"]["dec06_violations"], [])
 
+    def test_seal_falls_back_to_previous_seal_end_sha_without_init(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._seed_workspace(root, with_git=True)
+            r1 = mc_handoff.create_handoff(
+                root=root,
+                topic="First session",
+                harness="antigravity",
+                goal="G1",
+                decision="D1",
+                checkpoint="C1",
+                return_point="RP1",
+                next_action="NA1",
+                compile_snapshot=False,
+            )
+            prev_end_sha = r1["end_sha"]
+
+            (root / "docs").mkdir(parents=True, exist_ok=True)
+            (root / "docs" / "committed.md").write_text("committed\n", encoding="utf-8")
+            _git(root, "add", "docs/committed.md")
+            _git(root, "commit", "-m", "commit without init")
+
+            r2 = mc_handoff.create_handoff(
+                root=root,
+                topic="Second session without init",
+                harness="hermes",
+                goal="G2",
+                decision="D2",
+                checkpoint="C2",
+                return_point="RP2",
+                next_action="NA2",
+                compile_snapshot=False,
+            )
+            seal2 = json.loads(Path(r2["seal_path"]).read_text(encoding="utf-8"))
+            self.assertEqual(seal2["start_sha"], prev_end_sha)
+            self.assertIn("docs/committed.md", seal2["touched_paths"])
+            self.assertEqual(seal2["harvest_status"], "pending_audit")
+
+    def test_seal_detects_uncommitted_tracked_and_governed_untracked_changes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "docs").mkdir(parents=True, exist_ok=True)
+            (root / "docs" / "note.md").write_text("v1\n", encoding="utf-8")
+            self._seed_workspace(root, with_git=True)
+
+            (root / "docs" / "note.md").write_text("v2\n", encoding="utf-8")
+            (root / "capabilities" / "skills" / "demo").mkdir(parents=True, exist_ok=True)
+            (root / "capabilities" / "skills" / "demo" / "SKILL.md").write_text("# demo\n", encoding="utf-8")
+
+            res = mc_handoff.create_handoff(
+                root=root,
+                topic="Uncommitted changes",
+                harness="hermes",
+                goal="G",
+                decision="D",
+                checkpoint="C",
+                return_point="RP",
+                next_action="NA",
+                compile_snapshot=False,
+            )
+            seal = json.loads(Path(res["seal_path"]).read_text(encoding="utf-8"))
+            self.assertEqual(seal["touched_paths"], ["capabilities/skills/demo/SKILL.md", "docs/note.md"])
+            self.assertEqual(seal["harvest_status"], "pending_audit")
+
+    def test_seal_ignores_workbench_untracked_and_continuity_bookkeeping(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._seed_workspace(root, with_git=True)
+
+            (root / "workbench" / "active").mkdir(parents=True, exist_ok=True)
+            (root / "workbench" / "active" / "scratch.md").write_text("scratch\n", encoding="utf-8")
+
+            res = mc_handoff.create_handoff(
+                root=root,
+                topic="Scratch only",
+                harness="antigravity",
+                goal="G",
+                decision="D",
+                checkpoint="C",
+                return_point="RP",
+                next_action="NA",
+                compile_snapshot=False,
+            )
+            seal = json.loads(Path(res["seal_path"]).read_text(encoding="utf-8"))
+            self.assertEqual(seal["touched_paths"], [])
+            self.assertEqual(seal["harvest_status"], "none")
+
 
 if __name__ == "__main__":
     unittest.main()

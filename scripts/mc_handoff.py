@@ -25,6 +25,21 @@ else:
     from mc_storage import atomic_write_exclusive, replace_bytes, workspace_lock
 
 HANDOFF_NUM_RE = re.compile(r"^HANDOFF_S-(\d+)(?:_|\.)")
+SEAL_NUM_RE = re.compile(r"^S-(\d+)\.json$")
+GOVERNED_UNTRACKED_PREFIXES = (
+    "capabilities/",
+    "scripts/",
+    "governance/",
+    "config/",
+    "docs/",
+    "apps/",
+)
+BOOKKEEPING_EXACT_PATHS = {"continuity/pickup.yaml"}
+BOOKKEEPING_PREFIXES = (
+    "continuity/views/",
+    "continuity/quarantine/",
+    "continuity/.mc-local/",
+)
 
 
 def _slugify(value: str) -> str:
@@ -42,6 +57,96 @@ def _git_short_sha(root: Path) -> str:
         return out or "0000000"
     except (OSError, subprocess.CalledProcessError):
         return "0000000"
+
+
+def _git_commit_exists(root: Path, sha: str) -> bool:
+    if not sha or sha in ("unknown", "0000000"):
+        return False
+    try:
+        res = subprocess.run(
+            ["git", "-C", str(root), "cat-file", "-e", f"{sha}^{{commit}}"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=False,
+        )
+        return res.returncode == 0
+    except OSError:
+        return False
+
+
+def _previous_seal_end_sha(root: Path) -> str | None:
+    quarantine_dir = root / "continuity" / "quarantine"
+    if not quarantine_dir.is_dir():
+        return None
+    best_num = -1
+    best_path: Path | None = None
+    for path in quarantine_dir.glob("S-*.json"):
+        match = SEAL_NUM_RE.match(path.name)
+        if not match:
+            continue
+        num = int(match.group(1))
+        if num > best_num:
+            best_num = num
+            best_path = path
+    if best_path is None:
+        return None
+    try:
+        data = json.loads(best_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(data, dict):
+        return None
+    end_sha = data.get("end_sha")
+    if not isinstance(end_sha, str):
+        return None
+    end_sha = end_sha.strip()
+    if not _git_commit_exists(root, end_sha):
+        return None
+    return end_sha
+
+
+def _is_excluded_bookkeeping_path(rel_path: str) -> bool:
+    norm = rel_path.replace("\\", "/").lstrip("./")
+    if norm in BOOKKEEPING_EXACT_PATHS:
+        return True
+    if any(norm.startswith(prefix) for prefix in BOOKKEEPING_PREFIXES):
+        return True
+    if norm.startswith("workbench/outputs/HANDOFF_S-") and norm.endswith(".md"):
+        return True
+    return False
+
+
+def _git_working_tree_touched_paths(root: Path) -> list[str]:
+    if not (root / ".git").exists():
+        return []
+    touched: set[str] = set()
+    try:
+        diff_out = subprocess.check_output(
+            ["git", "-C", str(root), "diff", "--name-only", "HEAD"],
+            stderr=subprocess.DEVNULL,
+            text=True,
+        )
+        for line in diff_out.splitlines():
+            norm = line.strip().replace("\\", "/")
+            if norm and not _is_excluded_bookkeeping_path(norm):
+                touched.add(norm)
+    except (OSError, subprocess.CalledProcessError):
+        pass
+
+    try:
+        untracked_out = subprocess.check_output(
+            ["git", "-C", str(root), "ls-files", "--others", "--exclude-standard"],
+            stderr=subprocess.DEVNULL,
+            text=True,
+        )
+        for line in untracked_out.splitlines():
+            norm = line.strip().replace("\\", "/")
+            if norm and not _is_excluded_bookkeeping_path(norm) and norm.startswith(GOVERNED_UNTRACKED_PREFIXES):
+                touched.add(norm)
+    except (OSError, subprocess.CalledProcessError):
+        pass
+
+    return sorted(touched)
 
 
 def _git_touched_paths(root: Path, start_sha: str, end_sha: str) -> list[str]:
@@ -242,16 +347,25 @@ def create_handoff(
                 except (OSError, ValueError):
                     pass
         if not eff_start_sha:
+            eff_start_sha = _previous_seal_end_sha(root) or ""
+        if not eff_start_sha:
             eff_start_sha = anchored_sha
         if len(eff_start_sha) < 7:
             eff_start_sha = eff_start_sha.ljust(7, "0")
         eff_end_sha = anchored_sha if len(anchored_sha) >= 7 else anchored_sha.ljust(7, "0")
 
         eff_candidates = list(candidate_paths) if candidate_paths else []
-        touched_paths = _git_touched_paths(root, eff_start_sha, eff_end_sha)
+        touched_paths = sorted(
+            set(_git_touched_paths(root, eff_start_sha, eff_end_sha))
+            | set(_git_working_tree_touched_paths(root))
+        )
         eff_harvest_status = harvest_status
         if eff_harvest_status is None:
-            eff_harvest_status = "none" if (eff_start_sha == eff_end_sha and not eff_candidates) else "pending_audit"
+            eff_harvest_status = (
+                "none"
+                if (eff_start_sha == eff_end_sha and not touched_paths and not eff_candidates)
+                else "pending_audit"
+            )
 
         created_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         stream_prev_supersedes = (
@@ -348,6 +462,9 @@ def create_handoff(
             atomic_write_exclusive(handoff_path, md_text.encode("utf-8"))
             if write_seal:
                 atomic_write_exclusive(seal_path, (json.dumps(seal_payload, indent=2) + "\n").encode("utf-8"))
+                start_file = root / "continuity" / ".mc-local" / "session-start.json"
+                if start_file.is_file():
+                    start_file.unlink()
             header = "# Local reading index only. These keys do not register topics or grant authority.\n"
             yaml_body = yaml.safe_dump(new_index, sort_keys=False, allow_unicode=True)
             replace_bytes(state, pickup_path, (header + yaml_body).encode("utf-8"))
