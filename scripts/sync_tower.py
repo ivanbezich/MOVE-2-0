@@ -103,7 +103,7 @@ def resolve_backend_python(repo_root: Path) -> list[str] | None:
     return None
 
 
-def check_health(host: str, port: int, timeout: float = 1.0) -> dict[str, Any] | None:
+def check_health(host: str, port: int, timeout: float = 2.0) -> dict[str, Any] | None:
     """Return parsed /api/health JSON if Sync-Tower is healthy, else None."""
     url = f"http://{host}:{port}/api/health"
     try:
@@ -170,18 +170,29 @@ def _spawn_detached_backend(
         "stdin": subprocess.DEVNULL,
     }
     if os.name == "nt":
-        kwargs["creationflags"] = (
+        base_flags = (
             getattr(subprocess, "DETACHED_PROCESS", 0x00000008)
             | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x00000200)
             | getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
         )
+        breakaway_flag = getattr(subprocess, "CREATE_BREAKAWAY_FROM_JOB", 0x01000000)
+        with open(log_file, "ab") as log_handle:
+            kwargs["stdout"] = log_handle
+            kwargs["stderr"] = subprocess.STDOUT
+            try:
+                kwargs["creationflags"] = base_flags | breakaway_flag
+                proc = subprocess.Popen([*python_cmd, "-B", "-m", "app.main"], **kwargs)
+            except OSError as exc:
+                if not isinstance(exc, PermissionError) and getattr(exc, "winerror", None) != 5:
+                    raise
+                kwargs["creationflags"] = base_flags
+                proc = subprocess.Popen([*python_cmd, "-B", "-m", "app.main"], **kwargs)
     else:
         kwargs["start_new_session"] = True
-
-    with open(log_file, "ab") as log_handle:
-        kwargs["stdout"] = log_handle
-        kwargs["stderr"] = subprocess.STDOUT
-        proc = subprocess.Popen([*python_cmd, "-B", "-m", "app.main"], **kwargs)
+        with open(log_file, "ab") as log_handle:
+            kwargs["stdout"] = log_handle
+            kwargs["stderr"] = subprocess.STDOUT
+            proc = subprocess.Popen([*python_cmd, "-B", "-m", "app.main"], **kwargs)
     return proc
 
 
@@ -252,7 +263,7 @@ def cmd_ensure(
 
     deadline = time.monotonic() + max(wait_seconds, 0.25)
     while time.monotonic() < deadline:
-        health = check_health(DEFAULT_HOST, port, timeout=0.5)
+        health = check_health(DEFAULT_HOST, port, timeout=2.0)
         if health is not None:
             _emit(
                 {
@@ -388,7 +399,7 @@ def build_parser() -> argparse.ArgumentParser:
             sub.add_argument("--port", type=int, default=DEFAULT_PORT, help=f"Loopback port (default: {DEFAULT_PORT})")
             sub.add_argument("--json", action="store_true", help="Emit machine-readable JSON output")
         if name == "ensure":
-            sub.add_argument("--wait-seconds", type=float, default=8.0, help="Health-check wait timeout")
+            sub.add_argument("--wait-seconds", type=float, default=15.0, help="Health-check wait timeout")
             sub.add_argument("--strict", action="store_true", help="Exit non-zero if Sync-Tower cannot start")
     return parser
 

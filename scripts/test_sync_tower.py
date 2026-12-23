@@ -130,6 +130,49 @@ class SyncTowerTests(unittest.TestCase):
         else:
             kill_mock.assert_called_once()
 
+    def test_ensure_uses_sufficient_health_timeout_during_startup(self) -> None:
+        fake_proc = mock.Mock(pid=43434)
+        fake_proc.poll.return_value = None
+        seen_timeouts: list[float] = []
+
+        def fake_check(_host: str, _port: int, timeout: float = 2.0) -> dict[str, object] | None:
+            seen_timeouts.append(timeout)
+            return None if len(seen_timeouts) == 1 else {"status": "ok"}
+
+        with (
+            mock.patch("sync_tower.check_health", side_effect=fake_check),
+            mock.patch("sync_tower.resolve_backend_python", return_value=["python"]),
+            mock.patch("sync_tower._spawn_detached_backend", return_value=fake_proc),
+        ):
+            rc = sync_tower.cmd_ensure(self.root, 8787, 5.0, strict=True, as_json=True)
+
+        self.assertEqual(rc, 0)
+        self.assertGreaterEqual(len(seen_timeouts), 2)
+        self.assertGreaterEqual(seen_timeouts[1], 1.5)
+
+    def test_spawn_detached_backend_falls_back_when_breakaway_denied(self) -> None:
+        seen_flags: list[int] = []
+        fake_proc = mock.Mock(pid=55555)
+
+        def fake_popen(_cmd: list[str], **kwargs: object) -> mock.Mock:
+            flags = int(kwargs.get("creationflags", 0))
+            seen_flags.append(flags)
+            if len(seen_flags) == 1:
+                raise PermissionError(5, "Access is denied")
+            return fake_proc
+
+        with (
+            mock.patch("sync_tower.os.name", "nt"),
+            mock.patch("sync_tower.subprocess.Popen", side_effect=fake_popen),
+        ):
+            proc = sync_tower._spawn_detached_backend(["python"], self.root, 8787)
+
+        self.assertIs(proc, fake_proc)
+        self.assertEqual(len(seen_flags), 2)
+        breakaway_flag = getattr(sync_tower.subprocess, "CREATE_BREAKAWAY_FROM_JOB", 0x01000000)
+        self.assertTrue(seen_flags[0] & breakaway_flag)
+        self.assertFalse(seen_flags[1] & breakaway_flag)
+
 
 if __name__ == "__main__":
     unittest.main()
