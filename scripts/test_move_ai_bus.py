@@ -641,6 +641,37 @@ class MoveAiBusTests(unittest.TestCase):
             self.assertFalse(data4["cached"])
             self.assertGreater(call_count["list"], calls_after_force)
 
+    def test_move_gdrive_bin_from_personal_env(self) -> None:
+        dummy_bin = self.base / "custom-gdrive.cmd"
+        dummy_bin.write_text("@echo off\n", encoding="utf-8")
+        env_file = self.base / "personal.env"
+        env_file.write_text(
+            f"MOVE_AI_BUS_TIER0_FOLDER_ID=tier0_folder_123\n"
+            f"MOVE_GDRIVE_BIN={dummy_bin}\n",
+            encoding="utf-8",
+        )
+        descriptor_file = self.base / "workspace.yaml"
+        descriptor_file.write_text(
+            "workspace_id: move-common\n"
+            "secret_env_path: \"${MOVE_PERSONAL_ENV_PATH}\"\n"
+            "ai_bus:\n"
+            "  tier0_bus_folder: \"${MOVE_AI_BUS_TIER0_FOLDER_ID}\"\n",
+            encoding="utf-8",
+        )
+        args = move_ai_bus.argparse.Namespace(
+            root=str(REPO_ROOT),
+            workspace_descriptor=str(descriptor_file),
+            transport="gdrive",
+            staging_root=str(self.staging),
+            lane="tier0",
+            tier0_ref=None,
+            tier1_ref=None,
+        )
+        with mock.patch.dict(move_ai_bus.os.environ, {"MOVE_PERSONAL_ENV_PATH": str(env_file)}, clear=False):
+            ctx = move_ai_bus.resolve_runtime_context(args)
+        self.assertIsInstance(ctx["transport"], move_ai_bus.GDriveTransport)
+        self.assertEqual(ctx["transport"].gdrive_bin, str(dummy_bin))
+
 
 if __name__ == "__main__":
     unittest.main()

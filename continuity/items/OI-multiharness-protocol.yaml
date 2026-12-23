@@ -1,0 +1,47 @@
+item_id: "OI-multiharness-protocol"
+layer: "layer-1"
+workspace_id: "move-common"
+plane: "engine"
+privacy_tier: "tier-0-public"
+priority: "P2-medium"
+appetite: "l"
+consequence_of_waiting: "moderate"
+title: "Cross-harness nervous system: CLI parity, thin dispatch bridge, and demand-vs-supply claim routing (M13)"
+lane: "ready"
+phase: "CONCEIVE"
+gate_status: "PENDING"
+wip_weight: 0
+accountable_role: "davinci"
+needs_ivan: false
+sprint_id: "SPRINT-M13-cross-harness-nervous-system"
+milestone_id: "M13"
+execution_mode: "governed"
+builder_session_id: null
+reviewer_session_id: null
+blueprint_ref: null
+receipt_ref: null
+depends_on:
+  - "OI-davinci-holon-and-soul"
+related_items:
+  - "OI-harness-tool-sync"
+  - "OI-move-infra-layer0"
+settled_framing:
+  - "MOVE Common has no shipped multiharness tool, skill, or protocol. capabilities/registry.yaml (37 active capabilities) contains no cap-multiharness; every capability is single-harness."
+  - "OI-harness-tool-sync is CLOSED (done/EVOLVE/CLOSED v5) but delivered only a concept (workbench/active/CONCEPT_OI-harness-tool-sync.md) and an R0 adapter sketch (scripts/harness_adapter.py) — not a runtime protocol."
+  - "External delegation patterns indexed through GALILEO (A2A v1.0, ACP IDE/CLI, MCP-as-Subagent, OpenAI-compatible API proxy, event bus/queues/webhooks/blackboards) live as tier-0-public repo_doc references in docs/knowledge/galileo-index.json (entries gal-delegation-*), citation-packet pkt-agent-delegation-001. They are reference material, not MOVE capabilities."
+  - "Rule 009 applies: active harness owns model routing; config/routing.yaml is prohibited in C:/src/move/."
+  - "Rule 4 applies: zero personal-intelligence dependency, path reference, or runtime import in C:/src/move/."
+  - "Supply-side complement: workbench/active/SPARK_tech-stack-resource-register.md proposes upgrading resource-register.schema.json + resource_register.py (capabilities[], quotas{}, plan, zdr_status) so demand (execution_hints) matches live supply at claim time."
+open_questions:
+  - "Which protocol to standardize on (A2A / ACP / MCP wrapper / API proxy / event bus / blackboard), or a hybrid."
+  - "Whether to build in MOVE Common or incubate in a sibling repo first."
+  - "Trigger condition: address after MOVE 2.1 roadmap (post-M12), under a fresh mandate."
+execution_hints:
+  strength: "frontier"
+  locality: "any_approved"
+  scheduling: "deferrable"
+  autonomy: "gated_interactive"
+  required_capabilities:
+    - "shell"
+updated_at: "2026-12-23T13:50:00Z"
+version: 2

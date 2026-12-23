@@ -354,6 +354,8 @@ def resolve_runtime_context(args: argparse.Namespace) -> dict[str, Any]:
         return bool(ref and Path(ref).is_dir())
 
     quota_project_id = resolve_placeholder("${MOVE_GDRIVE_QUOTA_PROJECT_ID}", env_map)
+    gdrive_bin = resolve_placeholder("${MOVE_GDRIVE_BIN}", env_map) or "gdrive"
+    has_gdrive_bin = bool(shutil.which(gdrive_bin) or Path(gdrive_bin).is_file())
 
     if requested_transport == "local":
         tier0_ref = cli_tier0 or tier0_local_dir
@@ -363,8 +365,8 @@ def resolve_runtime_context(args: argparse.Namespace) -> dict[str, Any]:
     elif requested_transport == "gdrive":
         tier0_ref = cli_tier0 or tier0_drive_id
         tier1_ref = cli_tier1 or tier1_drive_id
-        if (tier0_ref or tier1_ref) and shutil.which("gdrive"):
-            transport = GDriveTransport(quota_project_id=quota_project_id)
+        if (tier0_ref or tier1_ref) and has_gdrive_bin:
+            transport = GDriveTransport(gdrive_bin=gdrive_bin, quota_project_id=quota_project_id)
     else:  # auto
         if _is_local_dir(cli_tier0) or _is_local_dir(tier0_local_dir) or _is_local_dir(cli_tier1) or _is_local_dir(tier1_local_dir):
             transport = LocalTransport()
@@ -373,8 +375,8 @@ def resolve_runtime_context(args: argparse.Namespace) -> dict[str, Any]:
         else:
             tier0_ref = cli_tier0 or tier0_drive_id
             tier1_ref = cli_tier1 or tier1_drive_id
-            if (tier0_ref or tier1_ref) and shutil.which("gdrive"):
-                transport = GDriveTransport(quota_project_id=quota_project_id)
+            if (tier0_ref or tier1_ref) and has_gdrive_bin:
+                transport = GDriveTransport(gdrive_bin=gdrive_bin, quota_project_id=quota_project_id)
 
     cli_staging = getattr(args, "staging_root", None)
     requested_lane = getattr(args, "lane", "all") or "all"

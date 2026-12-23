@@ -1,11 +1,11 @@
 ---
-version: "2.1.0"
+version: "2.2.0"
 status: "Canonical"
 privacy_tier: "tier-0-public"
 dependencies: "zero personal-intelligence dependency"
 ---
 
-# MOVE 2.1 — Canonical Roadmap & Multi-Model Execution Strategy (`M10`–`M12`)
+# MOVE 2.1 (`M10`–`M12`, CLOSED) & MOVE 2.2 ("From Engine to True AI OS", `M13`–`M15`)
 
 > **Canonical Git SoT:** `docs/ROADMAP.md`  
 > **Architecture Baseline:** `docs/architecture/MOVE_2_1_HOLONIC_ARCHITECTURE.md` (`v2.1.0` → `v2.1.1`)  
@@ -68,7 +68,8 @@ flowchart LR
     M11 --> M12["M12: Real Holon Dogfooding<br/>& Layer-0 Substrate<br/>(Venture Production)"]
 ```
 
-### Milestone `M10` — MOVE 2.1 Unification, Fast-Track, Quarantine Exit-Seal & Skill Consolidation
+### Milestone `M10` — MOVE 2.1 Unification, Fast-Track, Quarantine Exit-Seal & Skill Consolidation *(CLOSED)*
+*Receipt:* `continuity/receipts/RECEIPT_M10-move-2-1-unification.md`
 *Goal:* Eliminate `2.0 vs 2.1` split-brain bureaucracy, drop session closeout to a 2-second `R0` seal, and cut skill bloat (`41 → 37` skills) so every subsequent milestone runs faster and cheaper.
 - **Blueprint:** `docs/blueprints/BLUEPRINT_M10-move-2-1-unification.md`
 - **Reconciled Backlog Covered:**
@@ -79,7 +80,8 @@ flowchart LR
   - Retires 4 duplicate `core-organize-{analyze,structure,plan,validate}` wrappers and upgrades `solution-architect`, `systems-analyst`, `system-evaluator`, `davinci`, and `galileo` to MOVE 2.1.
 - **Exit Criteria:** `verify_move_contracts.py --root . --strict` passes at `v2.1.0`; `SPRINT-M10-unification.yaml` active; `<2s` `mc_handoff.py seal` verified by unit tests; registry at 37 clean skills.
 
-### Milestone `M11` — Zero-Tax `R0` Runtime Guardrails, Cross-Holon IPC & Cockpit Upgrades
+### Milestone `M11` — Zero-Tax `R0` Runtime Guardrails, Cross-Holon IPC & Cockpit Upgrades *(CLOSED)*
+*Receipt:* `continuity/receipts/RECEIPT_M11-zero-tax-guardrails-ipc-cockpit.md`
 *Goal:* Shift Red Lines 2, 3, and 4 from markdown reminders into `<2s` deterministic local checks, formalize cross-holon upgrade contracts, and wire Milestones + Quarantine into the Visual Cockpit.
 - **Key Deliverables:**
   1. **Versioned `R0` Git Hooks (`scripts/install_git_hooks.py`):** Opt-in local `pre-commit` / `pre-push` hooks enforcing secret hygiene, `LAW-05` `private-vault` push bans, `profile/` approval tokens, and `<150`-line entry `SKILL.md` budgets.
@@ -88,7 +90,8 @@ flowchart LR
   4. **Visual Cockpit & Launcher Polish (`apps/visualizer/`):** Add `scripts/start_visualizer.ps1` 1-command launcher, Milestone (`M10–M12`) progress header, `fast-track` & `execution_hints.strength` badges, and Quarantine `pending_audit` view in `DraftReviewPanel`.
   5. **Blocked-Item Resolution + Holon Smoke-Test:** Explicit keep-or-descope ruling on `OI-participant-onboarding` and `OI-topic-handoff-pilot`; automated temp-holon `Bootstrap → Ongoing → Upgrade` smoke test in `system-evaluator`.
 
-### Milestone `M12` — Real Holon Dogfooding & Layer-0 Substrate
+### Milestone `M12` — Real Holon Dogfooding & Layer-0 Substrate *(CLOSED)*
+*Receipt:* `continuity/receipts/RECEIPT_M12-real-holon-dogfooding-and-layer0.md`
 *Goal:* Stop meta-OS iteration in isolation and run real personal, project, and organization holons on MOVE 2.1.
 - **Reconciled Backlog Covered:**
   - `OI-future-repos` — Provision and bootstrap `opusmorph` and `mariangeles-bezich` sibling repositories under `subsystem-manager`.
@@ -97,10 +100,39 @@ flowchart LR
 
 ---
 
-## 6. Explicitly Parked Backlog Tail *(Do Not Pull Before `M12`)*
+## 6. MOVE 2.2 — "From Engine to True AI OS" (`M13` → `M15`)
 
-To protect focus and quota, these items remain parked in `backlog` (`CONCEIVE`) until `M12` venture dogfooding proves concrete demand:
-- **`OI-overnight-worker-protocol`** — Partially superseded by Stage 3.5 Quarantine + offline cooldown Harvest batching; revisit worktree code-edit daemons only after `M12`.
-- **`OI-gdrive-concept-intake-audit`** — Do not bulk-audit all 19 historical drafts; pull individual reference drafts via `galileo` only when an active `M10–M12` card requires them.
-- **`OI-workspace-legacy-audit` & `OI-legacy-porting` (`xl`)** — Legacy `C:\Workspace` archival/porting; zero blocking dependency on MOVE 2.1 rollout.
-- **`OI-seven-layer-ai-os-concern`** — Theoretical benchmark note; remains parked.
+*Theme:* **Zero new governance bureaucracy.** Turn the working MOVE 2.1 OS kernel into a **live, multi-harness AI OS** where day-to-day ops and heavy engineering collaborate across harnesses (`Rule 009`), local/tunneled compute absorbs routine load, and `GALILEO` + `S.E.E.D.` operate on live inputs.
+
+```mermaid
+flowchart LR
+    M13["M13: Cross-Harness<br/>Nervous System<br/>(Active Sprint)"] --> M14["M14: Living Sensory<br/>& Memory Layer"]
+    M14 --> M15["M15: Dynamic Agent Foundry<br/>& Real Venture Mileage"]
+```
+
+### Milestone `M13` — Cross-Harness Nervous System *(Active Sprint: `SPRINT-M13-cross-harness-nervous-system`)*
+*Goal:* Eliminate cross-harness CLI/PATH friction, ship a thin `009`-compliant cross-harness dispatch bridge, and unify demand-vs-supply resource register routing across harnesses.
+- **`M13.1` — Cross-Harness CLI Parity & Hygiene (Fast-Track):** Add `MOVE_GDRIVE_BIN` override in `scripts/move_ai_bus.py` so every harness resolves the same verified `gdrive` CLI regardless of `PATH` order.
+- **`M13.2` — Live Cross-Harness Dispatch Bridge (`OI-multiharness-protocol`):** Ship a local-first Blackboard + thin MCP-as-Subagent / ACP-style CLI worker (`Rule 009` compliant) so harnesses can dispatch bounded tasks in isolated worktrees and collect verified `DEC-06` receipts.
+- **`M13.3` — Demand-vs-Supply Resource Register & Dynamic Claim Routing (`SEED-009` + `SEED-010` + `workbench/active/SPARK_tech-stack-resource-register.md`):** Tag workload demand at plan time (`execution_hints` on `work-item.schema.json`) and match against live supply at claim time by upgrading `config/schema/resource-register.schema.json` and `scripts/resource_register.py` with optional `capabilities[]`, `quotas{}`, `plan`, and `zdr_status` / privacy-gate tags (`tier-1-blocked`, `not-zdr`).
+
+### Milestone `M14` — Living Sensory & Memory Layer
+*Goal:* Make knowledge and ideas flow into MOVE automatically instead of sitting in static folders.
+- **`M14.1` — First Live `GALILEO` Drive Index:** Run `scripts/galileo_index.py` over `04_Reference_Library/` (`OI-gdrive-concept-intake-audit`) and triage pending Tier-0 AI Bus drops.
+- **`M14.2` — Multi-Channel Intake Funnel (`SEED-003`) & Universal Provenance Stamps (`SEED-011`):** Unify messaging, Drive AI Bus drops, and local inbox notes into one daily triage loop with lightweight provenance headers.
+- **`M14.3` — Living Docs `R0` Staleness Check (`OI-documentation-system` slim):** Deterministic `<2s` staleness check for canonical docs and skills without heavy documentation bureaucracy.
+
+### Milestone `M15` — Dynamic Agent Foundry & Real Venture Mileage
+*Goal:* Unlock dynamic multi-lens synthesis and prove the full AI OS loop on real ventures.
+- **`M15.1` — Real Holon Ops Mileage:** Run `opusmorph` and `move-infra` in daily `Subsystem Manager` ops and complete one live `UPGRADE_REQUEST` round-trip back to MOVE Common.
+- **`M15.2` — Council of Experts on Demand (`SEED-002`):** Lean skill for parallel multi-lens review (Architect, Security, Operator, Critic) on high-stakes venture/architecture decisions.
+- **`M15.3` — VULCAN Lite (`SEED-015`), A2A v1.0 Readiness & 7-Layer AI OS Benchmark (`OI-seven-layer-ai-os-concern`):** Structured agent/holon spawning, optional A2A Agent Card readiness where cross-machine discovery is needed, and evaluation against the 7-layer AI OS concern.
+
+---
+
+## 7. Explicitly Parked Backlog Tail *(Do Not Pull Until Explicitly Authorized)*
+
+To protect focus and quota, these items remain parked in `backlog` (`CONCEIVE`) until real holon dogfooding proves concrete demand:
+- **`OI-future-repos` (`mariangeles-bezich`):** Held for separate personal mandate (`opusmorph` and `move-infra` provisioned in `M12`).
+- **`OI-workspace-legacy-audit` & `OI-legacy-porting` (`xl`):** Legacy `C:\Workspace` archival/porting; zero blocking dependency on MOVE 2.2 rollout.
+- **`SEED-013` (Tutor Skill) & `SEED-014` (Nested Branched Side Sessions):** Parked in `seed-vault` until needed.

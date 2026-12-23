@@ -1,0 +1,8 @@
+sprint_id: "SPRINT-M13-cross-harness-nervous-system"
+title: "M13 — Cross-Harness Nervous System"
+goal: "Eliminate cross-harness CLI/PATH friction, ship a thin 009-compliant cross-harness dispatch bridge, and unify demand-vs-supply resource register routing across harnesses."
+status: "active"
+milestone_id: "M13"
+start_date: "2026-12-23"
+end_date: "2026-12-30"
+workspace_id: "move-common"
