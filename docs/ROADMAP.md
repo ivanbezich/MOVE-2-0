@@ -70,7 +70,7 @@ flowchart LR
 
 ### Milestone `M10` — MOVE 2.1 Unification, Fast-Track, Quarantine Exit-Seal & Skill Consolidation *(CLOSED)*
 *Receipt:* `continuity/receipts/RECEIPT_M10-move-2-1-unification.md`
-*Goal:* Eliminate `2.0 vs 2.1` split-brain bureaucracy, drop session closeout to a 2-second `R0` seal, and cut skill bloat (`41 → 37` skills) so every subsequent milestone runs faster and cheaper.
+*Goal:* Eliminate `2.0 vs 2.1` split-brain bureaucracy, drop session closeout to a 2-second `R0` seal, and cut skill bloat (`41 → 37` skills at M10 close; later M12/AI-Bus additions brought `capabilities/registry.yaml` to `41` active capabilities) so every subsequent milestone runs faster and cheaper.
 - **Blueprint:** `docs/blueprints/BLUEPRINT_M10-move-2-1-unification.md`
 - **Reconciled Backlog Covered:**
   - Closes/syncs `OI-skill-candidates-catalog` (already delivered in `S-006`; refreshes catalog parity).
@@ -78,7 +78,7 @@ flowchart LR
   - Clears stale `S-007` general hold in `continuity/pickup.yaml` and removes manual `open_items` dual-write drift in `continuity/current-state.yaml`.
   - Upgrades `mc_handoff.py` with **Stage 3.5 Session Exit-Seal** (`start_sha..end_sha` in `continuity/quarantine/<session-id>.json` + `workbench/inbox/` unconfirmed staging), decoupling closeout from async/batch `cap-harvest`.
   - Retires 4 duplicate `core-organize-{analyze,structure,plan,validate}` wrappers and upgrades `solution-architect`, `systems-analyst`, `system-evaluator`, `davinci`, and `galileo` to MOVE 2.1.
-- **Exit Criteria:** `verify_move_contracts.py --root . --strict` passes at `v2.1.0`; `SPRINT-M10-unification.yaml` active; `<2s` `mc_handoff.py seal` verified by unit tests; registry at 37 clean skills.
+- **Exit Criteria:** `verify_move_contracts.py --root . --strict` passes at `v2.1.0`; `SPRINT-M10-unification.yaml` active; `<2s` `mc_handoff.py seal` verified by unit tests; registry consolidated to 37 clean skills at M10 close (`41` active post-M12/AI-Bus).
 
 ### Milestone `M11` — Zero-Tax `R0` Runtime Guardrails, Cross-Holon IPC & Cockpit Upgrades *(CLOSED)*
 *Receipt:* `continuity/receipts/RECEIPT_M11-zero-tax-guardrails-ipc-cockpit.md`
@@ -112,21 +112,35 @@ flowchart LR
 
 ### Milestone `M13` — Cross-Harness Nervous System *(Active Sprint: `SPRINT-M13-cross-harness-nervous-system`)*
 *Goal:* Eliminate cross-harness CLI/PATH friction, ship a thin `009`-compliant cross-harness dispatch bridge, and unify demand-vs-supply resource register routing across harnesses.
-- **`M13.1` — Cross-Harness CLI Parity & Hygiene (Fast-Track):** Add `MOVE_GDRIVE_BIN` override in `scripts/move_ai_bus.py` so every harness resolves the same verified `gdrive` CLI regardless of `PATH` order.
-- **`M13.2` — Live Cross-Harness Dispatch Bridge (`OI-multiharness-protocol`):** Ship a local-first Blackboard + thin MCP-as-Subagent / ACP-style CLI worker (`Rule 009` compliant) so harnesses can dispatch bounded tasks in isolated worktrees and collect verified `DEC-06` receipts.
-- **`M13.3` — Demand-vs-Supply Resource Register & Dynamic Claim Routing (`SEED-009` + `SEED-010` + `workbench/active/SPARK_tech-stack-resource-register.md`):** Tag workload demand at plan time (`execution_hints` on `work-item.schema.json`) and match against live supply at claim time by upgrading `config/schema/resource-register.schema.json` and `scripts/resource_register.py` with optional `capabilities[]`, `quotas{}`, `plan`, and `zdr_status` / privacy-gate tags (`tier-1-blocked`, `not-zdr`).
+- **`M13.1` — Cross-Harness CLI Parity & Hygiene (`DONE`, `e6dc20d`):** Added `MOVE_GDRIVE_BIN` override in `scripts/move_ai_bus.py` so every harness resolves the same verified `gdrive` CLI regardless of `PATH` order.
+- **`M13.1b` — DAVINCI Bugfix & Context Hygiene (`P1-high`, `xs`, Fast-Track):** Honor `dec06_waiver` on `fast-track` closes in `scripts/mc_transition.py`, deduplicate wake-up reads and add a reference-selector table + `<=500`-token `S1_FACTS_LOCKED` handoff capsule in `capabilities/skills/davinci/SKILL.md`.
+- **`M13.2` — Live Cross-Harness Dispatch Bridge (`P1-high`, Active — `OI-multiharness-protocol`):** Ship a local-first Blackboard + thin MCP-as-Subagent / ACP-style CLI worker (`Rule 009` compliant) so harnesses can dispatch bounded tasks in isolated worktrees and collect verified `DEC-06` receipts.
+- **`M13.3` — Demand-vs-Supply Resource Register & Dynamic Claim Routing (`P1-high`):**
+  - *Supply Side (`DONE`, `810a550` / `69baf60`):* Upgraded `config/schema/resource-register.schema.json` and `scripts/resource_register.py` with `capabilities[]`, `quotas{}`, `plan`, `zdr_status`, and `--include-register` overlay.
+  - *`M13.3b` — Deterministic Claim-Time Router (`s`):* Add a Tier-1 deterministic code rubric in `mc_transition.py` / `mc_ranker.py` matching `execution_hints` demand against live supply so DAVINCI knows when to claim vs. let the active harness execute directly.
 
 ### Milestone `M14` — Living Sensory & Memory Layer
 *Goal:* Make knowledge and ideas flow into MOVE automatically instead of sitting in static folders.
 - **`M14.1` — First Live `GALILEO` Drive Index:** Run `scripts/galileo_index.py` over `04_Reference_Library/` (`OI-gdrive-concept-intake-audit`) and triage pending Tier-0 AI Bus drops.
 - **`M14.2` — Multi-Channel Intake Funnel (`SEED-003`) & Universal Provenance Stamps (`SEED-011`):** Unify messaging, Drive AI Bus drops, and local inbox notes into one daily triage loop with lightweight provenance headers.
+- **`M14.2b` — Harvest Rule-Consolidation & Episodic Pruning:** Ensure `cap-harvest` consolidates/replaces rules and prunes stale episodic logs rather than appending unbounded rules that cause persona/memory drift.
 - **`M14.3` — Living Docs `R0` Staleness Check (`OI-documentation-system` slim):** Deterministic `<2s` staleness check for canonical docs and skills without heavy documentation bureaucracy.
 
 ### Milestone `M15` — Dynamic Agent Foundry & Real Venture Mileage
 *Goal:* Unlock dynamic multi-lens synthesis and prove the full AI OS loop on real ventures.
 - **`M15.1` — Real Holon Ops Mileage:** Run `opusmorph` and `move-infra` in daily `Subsystem Manager` ops and complete one live `UPGRADE_REQUEST` round-trip back to MOVE Common.
-- **`M15.2` — Council of Experts on Demand (`SEED-002`):** Lean skill for parallel multi-lens review (Architect, Security, Operator, Critic) on high-stakes venture/architecture decisions.
+- **`M15.2` — Council of Experts on Demand (`SEED-002`), GraSP Recovery & `S2b` Specialists:** Lean skill for parallel multi-lens review (Architect, Security, Operator, Critic), local graph-repair primitives (*Rebind / InsertPrereq / Bypass*), and `S2b` dynamic domain-specialist packets on high-stakes decisions.
 - **`M15.3` — VULCAN Lite (`SEED-015`), A2A v1.0 Readiness & 7-Layer AI OS Benchmark (`OI-seven-layer-ai-os-concern`):** Structured agent/holon spawning, optional A2A Agent Card readiness where cross-machine discovery is needed, and evaluation against the 7-layer AI OS concern.
+
+#### Re-Evaluated Priority Weights (`M13`–`M15`)
+| Rank | Slice / Item | Weight | Appetite | Rationale |
+| :---: | :--- | :--- | :---: | :--- |
+| **1** | `M13.2` Harness Bridge (`OI-multiharness-protocol`) | `P1-high` | `l` | Core unblocker for cross-harness execution; active in Hermes. |
+| **2** | `M13.1b` DAVINCI Bugfix & Hygiene | `P1-high` | `xs` | Unblocks `fast-track` `dec06_waiver` closes and cuts context bloat. |
+| **3** | `M13.3b` Deterministic Claim Router | `P1-high` | `s` | Supply side is landed (`810a550`); completes claim-time routing. |
+| **4** | `M14.1`–`M14.3` Living Memory & Staleness | `P2-medium` | `m` | Automates intake, Harvest consolidation, and `<2s` doc staleness checks. |
+| **5** | `M15` Real Venture Mileage, Council & 7-Layer Eval | `P2-medium` (ops) / `P3-low` (eval) | `m` | Let live `opusmorph` / `move-infra` ops dictate new specialist skills. |
+| **6** | Parked Tail (`OI-future-repos`, `OI-workspace-legacy-audit`, `OI-legacy-porting`, `OI-overnight-worker-protocol`, `OI-pr-ai-bus`) | `P3-low` | — | Zero dependency on MOVE 2.2 rollout; hold until real holon demand. |
 
 ---
 

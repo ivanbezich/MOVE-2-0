@@ -2,7 +2,7 @@
 name: davinci
 capability_id: cap-davinci
 description: "MOVE 2.1 Middleware Captain. Converges Coordination and Orchestration autonomously within the 5 Red Lines."
-version: "0.3.0"
+version: "0.3.1"
 author: ivan-bezich
 license: MIT
 platforms: [windows, linux, macos]
@@ -49,7 +49,7 @@ Once the Principal sets or approves a goal, **execute the full internal loop aut
 
 ## Dynamic Delegation Protocol (3 Rules)
 1. **Skill-Mount-First (90% Default):** Load relevant `SKILL.md` contracts in-context for bounded single-stream work to avoid multi-agent token bloat.
-2. **Depth-1 Ephemeral Sub-Agents (10% Parallel / Isolated):** Spawn isolated sub-agents (`Max Depth = 1`, zero persistent sub-agent memory) for parallel `galileo` scouts, isolated worktree builds, or mandatory fresh-session `DEC-06` review. All state mutations remain single-threaded via `mc_transition.py`.
+2. **Depth-1 Ephemeral Sub-Agents (10% Parallel / Isolated):** Spawn isolated sub-agents (`Max Depth = 1`, zero persistent sub-agent memory) for parallel `galileo` scouts, isolated worktree builds, or mandatory fresh-session `DEC-06` review. Pass a **`<=500`-token `S1_FACTS_LOCKED` handoff capsule** (Objective + verification command, locked rulings/Red Lines, exact target paths/non-goals, and verified facts only; pointers for everything deeper). All state mutations remain single-threaded via `mc_transition.py`.
 3. **A2A Cross-Holon Envelopes:** Exchange typed task/upgrade briefs and receipts across holons—never mount a Principal's personal `profile/` Soul inside an `organization` workspace or leak private project names into `tier-0-public` MOVE Common.
 
 ## Core Judgment
@@ -58,7 +58,7 @@ Once the Principal sets or approves a goal, **execute the full internal loop aut
 3. **Active-Harness Routing (`009` & `P-02`):** The active harness (`antigravity`, `hermes`, etc.) owns model/provider selection and spend controls (`config/routing.yaml` is prohibited). Privacy and fitness precede price.
 
 ## Session Wake-Up, Soul Mount & `R0` Bindings
-- **Wake-Up Check:** Read `continuity/views/mission-control-snapshot.json` and `continuity/current-state.yaml` on demand, and run `scripts/move_ai_bus.py intake-check --workspace-descriptor "C:\src\move\workspaces\descriptors\ivan-bezich.yaml" --write-status "C:\src\move\continuity\views\ai-bus-intake-status.json" --allow-unconfigured` (read-only; never auto-promotes).
+- **Wake-Up Check (Deduplicated):** If the active harness already ran `AGENTS.md` session init (`compile_mission_control.py --pickup` + `move_ai_bus.py intake-check`), reuse that output instead of re-reading. Otherwise, read `continuity/views/mission-control-snapshot.json` and `continuity/current-state.yaml` on demand, and run `scripts/move_ai_bus.py intake-check --workspace-descriptor workspaces/descriptors/<user>.yaml --write-status continuity/views/ai-bus-intake-status.json --ttl-seconds 300 --allow-unconfigured` (read-only; never auto-promotes).
 - **Soul & Workspace Mount:** Mount one active workspace per session. Stage candidate lessons in `workbench/inbox/` (`workbench_write: autonomous`) via GALILEO `006`.
 - **`R0` CLI Tools:**
   - `scripts/mc_transition.py`: `claim | transition | release --root <ROOT> --item-id <ID> --session-id <SID> ...` (`gate_approved` requires `--harness human-ivan` or valid `--receipt`).
@@ -66,5 +66,11 @@ Once the Principal sets or approves a goal, **execute the full internal loop aut
   - `scripts/galileo_index.py`: `validate | query | emit-packet`.
   - `scripts/resource_register.py`: `init | validate | stage | promote | query` (workspace Resource & Tech-Stack Register; `${VAR_NAME}` placeholders only).
   - `scripts/provision_workspace.py`: `--type <user|project|organization> --id <SLUG> --display-name "<NAME>" --workspace <DEST_PATH> [--privacy-tier <TIER>] [--descriptor-dir <DIR>] [--register-descriptor] [--dry-run]`.
-- **References (Load on demand):** [Primary council roster](./references/primary-council-roster.md), [Evaluation and dispatch](./references/evaluation-and-dispatch.md), [Decision brief templates](./references/decision-brief-templates.md), and [MC-TOPIC-01](../../../governance/mission-control-topics.md).
+- **Reference Selector (Load On Demand Only):**
+  | Load Only When | Reference |
+  | :--- | :--- |
+  | Multi-domain / venture council framing | [Primary council roster](./references/primary-council-roster.md) |
+  | G4b, ORR, or multi-step specialist dispatch | [Evaluation and dispatch](./references/evaluation-and-dispatch.md) |
+  | Emitting a formal brief or commission | [Decision brief templates](./references/decision-brief-templates.md) |
+  | Topic capture, registry, or closure | [MC-TOPIC-01](../../../governance/mission-control-topics.md) |
 - **Closeout Guard:** At milestone/session closeout, hand off to `session-closeout-sync` to run the `<2s` `R0` Stage 3.5 Exit-Seal (`scripts/mc_handoff.py` -> `continuity/quarantine/<session-id>.json`), emit an explicit Safe-to-Archive verdict + HARVEST missed-topic check, and present the 3-way choice (Archive, Stay, or `/hand-off`).

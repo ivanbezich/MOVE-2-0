@@ -427,6 +427,114 @@ sys.exit(mc_transition.main())
         self.assertNotEqual(res.returncode, 0)
         self.assertIn("DEC_06_SELF_REVIEW_FORBIDDEN", res.stderr)
 
+    def test_dec06_fast_track_waiver_allows_close(self) -> None:
+        self._write_item(
+            item_id="M99-fast-track",
+            lane="review",
+            phase="RENDER",
+            gate_status="AWAITING_GATE_3",
+            execution_mode="fast-track",
+            builder_session_id="builder-sess-001",
+            reviewer_session_id=None,
+        )
+        self.assertEqual(self._claim_item("M99-fast-track", "builder-sess-001").returncode, 0)
+        res = self._run_transition(
+            "transition",
+            "--root",
+            str(self.tmp),
+            "--item-id",
+            "M99-fast-track",
+            "--session-id",
+            "builder-sess-001",
+            "--to-lane",
+            "done",
+            "--to-gate-status",
+            "CLOSED",
+            "--expected-version",
+            "1",
+            "--idempotency-key",
+            "k-dec06-waiver",
+            "--harness",
+            "antigravity",
+            "--dec06-waiver",
+            "fast-track <=5 files, 0 Red Lines",
+        )
+        self.assertEqual(res.returncode, 0, msg=res.stderr)
+        updated = yaml.safe_load(
+            (self.tmp / "continuity" / "items" / "M99-fast-track.yaml").read_text(encoding="utf-8")
+        )
+        self.assertEqual(updated["lane"], "done")
+        self.assertEqual(updated["gate_status"], "CLOSED")
+        self.assertEqual(updated["dec06_waiver"], "fast-track <=5 files, 0 Red Lines")
+
+    def test_dec06_fast_track_without_waiver_still_rejected(self) -> None:
+        self._write_item(
+            item_id="M99-fast-track-no-waiver",
+            lane="review",
+            phase="RENDER",
+            gate_status="AWAITING_GATE_3",
+            execution_mode="fast-track",
+            builder_session_id="builder-sess-001",
+            reviewer_session_id=None,
+        )
+        self.assertEqual(self._claim_item("M99-fast-track-no-waiver", "builder-sess-001").returncode, 0)
+        res = self._run_transition(
+            "transition",
+            "--root",
+            str(self.tmp),
+            "--item-id",
+            "M99-fast-track-no-waiver",
+            "--session-id",
+            "builder-sess-001",
+            "--to-lane",
+            "done",
+            "--to-gate-status",
+            "CLOSED",
+            "--expected-version",
+            "1",
+            "--idempotency-key",
+            "k-dec06-no-waiver",
+            "--harness",
+            "antigravity",
+        )
+        self.assertNotEqual(res.returncode, 0)
+        self.assertIn("DEC_06_SELF_REVIEW_FORBIDDEN", res.stderr)
+
+    def test_dec06_waiver_rejected_on_governed_item(self) -> None:
+        self._write_item(
+            item_id="M99-governed",
+            lane="review",
+            phase="RENDER",
+            gate_status="AWAITING_GATE_3",
+            execution_mode="governed",
+            builder_session_id="builder-sess-001",
+            reviewer_session_id=None,
+        )
+        self.assertEqual(self._claim_item("M99-governed", "reviewer-sess-002").returncode, 0)
+        res = self._run_transition(
+            "transition",
+            "--root",
+            str(self.tmp),
+            "--item-id",
+            "M99-governed",
+            "--session-id",
+            "reviewer-sess-002",
+            "--to-lane",
+            "done",
+            "--to-gate-status",
+            "CLOSED",
+            "--expected-version",
+            "1",
+            "--idempotency-key",
+            "k-dec06-gov-waiver",
+            "--harness",
+            "antigravity",
+            "--dec06-waiver",
+            "attempted bypass",
+        )
+        self.assertNotEqual(res.returncode, 0)
+        self.assertIn("DEC_06_WAIVER_REQUIRES_FAST_TRACK", res.stderr)
+
     def test_law01_unauthorized_gate_approval_rejected(self) -> None:
         self.assertEqual(self._claim_item("M99-test-item", "agent-sess-003").returncode, 0)
         res = self._run_transition(
