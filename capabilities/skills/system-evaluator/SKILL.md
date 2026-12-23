@@ -79,6 +79,7 @@ When a prior baseline exists, compute the `Delta` (`after - before`) for each di
 ### Station C — Live Role-Handoff Dry Run (Bounded & Non-Destructive)
 - Execute a **strictly non-destructive** dry run across MOVE 2.1's **3 Core Leads** (`davinci`, `galileo`, Systems Engineer umbrella `systems-analyst` → `solution-architect`) + `scriba` / `folio` / `subsystem-manager` on a synthetic test case (e.g., *"Add a `--json` flag to `provision_workspace.py`"*).
 - Verify each role produces only its own scoped artifact/contract without encroaching on downstream or upstream boundaries (no code edits, no commits, no external publishes).
+- Run the automated non-destructive temp-holon `Bootstrap → Ongoing → Upgrade` smoke test (`scripts/test_holon_lifecycle_smoke.py`) to verify end-to-end provisioning, snapshot compilation, `engine_version` compatibility, and `upgrade-request` IPC validation.
 
 ### Station D — Target-Specific `R0` / Workspace Checks
 - **For MOVE Common (`C:\src\move\`):**
