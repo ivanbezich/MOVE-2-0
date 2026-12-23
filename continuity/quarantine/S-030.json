@@ -14,9 +14,9 @@
     "workbench/outputs/HANDOFF_S-029_oi_documentation_system_commit_dec_06_sign_off_h.md"
   ],
   "execution_mode": "governed",
-  "harvest_status": "pending_audit",
+  "harvest_status": "harvested",
   "candidate_paths": [],
   "created_at": "2026-12-23T22:40:35Z",
-  "harvested_at": null,
+  "harvested_at": "2026-12-23T22:55:00Z",
   "harvest_receipt_ref": null
 }
