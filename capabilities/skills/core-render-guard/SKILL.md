@@ -44,8 +44,8 @@ Enforces disciplined, boring, deterministic production execution of a Gate-2 Exe
 
 ## 0. Hard Execution Rules
 
-1. **No Gate-2 Blueprint, No Code (`LAW-01`):** If no Commander-signed Gate-2 blueprint (`artifact_pointer` + `corestream_state`) exists, **HALT** and invoke `core-organize-blueprint` (Phase 2 / `COREpulse`).
-2. **Blind Execution Only:** Strictly forbidden to invent features, rename interfaces, mutate contracts, or expand scope beyond the Gate-2 file touchlist.
+1. **Blueprint vs. Fast-Track (`LAW-01`):** For `governed` work, **HALT** and invoke `core-organize-blueprint` if no Commander-signed Gate-2 blueprint (`artifact_pointer` + `corestream_state`) exists. For `fast-track` (`<= 5` files, reversible, 0 Red Lines), a Gate-2 Blueprint is not required; run `R0` verification and record `dec06_waiver` on close.
+2. **Blind Execution Only (`governed`):** Strictly forbidden to invent features, rename interfaces, mutate contracts, or expand scope beyond the Gate-2 file touchlist.
 3. **Max Fractal Depth = 2:** Execute `STAGE → SCAFFOLD → FABRICATE → SMOKE-TEST` as flat micro-stations only—never spawn nested C.O.R.E. sub-cycles.
    - **3-Way Mid-RENDER Escalation (`core-gate-router/SKILL.md` §2.5):** Route blockers horizontally by scope—**Case 1:** stateless `GALILEO` `return_report` lookup for details within the signed Blueprint (`LAW-04` 2-attempt cap); **Case 2:** `HALT` → step back to `ORGANIZE` for Macro-Gate 2; **Case 3:** `HALT` → transition parent (`lane: "blocked"`, `gate_status: "HALTED"`, `depends_on`) and obtain Commander authorization (`LAW-01`) before starting Depth-1 `CONCEIVE` on the sibling vertical.
 4. **Scope Protection (`LAW-03`):** Route any emergent idea immediately to the optional external `seed-vault` (if configured):
@@ -59,10 +59,9 @@ Enforces disciplined, boring, deterministic production execution of a Gate-2 Exe
 ## 1. Four-Station Micro-Loop (Adaptive Micro-Gates, Depth 2)
 
 ### Station 1 — `STAGE` *(Build Engineer / Flight Controller)*
-- **Gate-2 Contract Verification (Mandatory Entry):**
-  1. Read the Gate-2 `corestream_state` YAML header from the handoff artifact.
-  2. Verify `artifact_pointer` resolves to the approved Execution Blueprint (e.g., `C:\src\move\docs\blueprints\BLUEPRINT_<ID>-<slug>.md`).
-  3. Confirm explicit **Commander Gate-2 sign-off** (`LAW-01`); if missing or unverified, **HALT** and return to `COREpulse`.
+- **Contract Verification (Mandatory Entry):**
+  1. For `governed` items: read `corestream_state`, verify `artifact_pointer` resolves to the approved Execution Blueprint, and confirm **Commander Gate-2 sign-off** (`LAW-01`).
+  2. For `fast-track` items: confirm `<= 5` files, reversible scope, and zero 5 Red Lines.
 - Verify target sibling repo or isolated Git worktree (`git config core.longpaths true`; strict 1 active IDE/build per worktree on Windows).
 - Run `python "C:\src\move\scripts\verify_move_contracts.py" --root "C:\src\move" --strict`.
 - Confirm `R0 → R3` (and `R4` escalation) compute route per active harness routing policy (`009` & `P-02`; Privacy Gate first).

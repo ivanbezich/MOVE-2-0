@@ -1,4 +1,4 @@
-move_version: "2.0.0-alpha.1"
+move_version: "2.1.0"
 name: "move"
 layer: "MOVE Common"
 privacy_tier: "tier-0-public"

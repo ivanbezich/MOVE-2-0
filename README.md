@@ -1,6 +1,6 @@
-# MOVE 2.0 — Model for Virtuous Operational Evolution
+# MOVE 2.1 — Model for Virtuous Operational Evolution
 
-**Version:** `2.0.0-alpha.1` · **Layer:** MOVE Common (`tier-0-public`) · **Canonical Root:** `C:\src\move\` (`~/src/move/` on Unix)
+**Version:** `2.1.0` · **Layer:** MOVE Common (`tier-0-public`) · **Canonical Root:** `C:\src\move\` (`~/src/move/` on Unix)
 
 MOVE 2.0 is a personal and multi-agent AI operating ecosystem built for **accountable continuity**. Any fresh AI session or human operator can recover what was approved, what remains open, and what may be done next from authoritative Git records (`continuity/`, `governance/`, `capabilities/`) without relying on old chat history.
 
@@ -62,7 +62,8 @@ python "C:\src\move\scripts\verify_move_contracts.py" --root "C:\src\move" --str
 | [`capabilities/`](capabilities/) | Canonical capability registry (`registry.yaml`) and modular skills (`skills/*/SKILL.md`) |
 | [`config/schema/`](config/schema/) | JSON Schema for workspace manifests and descriptors (`workspace.schema.json`) |
 | [`continuity/`](continuity/) | Authoritative `current-state.yaml` and milestone `receipts/` |
-| [`docs/architecture/`](docs/architecture/) | [`MOVE_2_0_SYSTEM_MANUAL.md`](docs/architecture/MOVE_2_0_SYSTEM_MANUAL.md) and [`CORE_COREstream_Engine_Whitepaper.md`](docs/architecture/CORE_COREstream_Engine_Whitepaper.md) |
+| [`docs/ROADMAP.md`](docs/ROADMAP.md) | Canonical MOVE 2.1 milestone roadmap (`M10`–`M12`) |
+| [`docs/architecture/`](docs/architecture/) | [`MOVE_2_1_HOLONIC_ARCHITECTURE.md`](docs/architecture/MOVE_2_1_HOLONIC_ARCHITECTURE.md), [`MOVE_2_0_SYSTEM_MANUAL.md`](docs/architecture/MOVE_2_0_SYSTEM_MANUAL.md), and [`CORE_COREstream_Engine_Whitepaper.md`](docs/architecture/CORE_COREstream_Engine_Whitepaper.md) |
 | [`docs/blueprints/`](docs/blueprints/) | Gate-2 Execution Blueprints (`BLUEPRINT_<ID>-<slug>.md`) |
 | [`scripts/`](scripts/) | Deterministic `R0` contract verifier (`verify_move_contracts.py`) |
 | [`templates/`](templates/) | G4b holistic execution templates (`templates/g4b/`) |

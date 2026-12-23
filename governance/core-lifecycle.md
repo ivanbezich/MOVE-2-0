@@ -7,12 +7,14 @@
 3. **RENDER (`COREpump`)** — `STAGE -> SCAFFOLD -> FABRICATE -> SMOKE-TEST` with blind adherence to the Gate-2 blueprint and deterministic `R0` verification.
 4. **EVOLVE (`COREpurify`)** — Independent Phase-4 verification, fresh-session continuation check (`M2-4a`), and Gate-3/4 closeout.
 
-## Gate Rules (`LAW-01`)
+## Gate Rules (`LAW-01`) & Proportionality (MOVE 2.1)
 
-- **Gate 1:** Approves concept only (`CONCEIVE -> ORGANIZE`). Does not authorize blueprint build or repo creation.
-- **Gate 2:** Approves Execution Blueprint (`ORGANIZE -> RENDER`). Required before creating `C:\src\move\` or sibling workspace repos.
-- **Gate 3:** Approves Phase-3 build output (`RENDER -> EVOLVE`).
-- **Gate 4:** Approves release / promotion to authoritative status.
+- **Fast-Track Exemption (`execution_mode: "fast-track"`):** Localized `<= 5`-file, reversible patches touching zero 5 Red Lines (no secrets, no cross-workspace/privacy boundary changes, no schema/contract breaks, no external spend/push, no core governance rewrites) may execute directly with `R0` verification and a `dec06_waiver` without a Gate-2 Blueprint.
+- **Governed Mode (`execution_mode: "governed"`):** All architectural, schema, multi-file, or Red-Line work follows the 5 Red Lines and macro-gates:
+  - **Gate 1:** Approves concept only (`CONCEIVE -> ORGANIZE`). Does not authorize blueprint build or repo creation.
+  - **Gate 2:** Approves Execution Blueprint (`ORGANIZE -> RENDER`). Required before creating `C:\src\move\` or sibling workspace repos.
+  - **Gate 3:** Approves Phase-3 build output (`RENDER -> EVOLVE`).
+  - **Gate 4:** Approves release / promotion to authoritative status.
 
 ## `DEC-06` Separation of Duties
 

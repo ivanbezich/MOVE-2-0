@@ -167,6 +167,12 @@ def report(root, snapshot, state, index, topic):
         print("Saved snapshot matches local inputs.")
     print(f"Technical checkpoint (separate from conversation): {state.get('as_of_checkpoint')} | gate: {state.get('gate_status')}")
     print(f"Open flags: {len(snapshot['needs_ivan_queue'])} (review leads, not approval requests)")
+    q_sum = snapshot.get("quarantine_summary") or {}
+    if q_sum.get("pending_audit_count", 0) > 0:
+        pending_list = ", ".join(q_sum.get("pending_sessions") or [])
+        print(f"Quarantine: {q_sum['pending_audit_count']} pending_audit ({pending_list})")
+        if q_sum.get("advisory"):
+            print(f"ADVISORY: {q_sum['advisory']}")
     for item in snapshot["items"]:
         if item.get("gate_status") == "HALTED" or item["lane"] == "blocked":
             print(f"HOLD {item['item_id']}: {item['lane']} / {item['gate_status']}")

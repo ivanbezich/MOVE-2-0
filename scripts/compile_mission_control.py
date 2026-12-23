@@ -123,6 +123,21 @@ def load_leases(root: Path, now: datetime) -> tuple[list[dict[str, Any]], list[s
     return active, stale
 
 
+def load_quarantine_seals(root: Path) -> list[dict[str, Any]]:
+    q_dir = root / "continuity" / "quarantine"
+    if not q_dir.is_dir():
+        return []
+    seals: list[dict[str, Any]] = []
+    for path in sorted(q_dir.glob("*.json")):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                seals.append(data)
+        except Exception:
+            continue
+    return seals
+
+
 def compute_projection_hash(
     items: list[dict[str, Any]],
     events: list[dict[str, Any]],
@@ -131,6 +146,7 @@ def compute_projection_hash(
     active_leases: list[dict[str, Any]],
     sprints: list[dict[str, Any]] | None = None,
     pickup: dict[str, Any] | None = None,
+    quarantine_seals: list[dict[str, Any]] | None = None,
 ) -> str:
     canonical: dict[str, Any] = {
         "items": items,
@@ -145,6 +161,8 @@ def compute_projection_hash(
     }
     if sprints:
         canonical["sprints"] = sprints
+    if quarantine_seals:
+        canonical["quarantine_seals"] = quarantine_seals
     blob = json.dumps(canonical, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")
     return hashlib.sha256(blob).hexdigest()[:16]
 
@@ -180,6 +198,7 @@ def _build_snapshot(
     items = load_items(root)
     sprints = load_sprints(root)
     events = load_events(root)
+    seals = load_quarantine_seals(root)
     active_leases, stale_leases = load_leases(root, now_dt)
 
     state_path = root / "continuity" / "current-state.yaml"
@@ -211,7 +230,7 @@ def _build_snapshot(
                     "accountable_role": item["accountable_role"],
                 }
             )
-        if str(item.get("gate_status", "")).upper() == "CLOSED":
+        if str(item.get("gate_status", "")).upper() == "CLOSED" and not item.get("dec06_waiver"):
             b_id = item.get("builder_session_id")
             r_id = item.get("reviewer_session_id")
             if not b_id or not r_id or b_id == r_id:
@@ -230,11 +249,24 @@ def _build_snapshot(
                 }
             )
 
+    pending_seals = [str(s["session_id"]) for s in seals if s.get("harvest_status") == "pending_audit" and s.get("session_id")]
+    quarantine_summary: dict[str, Any] = {
+        "total_seals": len(seals),
+        "pending_audit_count": len(pending_seals),
+        "pending_sessions": pending_seals,
+        "advisory": (
+            f"Harvest backlog advisory: {len(pending_seals)} session seals pending audit (>= 3). Run cap-harvest."
+            if len(pending_seals) >= 3
+            else None
+        ),
+    }
+
     pickup, index = mc_pickup.pickup_inputs(root, current_state, items, events)
     if context is not None:
         context.update(state=current_state, index=index)
     projection_hash = compute_projection_hash(items, events, current_state, receipts, active_leases,
-                                              sprints=sprints, pickup=pickup)
+                                              sprints=sprints, pickup=pickup,
+                                              quarantine_seals=seals or None)
 
     snapshot: dict[str, Any] = {
         "schema_version": "1.0",
@@ -250,6 +282,7 @@ def _build_snapshot(
         "sprints": sprints,
         "needs_ivan_queue": needs_ivan_queue,
         "active_leases": active_leases,
+        "quarantine_summary": quarantine_summary,
         "health_checks": {
             "items_count": len(items),
             "events_count": len(events),
@@ -390,6 +423,18 @@ def _verify_mission_control(root: Path) -> tuple[bool, list[str]]:
                 jsonschema.validate(instance=sprint, schema=sprint_schema)
             except jsonschema.ValidationError as exc:
                 errors.append(f"Sprint '{sprint.get('sprint_id')}' schema invalid: {exc.message}")
+
+    seal_schema_path = schema_dir / "quarantine-seal.schema.json"
+    if seal_schema_path.is_file():
+        seal_schema = json.loads(seal_schema_path.read_text(encoding="utf-8"))
+        q_dir = root / "continuity" / "quarantine"
+        if q_dir.is_dir():
+            for seal_path in sorted(q_dir.glob("*.json")):
+                try:
+                    seal_data = json.loads(seal_path.read_text(encoding="utf-8"))
+                    jsonschema.validate(instance=seal_data, schema=seal_schema)
+                except (ValueError, jsonschema.ValidationError) as exc:
+                    errors.append(f"Quarantine seal '{seal_path.name}' invalid: {getattr(exc, 'message', exc)}")
 
     snapshot_path = root / "continuity" / "views" / "mission-control-snapshot.json"
     if not snapshot_path.is_file():

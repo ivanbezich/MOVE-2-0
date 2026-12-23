@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 from datetime import datetime, timezone
+import json
 from pathlib import Path
 import re
 import subprocess
@@ -38,9 +39,43 @@ def _git_short_sha(root: Path) -> str:
             stderr=subprocess.DEVNULL,
             text=True,
         ).strip()
-        return out or "unknown"
+        return out or "0000000"
     except (OSError, subprocess.CalledProcessError):
-        return "unknown"
+        return "0000000"
+
+
+def _git_touched_paths(root: Path, start_sha: str, end_sha: str) -> list[str]:
+    if not start_sha or not end_sha or start_sha == end_sha:
+        return []
+    if start_sha in ("unknown", "0000000") or end_sha in ("unknown", "0000000"):
+        return []
+    try:
+        out = subprocess.check_output(
+            ["git", "-C", str(root), "diff", "--name-only", f"{start_sha}..{end_sha}"],
+            stderr=subprocess.DEVNULL,
+            text=True,
+        )
+        return [line.strip() for line in out.splitlines() if line.strip()]
+    except (OSError, subprocess.CalledProcessError):
+        return []
+
+
+def init_session(*, root: Path, harness: str, stream: str = "default") -> dict[str, Any]:
+    """Capture session start SHA into continuity/.mc-local/session-start.json."""
+    root = root.resolve()
+    start_sha = _git_short_sha(root)
+    started_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    stream_id = (stream or "default").strip() or "default"
+    payload = {
+        "start_sha": start_sha,
+        "started_at": started_at,
+        "harness": harness,
+        "stream": stream_id,
+    }
+    with workspace_lock(root, writer=True) as state:
+        start_file = state / "session-start.json"
+        replace_bytes(state, start_file, (json.dumps(payload, indent=2) + "\n").encode("utf-8"))
+    return payload
 
 
 def _load_pickup(pickup_path: Path) -> dict[str, Any]:
@@ -164,6 +199,11 @@ def create_handoff(
     stream_status: str = "paused",
     branch: str | None = None,
     worktree_path: str | None = None,
+    start_sha: str | None = None,
+    execution_mode: str = "governed",
+    harvest_status: str | None = None,
+    candidate_paths: list[str] | None = None,
+    write_seal: bool = True,
     compile_snapshot: bool = True,
     dry_run: bool = False,
 ) -> dict[str, Any]:
@@ -191,6 +231,28 @@ def create_handoff(
             prev_handoff = index["sources"][prev_current]
 
         anchored_sha = _git_short_sha(root)
+        eff_start_sha = (start_sha or "").strip()
+        if not eff_start_sha:
+            start_file = root / "continuity" / ".mc-local" / "session-start.json"
+            if start_file.is_file():
+                try:
+                    start_data = json.loads(start_file.read_text(encoding="utf-8"))
+                    if isinstance(start_data, dict) and isinstance(start_data.get("start_sha"), str):
+                        eff_start_sha = start_data["start_sha"].strip()
+                except (OSError, ValueError):
+                    pass
+        if not eff_start_sha:
+            eff_start_sha = anchored_sha
+        if len(eff_start_sha) < 7:
+            eff_start_sha = eff_start_sha.ljust(7, "0")
+        eff_end_sha = anchored_sha if len(anchored_sha) >= 7 else anchored_sha.ljust(7, "0")
+
+        eff_candidates = list(candidate_paths) if candidate_paths else []
+        touched_paths = _git_touched_paths(root, eff_start_sha, eff_end_sha)
+        eff_harvest_status = harvest_status
+        if eff_harvest_status is None:
+            eff_harvest_status = "none" if (eff_start_sha == eff_end_sha and not eff_candidates) else "pending_audit"
+
         created_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         stream_prev_supersedes = (
             streams.get(stream_id, {}).get("supersedes")
@@ -263,9 +325,29 @@ def create_handoff(
             streams[stream_id] = stream_entry
             new_index["streams"] = streams
 
+        rel_seal = f"continuity/quarantine/{session_id}.json"
+        seal_path = root / rel_seal
+        seal_payload = {
+            "session_id": session_id,
+            "workspace_id": root.name,
+            "harness": harness,
+            "stream": stream_id,
+            "start_sha": eff_start_sha,
+            "end_sha": eff_end_sha,
+            "touched_paths": touched_paths,
+            "execution_mode": execution_mode,
+            "harvest_status": eff_harvest_status,
+            "candidate_paths": eff_candidates,
+            "created_at": created_at,
+            "harvested_at": None,
+            "harvest_receipt_ref": None,
+        }
+
         if not dry_run:
             assert state is not None
             atomic_write_exclusive(handoff_path, md_text.encode("utf-8"))
+            if write_seal:
+                atomic_write_exclusive(seal_path, (json.dumps(seal_payload, indent=2) + "\n").encode("utf-8"))
             header = "# Local reading index only. These keys do not register topics or grant authority.\n"
             yaml_body = yaml.safe_dump(new_index, sort_keys=False, allow_unicode=True)
             replace_bytes(state, pickup_path, (header + yaml_body).encode("utf-8"))
@@ -278,7 +360,13 @@ def create_handoff(
             "stream_status": stream_status,
             "handoff_rel": rel_handoff,
             "handoff_path": str(handoff_path),
+            "seal_rel": rel_seal if write_seal else None,
+            "seal_path": str(seal_path) if write_seal else None,
+            "harvest_status": eff_harvest_status,
             "anchored_sha": anchored_sha,
+            "start_sha": eff_start_sha,
+            "end_sha": eff_end_sha,
+            "touched_paths": touched_paths,
             "created_at": created_at,
             "dry_run": dry_run,
         }
@@ -302,13 +390,14 @@ def create_handoff(
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Create an auto-numbered MOVE session handoff and update continuity/pickup.yaml")
     parser.add_argument("--root", default=".", help="Workspace root")
-    parser.add_argument("--topic", required=True, help="Short session topic/title")
+    parser.add_argument("--init", action="store_true", help="Initialize session start SHA in continuity/.mc-local/session-start.json")
+    parser.add_argument("--topic", default=None, help="Short session topic/title")
     parser.add_argument("--harness", required=True, help="Closing harness label (e.g. antigravity, codex, hermes)")
-    parser.add_argument("--goal", required=True, help="What the next session should accomplish")
-    parser.add_argument("--decision", required=True, help="Approved decisions and timestamps (label proposals separately)")
-    parser.add_argument("--checkpoint", required=True, help="What happened and what remains open or blocked")
-    parser.add_argument("--return-point", required=True, help="Exact return point for the next session")
-    parser.add_argument("--next-action", required=True, help="Single permitted next step and stopping point")
+    parser.add_argument("--goal", default=None, help="What the next session should accomplish")
+    parser.add_argument("--decision", default=None, help="Approved decisions and timestamps (label proposals separately)")
+    parser.add_argument("--checkpoint", default=None, help="What happened and what remains open or blocked")
+    parser.add_argument("--return-point", default=None, help="Exact return point for the next session")
+    parser.add_argument("--next-action", default=None, help="Single permitted next step and stopping point")
     parser.add_argument("--scope", default=None, help="Optional pickup.yaml scope override")
     parser.add_argument("--supersedes", default=None, help="Optional superseded instruction note")
     parser.add_argument("--owner", default="Ivan / next session", help="Who owes the next result")
@@ -324,9 +413,44 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--branch", default=None, help="Optional git branch name for parallel stream tracking")
     parser.add_argument("--worktree", default=None, help="Optional git worktree path for parallel stream tracking")
+    parser.add_argument("--start-sha", default=None, help="Optional explicit session start SHA for quarantine diff range")
+    parser.add_argument(
+        "--execution-mode",
+        default="governed",
+        choices=["fast-track", "governed", "exploratory"],
+        help="Governance execution mode recorded in the Stage 3.5 quarantine seal",
+    )
+    parser.add_argument(
+        "--harvest-status",
+        default=None,
+        choices=["pending_audit", "harvested", "none"],
+        help="Override auto-computed harvest_status in the Stage 3.5 quarantine seal",
+    )
+    parser.add_argument("--candidate", action="append", dest="candidate_paths", default=None, help="Unconfirmed candidate path staged in workbench/inbox/ (repeatable)")
+    parser.add_argument("--no-seal", action="store_true", help="Skip writing continuity/quarantine/<session-id>.json")
     parser.add_argument("--no-compile", action="store_true", help="Skip recompiling continuity/views snapshot")
     parser.add_argument("--dry-run", action="store_true", help="Preview without writing files")
     args = parser.parse_args(argv)
+
+    if args.init:
+        info = init_session(root=Path(args.root), harness=args.harness, stream=args.stream)
+        print(f"INIT session start_sha={info['start_sha']} harness={info['harness']} stream={info['stream']}")
+        return 0
+
+    missing = [
+        flag
+        for flag, val in (
+            ("--topic", args.topic),
+            ("--goal", args.goal),
+            ("--decision", args.decision),
+            ("--checkpoint", args.checkpoint),
+            ("--return-point", args.return_point),
+            ("--next-action", args.next_action),
+        )
+        if not val
+    ]
+    if missing:
+        parser.error(f"the following arguments are required: {', '.join(missing)}")
 
     result = create_handoff(
         root=Path(args.root),
@@ -347,6 +471,11 @@ def main(argv: list[str] | None = None) -> int:
         stream_status=args.stream_status,
         branch=args.branch,
         worktree_path=args.worktree,
+        start_sha=args.start_sha,
+        execution_mode=args.execution_mode,
+        harvest_status=args.harvest_status,
+        candidate_paths=args.candidate_paths,
+        write_seal=not args.no_seal,
         compile_snapshot=not args.no_compile,
         dry_run=args.dry_run,
     )

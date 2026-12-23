@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://move.local/config/schema/quarantine-seal.schema.json",
+  "title": "MOVE 2.1 Stage 3.5 Session Quarantine Seal",
+  "type": "object",
+  "required": [
+    "session_id",
+    "workspace_id",
+    "harness",
+    "start_sha",
+    "end_sha",
+    "touched_paths",
+    "execution_mode",
+    "harvest_status",
+    "candidate_paths",
+    "created_at"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "session_id": { "type": "string", "pattern": "^S-[0-9]{3,}$" },
+    "workspace_id": { "type": "string", "minLength": 1 },
+    "harness": { "type": "string", "minLength": 1 },
+    "stream": { "type": "string", "default": "default" },
+    "start_sha": { "type": "string", "minLength": 7 },
+    "end_sha": { "type": "string", "minLength": 7 },
+    "touched_paths": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "execution_mode": {
+      "type": "string",
+      "enum": ["fast-track", "governed", "exploratory"]
+    },
+    "harvest_status": {
+      "type": "string",
+      "enum": ["pending_audit", "harvested", "none"]
+    },
+    "candidate_paths": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Unconfirmed candidate artifacts staged under workbench/inbox/ during this session."
+    },
+    "created_at": { "type": "string", "minLength": 1 },
+    "harvested_at": { "type": ["string", "null"] },
+    "harvest_receipt_ref": { "type": ["string", "null"] }
+  }
+}

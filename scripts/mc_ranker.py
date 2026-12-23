@@ -580,6 +580,12 @@ def build_dashboard_payload(
         "critical_holds": ranking.get("critical_holds", []),
         "closure_gaps": snapshot.get("pickup", {}).get("closure_gaps", {}),
         "dependency_health": ranking.get("dependency_health", {"cycles": [], "missing_refs": []}),
+        "quarantine_summary": snapshot.get("quarantine_summary") or {
+            "total_seals": 0,
+            "pending_audit_count": 0,
+            "pending_sessions": [],
+            "advisory": None,
+        },
         "top_recommended": ranked_queue[: max(top, 0)],
         "total_actionable": len(ranked_queue),
         "waiting_on_upstream": ranking.get("waiting_on_upstream", []),
@@ -616,6 +622,14 @@ def render_dashboard_md(payload: dict[str, Any], *, top: int = 5) -> str:
         )
     for w in payload.get("wip_warnings", []):
         holds_block.append(f"- **WIP Warning:** {w['message']}")
+    q_sum = payload.get("quarantine_summary") or {}
+    if q_sum.get("pending_audit_count", 0) > 0:
+        holds_block.append(
+            f"- **Quarantine Seals:** {q_sum['pending_audit_count']} `pending_audit` "
+            f"({', '.join(q_sum.get('pending_sessions') or [])})"
+        )
+    if q_sum.get("advisory"):
+        holds_block.append(f"- **Harvest Advisory:** {q_sum['advisory']}")
     dep_health = payload.get("dependency_health") or {}
     for cyc in dep_health.get("cycles", []):
         holds_block.append(f"- **Dependency Cycle:** `{' -> '.join(cyc)}`")

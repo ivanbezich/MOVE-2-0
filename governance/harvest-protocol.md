@@ -7,15 +7,12 @@ A project is not truly complete until its reusable value has been harvested back
 
 ---
 
-## 1. When to Run a Harvest
+## 1. Stage 3.5 Quarantine & When to Run a Harvest
 
-At **every session closure**, including exploratory sessions with no milestone, perform the [MC-TOPIC-01 closing check](mission-control-topics.md#closing-check). Recover missed topics provisionally, reconcile overlaps and report coverage gaps. DAVINCI presents candidates for explicit Principal confirmation before persistent registration. This check alone does not require a production closeout or capability promotion.
+- **Synchronous Closeout (`<2s` `R0` Exit-Seal):** `session-closeout-sync` runs [MC-TOPIC-01 closing check](mission-control-topics.md#closing-check), stages any unconfirmed candidates in `workbench/inbox/`, and emits an immutable quarantine seal (`continuity/quarantine/<session-id>.json` via `mc_handoff.py`) capturing `start_sha`, `end_sha`, `touched_paths`, and `harvest_status` (`pending_audit | harvested | none`). Pure Q&A sessions (`start_sha == end_sha`, zero candidates) auto-mark `harvest_status: "none"`.
+- **Asynchronous Trace-Grounded Harvest (`cap-harvest`):** Runs on-demand or in cooldown batches (advisory fires in `compile_mission_control.py --dashboard/--pickup` when `pending_audit >= 3`). `cap-harvest` consumes `pending_audit` seals sequentially against `git diff <start_sha>..<end_sha>` so multi-harness sessions never race against a moving `HEAD`.
 
-Run a lightweight **5-minute harvest** whenever:
-- A project or major milestone wraps up.
-- You solve a recurring problem twice across different tools or sessions.
-- An AI participant discovers a sharp prompt pattern, workflow, script, or failure mode worth remembering.
-- The Commander corrects an agent ("no", "instead", "never") or resolves a non-trivial failure mid-session.
+Run `cap-harvest` whenever `pending_audit` seals accumulate, a major milestone wraps up, a recurring problem is solved twice, or the Commander corrects an agent (`"no"`, `"instead"`, `"never"`).
 
 ---
 

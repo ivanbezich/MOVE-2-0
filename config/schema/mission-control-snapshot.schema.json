@@ -124,6 +124,16 @@
         "dec06_violations": { "type": "array", "items": { "type": "string" } },
         "stale_leases": { "type": "array", "items": { "type": "string" } }
       }
+    },
+    "quarantine_summary": {
+      "type": "object",
+      "required": ["total_seals", "pending_audit_count", "pending_sessions", "advisory"],
+      "properties": {
+        "total_seals": { "type": "integer", "minimum": 0 },
+        "pending_audit_count": { "type": "integer", "minimum": 0 },
+        "pending_sessions": { "type": "array", "items": { "type": "string" } },
+        "advisory": { "type": ["string", "null"] }
+      }
     }
   }
 }

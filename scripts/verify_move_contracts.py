@@ -336,7 +336,7 @@ def check_continuity_contracts(root: Path, errors: list[str]) -> None:
             except Exception as exc:
                 errors.append(f"[Check 6/MC] Invalid work item {item_yaml}: {exc}")
                 continue
-            if str(item_data.get("gate_status", "")).upper() == "CLOSED":
+            if str(item_data.get("gate_status", "")).upper() == "CLOSED" and not item_data.get("dec06_waiver"):
                 b_id = item_data.get("builder_session_id")
                 r_id = item_data.get("reviewer_session_id")
                 if not b_id or not r_id or b_id == r_id:

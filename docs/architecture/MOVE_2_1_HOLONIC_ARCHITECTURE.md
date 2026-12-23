@@ -117,6 +117,15 @@ Replacing turn-by-turn micro-approvals (`draft -> review -> approve -> implement
 4. **External Release / Push:** Publishing outward (`folio`), deploying externally, or running `git push` to shared/public remotes.
 5. **Final Acceptance or Dispute:** Final **Gate-4 closure** (`LAW-01`) or an unresolved consequential architectural conflict.
 
+### 6.1 Fast-Track Patch Exemption (`execution_mode: "fast-track"`)
+To eliminate governance tax on small fixes, localized `<= 5`-file, reversible patches that touch **zero Red Lines** (no secrets, no privacy-tier boundary crossings, no schema/contract breaks, no external spend/push, and no core governance rewrites) may bypass `COREpulse` / Gate-2 Blueprinting under `execution_mode: "fast-track"`. Fast-Track patches still require deterministic `R0` verification (`verify_move_contracts.py --strict` + relevant unit tests) and an explicit `dec06_waiver` when closing.
+
+### 6.2 Stage 3.5 Session Exit-Seal & Quarantine (`continuity/quarantine/`)
+To prevent premature memory poisoning and moving-target harvest races without slowing down session close, MOVE 2.1 inserts a deterministic `R0` **Stage 3.5 Exit-Seal** between `session-closeout-sync` and asynchronous `cap-harvest`:
+1. **Session Init (`--init`):** Captures `start_sha` in `continuity/.mc-local/session-start.json`.
+2. **Exit-Seal (`mc_handoff.py`):** Emits an immutable receipt `continuity/quarantine/<session-id>.json` (`config/schema/quarantine-seal.schema.json`) recording `start_sha`, `end_sha`, `touched_paths` (`git diff --name-only <start_sha>..<end_sha>`), `execution_mode`, `candidate_paths` (staged in `workbench/inbox/` as `unconfirmed`), and `harvest_status` (`pending_audit | harvested | none`). Pure Q&A sessions (`start_sha == end_sha` with zero candidates) auto-mark `harvest_status: "none"`.
+3. **Async Trace-Grounded Harvest (`cap-harvest`):** Consumes `pending_audit` seals sequentially against `git diff <start_sha>..<end_sha>`, auto-allowing only `docs/knowledge/galileo-index.json` (`return_report`) updates while batching `capabilities/`, `governance/`, and `profile/` deltas for explicit Principal approval (`adopt_as_authoritative`).
+
 ---
 
 ## 7. Multi-Workspace Isolation & Dual-Lens Visualizer

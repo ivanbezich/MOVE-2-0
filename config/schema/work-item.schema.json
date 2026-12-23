@@ -131,6 +131,16 @@
       "type": ["string", "null"],
       "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
     },
+    "milestone_id": {
+      "type": ["string", "null"],
+      "pattern": "^M[0-9]{2,3}(?:-[A-Za-z0-9._-]+)?$",
+      "description": "Optional canonical roadmap milestone anchor (e.g. M10, M11, M12)."
+    },
+    "execution_mode": {
+      "type": ["string", "null"],
+      "enum": ["fast-track", "governed", null],
+      "description": "Governance proportionality lane: fast-track (<=5 files, reversible, 0 Red Lines) or governed (5 Red Lines + DEC-06)."
+    },
     "execution_hints": {
       "type": ["object", "null"],
       "additionalProperties": false,
