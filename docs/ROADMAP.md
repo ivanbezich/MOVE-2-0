@@ -117,7 +117,7 @@ flowchart LR
 - **`M13.2` — Live Cross-Harness Dispatch Bridge (`DONE`, `0752628` — `OI-multiharness-protocol`):** Shipped `scripts/mc_dispatch.py` (local-first dispatch bridge + isolated worktrees + `Rule 009` compliant receipt collection).
 - **`M13.3` — Demand-vs-Supply Resource Register & Dynamic Claim Routing (`P1-high`):**
   - *Supply Side (`DONE`, `810a550` / `69baf60`):* Upgraded `config/schema/resource-register.schema.json` and `scripts/resource_register.py` with `capabilities[]`, `quotas{}`, `plan`, `zdr_status`, and `--include-register` overlay.
-  - *`M13.3b` — Deterministic Claim-Time Router (`s`):* Add a Tier-1 deterministic code rubric in `mc_transition.py` / `mc_ranker.py` matching `execution_hints` demand against live supply so DAVINCI knows when to claim vs. let the active harness execute directly.
+  - *`M13.3b` — Deterministic Claim-Time Router (`DONE`, `9dfbe50`):* Added `scripts/mc_router.py` (`evaluate_claim_route`) + `mc_transition.py route` and `claim --resource-register --strict-route` matching `execution_hints` demand against live supply under `009`, `LAW-01`, and `LAW-06` (`5/5` `test_mc_router.py` + `24/24` `test_mission_control.py`).
 
 ### Milestone `M14` — Living Sensory & Memory Layer
 *Goal:* Make knowledge and ideas flow into MOVE automatically instead of sitting in static folders.
@@ -137,7 +137,7 @@ flowchart LR
 | :---: | :--- | :--- | :---: | :--- |
 | **1** | `M13.2` Harness Bridge (`OI-multiharness-protocol`) | `DONE` | `l` | Landed (`0752628`, `scripts/mc_dispatch.py`). |
 | **2** | `M13.1b` DAVINCI Bugfix & Hygiene | `DONE` | `xs` | Merged (`032a19c` / `98c3a1d`); `dec06_waiver` + `SKILL.md` hygiene. |
-| **3** | `M13.3b` Deterministic Claim Router | `P1-high` | `s` | Supply side is landed (`810a550`); completes claim-time routing. |
+| **3** | `M13.3b` Deterministic Claim Router | `DONE` | `s` | Landed (`9dfbe50`, `scripts/mc_router.py` + `mc_transition.py`). |
 | **4** | `M14.1`–`M14.3` Living Memory & Staleness | `P2-medium` | `m` | Automates intake, Harvest consolidation, and `<2s` doc staleness checks. |
 | **5** | `M15` Real Venture Mileage, Council & 7-Layer Eval | `P2-medium` (ops) / `P3-low` (eval) | `m` | Let live `opusmorph` / `move-infra` ops dictate new specialist skills. |
 | **6** | Parked Tail (`OI-future-repos`, `OI-workspace-legacy-audit`, `OI-legacy-porting`, `OI-overnight-worker-protocol`, `OI-pr-ai-bus`) | `P3-low` | — | Zero dependency on MOVE 2.2 rollout; hold until real holon demand. |
