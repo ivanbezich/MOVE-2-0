@@ -10,7 +10,13 @@ privacy_tier: "tier-0-public"
 builder_session_id: "S-011 (14b527d..78bbbb0)"
 reviewer_session_id: "ce11cd17-dfc3-4653-a4ea-74aaa275b3d4"
 anchored_sha: "78bbbb0"
-harvest_status: "deferred"
+harvest_status: "complete"
+harvest_audit:
+  skill_workflow: "Consolidated 41->37 capabilities by retiring 4 duplicate core-organize-* wrappers, promoting solution-architect (v0.2.0, active) with AI-OS/Roadmap references, and updating session-closeout-sync (99 lines) and harvest (v0.2.0, 67 lines); fixed remaining README.md line 5 prose drift (MOVE 2.0 -> MOVE 2.1)."
+  prompt_pattern: "Canonized Fast-Track vs. Governed proportionality (<=5 reversible files, 0 Red Lines) and Stage 3.5 Quarantine Exit-Seal decoupling across AGENTS.md, governance/core-lifecycle.md, governance/harvest-protocol.md, core-gate-router, and core-render-guard."
+  template_boilerplate: "Added config/schema/quarantine-seal.schema.json, backwards-compatible milestone_id/execution_mode extensions in work-item.schema.json and sprint.schema.json, and scripts/test_mc_quarantine.py (4/4 passing)."
+  decision_lesson: "Separating <2s deterministic R0 Exit-Seal emission (continuity/quarantine/<session-id>.json) from async diff-grounded cap-harvest removes closeout friction and prevents multi-harness HEAD races; on Windows, use pytest on PATH (Python 3.13.9) rather than py -3 -B -m pytest (Python 3.14 lacks pytest)."
+  identity_context: "None in MOVE Common (tier-0-public hygiene preserved; profile_write: approval_required untouched)."
 findings_vs_decisions:
   findings:
     - "Slice M10.1 (14b527d): manifest.yaml, AGENTS.md, and README.md bumped to 2.1.0; work-item.schema.json (milestone_id, execution_mode) and sprint.schema.json (milestone_id) extended with backwards compatibility; governance/core-lifecycle.md, MOVE_2_1_HOLONIC_ARCHITECTURE.md (§6.1-§6.2), core-gate-router/SKILL.md (135 lines), and core-render-guard/SKILL.md (119 lines) aligned to 5 Red Lines + Fast-Track Exemption; verify_move_contracts.py and compile_mission_control.py honor dec06_waiver on continuity/items/*.yaml."

@@ -45,9 +45,9 @@
     "scripts/verify_move_contracts.py"
   ],
   "execution_mode": "governed",
-  "harvest_status": "pending_audit",
+  "harvest_status": "harvested",
   "candidate_paths": [],
   "created_at": "2026-12-23T03:36:39Z",
-  "harvested_at": null,
-  "harvest_receipt_ref": null
+  "harvested_at": "2026-12-23T03:46:00Z",
+  "harvest_receipt_ref": "continuity/receipts/RECEIPT_M10-move-2-1-unification.md"
 }

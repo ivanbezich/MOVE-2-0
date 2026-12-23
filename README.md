@@ -2,7 +2,7 @@
 
 **Version:** `2.1.0` · **Layer:** MOVE Common (`tier-0-public`) · **Canonical Root:** `C:\src\move\` (`~/src/move/` on Unix)
 
-MOVE 2.0 is a personal and multi-agent AI operating ecosystem built for **accountable continuity**. Any fresh AI session or human operator can recover what was approved, what remains open, and what may be done next from authoritative Git records (`continuity/`, `governance/`, `capabilities/`) without relying on old chat history.
+MOVE 2.1 is a personal and multi-agent AI operating ecosystem built for **accountable continuity**. Any fresh AI session or human operator can recover what was approved, what remains open, and what may be done next from authoritative Git records (`continuity/`, `governance/`, `capabilities/`) without relying on old chat history.
 
 ---
 

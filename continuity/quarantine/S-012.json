@@ -1,0 +1,24 @@
+{
+  "session_id": "S-012",
+  "workspace_id": "move",
+  "harness": "antigravity",
+  "stream": "default",
+  "start_sha": "78bbbb0",
+  "end_sha": "ece24a6",
+  "touched_paths": [
+    "continuity/current-state.yaml",
+    "continuity/events.jsonl",
+    "continuity/items/M10-move-2-1-unification.yaml",
+    "continuity/pickup.yaml",
+    "continuity/quarantine/S-011.json",
+    "continuity/receipts/RECEIPT_M10-move-2-1-unification.md",
+    "continuity/sprints/SPRINT-M10-unification.yaml",
+    "docs/blueprints/BLUEPRINT_M10-move-2-1-unification.md"
+  ],
+  "execution_mode": "governed",
+  "harvest_status": "harvested",
+  "candidate_paths": [],
+  "created_at": "2026-12-23T03:43:58Z",
+  "harvested_at": "2026-12-23T03:46:00Z",
+  "harvest_receipt_ref": "continuity/receipts/RECEIPT_M10-move-2-1-unification.md"
+}
