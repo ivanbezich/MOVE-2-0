@@ -215,6 +215,102 @@ class ResourceRegisterTests(unittest.TestCase):
         )
         self.assertNotEqual(r_ref.returncode, 0)
 
+    def test_rejects_tier_1_blocked_tag_in_public_register(self) -> None:
+        run_cli(
+            "init",
+            "--path",
+            str(self.reg_path),
+            "--workspace-id",
+            "public-ws",
+            "--privacy-tier",
+            "tier-0-public",
+        )
+        r = run_cli(
+            "stage",
+            "--register",
+            str(self.reg_path),
+            "--id",
+            "external-model",
+            "--name",
+            "External Model",
+            "--category",
+            "ai_model",
+            "--provider",
+            "Acme",
+            "--tags",
+            "tier-1-blocked",
+        )
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("Tier hygiene", r.stderr)
+
+    def test_query_filters_by_capability_and_zdr_status(self) -> None:
+        run_cli(
+            "init",
+            "--path",
+            str(self.reg_path),
+            "--workspace-id",
+            "demo-ws",
+            "--privacy-tier",
+            "tier-0-public",
+        )
+        run_cli(
+            "stage",
+            "--register",
+            str(self.reg_path),
+            "--id",
+            "model-a",
+            "--name",
+            "Model A",
+            "--category",
+            "ai_model",
+            "--provider",
+            "Acme",
+            "--capabilities",
+            "inference,embedding",
+            "--zdr-status",
+            "zdr",
+        )
+        run_cli(
+            "stage",
+            "--register",
+            str(self.reg_path),
+            "--id",
+            "model-b",
+            "--name",
+            "Model B",
+            "--category",
+            "ai_model",
+            "--provider",
+            "Acme",
+            "--capabilities",
+            "inference",
+            "--zdr-status",
+            "not-zdr",
+        )
+        r_cap = run_cli(
+            "query",
+            "--register",
+            str(self.reg_path),
+            "--capability",
+            "embedding",
+        )
+        self.assertEqual(r_cap.returncode, 0, r_cap.stderr)
+        rows = json.loads(r_cap.stdout)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["resource_id"], "model-a")
+
+        r_zdr = run_cli(
+            "query",
+            "--register",
+            str(self.reg_path),
+            "--zdr-status",
+            "zdr",
+        )
+        self.assertEqual(r_zdr.returncode, 0, r_zdr.stderr)
+        rows = json.loads(r_zdr.stdout)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["resource_id"], "model-a")
+
 
 if __name__ == "__main__":
     unittest.main()

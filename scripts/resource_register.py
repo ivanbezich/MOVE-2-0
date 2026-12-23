@@ -98,6 +98,11 @@ def validate_register_data(
             errors.append(
                 f"Tier leak: resource '{rid}' has privacy_tier='{entry_tier}' in a 'tier-0-public' register"
             )
+        for tag in entry.get("tags", []):
+            if reg_tier == "tier-0-public" and tag == "tier-1-blocked":
+                errors.append(
+                    f"Tier hygiene: resource '{rid}' carries 'tier-1-blocked' tag in a 'tier-0-public' register"
+                )
 
         for ref in entry.get("credential_refs", []):
             if not ENV_REF_RE.match(ref):
@@ -213,6 +218,19 @@ def cmd_stage(args: argparse.Namespace) -> int:
     tags = split_csv(args.tags)
     if tags:
         new_entry["tags"] = tags
+    capabilities = split_csv(args.capabilities)
+    if capabilities:
+        new_entry["capabilities"] = capabilities
+    if args.quotas_json:
+        quotas = json.loads(args.quotas_json)
+        if not isinstance(quotas, dict):
+            print("ERROR: --quotas-json must decode to a JSON object", file=sys.stderr)
+            return 1
+        new_entry["quotas"] = quotas
+    if args.plan:
+        new_entry["plan"] = args.plan
+    if args.zdr_status:
+        new_entry["zdr_status"] = args.zdr_status
     if args.notes:
         new_entry["notes"] = args.notes
 
@@ -302,6 +320,10 @@ def cmd_query(args: argparse.Namespace) -> int:
             continue
         if args.tag and args.tag not in entry.get("tags", []):
             continue
+        if args.capability and args.capability not in entry.get("capabilities", []):
+            continue
+        if args.zdr_status and entry.get("zdr_status") != args.zdr_status:
+            continue
         results.append(entry)
 
     if args.format == "markdown":
@@ -348,6 +370,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_stage.add_argument("--source-url")
     p_stage.add_argument("--verified-at")
     p_stage.add_argument("--tags", help="Comma-separated tags")
+    p_stage.add_argument("--capabilities", help="Comma-separated capabilities")
+    p_stage.add_argument("--quotas-json", help="Quotas as a JSON object")
+    p_stage.add_argument("--plan", help="Service plan name/tier")
+    p_stage.add_argument(
+        "--zdr-status", choices=("zdr", "not-zdr", "unknown"), help="Zero-data-retention status"
+    )
     p_stage.add_argument("--notes")
     p_stage.add_argument("--force", action="store_true")
     p_stage.add_argument("--schema", default=str(DEFAULT_SCHEMA))
@@ -371,6 +399,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_qry.add_argument("--provider")
     p_qry.add_argument("--cost-tier", choices=COST_TIERS)
     p_qry.add_argument("--tag")
+    p_qry.add_argument("--capability", help="Filter resources that expose this capability")
+    p_qry.add_argument(
+        "--zdr-status",
+        choices=("zdr", "not-zdr", "unknown"),
+        help="Filter resources by zero-data-retention status",
+    )
     p_qry.add_argument("--format", default="json", choices=("json", "markdown"))
     p_qry.set_defaults(func=cmd_query)
 

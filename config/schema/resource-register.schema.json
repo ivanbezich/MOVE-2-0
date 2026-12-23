@@ -117,6 +117,21 @@
             "type": "array",
             "items": { "type": "string", "minLength": 1 }
           },
+          "capabilities": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "quotas": {
+            "type": "object"
+          },
+          "plan": {
+            "type": "string",
+            "minLength": 1
+          },
+          "zdr_status": {
+            "type": "string",
+            "enum": [ "zdr", "not-zdr", "unknown" ]
+          },
           "notes": {
             "type": "string"
           }
