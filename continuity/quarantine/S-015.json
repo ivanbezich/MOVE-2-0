@@ -1,0 +1,25 @@
+{
+  "session_id": "S-015",
+  "workspace_id": "move",
+  "harness": "antigravity",
+  "stream": "default",
+  "start_sha": "6365560",
+  "end_sha": "6b7c7a7",
+  "touched_paths": [
+    "continuity/current-state.yaml",
+    "continuity/events.jsonl",
+    "continuity/items/M11-zero-tax-guardrails-ipc-cockpit.yaml",
+    "continuity/pickup.yaml",
+    "continuity/quarantine/S-014.json",
+    "continuity/receipts/RECEIPT_M11-zero-tax-guardrails-ipc-cockpit.md",
+    "continuity/sprints/SPRINT-M11-guardrails-cockpit.yaml",
+    "docs/blueprints/BLUEPRINT_M11-zero-tax-guardrails-ipc-cockpit.md",
+    "scripts/start_sync_tower.ps1"
+  ],
+  "execution_mode": "governed",
+  "harvest_status": "harvested",
+  "candidate_paths": [],
+  "created_at": "2026-12-23T04:53:17Z",
+  "harvested_at": "2026-12-23T11:10:00Z",
+  "harvest_receipt_ref": "continuity/receipts/RECEIPT_M11-zero-tax-guardrails-ipc-cockpit.md"
+}

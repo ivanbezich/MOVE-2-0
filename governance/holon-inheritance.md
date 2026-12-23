@@ -17,6 +17,7 @@
 Workspaces may optionally declare:
 - `parent_workspace_id`: Slug of the parent Holon (`^[a-z0-9][a-z0-9-]*$`) for lineage traceability only; confers zero automatic read/write access or authority.
 - `inherited_capabilities`: Array of MOVE Common capability IDs (`^cap-[a-z0-9-]+$`) declared at provisioning time via `provision_workspace.py --inherit-capability`.
+- When provisioning a sibling Holon whose descriptor already exists in `workspaces/descriptors/<slug>.yaml`, omit `--register-descriptor` so `provision_workspace.py` does not fail-closed on overwrite.
 
 ## 3. Deferred Scope
 

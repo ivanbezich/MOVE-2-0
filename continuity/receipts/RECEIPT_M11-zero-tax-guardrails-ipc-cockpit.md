@@ -10,7 +10,7 @@ privacy_tier: "tier-0-public"
 builder_session_id: "S-014 (82e0355..6365560)"
 reviewer_session_id: "2cf5e3f4-08af-44fb-b278-70e080deb818"
 anchored_sha: "6365560"
-harvest_status: "deferred"
+harvest_status: "complete"
 harvest_audit:
   skill_workflow: "Added R0 git hook installer (scripts/install_git_hooks.py), hardened verify_move_contracts.py --strict skill/quarantine checks, wired temp-holon smoke test into system-evaluator/SKILL.md (91 lines, <120-line budget), and adjusted security-audit/SKILL.md to match its flat upstream layout (deferred references/ + scripts/ move via legacy_layout)."
   prompt_pattern: "Enforced 5 Red Lines and <150-line entry SKILL.md budgets at pre-commit/pre-push and --strict contract verification; preserved 009-compliant execution_hints metadata across M11 work item and Sync-Tower UI."

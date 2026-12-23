@@ -4,6 +4,8 @@
 - Bind local-first services strictly to `127.0.0.1` (loopback only) by default.
 - Check port availability before starting backend/frontend processes; fail clearly with actionable remediation if ports are occupied.
 - Provide `-NoBrowser` (or equivalent non-interactive flag) for headless or automated smoke tests.
+- On Windows multi-Python environments, probe interpreter capability (e.g., testing `import uvicorn` / required packages) rather than hardcoding `py -3`, which may resolve to a newer Python without project dependencies.
+- When constructing child PowerShell command strings inside double quotes, escape `$env:` variables (e.g., `` `$env:MOVE_ROOT ``) so the parent shell does not expand them to empty strings.
 
 ## 2. Tunnel & Remote Exposure Gate
 - Loopback services (such as `apps/visualizer/` Sync-Tower) rely on local host trust (`--harness human-ivan`).

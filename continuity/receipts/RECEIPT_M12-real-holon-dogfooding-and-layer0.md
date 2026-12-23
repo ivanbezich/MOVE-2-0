@@ -14,7 +14,7 @@ privacy_tier: "tier-0-public"
 builder_session_id: "S-016 (b99c5c4)"
 reviewer_session_id: "b3ec6808-9b5d-4852-b68f-efa2c4281d3d"
 anchored_sha: "b99c5c4"
-harvest_status: "deferred"
+harvest_status: "complete"
 harvest_audit:
   skill_workflow: "Added lean cap-devops skill (41 lines, <150-line budget) + references/deploy-and-auth-boundaries.md and registered it in capabilities/registry.yaml (37->38 active capabilities) with explicit boundaries vs. cap-scriba and cap-security-audit."
   prompt_pattern: "Enforced 009-compliant execution_hints across BLUEPRINT_M12 slices and M12 work items; preserved LAW-06 Shared Substrate, Per-Plane Isolation wording with 'Layer 0' kept informal."
