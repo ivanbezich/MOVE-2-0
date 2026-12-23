@@ -113,8 +113,8 @@ flowchart LR
 ### Milestone `M13` — Cross-Harness Nervous System *(Active Sprint: `SPRINT-M13-cross-harness-nervous-system`)*
 *Goal:* Eliminate cross-harness CLI/PATH friction, ship a thin `009`-compliant cross-harness dispatch bridge, and unify demand-vs-supply resource register routing across harnesses.
 - **`M13.1` — Cross-Harness CLI Parity & Hygiene (`DONE`, `e6dc20d`):** Added `MOVE_GDRIVE_BIN` override in `scripts/move_ai_bus.py` so every harness resolves the same verified `gdrive` CLI regardless of `PATH` order.
-- **`M13.1b` — DAVINCI Bugfix & Context Hygiene (`P1-high`, `xs`, Fast-Track):** Honor `dec06_waiver` on `fast-track` closes in `scripts/mc_transition.py`, deduplicate wake-up reads and add a reference-selector table + `<=500`-token `S1_FACTS_LOCKED` handoff capsule in `capabilities/skills/davinci/SKILL.md`.
-- **`M13.2` — Live Cross-Harness Dispatch Bridge (`P1-high`, Active — `OI-multiharness-protocol`):** Ship a local-first Blackboard + thin MCP-as-Subagent / ACP-style CLI worker (`Rule 009` compliant) so harnesses can dispatch bounded tasks in isolated worktrees and collect verified `DEC-06` receipts.
+- **`M13.1b` — DAVINCI Bugfix & Context Hygiene (`DONE`, `032a19c` / `98c3a1d`, Fast-Track):** Honored `dec06_waiver` on `fast-track` closes in `scripts/mc_transition.py`, deduplicated wake-up reads and added a reference-selector table + `<=500`-token `S1_FACTS_LOCKED` handoff capsule in `capabilities/skills/davinci/SKILL.md`.
+- **`M13.2` — Live Cross-Harness Dispatch Bridge (`DONE`, `0752628` — `OI-multiharness-protocol`):** Shipped `scripts/mc_dispatch.py` (local-first dispatch bridge + isolated worktrees + `Rule 009` compliant receipt collection).
 - **`M13.3` — Demand-vs-Supply Resource Register & Dynamic Claim Routing (`P1-high`):**
   - *Supply Side (`DONE`, `810a550` / `69baf60`):* Upgraded `config/schema/resource-register.schema.json` and `scripts/resource_register.py` with `capabilities[]`, `quotas{}`, `plan`, `zdr_status`, and `--include-register` overlay.
   - *`M13.3b` — Deterministic Claim-Time Router (`s`):* Add a Tier-1 deterministic code rubric in `mc_transition.py` / `mc_ranker.py` matching `execution_hints` demand against live supply so DAVINCI knows when to claim vs. let the active harness execute directly.
@@ -135,8 +135,8 @@ flowchart LR
 #### Re-Evaluated Priority Weights (`M13`–`M15`)
 | Rank | Slice / Item | Weight | Appetite | Rationale |
 | :---: | :--- | :--- | :---: | :--- |
-| **1** | `M13.2` Harness Bridge (`OI-multiharness-protocol`) | `P1-high` | `l` | Core unblocker for cross-harness execution; active in Hermes. |
-| **2** | `M13.1b` DAVINCI Bugfix & Hygiene | `P1-high` | `xs` | Unblocks `fast-track` `dec06_waiver` closes and cuts context bloat. |
+| **1** | `M13.2` Harness Bridge (`OI-multiharness-protocol`) | `DONE` | `l` | Landed (`0752628`, `scripts/mc_dispatch.py`). |
+| **2** | `M13.1b` DAVINCI Bugfix & Hygiene | `DONE` | `xs` | Merged (`032a19c` / `98c3a1d`); `dec06_waiver` + `SKILL.md` hygiene. |
 | **3** | `M13.3b` Deterministic Claim Router | `P1-high` | `s` | Supply side is landed (`810a550`); completes claim-time routing. |
 | **4** | `M14.1`–`M14.3` Living Memory & Staleness | `P2-medium` | `m` | Automates intake, Harvest consolidation, and `<2s` doc staleness checks. |
 | **5** | `M15` Real Venture Mileage, Council & 7-Layer Eval | `P2-medium` (ops) / `P3-low` (eval) | `m` | Let live `opusmorph` / `move-infra` ops dictate new specialist skills. |
