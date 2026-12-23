@@ -28,9 +28,9 @@
     "scripts/test_mission_control.py"
   ],
   "execution_mode": "fast-track",
-  "harvest_status": "pending_audit",
+  "harvest_status": "harvested",
   "candidate_paths": [],
   "created_at": "2026-12-23T21:40:15Z",
-  "harvested_at": null,
+  "harvested_at": "2026-12-23T22:40:08Z",
   "harvest_receipt_ref": null
 }

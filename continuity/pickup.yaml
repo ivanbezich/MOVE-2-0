@@ -1,10 +1,9 @@
 # Local reading index only. These keys do not register topics or grant authority.
-current: session-s-029
-scope: OI-documentation-system commit + DEC-06 sign-off, Hermes backlog sync, and
-  M13.3b Deterministic Claim-Time Router
+current: session-s-030
+scope: OI-multiharness-protocol closure and session closeout
 decisions_due: &id001 []
-return_point: C:/src/move (main @ 250502f) — M13 (M13.1, M13.1b, M13.2, M13.3, M13.3b)
-  complete; ready for M14.1-M14.3 or cap-harvest.
+return_point: C:/src/move (main @ ed02f56) — M13 complete (M13.1-M13.3b); ready for
+  M14.1-M14.3 or cap-harvest on pending_audit seals
 supersedes: Supersedes S-022 remote push hold for a6b11f0..d49c70d (now pushed to
   origin/main); preserves holds on unapproved external spending, future unauthorized
   remote git pushes, unattended code-edit daemons, and unapproved profile/ writes.
@@ -52,9 +51,10 @@ sources:
   session-s-027: workbench/outputs/HANDOFF_S-027_private_resource_account_registry_reconciliation.md
   session-s-028: workbench/outputs/HANDOFF_S-028_m13_1b_davinci_hygiene_dec06_waiver_fix_and_move.md
   session-s-029: workbench/outputs/HANDOFF_S-029_oi_documentation_system_commit_dec_06_sign_off_h.md
-session_count: 29
-latest_session: S-029
-last_harness: antigravity
+  session-s-030: workbench/outputs/HANDOFF_S-030_oi_multiharness_protocol_closure_and_session_clo.md
+session_count: 30
+latest_session: S-030
+last_harness: hermes
 streams:
   oi-gdrive-organize-and-bind:
     current: session-s-004
@@ -101,21 +101,19 @@ streams:
     status: closed
     updated_at: '2026-12-22T05:43:08Z'
   default:
-    current: session-s-029
-    topic: OI-documentation-system commit + DEC-06 sign-off, Hermes backlog sync,
-      and M13.3b Deterministic Claim-Time Router
-    scope: OI-documentation-system commit + DEC-06 sign-off, Hermes backlog sync,
-      and M13.3b Deterministic Claim-Time Router
+    current: session-s-030
+    topic: OI-multiharness-protocol closure and session closeout
+    scope: OI-multiharness-protocol closure and session closeout
     decisions_due: *id001
-    return_point: C:/src/move (main @ 250502f) — M13 (M13.1, M13.1b, M13.2, M13.3,
-      M13.3b) complete; ready for M14.1-M14.3 or cap-harvest.
+    return_point: C:/src/move (main @ ed02f56) — M13 complete (M13.1-M13.3b); ready
+      for M14.1-M14.3 or cap-harvest on pending_audit seals
     supersedes: Supersedes S-022 remote push hold for a6b11f0..d49c70d (now pushed
       to origin/main); preserves holds on unapproved external spending, future unauthorized
       remote git pushes, unattended code-edit daemons, and unapproved profile/ writes.
-    latest_session: S-029
-    last_harness: antigravity
+    latest_session: S-030
+    last_harness: hermes
     status: paused
-    updated_at: '2026-12-23T21:54:43Z'
+    updated_at: '2026-12-23T22:40:35Z'
   skill-authoring-and-galileo-research:
     current: session-s-009
     topic: MOVE contract verification extended for top-level related_skills / requires_skills
