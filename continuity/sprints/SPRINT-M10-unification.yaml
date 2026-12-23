@@ -1,0 +1,7 @@
+sprint_id: "SPRINT-M10-unification"
+title: "M10 — MOVE 2.1 Unification, Fast-Track, Stage 3.5 Quarantine & Skill Consolidation"
+goal: "Reconcile MOVE 2.0/2.1 split-brain, enable Fast-Track patch mode, ship Stage 3.5 session quarantine exit-seal, and consolidate 41->37 skills using vendor-free execution_hints."
+status: "active"
+start_date: "2026-12-22"
+end_date: "2026-12-29"
+workspace_id: "move-common"

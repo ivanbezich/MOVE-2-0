@@ -1,0 +1,34 @@
+item_id: M10-move-2-1-unification
+layer: layer-1
+workspace_id: move-common
+plane: engine
+privacy_tier: tier-0-public
+priority: P0-critical
+appetite: m
+pinned_rank: 1
+consequence_of_waiting: high
+title: "M10 — MOVE 2.1 Unification, Fast-Track Mode, Stage 3.5 Quarantine Exit-Seal & Skill Consolidation"
+lane: ready
+phase: RENDER
+gate_status: GATE_2_APPROVED
+wip_weight: 2
+accountable_role: davinci
+needs_ivan: false
+builder_session_id: null
+reviewer_session_id: null
+blueprint_ref: docs/blueprints/BLUEPRINT_M10-move-2-1-unification.md
+receipt_ref: null
+depends_on:
+  - M09-move-2-1-holonic-architecture
+  - OI-backlog-intake-and-triage
+sprint_id: SPRINT-M10-unification
+execution_hints:
+  strength: standard
+  locality: any_approved
+  scheduling: interactive
+  autonomy: draft_patch
+  required_capabilities:
+    - shell
+summary: "Execute Slices M10.1-M10.3 against Gate-2 approved BLUEPRINT_M10-move-2-1-unification.md (Slice M10.0 completed in S-010), followed by fresh-context DEC-06 verification in Slice M10.4."
+updated_at: "2026-12-23T03:22:00Z"
+version: 1

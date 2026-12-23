@@ -6,25 +6,34 @@ privacy_tier: tier-0-public
 priority: P2-medium
 appetite: s
 consequence_of_waiting: low
-title: "Review 2026-12-15 skill-vetting reports and establish a formal MOVE 2.0 skill-candidate catalog"
-lane: backlog
-phase: CONCEIVE
-gate_status: PENDING
+title: Review 2026-12-15 skill-vetting reports and establish a formal MOVE 2.0 skill-candidate
+  catalog
+lane: done
+phase: EVOLVE
+gate_status: CLOSED
 wip_weight: 0
 accountable_role: davinci
-needs_ivan: true
-builder_session_id: null
-reviewer_session_id: null
-blueprint_ref: null
-receipt_ref: null
+needs_ivan: false
+builder_session_id: session-s-006-963cab5
+reviewer_session_id: 2fa98ba4-b5f5-4de9-8f70-fd44e31f9ed5
+blueprint_ref: docs/reference/SKILL_CANDIDATES_CATALOG.md
+receipt_ref: continuity/receipts/RECEIPT_OI-skill-candidates-catalog.md
 depends_on: []
 settled_framing:
-  - "MOVE 2.0 currently has no formal skill-candidate list (capabilities/registry.yaml tracks active promoted skills only)."
-  - "Four tier-0-public precanon-vet reports generated on 2026-12-15 were moved from the retired legacy personal workspace candidates folder into workbench/inbox/skill-candidates-2026-12-15/ with SHA-256 verification on 2026-12-20."
-  - "Staged files: MOVE-skill-adoption-report.md, skill-catalog.md, precanon-vet-2026-12-15-mattpocock-skills.md, precanon-vet-2026-12-15-obra-superpowers.md."
+- MOVE 2.0 currently has no formal skill-candidate list (capabilities/registry.yaml
+  tracks active promoted skills only).
+- Four tier-0-public precanon-vet reports generated on 2026-12-15 were moved from
+  the retired legacy personal workspace candidates folder into workbench/inbox/skill-candidates-2026-12-15/
+  with SHA-256 verification on 2026-12-20.
+- 'Staged files: MOVE-skill-adoption-report.md, skill-catalog.md, precanon-vet-2026-12-15-mattpocock-skills.md,
+  precanon-vet-2026-12-15-obra-superpowers.md.'
 open_questions:
-  - "Where should the canonical formal skill-candidate catalog live (e.g., docs/reference/ vs capabilities/candidates/)?"
-  - "Which candidates from the 10-repo catalog (notably pbakaus/impeccable and distinct mattpocock/skills additions like writing-for-agents / to-questionnaire) merit a spike-first evaluation?"
-  - "Resolve the 3 truncated URLs noted in skill-catalog.md (cloudflare/security*, heygen-com/hyperframes*, nextlevelbuilder/ui*)."
-updated_at: "2026-12-21T05:58:00Z"
-version: 1
+- Where should the canonical formal skill-candidate catalog live (e.g., docs/reference/
+  vs capabilities/candidates/)?
+- Which candidates from the 10-repo catalog (notably pbakaus/impeccable and distinct
+  mattpocock/skills additions like writing-for-agents / to-questionnaire) merit a
+  spike-first evaluation?
+- Resolve the 3 truncated URLs noted in skill-catalog.md (cloudflare/security*, heygen-com/hyperframes*,
+  nextlevelbuilder/ui*).
+updated_at: '2026-12-23T03:23:38Z'
+version: 2

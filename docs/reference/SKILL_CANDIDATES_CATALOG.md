@@ -4,7 +4,7 @@ work_item: "OI-skill-candidates-catalog"
 status: "active-reference"
 privacy_tier: "tier-0-public"
 created_at: "2026-12-22"
-last_verified_against: "capabilities/registry.yaml (38 active capabilities)"
+last_verified_against: "capabilities/registry.yaml (41 active capabilities; scheduled for 41->37 consolidation in M10.3)"
 source_reports:
   - "workbench/inbox/skill-candidates-2026-12-15/MOVE-skill-adoption-report.md"
   - "workbench/inbox/skill-candidates-2026-12-15/skill-catalog.md"
@@ -20,7 +20,7 @@ Canonical tracking list for external skill repositories and individual skills ve
 
 ## 1. Ground-Truth Reconciliations Against Active Registry
 
-The initial 2026-12-15 vetting reports predated the live `C:\src\move\` checkout. Re-checking against `capabilities/registry.yaml` (38 active capabilities) resolved these overlaps:
+The initial 2026-12-15 vetting reports predated the live `C:\src\move\` checkout. Re-checking against `capabilities/registry.yaml` (41 active capabilities as of `S-010`, including `cap-security-audit`, `cap-author-skill`, and `cap-web-extract`) resolved these overlaps:
 
 | Candidate | 2026-12-15 Status | Live MOVE 2.0 Registry Match | Current Status |
 | :--- | :--- | :--- | :--- |
@@ -39,7 +39,7 @@ The initial 2026-12-15 vetting reports predated the live `C:\src\move\` checkout
 | `writing-for-agents` | `https://github.com/mattpocock/skills` | `1.3.2` / MIT | Prompt-only, no telemetry (Tier-1 safe) | `ready_to_adopt` | Low risk, zero overlap; scope writes to `workbench/` / staging |
 | `impeccable` | `https://github.com/pbakaus/impeccable` | `4.13.16` / Apache-2.0 | 63 deterministic rules (no LLM/API key); explicit Hermes plugin | `spike_first` | Audit CLI binary & MCP `browser_*` network behavior before promoting |
 | `to-questionnaire` | `https://github.com/mattpocock/skills` | `1.3.2` / MIT | Prompt-only, no telemetry (Tier-1 safe) | `spike_first` | Standalone async decision questionnaire; quick local test |
-| `security-audit` | `https://github.com/cloudflare/security-audit-skill` | TBD / MIT | MIT, zero-overlap DEC-06 fit; verify scripts line-by-line | `spike_first` | Mode A vetted (`workbench/active/VET_2026-12-22-cloudflare-security-audit-skill.md`); inspect `SKILL.md` + guides before `import-skill` |
+| `security-audit` | `https://github.com/cloudflare/security-audit-skill` | `1.0` / MIT | MIT, zero-overlap DEC-06 fit; imported in `S-007` | `already_active` | Promoted as `cap-security-audit` (`capabilities/skills/security-audit/SKILL.md`); `references/` layout polish queued in `M11` |
 | `ui-ux-pro-max` | `https://github.com/nextlevelbuilder/ui-ux-pro-max-skill` | TBD / MIT | Local Python stdlib BM25 (`search.py`); verify no remote tracking | `spike_first` | Mode A vetted (`workbench/active/VET_2026-12-22-nextlevelbuilder-ui-ux-pro-max-skill.md`); compare side-by-side with `impeccable` |
 | `archify` (core) | `https://github.com/tt-a1i/archify` | `3.3.5` / Apache-2.0 | Needs CLI + network audit | `potential_to_adopt` | Compare delta against `cap-move-workflow-diagrams` |
 | `unslop` | `https://github.com/heydamir/unslop` | unknown / CC-BY-4.0 | Local prompt + scripts; attribution required | `potential_to_adopt` | Compare against `impeccable` to avoid overlapping UI skills |
