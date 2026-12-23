@@ -399,18 +399,30 @@ def _transition(args: argparse.Namespace, state: Path) -> int:
         or args.to_gate_status == "CLOSED"
         or args.event_type == "closed"
     )
+    execution_mode = item.get("execution_mode")
+    waiver = args.dec06_waiver or item.get("dec06_waiver")
+    if args.dec06_waiver and execution_mode != "fast-track":
+        print(
+            "DEC_06_WAIVER_REQUIRES_FAST_TRACK: --dec06-waiver is only permitted when execution_mode is 'fast-track'",
+            file=sys.stderr,
+        )
+        return 1
     reviewer_id = args.reviewer_session_id or item.get("reviewer_session_id")
     if is_closing:
         builder_id = item.get("builder_session_id")
         effective_reviewer = reviewer_id or args.session_id
-        if not builder_id or not effective_reviewer or builder_id == effective_reviewer:
+        if execution_mode == "fast-track" and waiver:
+            if effective_reviewer:
+                reviewer_id = effective_reviewer
+        elif not builder_id or not effective_reviewer or builder_id == effective_reviewer:
             print(
                 f"DEC_06_SELF_REVIEW_FORBIDDEN: builder_session_id ({builder_id}) "
                 f"must differ from reviewer_session_id ({effective_reviewer})",
                 file=sys.stderr,
             )
             return 1
-        reviewer_id = effective_reviewer
+        else:
+            reviewer_id = effective_reviewer
 
     # 7. Apply state update and validate schemas
     prior_state = {
@@ -430,6 +442,8 @@ def _transition(args: argparse.Namespace, state: Path) -> int:
         item["wip_weight"] = 0
     if reviewer_id is not None:
         item["reviewer_session_id"] = reviewer_id
+    if waiver and execution_mode == "fast-track":
+        item["dec06_waiver"] = waiver
     if args.receipt:
         if is_closing:
             norm_ref, receipt_err = validate_receipt_ref(root, args.receipt, args.item_id, allow_absolute=True)
@@ -471,6 +485,8 @@ def _transition(args: argparse.Namespace, state: Path) -> int:
         "idempotency_key": args.idempotency_key,
         "gate_authority": gate_authority,
     }
+    if waiver and execution_mode == "fast-track":
+        event["dec06_waiver"] = waiver
     jsonschema.validate(instance=event, schema=event_schema)
 
     commit_transition(state, item_path, yaml.safe_dump(item, sort_keys=False, allow_unicode=True).encode(), event)
@@ -540,6 +556,10 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_trans.add_argument("--receipt", help="Optional receipt path for gate authority")
     p_trans.add_argument("--reviewer-session-id", help="Reviewer session ID for DEC-06")
+    p_trans.add_argument(
+        "--dec06-waiver",
+        help="Explicit DEC-06 waiver reason (permitted only when item execution_mode is 'fast-track')",
+    )
     p_trans.add_argument("--needs-ivan", choices=["true", "false"], help="Update needs_ivan flag")
 
     return parser
