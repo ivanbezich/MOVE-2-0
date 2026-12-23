@@ -26,14 +26,14 @@ Name an owner and output for each applicable responsibility. A small task need n
 - **Commercial/human service:** organizational/talent and go-to-market design for build; capacity and client-success management for operations.
 Mix only the responsibilities warranted by the initiative; no industry-specific core rewrite.
 
-## Operational menu: run the accepted system
+## Operational menu: run the accepted system (MOVE 2.1 `ONGOING` Holons)
 | Seat | Recurring responsibility/evidence |
 |---|---|
-| Venture VP/PM | Owns accepted mandate, continuity, operations pulse, KPI scorecards and escalation |
+| `subsystem-manager` (`SUBSYSTEM_MANAGER.md`) | Owns accepted `project` or `organization` holon continuity, operations pulse, KPI scorecards, and typed A2A upgrade requests to DAVINCI |
 | Delivery & Fulfillment | Dispatch, fulfillment logs, quality/SLA checks |
 | Stakeholder & Client Communications | Intake/tickets, onboarding and authorized communications |
 | Financial Controller | Cash flow, payables/receivables, budget variance and invoice controls |
-| QA & Drift Auditor | Independent checks where required, recurring friction and scoped upgrade requests |
+| QA & Drift Auditor | Independent `DEC-06` checks where required, recurring friction, and `cap-harvest` quarantine audits |
 
 Record applicable owners, authority, access and escalation; explicitly mark inapplicable duties. Do not assume an autonomy percentage. Posture is not a lifecycle phase: foundational work can require all C.O.R.E. phases; material operational upgrades enter their own governed change cycle.
 

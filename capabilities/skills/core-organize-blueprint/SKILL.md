@@ -35,7 +35,7 @@ metadata:
 
 > **Canon SoT:** `C:\src\move\governance\core-lifecycle.md`  
 > **Ontology Lock (`DEC-05`):** `subsystem: "COREpulse"` · `orchestration_engine: "COREstream"` · **Max Fractal Depth = 2** (Macro C.O.R.E. → 4 Micro-stations; micro-stations never spawn sub-C.O.R.E. cycles) · **S.E.E.D. Incubator uses `COREspark`**  
-> **Default Agents:** Harness-owned `R4` paid ZDR Architect (for Tier-1 specs); `R0` deterministic repo/schema checks  
+> **Default Agents:** Active harness Architect (`009`-compliant; `R4` paid ZDR for Tier-1 specs); `R0` deterministic repo/schema checks  
 > **Blueprint Storage Convention:** `C:\src\move\docs\blueprints\BLUEPRINT_<ID>-<slug>.md`  
 > **Telemetry Anchor (emit on entry & Gate 2 only per `DEC-02`):** `[COREpulse | ORGANIZE | Gate 2 Pending]`
 
@@ -58,51 +58,49 @@ Converts a Gate-1 concept (`PROMOTION_BRIEF_<ID>.md`) or Commander-injected boun
 
 ## 1. Four-Station Micro-Loop (`COREpulse`)
 
-### Station 1 — `ANALYZE` *(Systems Analyst)*
-- Extract hard functional requirements, inputs/outputs, and non-goals.
-- Classify **Privacy Tier** (`tier-0-public`, `tier-1-personal-private`, or `tier-2-secrets`) and **Target Plane** (`personal` vs. deferred `domain-advisory` — never mix planes per `LAW-06`). Blueprints saved to `docs/blueprints/` must be `tier-0-public` or `tier-1-personal-private` only.
-- Identify existing MOVE assets to reuse (`C:\src\move\capabilities\registry.yaml`, `C:\src\move\scripts\`) to uphold the **Anti-Recursion Guardrail**.
-- **Downstream Consumer & Dependency Sweep:** When changing an existing capability's I/O, schema, or handoff contract, scan `capabilities/registry.yaml`, `related_skills`, and downstream consumer skills/scripts—either include their alignment in the Gate-2 touchlist or explicitly record them as deferred follow-ups in the blueprint.
+### Station 1 — `ANALYZE` *(Delegates to `systems-analyst`)*
+- Invoke `systems-analyst` (`cap-systems-analyst`) to extract hard requirements, I/O contracts, dependencies, and non-goals.
+- Classify **Privacy Tier** (`tier-0-public`, `tier-1-personal-private`, `tier-1-org-private`, or `tier-2-secrets`) and **Target Plane** (`engine | personal | organization` — never mix planes per `LAW-06`). Blueprints saved to `docs/blueprints/` must be `tier-0-public` or `tier-1-personal-private` only.
+- Run an `R0` asset reuse scan (`capabilities/registry.yaml`, `scripts/`) and downstream consumer sweep for any contract/schema change.
 
 ### Station 2 — `STRUCTURE` *(Information Architect)*
 - Assign target sibling Git repo (or isolated worktree under `C:\src\`; never nest Git repos; enforce `core.longpaths true` and 1 active IDE/build per worktree).
-- Lock **Compute Route (`R0 → R4`)** per active harness routing (`009` & `P-02`: Privacy Gate first, Cost Gate second; route Tier-1 specs to `R4` paid ZDR; never route Tier-1 to free cloud APIs).
-- Lock **Multi-Agent Fresh-Context Assignments (`DEC-06`):** Assign an explicit **Phase-3 Builder Agent (`COREpump`)** and a separate **Fresh Phase-4 Reviewer Agent (`COREpurify`)** (never the same context that executed `COREpump`).
-- Lock **Secret & Storage Boundaries**: `${VAR_NAME}` placeholders only in Git; zero Tier-2 secrets; heavy binaries → Google Drive `MOVE ECOSYSTEM/MOVE-Assets` by URL pointer; `mode: private-vault` repos (`seed-vault`) never pushed/mirrored or copied as raw drafts into `docs/blueprints/`.
+- Lock **Compute Route & `execution_hints` (`009` & `P-02`):** Tag slices with `strength`, `locality`, `scheduling`, and `autonomy` (never hardcode model/provider names; bar `tier-1-*` from free/logging endpoints).
+- Lock **Multi-Agent Fresh-Context Assignments (`DEC-06`):** Assign an explicit **Phase-3 Builder (`COREpump`)** and a separate **Fresh Phase-4 Reviewer (`COREpurify`)** (never the same context).
+- Lock **Secret & Storage Boundaries:** `${VAR_NAME}` placeholders only in Git; zero Tier-2 secrets; `mode: private-vault` repos (`seed-vault`) never pushed/mirrored or copied into `docs/blueprints/`.
 
-### Station 3 — `BLUEPRINT` *(Solutions Architect)*
-Save the **Gate-2 Execution Blueprint** to the canonical path **`C:\src\move\docs\blueprints\BLUEPRINT_<ID>-<slug>.md`** (or `<target-repo>/docs/blueprints/BLUEPRINT_<ID>-<slug>.md`) using this exact schema with the embedded `corestream_state` YAML header:
+### Station 3 — `BLUEPRINT` *(Delegates to `solution-architect`)*
+Invoke `solution-architect` (`cap-solution-architect`) to save the **Gate-2 Execution Blueprint** to **`C:\src\move\docs\blueprints\BLUEPRINT_<ID>-<slug>.md`** (or `<target-repo>/docs/blueprints/BLUEPRINT_<ID>-<slug>.md`):
 
 ```markdown
 ---
 corestream_state:
-  item_id: "<OI-XXX | SEED-XXX>"
+  item_id: "<OI-XXX | SEED-XXX | MXX>"
   phase: "ORGANIZE"
   subsystem: "COREpulse"
   gate_status: "AWAITING_GATE_2"
   privacy_tier: "<tier-0-public | tier-1-personal-private>"
-  active_agent: "<antigravity | chatgpt-plus>"
+  active_agent: "<active-harness-or-unassigned>"
   artifact_pointer: "docs/blueprints/BLUEPRINT_<ID>-<slug>.md"
 ---
 
 # Gate-2 Execution Blueprint — <Title>
 - **Source:** <SEED-XXX (PROMOTION_BRIEF_<ID>.md) / OI-NNN / Commander Request>
 - **Target Repo & Mode:** `<C:\src\...>` (`standard | public-engine | private-vault`)
-- **Privacy Tier & Plane:** `<tier-0-public | tier-1-personal-private>` | `personal`
-- **Compute Route:** `<R0/R1/R2/R3/R4 assignment>`
-- **Phase-3 Builder Agent (`COREpump`):** `<fresh Phase-3 builder session per active harness>`
-- **Fresh Phase-4 Reviewer Agent (`COREpurify`, per `DEC-06`):** `<fresh reviewer session != builder_session_id>`
+- **Privacy Tier & Plane:** `<tier-0-public | tier-1-personal-private>` | `<engine | personal | organization>`
+- **Execution Mode & Hints (`009`):** `governed` (5 Red Lines + `DEC-06`) | `execution_hints` per slice
+- **Fresh Phase-4 Reviewer (`DEC-06`):** `<fresh reviewer session != builder_session_id>`
 - **MVP Cutline (In / Out):** <1-2 bullets each>
 
 ## Exact File Touchlist
-- `[CREATE|EDIT]` `<path>` — <1-line responsibility>
+- `[CREATE|EDIT|DELETE]` `<path>` — <1-line responsibility>
 
 ## Data Contracts / Interfaces
 - <Key schemas, CLI flags, YAML fields, or `${VAR_NAME}` placeholders>
 
 ## Deterministic Verification Commands (`R0` for Phase 3 SMOKE-TEST)
 1. `<exact lint/test/check command>`
-2. `python "C:\src\move\scripts\verify_move_contracts.py" --root "C:\src\move" --strict`
+2. `py -3 -B scripts/verify_move_contracts.py --root "C:\src\move" --strict`
 ```
 
 ### Station 4 — `VALIDATE` *(Devil's Advocate / QA Lead)*
@@ -111,7 +109,7 @@ Audit the blueprint with `R0` deterministic repo/schema checks and 6 mandatory Q
 - [ ] **Fresh-Context Isolation (`DEC-06`):** Explicit Phase-3 Builder (`COREpump`) and separate Fresh Phase-4 Reviewer (`COREpurify`) agents assigned.
 - [ ] **Zero Scope Creep:** Every file in the touchlist maps directly to the MVP cutline.
 - [ ] **Anti-Recursion & Depth-2 Cap:** Smallest useful artifact; max fractal depth = 2; no duplicate meta-framework or skill overlap.
-- [ ] **Privacy & Secret Safe:** `tier-0-public` or `tier-1-personal-private` only; zero Tier-2 secrets (`${VAR_NAME}` placeholders only); no raw `seed-vault` drafts; Tier-1 excluded from free cloud / Copilot work-safe.
+- [ ] **Privacy & Secret Safe:** `tier-0-public` or `tier-1-personal-private` only; zero Tier-2 secrets (`${VAR_NAME}` placeholders only); no raw `seed-vault` drafts; Tier-1 excluded from free/logging endpoints.
 - [ ] **Blind-Execution Ready & Fallback Clear:** Phase 3 (`COREpump`) can execute the touchlist and `R0` commands without inventing design decisions; if unviable, **HALT** and loop back to `ANALYZE` (or Phase 1 S.E.E.D. / `COREspark`).
 
 ---

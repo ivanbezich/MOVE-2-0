@@ -34,7 +34,7 @@ metadata:
 # System Evaluator (`cap-system-evaluator`)
 
 > **Role:** Universal, non-destructive system & organization readiness evaluator.  
-> **Scope:** Works on MOVE 2.0 (`C:\src\move\`) or any onboarded organization workspace (`workspace.yaml`, `operations/`, `data-rooms/`, `harvest-protocol.md`).  
+> **Scope:** Works on MOVE 2.1 (`C:\src\move\`, 3 Core Leads + `subsystem-manager`) or any onboarded project/organization workspace (`workspace.yaml`, `SUBSYSTEM_MANAGER.md`, `harvest-protocol.md`).  
 > **Privacy Tier:** `tier-0-public` (zero Tier-2 secrets, zero `personal-intelligence` dependency).
 
 ---
@@ -61,7 +61,7 @@ metadata:
 Score each dimension `0–10` (`>= 8` `PASS`, `5–7` `WARN`, `<= 4` `FAIL`) using verified repo evidence (`R0` outputs and inspected files only):
 
 1. **Skill / Role Clarity:** Capability boundaries, `SKILL.md` frontmatter parity with `capabilities/registry.yaml`, non-overlapping ownership.
-2. **Role Handoff Integrity:** Clean C.O.R.E. Gates 1–4, `DEC-06` `builder_session_id != reviewer_session_id` isolation, and inter-role handoff contracts.
+2. **Role Handoff & Proportionality Integrity:** Clean `governed` 5-Red-Line flow vs. `fast-track` (`<= 5`-file) governance-tax pruning, `DEC-06` isolation (`dec06_waiver` where waived), and Stage 3.5 Quarantine seals (`continuity/quarantine/*.json`).
 3. **`R0` Governance & Security:** Deterministic contract checks (`verify_move_contracts.py --strict`), secret hygiene, `private-vault` remote bans, and zero `routing.yaml` / `personal-intelligence` drift.
 4. **Onboarding & Docs Readiness:** `README.md`, system manuals, `continuity/current-state.yaml`, and cold-boot discoverability for fresh AI participants.
 5. **External & Adapter Readiness:** Adapter-agnostic schemas (`projection-delta.schema.json`), `scriba`/`folio` certification chain, and CI/PR gates.
@@ -70,22 +70,21 @@ When a prior baseline exists, compute the `Delta` (`after - before`) for each di
 
 ### Station B — `007` Cold-Boot Navigation Test
 - Invoke a **fresh, read-only `research` subagent** with **zero prior conversation context**.
-- Direct it to read only canonical entrypoints (`README.md`, `docs/architecture/MOVE_2_0_SYSTEM_MANUAL.md`, `continuity/current-state.yaml`, compiled `continuity/views/mission-control-snapshot.json`, `capabilities/registry.yaml` — or the target org's `AGENTS.md`, `workspace.yaml`, and `continuity/`).
+- Direct it to read only canonical entrypoints (`README.md`, `docs/architecture/MOVE_2_1_HOLONIC_ARCHITECTURE.md`, `docs/ROADMAP.md`, `continuity/current-state.yaml`, `continuity/views/mission-control-snapshot.json`, `capabilities/registry.yaml` — or the target project/org's `AGENTS.md`, `workspace.yaml`, `SUBSYSTEM_MANAGER.md`, and `continuity/`).
 - Verify it can accurately identify:
   1. Active approved decisions and constitutional rules.
   2. Current open items and blockers.
   3. Permitted next actions and capability routing without inventing rulings or treating proposals as permission.
 
 ### Station C — Live Role-Handoff Dry Run (Bounded & Non-Destructive)
-- Execute a **strictly non-destructive** dry run across the core delivery chain on a tiny synthetic test case (e.g., *"Add a `--json` flag to `provision_workspace.py`"*):
-  `product-manager` → `systems-analyst` → `solution-architect` → `technical-writer` → `scriba` → `folio`
+- Execute a **strictly non-destructive** dry run across MOVE 2.1's **3 Core Leads** (`davinci`, `galileo`, Systems Engineer umbrella `systems-analyst` → `solution-architect`) + `scriba` / `folio` / `subsystem-manager` on a synthetic test case (e.g., *"Add a `--json` flag to `provision_workspace.py`"*).
 - Verify each role produces only its own scoped artifact/contract without encroaching on downstream or upstream boundaries (no code edits, no commits, no external publishes).
 
 ### Station D — Target-Specific `R0` / Workspace Checks
 - **For MOVE Common (`C:\src\move\`):**
   - Run `python "C:\src\move\scripts\verify_move_contracts.py" --root "C:\src\move" --strict` (must exit `0`).
   - Run `python "C:\src\move\scripts\compile_mission_control.py" --root "C:\src\move" --verify` (must exit `0`) and confirm `continuity/views/mission-control-snapshot.json` is valid.
-  - Verify `capabilities/registry.yaml` ↔ `SKILL.md` parity and `continuity/receipts/RECEIPT_*.md` compliance.
+  - Verify `capabilities/registry.yaml` ↔ `SKILL.md` parity, `continuity/quarantine/*.json` seal validity, and `continuity/receipts/RECEIPT_*.md` compliance.
 - **For Onboarded Organizations:**
   - Validate `workspace.yaml` against `config/schema/workspace.schema.json`.
   - Verify required org directories (`operations/`, `data-rooms/`, `profile/`, `skills/`, `workbench/`, `continuity/`) and `governance/harvest-protocol.md` alignment.

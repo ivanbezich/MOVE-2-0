@@ -4,7 +4,7 @@ work_item: "OI-skill-candidates-catalog"
 status: "active-reference"
 privacy_tier: "tier-0-public"
 created_at: "2026-12-22"
-last_verified_against: "capabilities/registry.yaml (41 active capabilities; scheduled for 41->37 consolidation in M10.3)"
+last_verified_against: "capabilities/registry.yaml (37 active capabilities after M10.3 consolidation of 4 core-organize-* wrappers)"
 source_reports:
   - "workbench/inbox/skill-candidates-2026-12-15/MOVE-skill-adoption-report.md"
   - "workbench/inbox/skill-candidates-2026-12-15/skill-catalog.md"
@@ -20,7 +20,7 @@ Canonical tracking list for external skill repositories and individual skills ve
 
 ## 1. Ground-Truth Reconciliations Against Active Registry
 
-The initial 2026-12-15 vetting reports predated the live `C:\src\move\` checkout. Re-checking against `capabilities/registry.yaml` (41 active capabilities as of `S-010`, including `cap-security-audit`, `cap-author-skill`, and `cap-web-extract`) resolved these overlaps:
+The initial 2026-12-15 vetting reports predated the live `C:\src\move\` checkout. Re-checking against `capabilities/registry.yaml` (37 active capabilities after `M10.3` retired the 4 `core-organize-*` station wrappers into `core-organize-blueprint`, alongside `cap-security-audit`, `cap-author-skill`, and `cap-web-extract`) resolved these overlaps:
 
 | Candidate | 2026-12-15 Status | Live MOVE 2.0 Registry Match | Current Status |
 | :--- | :--- | :--- | :--- |

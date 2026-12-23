@@ -1,0 +1,20 @@
+# AI-OS Systems Engineering Reference (`solution-architect`)
+
+## 1. Runtime vs. Policy Enforcement
+- **Prefer `R0` Deterministic Enforcement over Prompt Prose:** Whenever a rule can be checked by a script (`verify_move_contracts.py`, `compile_mission_control.py`, JSON Schema validation, unit tests), enforce it in Python/CI rather than relying on LLM memory.
+- **Keep `SKILL.md` Lean (`<150 lines`):** Put deep reference tables, schemas, and checklists in `references/` (progressive disclosure).
+
+## 2. State, IPC & Quarantine Contracts
+- **Single-Threaded State Engine:** All work-item mutations flow through `scripts/mc_transition.py` (lease + CAS + `idempotency_key` + `DEC-06` + `LAW-01`). Derived views compile via `scripts/compile_mission_control.py`.
+- **Stage 3.5 Quarantine Exit-Seal:** `scripts/mc_handoff.py` records immutable session diffs (`start_sha..end_sha`, `touched_paths`, `execution_mode`, `harvest_status`) in `continuity/quarantine/<session-id>.json` (`config/schema/quarantine-seal.schema.json`). Asynchronous `cap-harvest` consumes `pending_audit` seals sequentially against `git diff`.
+
+## 3. `009`-Compliant Workload Sizing (`execution_hints`)
+Never hardcode model, provider, or endpoint names in blueprints or work items (`009` & `P-02`). Tag work items/slices with abstract `execution_hints` (`config/schema/work-item.schema.json`):
+- **`strength`:** `r0_deterministic | light | standard | deep | frontier` (reserve `deep` for `DEC-06` review/architecture; `frontier` for `LAW-04` escalations).
+- **`locality`:** `local_only | remote_private_tunneled | any_approved` (`tier-1-*` barred from free/logging endpoints).
+- **`scheduling`:** `interactive | deferrable | cooldown_preferred`.
+- **`autonomy`:** `report_only | draft_patch | gated_interactive`.
+
+## 4. Governance-Tax Pruning (Fast-Track vs. Governed)
+- **`fast-track`:** `<= 5` files, reversible, zero 5 Red Lines → skip `COREpulse`/Gate-2 Blueprint, execute with `R0` verification + `dec06_waiver`.
+- **`governed`:** Architectural, schema, multi-file, or Red-Line work → full Gate-2 Blueprint + 5 Red Lines + independent `DEC-06` review.

@@ -2,7 +2,7 @@
 name: solution-architect
 capability_id: cap-solution-architect
 description: "Use for unresolved technical design. Compare and specify."
-version: "0.1.0"
+version: "0.2.0"
 author: ivan-bezich
 license: MIT
 platforms: [windows, linux, macos]
@@ -10,7 +10,7 @@ domain: solution-architecture
 privacy_tier: tier-0-public
 dependencies: "zero personal-intelligence dependency"
 origin: hermes
-maturity: seed
+maturity: active
 saying: "Make the design defensible and the handoff testable."
 compatible_participants: [hermes, antigravity, ivan-bezich]
 origin_project: portable-specialist-skills
@@ -43,7 +43,7 @@ Use authorized read-only tools and save requested design artifacts only to the n
 3. **Define measurable drivers:** functional outcomes and applicable load, latency, availability, privacy/security, operability, recovery, cost and maintenance requirements. Numbers need evidence, requirements or explicit assumption labels. A checklist is not demonstrated compliance.
 4. **Compare credible alternatives:** include no change and simpler deterministic/manual approaches when viable. Compare fit, cost, failure modes, reversibility, coupling and migration impact. Explain if only one choice is viable. State what evidence changes the recommendation. Do not hardcode model/provider routing; the harness owns selection and spend controls.
 5. **Route research through GALILEO:** load its available contract for internal investigations, deep dives and external claims. Provide question, allowed sources/context, evidence and contrary excerpts, budget, stop condition and destination. Label supported inline GALILEO execution inline, not independent. If unavailable or unauthorized, return a research commission and blocker rather than bypassing it. No secrets/local-only inputs to cloud workers.
-6. **Draft the smallest sufficient blueprint:** use [Design and handoff](./references/design-and-handoff.md). Cover boundaries, interfaces/contracts, source of truth, data flows, permissions, dependencies, failures/recovery, migration/reversibility and acceptance checks. Mark unresolved decisions. Record consequential decisions in an ADR/equivalent. No mandatory folder tree or fixed document count. Verify exact CLI flags via `--help` before specifying `R0` script invocations in a blueprint; never write illustrative flags as contracts.
+6. **Draft the smallest sufficient blueprint:** use [Design and handoff](./references/design-and-handoff.md), [AI-OS Systems Engineering](./references/ai-os-systems-engineering.md), and [Roadmap Architecture](./references/roadmap-architecture.md). Cover boundaries, interfaces/contracts, source of truth, data flows, permissions, dependencies, failures/recovery, migration/reversibility, `execution_mode` (`fast-track | governed`), `009`-compliant `execution_hints`, and `R0` acceptance checks. Mark unresolved decisions. Verify exact CLI flags via `--help` before specifying `R0` script invocations in a blueprint.
 7. **Return for challenge and approval:** recommendation, rationale, alternatives, strongest objection, risks, open decisions and verification plan. Make the complete package available to DAVINCI/accountable owner. Separate authorship from fresh-context independent review. Tests not run are planned, never passed. Readiness/emission is not approval; applicable C.O.R.E. macro gates remain with Ivan unless expressly delegated for this scope. Material changes to scope, permissions, cost, risk or acceptance return for approval.
 
 ## Venture G4b, when commissioned

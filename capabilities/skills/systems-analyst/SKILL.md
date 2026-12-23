@@ -28,13 +28,13 @@ compatible_participants:
 metadata:
   hermes:
     tags: ['systems-analyst', 'requirements', 'io-contracts', 'law-06', 'asset-scan']
-    related_skills: ['core-organize-analyze', 'product-manager', 'solution-architect', 'move-resource-query']
+    related_skills: ['core-organize-blueprint', 'product-manager', 'solution-architect', 'move-resource-query']
 ---
 
 # Systems Analyst (`cap-systems-analyst`)
 
-> **Role:** Technical decomposition, I/O contracts, dependency mapping, `LAW-06` classification, and anti-recursion asset reuse scanning.  
-> **Engine Separation:** Standalone capability callable across C.O.R.E. states (including `COREpulse` Station 1 via `core-organize-analyze`, `davinci`, or standalone technical scoping).
+> **Role:** Technical decomposition, I/O contracts, dependency mapping, `LAW-06` classification, `execution_hints` sizing, and anti-recursion asset reuse scanning.  
+> **Engine Separation:** Standalone capability callable across C.O.R.E. states (including `COREpulse` Station 1 via `core-organize-blueprint`, `davinci`, or standalone technical scoping).
 
 ---
 
@@ -45,13 +45,13 @@ metadata:
    - Specify **Inputs and Outputs** (schemas, files, APIs, CLI flags, triggers).
    - Map internal and external **Dependencies** (repos, tools, MCPs, scripts).
    - State explicit **Non-Goals** (what is out of scope for MVP).
-2. **Classify Privacy Tier & Target Plane (`LAW-06`):**
-   - **Privacy Tier:** `tier-0-public`, `tier-1-personal-private`, or `tier-2-secrets`.
-   - **Target Plane:** `personal` vs. deferred `domain-advisory` — **never mix planes**.
-   - **Blueprint Gate:** Any blueprint saved to `docs/blueprints/` must be `tier-0-public` or `tier-1-personal-private` only.
+2. **Classify Privacy Tier, Target Plane (`LAW-06`) & Proportionality:**
+   - **Privacy Tier:** `tier-0-public`, `tier-1-personal-private`, `tier-1-org-private`, or `tier-2-secrets`.
+   - **Target Plane:** `engine | personal | organization` — **never mix planes**.
+   - **Execution Mode & `execution_hints` (`009`):** Tag `fast-track` (`<= 5` files, reversible, 0 Red Lines) vs. `governed` (5 Red Lines + `DEC-06`), plus `strength`, `locality`, `scheduling`, and `autonomy` without naming models/vendors.
 3. **Anti-Recursion Asset Reuse Scan (`R0`):**
    - Inspect `C:\src\move\capabilities\registry.yaml`, `C:\src\move\scripts\`, and workspace descriptors (`move-resource-query`) for existing skills, scripts, or patterns to reuse.
-   - Flag overlapping capabilities so downstream architecture (`solution-architect` / `core-organize-plan`) reuses rather than duplicates.
+   - Flag overlapping capabilities so downstream architecture (`solution-architect` / `core-organize-blueprint`) reuses rather than duplicates.
 
 ---
 
@@ -63,7 +63,8 @@ metadata:
 - **Inputs / Outputs (Contracts):** ...
 - **Dependencies:** ...
 - **Non-Goals:** ...
-- **Privacy Tier & Target Plane (`LAW-06`):** `<tier-0-public | tier-1-personal-private | tier-2-secrets>` | `<personal | domain-advisory>`
+- **Privacy Tier & Target Plane (`LAW-06`):** `<tier-0-public | tier-1-personal-private | tier-1-org-private | tier-2-secrets>` | `<engine | personal | organization>`
+- **Execution Mode & Hints (`009`):** `<fast-track | governed>` | `strength`, `locality`, `scheduling`, `autonomy`
 - **Reusable MOVE Assets:** ...
 ```
 

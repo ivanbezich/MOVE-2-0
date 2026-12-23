@@ -66,9 +66,12 @@ Use `scripts/galileo_index.py` for all index mutations and packet emissions:
 - `query --index <path> [--status ...] [--source-type ...] [--tag ...]`
 - `emit-packet --index <path> --packet-id <id> --task-id <id> --target-role <technical-writer|folio|scriba> [--entry-ids <id1,id2>] [--privacy-tier <tier-0-public|tier-1-personal-private>] [--scriba-cert-required] [--gaps <gap1,gap2>] [--status <ready|needs_review|blocked>] [--out <path>]`
 
-**Resource Discovery Handoff (`scripts/resource_register.py`):**
+- **Resource Discovery Handoff (`scripts/resource_register.py`):**
 When an available cloud, compute, storage, SaaS, AI model, or hardware resource surfaces during investigation, stage it into the active workspace's `resources.json` under `return_report` (verified facts, `source_url`, constraints, and `${VAR_NAME}` placeholders only — never literal secrets or silent promotion to `active`):
 - `python scripts/resource_register.py stage --register <active_workspace>/resources.json --id <slug> --name "<name>" --category <cat> --provider "<provider>" --cost-tier <tier> --surfaced-by galileo --source-url <https://...> [--notes "..."]`
+
+**Stage 3.5 Quarantine Harvest Verification (`continuity/quarantine/*.json`):**
+During batch Harvest (`cap-harvest`), ground candidate lessons/claims against the session seal's `git diff <start_sha>..<end_sha>` and `touched_paths`. Under `return_report`, `docs/knowledge/galileo-index.json` updates may proceed automatically; durable `capabilities/`, `governance/`, or `profile/` promotions remain HITL-gated (`adopt_as_authoritative`).
 
 **Web Extraction Handoff (`capabilities/skills/web-extract/SKILL.md`):**
 When `task_envelope.allowed_sources` authorizes `web_reference` URLs, delegate page fetching to the atomic `web-extract` (`cap-web-extract`, depth `<= 2`) skill with `output_path` in `<active_workspace>/workbench/active/web-extract-<slug>.md` (use `mode: verbatim-text` when downstream `grounded-citations` quote verification is required). Read the clean extracted file to capture `verified_excerpt` for `galileo_index.py add-entry`, and record any `status: blocked` URL and `block_reason` directly in `citation-packet.gaps[]` without attempting to bypass access gates.

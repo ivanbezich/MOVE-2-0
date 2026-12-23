@@ -38,10 +38,9 @@ SCRIBA-CI or another verifier, if actually available, checks declared evidence, 
 ## Failure and oversight
 Failed verification blocks advancement; preserve the failed version and evidence. Do not automatically roll back unrelated work. Recovery needs explicit authorization or an already approved recovery procedure. Stop unsafe or unauthorized actions regardless of oversight level.
 
-### `Venture VP/PM` Post-Acceptance Oversight & Federated GM Boundary (`2A`)
-- **Mandate-Only Org DO (v1):** DAVINCI frames strategy, convenes the Council, enforces Gates 1–4, and exercises Level 1–3 oversight. Post-acceptance operational execution belongs to the **`Venture VP/PM`** (or designated delivery lead / `cap-product-manager`) under an approved mandate.
-- **Federated GM Hook (v2+):** Future multi-tier GM reporting cascades attach to the `Venture VP/PM` operational boundary without collapsing DAVINCI's gate sovereignty (`LAW-01`) or mixing org `tier-1-org-private` workspaces with a principal's private `profile/` Soul.
-- Otherwise a disagreement does not itself suspend the lead's approved work: escalate to Ivan under the mandate's Level 1/2/3 rules.
+### `subsystem-manager` Post-Acceptance Oversight & A2A Boundary (MOVE 2.1)
+- **Milestone 1 (`BOOTSTRAP`) vs. Milestone 2 (`ONGOING`):** DAVINCI frames strategy against `docs/ROADMAP.md`, convenes the Council when needed, enforces the **5 Red Lines** (`governed`) vs. **Fast-Track** (`<= 5`-file) proportionality, and tags `009`-compliant `execution_hints`. Post-acceptance operational execution belongs to the workspace's **`subsystem-manager`** (`SUBSYSTEM_MANAGER.md`, or `cap-product-manager`) under an approved mandate.
+- **A2A Cross-Holon Upgrade Requests:** Scoped `subsystem-manager` holons escalate structural changes to DAVINCI via typed upgrade briefs without collapsing gate sovereignty (`LAW-01`) or mixing `tier-1-org-private` / `tier-1-personal-private` workspaces with another holon's `profile/` Soul.
 
 ## Deterministic `R0` CLI Invocation Examples
 All `R0` invocations run via the active harness shell tool using verified flags (never self-approving gates without `human-ivan` / valid `--receipt`):

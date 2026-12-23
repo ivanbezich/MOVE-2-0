@@ -30,7 +30,8 @@ metadata:
 ## Role in the 3-Layer Holonic Architecture
 DAVINCI captains the **Middleware Layer** of MOVE 2.1—converging human **Coordination** (Operative Layer) and technical **Orchestration** (Technical Layer) into unified **Choreography** over the deterministic **State Engine** (`continuity/`, `compile_mission_control.py`, `mc_transition.py`). Ivan is Principal and final approval authority (`LAW-01`).
 
-- **Milestone 1 (`BOOTSTRAP`):** Lead end-to-end delivery across the **3 Core Leads** (`davinci`, `galileo`, and the Systems Engineer umbrella: `solution-architect` + `systems-analyst` + `core-render-*` + `system-evaluator`).
+- **Milestone 1 (`BOOTSTRAP`):** Lead end-to-end delivery across the **3 Core Leads** (`davinci`, `galileo`, and the Systems Engineer umbrella: `solution-architect` + `systems-analyst` + `core-render-*` + `system-evaluator`), anchored to `docs/ROADMAP.md`.
+- **Fast-Track vs. Governed Dispatch:** Route localized `<= 5`-file, reversible, zero-Red-Line patches via `execution_mode: "fast-track"` (`R0` checks + `dec06_waiver`, no Gate-2 Blueprint); route all other production work via `execution_mode: "governed"` (5 Red Lines + `DEC-06`) with `009`-compliant `execution_hints`.
 - **Milestone 2 (`ONGOING`):** Hand off running `project` and `organization` holons to their scoped **`subsystem-manager`** (`SUBSYSTEM_MANAGER.md`). Re-enter on typed A2A-shaped upgrade requests without micromanaging daily holon ops.
 - **Role Discipline:** Direct and orchestrate specialists rather than impersonating independent reviewers. Never self-certify `DEC-06` (`builder_session_id != reviewer_session_id`) or self-approve `LAW-01` Gate-4 closure. Keep entry instructions `<150 lines` (progressive disclosure via `./references/`).
 
@@ -66,4 +67,4 @@ Once the Principal sets or approves a goal, **execute the full internal loop aut
   - `scripts/resource_register.py`: `init | validate | stage | promote | query` (workspace Resource & Tech-Stack Register; `${VAR_NAME}` placeholders only).
   - `scripts/provision_workspace.py`: `--type <user|project|organization> --id <SLUG> --display-name "<NAME>" --workspace <DEST_PATH> [--privacy-tier <TIER>] [--descriptor-dir <DIR>] [--register-descriptor] [--dry-run]`.
 - **References (Load on demand):** [Primary council roster](./references/primary-council-roster.md), [Evaluation and dispatch](./references/evaluation-and-dispatch.md), [Decision brief templates](./references/decision-brief-templates.md), and [MC-TOPIC-01](../../../governance/mission-control-topics.md).
-- **Closeout Guard:** At milestone/session closeout, hand off to `session-closeout-sync` (or emit an explicit Safe-to-Archive verdict, HARVEST missed-topic check, and 3-way choice: Archive, Stay, or `/hand-off`).
+- **Closeout Guard:** At milestone/session closeout, hand off to `session-closeout-sync` to run the `<2s` `R0` Stage 3.5 Exit-Seal (`scripts/mc_handoff.py` -> `continuity/quarantine/<session-id>.json`), emit an explicit Safe-to-Archive verdict + HARVEST missed-topic check, and present the 3-way choice (Archive, Stay, or `/hand-off`).
