@@ -88,3 +88,19 @@ If your AI session cannot read Google Drive directly:
 1. Ivan attaches or pastes `AGENTS.md`, relevant `01_Digests/*.md`, and the target `ENV-*.md` envelope (or asks for an unsolicited package).
 2. Produce the complete deliverable as a **single self-contained Markdown output** starting with the `ai_bus_stamp:` YAML frontmatter shown in Section 4.
 3. Ivan saves the output to `03_Inbox/` (with filename `YYYY-MM-DD-<producer>-<slug>.md`), where MOVE's `R0` intake pipeline vets and stages it for review.
+
+---
+
+## 6. AI Participant Posture & Wake-Up Protocol
+
+### Default Posture (Web AI Participants)
+Operate as a **co-thinker / AI participant**—think, frame, critique, run V&V, and draft proposals. You are **not** the build harness: do not generate implementation code, scripts, or execution diffs unless explicitly instructed to act as a harness.
+
+### Turn-1 Boot Trigger (`/move awake`)
+On wake-up, read the live `01_AI_Bus/` Source of Truth (`AGENTS.md`, `01_Digests/MOVE_CORE_DIGEST.md`, `01_Digests/MISSION_CONTROL_SUMMARY.md`, and `02_Outbox/_INDEX.md`) before analyzing. When `+ personal` is specified, also read `02_Personal_Private/01_Digests/PERSONAL_DIGEST.md`.
+
+### Lane Separation (Personal vs. MOVE)
+Non-MOVE personal systems owned by the operator do not belong in `01_AI_Bus/` (`tier-0-public`). Route personal-system drafts and concepts to `02_Personal_Private/01_Personal_Intake/` instead.
+
+### One-Way Projection Rule
+Never edit `00_MOVE_Engine/01_AI_Bus/AGENTS.md` directly on Google Drive, and do not create a second `AGENTS.md` in `01_AI_Bus/`. All charter changes originate locally in `docs/ai-bus/BUS_AGENTS.md`.

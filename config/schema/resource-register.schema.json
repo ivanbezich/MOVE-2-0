@@ -132,6 +132,27 @@
             "type": "string",
             "enum": [ "zdr", "not-zdr", "unknown" ]
           },
+          "owner_account": {
+            "type": ["string", "null"]
+          },
+          "service_account": {
+            "type": ["string", "null"]
+          },
+          "billing_mode": {
+            "type": "string",
+            "enum": [
+              "free",
+              "always_free",
+              "payg_always_free",
+              "trial_credit",
+              "paid",
+              "local_owned",
+              "unknown"
+            ]
+          },
+          "last_verified": {
+            "type": "string"
+          },
           "notes": {
             "type": "string"
           }
