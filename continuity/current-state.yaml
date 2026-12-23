@@ -1,10 +1,10 @@
 schema_version: "1.0"
 # Technical checkpoint only. For the active Mission Control conversation use continuity/pickup.yaml.
-as_of_checkpoint: "RECEIPT_OI-skill-candidates-catalog.md"
+as_of_checkpoint: "RECEIPT_M10-move-2-1-unification.md"
 active_blueprint: "docs/blueprints/BLUEPRINT_M10-move-2-1-unification.md"
 active_concept: "docs/ROADMAP.md"
-phase: "RENDER"
-gate_status: "GATE_2_APPROVED"
+phase: "EVOLVE"
+gate_status: "CLOSED"
 
 approved_decisions:
   - id: "MC1-topic-identity-and-home"
@@ -119,12 +119,11 @@ approved_decisions:
     summary: "Ivan signed off Gates 1-4 for OI-backlog-intake-and-triage (RECEIPT_OI-backlog-intake-and-triage.md) on 2026-12-21: shipped deterministic R0 Hybrid Banded DAG Pending Ranker (scripts/mc_ranker.py: Tarjan cycle detection, missing-ref detection, upstream eligibility gate, downstream->upstream effective_priority & verified effective_due_at inheritance, 5 strict zero-inversion bands, within-band leverage scoring, critical_holds, non-inverting stale_alerts), read-only compile_mission_control.py --dashboard (md/json, works on Common & bootstrapped projects) with lease-safe clock-rollover --verify/--pickup, backwards-compatible work-item & snapshot schema extensions, and registered cap-project-dashboard (82 lines, 38 active capabilities, initial draft delegated to local Ollama qwen3:8b); 26/26 unittest, 11/11 visualizer backend pytest, compile_mission_control --verify/--pickup/--dashboard, and verify_move_contracts --strict PASS; DEC-06 Builder (8e5252a8-08aa-4b06-98ca-27c73679d018) != Fresh Reviewer (3a52e1f9-6680-4f3f-8b07-8be70e361bed)."
   - id: "M10-Gate-2-and-MOVE-2-1-Roadmap"
     summary: "Ivan approved canonical MOVE 2.1 Roadmap (docs/ROADMAP.md, M10->M11->M12 + Parked Tail, Fast-Track vs Governed proportionality, Stage 3.5 Quarantine Session Exit-Seal, Dual-Tracker Kanban/Scrumban + Cockpit alignment, 009 vendor-free execution_hints quota orchestration) and signed off Gate 2 on docs/blueprints/BLUEPRINT_M10-move-2-1-unification.md on 2026-12-22 (S-010). Completed Slice M10.0 (pickup unlock, SPRINT-M10-unification.yaml active, OI-skill-candidates-catalog closed via RECEIPT_OI-skill-candidates-catalog.md, open_items drift cleaned); Slices M10.1-M10.4 authorized for standard/light/deep execution."
+  - id: "M10-Gate-4"
+    summary: "Ivan signed off Gate 4 for M10-move-2-1-unification (MOVE 2.1 Unification, RECEIPT_M10-move-2-1-unification.md) on 2026-12-22: unified 2.1.0 canon and Fast-Track vs. Governed proportionality (M10.1), shipped Stage 3.5 Quarantine Session Exit-Seal + quarantine-seal.schema.json + test_mc_quarantine.py (M10.2), consolidated 41->37 capabilities by retiring 4 core-organize-* wrappers and upgrading solution-architect to active with AI-OS/Roadmap references (M10.3), and passed full R0 suite (compile_mission_control --verify, 147/147 unittest, 11/11 visualizer pytest, verify_move_contracts --strict); DEC-06 Builder (S-011) != Fresh Reviewer (ce11cd17-dfc3-4653-a4ea-74aaa275b3d4)."
 
 # Authoritative live item queue = continuity/items/*.yaml compiled to continuity/views/mission-control-snapshot.json.
 open_items:
-  - id: "M10-move-2-1-unification"
-    priority: "P0-critical"
-    summary: "Active Gate-2 approved Milestone M10 (SPRINT-M10-unification, ready / RENDER): execute Slices M10.1 (Fast-Track & 2.1 canon unification), M10.2 (Stage 3.5 Quarantine Exit-Seal), M10.3 (41->37 skill consolidation & AI-OS Systems Engineer alignment), and M10.4 (fresh DEC-06 verification) per docs/blueprints/BLUEPRINT_M10-move-2-1-unification.md."
   - id: "OI-documentation-system"
     priority: "P2-medium"
     summary: "MOVE Documentation Operating Model (Proportionality Tiers & canon freshness partially delivered by M10; remaining docs/catalog.yaml staleness checker and FOLIO target tracking remain in backlog)."
@@ -164,7 +163,7 @@ open_items:
 
 # Constraints by workstream, not a resume queue. Mission Control next step = continuity/pickup.yaml return_point.
 permitted_next:
-  - "Execute M10-move-2-1-unification Slices M10.1-M10.3 against Gate-2 approved docs/blueprints/BLUEPRINT_M10-move-2-1-unification.md using standard/light models across any 009-compliant harness within the 5 Red Lines, followed by fresh-session DEC-06 review in Slice M10.4."
+  - "M10-move-2-1-unification is CLOSED (RECEIPT_M10-move-2-1-unification.md): plan M11 (docs/ROADMAP.md) or run asynchronous cap-harvest against continuity/quarantine/S-011.json."
   - "OI-backlog-intake-and-triage is CLOSED (RECEIPT_OI-backlog-intake-and-triage.md): use compile_mission_control.py --root <ROOT> --dashboard --top 5 or cap-project-dashboard read-only across MOVE Common and bootstrapped projects."
   - "MOVE 2.1 (M09-move-2-1-holonic-architecture) is CLOSED and active: provision isolated personal project workspaces via scripts/provision_workspace.py --type project --descriptor-dir C:/src/users/ivan-bezich/workbench/projects and operate within the 5 Red Lines."
   - "Use governance/everyday-continuity.md and scripts/mc_handoff.py for everyday coordinator handoffs."

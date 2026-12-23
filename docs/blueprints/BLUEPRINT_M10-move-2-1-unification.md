@@ -1,14 +1,14 @@
 ---
 corestream_state:
   item_id: "M10-move-2-1-unification"
-  phase: "RENDER"
-  subsystem: "COREpump"
-  gate_status: "GATE_2_APPROVED"
+  phase: "EVOLVE"
+  subsystem: "COREpurify"
+  gate_status: "CLOSED"
   privacy_tier: "tier-0-public"
   active_agent: "unassigned"
   artifact_pointer: "docs/blueprints/BLUEPRINT_M10-move-2-1-unification.md"
-  builder_session_id: null
-  reviewer_session_id: null
+  builder_session_id: "S-011 (14b527d..78bbbb0)"
+  reviewer_session_id: "ce11cd17-dfc3-4653-a4ea-74aaa275b3d4"
 ---
 
 # Gate-2 Execution Blueprint — MOVE 2.1 Unification, Fast-Track Mode, Stage 3.5 Quarantine Seal & Skill Consolidation (`M10-move-2-1-unification`)

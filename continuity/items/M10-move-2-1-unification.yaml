@@ -7,20 +7,21 @@ priority: P0-critical
 appetite: m
 pinned_rank: 1
 consequence_of_waiting: high
-title: "M10 — MOVE 2.1 Unification, Fast-Track Mode, Stage 3.5 Quarantine Exit-Seal & Skill Consolidation"
-lane: ready
-phase: RENDER
-gate_status: GATE_2_APPROVED
-wip_weight: 2
+title: M10 — MOVE 2.1 Unification, Fast-Track Mode, Stage 3.5 Quarantine Exit-Seal
+  & Skill Consolidation
+lane: done
+phase: EVOLVE
+gate_status: CLOSED
+wip_weight: 0
 accountable_role: davinci
 needs_ivan: false
-builder_session_id: null
-reviewer_session_id: null
+builder_session_id: S-011 (14b527d..78bbbb0)
+reviewer_session_id: ce11cd17-dfc3-4653-a4ea-74aaa275b3d4
 blueprint_ref: docs/blueprints/BLUEPRINT_M10-move-2-1-unification.md
-receipt_ref: null
+receipt_ref: continuity/receipts/RECEIPT_M10-move-2-1-unification.md
 depends_on:
-  - M09-move-2-1-holonic-architecture
-  - OI-backlog-intake-and-triage
+- M09-move-2-1-holonic-architecture
+- OI-backlog-intake-and-triage
 sprint_id: SPRINT-M10-unification
 execution_hints:
   strength: standard
@@ -28,7 +29,9 @@ execution_hints:
   scheduling: interactive
   autonomy: draft_patch
   required_capabilities:
-    - shell
-summary: "Execute Slices M10.1-M10.3 against Gate-2 approved BLUEPRINT_M10-move-2-1-unification.md (Slice M10.0 completed in S-010), followed by fresh-context DEC-06 verification in Slice M10.4."
-updated_at: "2026-12-23T03:22:00Z"
-version: 1
+  - shell
+summary: Execute Slices M10.1-M10.3 against Gate-2 approved BLUEPRINT_M10-move-2-1-unification.md
+  (Slice M10.0 completed in S-010), followed by fresh-context DEC-06 verification
+  in Slice M10.4.
+updated_at: '2026-12-23T03:41:48Z'
+version: 2

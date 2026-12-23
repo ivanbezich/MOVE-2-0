@@ -1,16 +1,19 @@
 # Local reading index only. These keys do not register topics or grant authority.
-current: session-s-003
-scope: MOVE-selfcheck
-decisions_due: []
-return_point: C:/src/move — MOVE2.1 project active; AGENTS.md constitutional rules
-  loaded
-supersedes: Reliable Pickup 1.1 handoff preserved in sources.mission-control; earlier
-  design prompts remain superseded. All onboarding/pilot/dispatch/spend holds remain
-  unchanged.
+current: session-s-011
+scope: M10-move-2-1-unification (Slice M10.4 DEC-06 review)
+decisions_due: &id001 []
+return_point: C:/src/move (main @ 78bbbb0) — ready for Slice M10.4 fresh DEC-06 review
+  of BLUEPRINT_M10-move-2-1-unification.md
+supersedes: Supersedes the S-007 blanket engineering hold for M10 scope; preserves
+  holds on OI-participant-onboarding, OI-topic-handoff-pilot, unapproved spend, unauthorized
+  remote push, and unattended code-edit daemons.
 holds:
-- No onboarding restart, live dispatch, new spending or unattended work.
-- Only reliable pickup is in implementation scope. No other engineering is authorized
-  by this checkpoint.
+- No onboarding restart (OI-participant-onboarding and OI-topic-handoff-pilot remain
+  HALTED), unapproved external spending, remote git push without authorization, or
+  unattended code-edit daemons.
+- MOVE 2.1 M10 execution (docs/blueprints/BLUEPRINT_M10-move-2-1-unification.md Slices
+  M10.1-M10.4) is authorized at Gate 2 within the 5 Red Lines across any 009-compliant
+  harness or model.
 sources:
   mission-control: workbench/outputs/HANDOFF_reliable_pickup.md
   acceptance: workbench/outputs/ACCEPTANCE_pickup_1_1.md
@@ -29,8 +32,13 @@ sources:
   session-s-004: workbench/outputs/HANDOFF_S-004_oi_gdrive_organize_and_bind_bind_only_closeout.md
   session-s-005: workbench/outputs/HANDOFF_S-005_oi_harness_tool_sync_implemented_and_closed.md
   session-s-006: workbench/outputs/HANDOFF_S-006_oi_skill_candidates_catalog_catalog_mode_a_vets.md
-session_count: 6
-latest_session: S-006
+  session-s-007: workbench/outputs/HANDOFF_S-007_overnight_eval_systemic_receipt_ref_validation_c.md
+  session-s-008: workbench/outputs/HANDOFF_S-008_author_skill_web_extract_and_galileo_deep_resear.md
+  session-s-009: workbench/outputs/HANDOFF_S-009_move_contract_verification_extended_for_top_leve.md
+  session-s-010: workbench/outputs/HANDOFF_S-010_move_2_1_roadmap_m10_m12_gate_2_m10_blueprint_m1.md
+  session-s-011: workbench/outputs/HANDOFF_S-011_m10_slices_m10_1_m10_3_complete_dec_06_handoff_f.md
+session_count: 11
+latest_session: S-011
 last_harness: antigravity
 streams:
   oi-gdrive-organize-and-bind:
@@ -77,3 +85,31 @@ streams:
     last_harness: antigravity
     status: closed
     updated_at: '2026-12-22T05:43:08Z'
+  default:
+    current: session-s-011
+    topic: M10 Slices M10.1-M10.3 complete; DEC-06 handoff for M10.4
+    scope: M10-move-2-1-unification (Slice M10.4 DEC-06 review)
+    decisions_due: *id001
+    return_point: C:/src/move (main @ 78bbbb0) — ready for Slice M10.4 fresh DEC-06
+      review of BLUEPRINT_M10-move-2-1-unification.md
+    supersedes: Supersedes the S-007 blanket engineering hold for M10 scope; preserves
+      holds on OI-participant-onboarding, OI-topic-handoff-pilot, unapproved spend,
+      unauthorized remote push, and unattended code-edit daemons.
+    latest_session: S-011
+    last_harness: antigravity
+    status: paused
+    updated_at: '2026-12-23T03:36:39Z'
+  skill-authoring-and-galileo-research:
+    current: session-s-009
+    topic: MOVE contract verification extended for top-level related_skills / requires_skills
+    scope: MOVE contract verification extended for top-level related_skills / requires_skills
+    decisions_due: []
+    return_point: C:/src/move (main @ 0ea64bb) — contract verification extended; next
+      decision is whether to push 0ea64bb and/or start OI-skill-candidates-catalog.
+    supersedes: Reliable Pickup 1.1 handoff preserved in sources.mission-control;
+      earlier design prompts remain superseded. All onboarding/pilot/dispatch/spend
+      holds remain unchanged.
+    latest_session: S-009
+    last_harness: antigravity
+    status: closed
+    updated_at: '2026-12-23T02:34:53Z'
