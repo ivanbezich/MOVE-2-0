@@ -1,0 +1,21 @@
+# Illustrative only. Choose an approved app owner and real local sources.
+format_version: "1.0.0"
+owner: example-field-notes
+purpose: Organize observations from field sessions.
+standard_version: "1.0.0"
+vocabulary_version: "1.0.0"
+sources:
+  - type: panel
+    path: src/components/SessionHistoryPanel.tsx
+representations:
+  folder: kebab-case
+  panel: PascalCase
+  sidebar: Localized noun phrase
+extensions:
+  types:
+    observation: A field reading with its collection context.
+  functions: {}
+coverage:
+  panel: unverified
+shared_refs:
+  - move:skill:internal-naming

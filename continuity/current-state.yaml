@@ -1,7 +1,7 @@
 schema_version: "1.0"
 # Technical checkpoint only. For the active Mission Control conversation use continuity/pickup.yaml.
-as_of_checkpoint: "RECEIPT_OI-internal-naming-phase-2-4.md"
-active_blueprint: "docs/blueprints/BLUEPRINT_OI-internal-naming-phase-2-4.md"
+as_of_checkpoint: "RECEIPT_OI-internal-naming-phase-2-5.md"
+active_blueprint: "docs/blueprints/BLUEPRINT_OI-internal-naming-phase-2-5.md"
 active_concept: "docs/ROADMAP.md"
 phase: "EVOLVE"
 gate_status: "CLOSED"

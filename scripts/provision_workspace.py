@@ -13,9 +13,28 @@ from pathlib import Path
 import jsonschema
 import yaml
 
+if __package__:
+    from . import check_application_naming as naming
+else:
+    import check_application_naming as naming
+
 WORKSPACE_ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 CAPABILITY_ID_RE = re.compile(r"^cap-[a-z0-9-]+$")
 MOVE_ROOT = Path(__file__).resolve().parent.parent
+# Public policy is packaged with the provisioner. Never load it from the
+# destination, a parent workspace, a descriptor or a fallback search path.
+POLICY_ROOT = Path(naming.__file__).absolute().parent.parent
+
+
+def check_destination(path: Path) -> None:
+    absolute = path.absolute()
+    naming.require(".." not in absolute.parts, "unsafe_destination")
+    for part in [*reversed(absolute.parents), absolute]:
+        try:
+            info = part.lstat()
+        except FileNotFoundError:
+            continue
+        naming.check_link(info)
 
 
 def render_template(text: str, mapping: dict[str, str]) -> str:
@@ -289,6 +308,15 @@ def main() -> int:
     if args.type in ("project", "organization") and (template_dir / "SUBSYSTEM_MANAGER.md").is_file():
         template_files.append("SUBSYSTEM_MANAGER.md")
 
+    try:
+        check_destination(dest)
+        if should_write_descriptor:
+            check_destination(descriptor_path)
+        bundle = naming.prepare_bundle(POLICY_ROOT)
+    except Exception:
+        print("ERROR: Invalid naming bundle or unsafe provisioning path. No writes performed.", file=sys.stderr)
+        return 2
+
     if args.dry_run:
         if dest.exists() and any(dest.iterdir()):
             print(f"[DRY-RUN] WARNING: Destination already populated; real run would refuse to overwrite: {dest}")
@@ -298,7 +326,7 @@ def main() -> int:
         for d in dirs:
             print(f"  - mkdir {dest / d}")
         print(f"  - write {dest / 'workspace.yaml'}")
-        for rel in template_files:
+        for rel in [*template_files, *bundle]:
             print(f"  - write {dest / rel}")
         if should_write_descriptor:
             print(f"  - write {descriptor_path}")
@@ -315,6 +343,22 @@ def main() -> int:
             f"ERROR: Refusing to overwrite existing workspace descriptor: {descriptor_path}",
             file=sys.stderr,
         )
+        return 2
+
+    # Publish the descriptor only after the complete local copy verifies.
+    try:
+        for rel, data in bundle.items():
+            out = dest / rel
+            check_destination(out)
+            out.parent.mkdir(parents=True, exist_ok=True)
+            with out.open("xb") as stream:
+                stream.write(data)
+            if naming.digest(naming.read(dest, rel)) != naming.digest(data):
+                raise naming.Problem("copy_mismatch")
+        naming.load_local(dest)
+    except Exception:
+        print(f"ERROR: Naming copy failed at {rel}. Inspect the partial destination before retrying.",
+              file=sys.stderr)
         return 2
 
     for d in dirs:

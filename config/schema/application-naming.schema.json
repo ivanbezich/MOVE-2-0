@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://move.local/config/schema/application-naming.schema.json",
+  "title": "Application naming declaration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format_version", "owner", "purpose", "standard_version", "vocabulary_version", "sources", "representations", "extensions", "coverage"],
+  "properties": {
+    "format_version": {"const": "1.0.0"},
+    "owner": {"$ref": "#/$defs/slug"},
+    "parent_owner": {"$ref": "#/$defs/slug"},
+    "purpose": {"$ref": "#/$defs/text"},
+    "standard_version": {"$ref": "#/$defs/version"},
+    "vocabulary_version": {"$ref": "#/$defs/version"},
+    "sources": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["type", "path"],
+        "properties": {
+          "type": {"$ref": "#/$defs/slug"},
+          "path": {
+            "type": "string", "maxLength": 512,
+            "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(/[A-Za-z0-9_][A-Za-z0-9_.-]*)*$",
+            "not": {"pattern": "[^A-Za-z0-9_./-]"}
+          }
+        }
+      }
+    },
+    "representations": {"$ref": "#/$defs/terms", "minProperties": 1},
+    "extensions": {
+      "type": "object", "required": ["types", "functions"], "additionalProperties": false,
+      "properties": {"types": {"$ref": "#/$defs/terms"}, "functions": {"$ref": "#/$defs/terms"}}
+    },
+    "coverage": {
+      "type": "object", "minProperties": 1, "propertyNames": {"$ref": "#/$defs/slug"},
+      "additionalProperties": {"enum": ["declared", "partial", "unverified", "unsupported"]}
+    },
+    "shared_refs": {
+      "type": "array", "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*:[a-z][a-z0-9]*(-[a-z0-9]+)*:[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+        "not": {"pattern": "[^a-z0-9:-]"}
+      }
+    }
+  },
+  "$defs": {
+    "slug": {"type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$", "not": {"pattern": "[^a-z0-9-]"}},
+    "version": {"type": "string", "pattern": "^(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$", "not": {"pattern": "[^0-9.]"}},
+    "text": {"type": "string", "maxLength": 512, "pattern": "\\S"},
+    "terms": {"type": "object", "propertyNames": {"$ref": "#/$defs/slug"}, "additionalProperties": {"$ref": "#/$defs/text"}}
+  }
+}

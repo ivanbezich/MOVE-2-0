@@ -3,6 +3,14 @@
 **Workspace Type:** `{{WORKSPACE_TYPE}}`  
 **Privacy Tier:** `{{PRIVACY_TIER}}`
 
+## Application naming
+
+Use the local standard under `naming/releases/<pinned-version>/governance/`. Find the default for a new top-level app in `naming/baseline.json`. Adapt `naming/application.example.yaml` into `application-naming.yaml` at each independent app root. Choose the owner explicitly and distinguish the job from its siblings. Record native conventions, sources and coverage. Never register the example itself.
+
+Nested independent apps declare their nearest containing owner and match its pins. Ordinary components, folders, scripts and sidebar labels follow the nearest owning app without extra files. Preserve the original owner of shared references. No inherited name grants access or activates a command.
+
+Check the submitted set locally with `python -B naming/check_application_naming.py --root . --app application-naming.yaml` for a root app. For other layouts give the workspace-relative declaration paths, repeating `--app` for all relevant ancestors and siblings. Missing baseline or parent evidence means unverified. Stop that decision and report the gap without reading another workspace or changing versions.
+
 ## Constitutional Rules
 
 1. **One Active Workspace Per Session:** Strictly one active workspace per session. Zero cross-workspace `profile/` merging or symlinks.
