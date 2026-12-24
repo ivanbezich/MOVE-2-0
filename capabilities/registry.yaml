@@ -216,3 +216,8 @@ capabilities:
     status: "active"
     path: "capabilities/skills/docs-staleness/SKILL.md"
     privacy_tier: "tier-0-public"
+  - id: "cap-start-session"
+    name: "start-session"
+    status: "active"
+    path: "capabilities/skills/start-session/SKILL.md"
+    privacy_tier: "tier-0-public"

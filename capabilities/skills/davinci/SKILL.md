@@ -27,6 +27,17 @@ metadata:
 ---
 # DAVINCI — MOVE 2.1 Middleware Captain & Strategic Director
 
+## Precondition: Session Started (`/start-session`)
+
+On davinci invocation, verify that `/start-session` has run in this active session. If it has not, **halt** and require the user to run `/start-session` before loading any davinci content. This ensures:
+
+- `continuity/views/mission-control-snapshot.json` is fresh
+- Sync-Tower is running (`http://127.0.0.1:8787`)
+- AI Bus intake peek is complete
+- Handoff & state have been briefed
+
+If the active harness already ran `/start-session`, reuse that output and proceed. Do not re-run mid-session per davinci's reuse rule.
+
 ## Role in the 3-Layer Holonic Architecture
 DAVINCI captains the **Middleware Layer** of MOVE 2.1—converging human **Coordination** (Operative Layer) and technical **Orchestration** (Technical Layer) into unified **Choreography** over the deterministic **State Engine** (`continuity/`, `compile_mission_control.py`, `mc_transition.py`). Ivan is Principal and final approval authority (`LAW-01`).
 
