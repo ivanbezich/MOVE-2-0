@@ -15,6 +15,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -26,3 +29,25 @@ jobs:
 
       - name: Run R0 MOVE contract verification
         run: python scripts/verify_move_contracts.py --root . --strict
+
+      - name: Test internal naming comparisons
+        run: python -B scripts/test_internal_naming.py
+
+      - name: Report naming changes (advisory)
+        continue-on-error: true
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          TARGET: ${{ github.event.pull_request.head.sha || github.event.after }}
+        shell: bash
+        run: |
+          incomplete() {
+            echo "::warning::Naming comparison incomplete. No clean verdict."
+            exit 0
+          }
+          [[ "$BASE" =~ ^[a-f0-9]{40}$ && "$TARGET" =~ ^[a-f0-9]{40}$ ]] || incomplete
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            BASE=$(git merge-base --all "$BASE" "$TARGET") || incomplete
+            [[ "$BASE" =~ ^[a-f0-9]{40}$ ]] || incomplete
+          fi
+          python -B scripts/validate_internal_naming.py --root . --mode report \
+            --base "$BASE" --target "$TARGET" || incomplete

@@ -681,6 +681,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Verify MOVE 2.0 contracts.")
     parser.add_argument("--root", required=True, help="Path to MOVE Common repo (e.g. C:\\src\\move)")
     parser.add_argument("--strict", action="store_true", help="Enable strict contract verification")
+    parser.add_argument("--naming-report", action="store_true", help="Display advisory naming results")
+    parser.add_argument("--naming-base", default="HEAD")
+    parser.add_argument("--naming-target", default="worktree")
     args = parser.parse_args()
 
     root = Path(args.root)
@@ -708,6 +711,19 @@ def main() -> int:
     check_ai_bus_contracts(root, errors)
     check_ipc_contracts(root, errors)
     check_strict_skill_and_quarantine(root, errors if args.strict else warnings)
+
+    if args.naming_report:
+        try:
+            if __package__:
+                from . import validate_internal_naming as naming
+            else:
+                import validate_internal_naming as naming
+            result = naming.evaluate(root, args.naming_base, args.naming_target)
+            print(naming.render(result, "text"))
+            if result["issues"]:
+                print("WARNING: incomplete naming comparison", file=sys.stderr)
+        except Exception as exc:
+            print(f"WARNING: naming report unavailable ({type(exc).__name__})", file=sys.stderr)
 
     if warnings and not args.strict:
         print("MOVE CONTRACT WARNINGS (non-strict):", file=sys.stderr)
