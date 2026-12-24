@@ -1,7 +1,63 @@
+@import "@fontsource-variable/cormorant-garamond/index.css";
+@import "@fontsource-variable/inter/index.css";
+@import "@fontsource-variable/jetbrains-mono/index.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 body {
   font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+[data-brand] {
+  font-family: "Inter Variable", sans-serif;
+  letter-spacing: .02em;
+  overflow-wrap: anywhere;
+  --copper: #a85d28;
+  --stone: #e4dfd5;
+}
+
+[data-brand] :is(h1, h2, .monogram, footer) {
+  font-family: "Cormorant Garamond Variable", serif;
+  font-weight: 600;
+  letter-spacing: -.025em;
+}
+
+[data-brand] h1 { font-size: 3rem; line-height: 1; }
+[data-brand] h2 { font-size: 1.75rem; line-height: 1.15; }
+[data-brand] footer { font-size: 1.375rem; line-height: 1.5; }
+[data-brand] .monogram {
+  background: var(--copper);
+  color: white;
+  font-size: 2rem;
+  border-radius: 50%;
+  width: 3.5rem;
+  height: 3.5rem;
+}
+[data-brand] > header { border-top: 3px solid var(--copper); }
+[data-brand] header button[aria-pressed="true"] { background: var(--copper); }
+[data-brand] :is(.font-mono, .text-\[10px\], .text-\[11px\]) {
+  font-size: .75rem;
+  line-height: 1.5;
+}
+[data-brand] :is(select, label, .flex > div, .grid > div) { min-width: 0; max-width: 100%; }
+[data-brand] :is(button, select, input, textarea):focus-visible {
+  outline: 2px solid #22d3ee;
+  outline-offset: 2px;
+}
+[data-brand] main .grid > div > .border-b {
+  border-color: color-mix(in srgb, var(--stone) 35%, transparent);
+}
+[data-brand] main .grid > div > .border-b::before {
+  content: "";
+  width: 4px;
+  height: 1rem;
+  background: var(--copper);
+  margin-right: .5rem;
+}
+[data-brand] main .grid > div > .border-b > :first-child { margin-right: auto; }
+@media (max-width: 800px), (max-height: 720px) {
+  [data-brand] > header { position: static; }
+  [data-brand] h1 { font-size: 2.25rem; }
 }

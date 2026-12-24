@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import { useCallback, useEffect, useState } from "react";
 import {
   Activity,
@@ -34,7 +35,13 @@ import type {
   WorkspaceSummary,
 } from "./types/visualizer";
 
+const brand = import.meta.env.VITE_BRAND_NAME;
+const signature = import.meta.env.VITE_BRAND_SIGNATURE;
+
 export default function App() {
+  useEffect(() => {
+    if (brand) document.title = `Sync-Tower · ${brand}`;
+  }, []);
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [workspaces, setWorkspaces] = useState<WorkspaceSummary[]>([]);
   const [activeWorkspaceId, setActiveWorkspaceId] = useState<string>("move-common");
@@ -195,17 +202,22 @@ export default function App() {
   });
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
+    <div data-brand={brand || undefined} className="min-h-screen bg-slate-950 text-slate-100">
       <header className="sticky top-0 z-30 border-b border-slate-800 bg-slate-950/90 backdrop-blur">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="flex flex-wrap items-center gap-3">
-            <Activity className="h-5 w-5 text-sky-400" />
-            <div>
-              <h1 className="text-sm font-bold tracking-tight text-slate-100">
-                MOVE 2.1 Sync-Tower
+            {brand ? (
+              <span aria-hidden="true" className="monogram grid place-items-center">
+                {import.meta.env.VITE_BRAND_INITIALS || brand.charAt(0)}
+              </span>
+            ) : <Activity className="h-5 w-5 text-sky-400" />}
+            <div className="min-w-0">
+              {brand && <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-slate-300">{brand}</div>}
+              <h1 className="text-lg font-bold leading-tight tracking-tight text-slate-100">
+                Sync-Tower <span className="ml-1 font-mono text-xs font-medium tracking-normal text-sky-300">MOVE 2.1</span>
               </h1>
               <p className="font-mono text-[11px] text-slate-400">
-                sha:{health?.anchored_sha ?? "..."} · hash:{snapshot?.projection_hash ?? "..."} ·{" "}
+                <span title={snapshot?.projection_hash}>sha:{health?.anchored_sha ?? "..."} · hash:{snapshot?.projection_hash?.slice(0, 7) ?? "..."}</span> ·{" "}
                 <span className={sseConnected ? "text-emerald-400" : "text-amber-400"}>
                   {sseConnected ? "State Engine Live" : "Connecting"}
                 </span>
@@ -232,6 +244,7 @@ export default function App() {
             <div className="inline-flex rounded-md border border-slate-800 bg-slate-900 p-0.5 text-xs">
               <button
                 type="button"
+                aria-pressed={lens === "ops"}
                 onClick={() => {
                   setLens("ops");
                   if (groupingMode === "runtime") setGroupingMode("flat");
@@ -241,17 +254,18 @@ export default function App() {
                 }`}
               >
                 <Eye className="h-3.5 w-3.5" />
-                Ops Lens
+                Command Center
               </button>
               <button
                 type="button"
+                aria-pressed={lens === "command"}
                 onClick={() => setLens("command")}
                 className={`inline-flex items-center gap-1 rounded px-2.5 py-1 font-medium ${
                   lens === "command" ? "bg-indigo-600 text-white" : "text-slate-300 hover:text-white"
                 }`}
               >
                 <TerminalSquare className="h-3.5 w-3.5" />
-                Command Center
+                Mission Control
               </button>
             </div>
           </div>
@@ -407,6 +421,12 @@ export default function App() {
           <DraftReviewPanel key={activeWorkspaceId} />
         )}
       </main>
+      {brand && signature && (
+        <footer className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-800 px-4 py-6 text-sm text-slate-300">
+          <span className="text-xs font-bold uppercase tracking-widest text-sky-300">{brand}</span>
+          {signature}
+        </footer>
+      )}
 
       {transitionItem && (
         <TransitionModal

@@ -11,4 +11,5 @@ apps/sync-tower/backend/.venv/
 apps/sync-tower/backend/.pytest_cache/
 apps/sync-tower/frontend/node_modules/
 apps/sync-tower/frontend/dist/
+apps/sync-tower/frontend/.env.local
 workbench/outputs/*.bundle

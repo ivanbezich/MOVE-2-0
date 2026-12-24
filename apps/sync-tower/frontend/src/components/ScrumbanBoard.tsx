@@ -264,8 +264,8 @@ export function ScrumbanBoard({
         <div className="flex flex-wrap items-center gap-3">
           <span className="rounded border border-sky-500/30 bg-sky-500/10 px-2 py-1 text-[11px] font-medium text-sky-300">
             {lens === "ops"
-              ? "Coordination — Ops Dashboard (Pure Kanban)"
-              : "Orchestration — Command Center (Scrumban)"}
+              ? "Coordination — Command Center (Pure Kanban)"
+              : "Orchestration — Mission Control (Scrumban)"}
           </span>
 
           <label className="flex items-center gap-2 text-xs text-slate-300">
@@ -282,12 +282,12 @@ export function ScrumbanBoard({
           </label>
 
           {sprints.length > 0 && (
-            <label className="flex items-center gap-2 text-xs text-slate-300">
-              <span>Sprint Filter:</span>
+            <label className="flex min-w-0 max-w-full items-center gap-2 text-xs text-slate-300">
+              <span className="shrink-0">Sprint</span>
               <select
                 value={selectedSprintId}
                 onChange={(e) => onSelectSprint(e.target.value)}
-                className="rounded border border-slate-700 bg-slate-950 px-2 py-1 text-xs text-slate-100"
+                className="min-w-0 max-w-sm truncate rounded border border-slate-700 bg-slate-950 px-2 py-1 text-xs text-slate-100"
               >
                 <option value="">All Sprints</option>
                 {sprints.map((sp) => (
