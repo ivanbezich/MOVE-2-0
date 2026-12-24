@@ -3,7 +3,7 @@ name: move-ai-bus-refresh
 capability_id: cap-move-ai-bus-refresh
 description: Refresh MOVE and Personal AI Bus charters to Google Drive on demand.
 version: "0.1.0"
-author: ivan-bech
+author: ivan-bezich
 license: MIT
 platforms: ['windows']
 domain: ai-bus
@@ -37,12 +37,12 @@ the latest version.
 | Bus | Privacy Tier | Local Source | Drive Destination |
 |-----|-------------|--------------|-------------------|
 | MOVE AI Bus | `tier-0-public` | `C:\src\move\docs\ai-bus\BUS_AGENTS.md` | `00_MOVE_Engine\01_AI_Bus\` |
-| Personal AI Bus | `tier-1-personal-private` | `C:\src\users\ivan-bezich\profile\` (read-only scan) | `G:\My Drive\00_MOVE_Engine\02_Personal_Private\` |
+| Personal AI Bus | `tier-1-personal-private` | `<user-workspace>/profile/` (read-only scan) | `<personal-drive>/00_MOVE_Engine/02_Personal_Private/` |
 
 ## When to Use
 
 - After editing `docs/ai-bus/BUS_AGENTS.md` (MOVE charter)
-- After editing files under `C:\src\users\ivan-bezich\profile\` (Personal charter inputs)
+- After editing files under `<user-workspace>/profile/` (Personal charter inputs)
 - Before starting a fresh Gemini Web session on a MOVE topic (so Turn-1 sees the
   latest posture block and digests)
 - Any time you want either Drive projection to match its local master
@@ -77,7 +77,7 @@ python3 -B scripts/move_ai_bus.py project --workspace-descriptor workspaces/desc
 
 ### Personal AI Bus (tier-1-personal-private)
 
-**From `C:\src\users\ivan-bezich\workbench\active\`:**
+**From `<user-workspace>/workbench/active/`:**
 
 ```powershell
 python project_personal_ai_bus.py
@@ -110,7 +110,7 @@ py -3 -B scripts\move_ai_bus.py project --workspace-descriptor workspaces\descri
 4. Uploads/updates `AGENTS.md`, both digests, and `02_Outbox/_INDEX.md` to the Tier-0 Google Drive bus folder
 
 ### Personal AI Bus (tier-1)
-1. Scans `C:\src\users\ivan-bezich\profile\` read-only (zero writes to `profile/`)
+1. Scans `<user-workspace>/profile/` read-only (zero writes to `profile/`)
 2. Runs Tier-2 secret scanning; aborts if any secrets found
 3. Soft-redacts identifiers/PII (emails, IPs, UUIDs, GCP project IDs, CF tunnel prefixes)
 4. Generates `AGENTS.md` and `01_Digests/PERSONAL_DIGEST.md`
@@ -135,4 +135,4 @@ Both projections are **one-way: local → Drive only**.
 
 Run the MOVE bus refresh after any edit to `docs/ai-bus/BUS_AGENTS.md` and before asking a web AI participant to wake up on a MOVE topic, so their Turn-1 boot reads the live Source of Truth rather than a stale Drive projection.
 
-Run the Personal bus refresh after editing files under `C:\src\users\ivan-bezich\profile\` and before asking a trusted AI participant to work on personal topics.
+Run the Personal bus refresh after editing files under `<user-workspace>/profile/` and before asking a trusted AI participant to work on personal topics.

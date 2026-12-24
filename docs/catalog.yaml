@@ -44,9 +44,20 @@ living_system_docs:
     privacy_tier: "tier-0-public"
     watched_paths:
       - "docs/ROADMAP.md"
-    last_verified_sha: "11f41a20ed4243bc1b2ac6ce369013107cb688db7255a63f2003e1452aaa7244"
+    last_verified_sha: "9f4fc02412c3dcdafd7e1f196ee5f146e60fcaebb589e40542e58835fc3ffb1d"
     status: "active"
-    notes: "Canonical milestone roadmap, Fast-Track vs Governed proportionality."
+    notes: "Canonical milestone roadmap, Fast-Track vs Governed proportionality. Re-baselined at OI-documentation-system closeout (M13.3b DONE marker committed at 250502f)."
+
+  - id: "doc-ai-bus-charter"
+    name: "MOVE Async AI Bus Charter (AGENTS.md)"
+    owner: "davinci"
+    privacy_tier: "tier-0-public"
+    watched_paths:
+      - "docs/ai-bus/BUS_AGENTS.md"
+      - "docs/ai-bus/README.md"
+    last_verified_sha: "84edfb6f1d66025e6b93130b8336b29cc4c0419b"
+    status: "active"
+    notes: "Tier-0 public AI Bus charter, wake-up checklist, folder map, posture, claim and return stamp templates. Projected one-way to Google Drive 01_AI_Bus/AGENTS.md."
 
   - id: "doc-galileo-index"
     name: "GALILEO Knowledge Index"

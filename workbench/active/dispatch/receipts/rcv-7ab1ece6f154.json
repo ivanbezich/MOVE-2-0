@@ -1,0 +1,14 @@
+{
+  "receipt_id": "rcv-7ab1ece6f154",
+  "task_id": "task-411f715b8ad4",
+  "builder_harness": "antigravity",
+  "reviewer": "ivan",
+  "reviewed_at": "2026-12-23T21:02:18Z",
+  "status": "approved",
+  "worktree": "C:\\src\\move\\workbench\\active\\dispatch\\worktrees\\task-411f715b8ad4",
+  "command": "echo done",
+  "stdout": "done\n",
+  "stderr": "",
+  "exit_code": 0,
+  "error": null
+}

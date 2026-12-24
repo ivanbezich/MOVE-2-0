@@ -1,0 +1,25 @@
+{
+  "session_id": "S-037",
+  "workspace_id": "move",
+  "harness": "codex",
+  "stream": "default",
+  "start_sha": "31231bd",
+  "end_sha": "1af4a61",
+  "touched_paths": [
+    ".github/workflows/move-contracts.yml",
+    "capabilities/skills/devops/references/deploy-and-auth-boundaries.md",
+    "continuity/current-state.yaml",
+    "continuity/receipts/RECEIPT_OI-internal-naming-phase-2-2.md",
+    "docs/blueprints/BLUEPRINT_OI-internal-naming-phase-2-2.md",
+    "docs/catalog.yaml",
+    "scripts/test_internal_naming.py",
+    "scripts/validate_internal_naming.py",
+    "scripts/verify_move_contracts.py"
+  ],
+  "execution_mode": "governed",
+  "harvest_status": "pending_audit",
+  "candidate_paths": [],
+  "created_at": "2026-12-24T18:17:13Z",
+  "harvested_at": null,
+  "harvest_receipt_ref": null
+}

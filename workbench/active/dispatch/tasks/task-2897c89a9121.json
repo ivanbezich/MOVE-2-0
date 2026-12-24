@@ -1,0 +1,18 @@
+{
+  "task_id": "task-2897c89a9121",
+  "source_harness": "hermes",
+  "target_harness": "antigravity",
+  "tool": "shell",
+  "command": "echo receipt",
+  "status": "completed",
+  "created_at": "2026-12-23T21:02:23Z",
+  "claimed_at": "2026-12-23T21:02:23Z",
+  "claimed_by": "antigravity",
+  "completed_at": "2026-12-23T21:02:25Z",
+  "worktree": "C:\\src\\move\\workbench\\active\\dispatch\\worktrees\\task-2897c89a9121",
+  "receipt_id": "rcv-81e9f8389d5e",
+  "error": null,
+  "stdout": "receipt\n",
+  "stderr": "",
+  "exit_code": 0
+}

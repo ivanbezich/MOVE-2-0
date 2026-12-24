@@ -64,7 +64,8 @@
           "maximum": 5242880
         },
         "status": {
-          "const": "open"
+          "type": "string",
+          "enum": ["open", "closed", "cancelled", "superseded"]
         },
         "item_id": {
           "type": ["string", "null"]

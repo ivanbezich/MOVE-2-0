@@ -1,12 +1,13 @@
 # Local reading index only. These keys do not register topics or grant authority.
-current: session-s-030
-scope: OI-multiharness-protocol closure and session closeout
+current: session-s-037
+scope: Internal naming Phase 2.3 workflow integration
 decisions_due: &id001 []
-return_point: C:/src/move (main @ ed02f56) — M13 complete (M13.1-M13.3b); ready for
-  M14.1-M14.3 or cap-harvest on pending_audit seals
-supersedes: Supersedes S-022 remote push hold for a6b11f0..d49c70d (now pushed to
-  origin/main); preserves holds on unapproved external spending, future unauthorized
-  remote git pushes, unattended code-edit daemons, and unapproved profile/ writes.
+return_point: Phase 2.3 workflow design from 1af4a61. Map naming triggers to architecture,
+  blueprints, authoring, import, implementation, verification and Harvest. Keep atomic
+  skills independent and orchestration with the harness. Preserve ordinary edits and
+  distinguish advisory results from semantic review.
+supersedes: Replaces S-036 design pickup. No alias activation, migration, production
+  blocking, external spending, push, unattended edits or profile writes.
 holds:
 - No unapproved external spending, remote git push without authorization, or unattended
   code-edit daemons.
@@ -52,9 +53,16 @@ sources:
   session-s-028: workbench/outputs/HANDOFF_S-028_m13_1b_davinci_hygiene_dec06_waiver_fix_and_move.md
   session-s-029: workbench/outputs/HANDOFF_S-029_oi_documentation_system_commit_dec_06_sign_off_h.md
   session-s-030: workbench/outputs/HANDOFF_S-030_oi_multiharness_protocol_closure_and_session_clo.md
-session_count: 30
-latest_session: S-030
-last_harness: hermes
+  session-s-031: workbench/outputs/HANDOFF_S-031_session_closeout_harvest_backlog_cleared_s_030_h.md
+  session-s-032: workbench/outputs/HANDOFF_S-032_mission_control_startup_and_sync_tower_runtime.md
+  session-s-033: workbench/outputs/HANDOFF_S-033_sync_tower_migration_branding_and_m14_roadmap.md
+  session-s-034: workbench/outputs/HANDOFF_S-034_internal_naming_phase_1_independent_review.md
+  session-s-035: workbench/outputs/HANDOFF_S-035_internal_naming_phase_2_design.md
+  session-s-036: workbench/outputs/HANDOFF_S-036_internal_naming_phase_2_2_validation_design.md
+  session-s-037: workbench/outputs/HANDOFF_S-037_internal_naming_phase_2_3_workflow_integration.md
+session_count: 37
+latest_session: S-037
+last_harness: codex
 streams:
   oi-gdrive-organize-and-bind:
     current: session-s-004
@@ -101,19 +109,20 @@ streams:
     status: closed
     updated_at: '2026-12-22T05:43:08Z'
   default:
-    current: session-s-030
-    topic: OI-multiharness-protocol closure and session closeout
-    scope: OI-multiharness-protocol closure and session closeout
+    current: session-s-037
+    topic: Internal naming Phase 2.3 workflow integration
+    scope: Internal naming Phase 2.3 workflow integration
     decisions_due: *id001
-    return_point: C:/src/move (main @ ed02f56) — M13 complete (M13.1-M13.3b); ready
-      for M14.1-M14.3 or cap-harvest on pending_audit seals
-    supersedes: Supersedes S-022 remote push hold for a6b11f0..d49c70d (now pushed
-      to origin/main); preserves holds on unapproved external spending, future unauthorized
-      remote git pushes, unattended code-edit daemons, and unapproved profile/ writes.
-    latest_session: S-030
-    last_harness: hermes
-    status: paused
-    updated_at: '2026-12-23T22:40:35Z'
+    return_point: Phase 2.3 workflow design from 1af4a61. Map naming triggers to architecture,
+      blueprints, authoring, import, implementation, verification and Harvest. Keep
+      atomic skills independent and orchestration with the harness. Preserve ordinary
+      edits and distinguish advisory results from semantic review.
+    supersedes: Replaces S-036 design pickup. No alias activation, migration, production
+      blocking, external spending, push, unattended edits or profile writes.
+    latest_session: S-037
+    last_harness: codex
+    status: closed
+    updated_at: '2026-12-24T18:17:13Z'
   skill-authoring-and-galileo-research:
     current: session-s-009
     topic: MOVE contract verification extended for top-level related_skills / requires_skills
@@ -142,3 +151,19 @@ streams:
     last_harness: antigravity
     status: closed
     updated_at: '2026-12-23T21:13:32Z'
+open_items:
+- id: OI-four-pillar-design-core
+  priority: P2-medium
+  title: MOVE 4-Pillar Design & Assurance Core
+  lane: backlog
+  phase: CONCEIVE
+  gate_status: GATE_1_APPROVED
+  execution_mode: governed
+  accountable_role: ivan-bezich
+  needs_ivan: true
+  privacy_tier: tier-0-public
+  summary: 'Four-pillar OS kernel & assurance architecture: cap-ai-systems-architect
+    (kernel laws/schemas/IPC), cap-business-org-architect (what/who org design), cap-solution-architect
+    (how/tech field design), cap-vv-auditor (fresh-context DEC-06 & quarantine seal
+    audit). Source: move_4_pillar_design_assurance_core_rfc.md. Gate 1 approved; Batches
+    2-4 in progress. Batch 5 forbidden this session.'

@@ -593,8 +593,32 @@ def check_ai_bus_contracts(root: Path, errors: list[str]) -> None:
             parsed = json.loads(spath.read_text(encoding="utf-8"))
             if not isinstance(parsed, dict):
                 errors.append(f"[Check 11/AI-Bus] Schema must be a JSON object: {spath}")
+                continue
+            try:
+                jsonschema.Draft202012Validator.check_schema(parsed)
+            except jsonschema.SchemaError as exc:
+                errors.append(f"[Check 11/AI-Bus] Schema invalid against Draft 2020-12: {spath}: {exc.message}")
         except Exception as exc:
             errors.append(f"[Check 11/AI-Bus] Invalid JSON in {spath}: {exc}")
+
+    # Scan AI Bus skills for literal private workspace paths or Drive folder IDs
+    skills_dir = root / "capabilities" / "skills"
+    ai_bus_skills = sorted(skills_dir.glob("move-ai-bus-*")) if skills_dir.is_dir() else []
+    for skill_dir in ai_bus_skills:
+        skill_md = skill_dir / "SKILL.md"
+        if not skill_md.is_file():
+            continue
+        text = skill_md.read_text(encoding="utf-8")
+        for forbidden in ("tier-1-personal-private", "tier-1-org-private", "tier-2-secrets"):
+            if forbidden in text and "tier-0-public" not in text:
+                errors.append(
+                    f"[Check 11/AI-Bus] {skill_md} references elevated privacy tier '{forbidden}' "
+                    f"without tier-0-public scoping"
+                )
+        if re.search(r"C:\\src\\users\\[a-z0-9-]+\\", text, re.IGNORECASE):
+            errors.append(f"[Check 11/AI-Bus] {skill_md} contains literal user workspace path (use placeholder)")
+        if re.search(r"drive\.google\.com/drive/folders/[A-Za-z0-9_-]{15,}", text):
+            errors.append(f"[Check 11/AI-Bus] {skill_md} contains literal Google Drive folder ID")
 
     charter_path = root / "docs" / "ai-bus" / "BUS_AGENTS.md"
     if not charter_path.is_file():

@@ -13,6 +13,11 @@
   1. Require explicit Principal approval (Red Line #4).
   2. Replace loopback identity assumptions with real authentication/authorization (Zero Trust / OAuth / signed session tokens).
   3. Re-audit with `cap-security-audit`.
+- **Cloudflare Tunnel (`cloudflared`) operational patterns:**
+  - **One tunnel per host, multiple ingress rules:** Prefer a single named tunnel with an `ingress:` list and a final `- service: http_status:404` catch-all over creating one tunnel per local port.
+  - **First-level subdomains for Universal SSL:** Free Cloudflare Universal SSL covers `domain.com` and `*.domain.com` only. Second-level hostnames (`svc.host.domain.com`) fail TLS handshakes unless Advanced Certificate Manager is enabled — use flat names like `svc-host.domain.com`.
+  - **Loopback `Host`-header enforcement:** Local services/bridges that reject non-loopback `Host` headers (`400 Invalid Host header`) require `originRequest: { httpHostHeader: localhost }` on the ingress entry.
+  - **Credentials & Windows quirks:** Keep `~/.cloudflared/cert.pem` and `<tunnel-id>.json` out of Git. On Windows, `winget install Cloudflare.cloudflared` places `cloudflared.exe` in `C:\Program Files (x86)\cloudflared\` (often missing from active shell `PATH`), `cloudflared service install` requires an elevated Administrator prompt, and wrapper shells should launch via `exec cloudflared ...` to avoid orphaned background connectors.
 
 ## 3. Shared-Substrate Per-Plane Isolation (`LAW-06` Amendment)
 - `C:\src\organizations\move-infra\` (`tier-1-org-private`) hosts shared infra runbooks and control metadata for `ivan-bezich` and `opusmorph` only (external clients excluded).

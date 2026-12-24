@@ -45,7 +45,7 @@ Trigger this skill at the start of every new session or context window on `C:\sr
 | 1. Compile Mission Control | `py -3 -B scripts/compile_mission_control.py --root . --pickup` | `continuity/views/mission-control-snapshot.json`, current session ID, gate status, open flags |
 | 2. Load Handoff & State | Read `continuity/pickup.yaml`, active `HANDOFF_S-XXX_*.md`, `continuity/current-state.yaml` | Scope, decisions due, remaining holds, evidence gaps, return point |
 | 3. Ensure Sync-Tower | `py -3 -B scripts/sync_tower.py ensure` | Live link `http://127.0.0.1:8787` (or `http://127.0.0.1:5173` dev mode) |
-| 4. AI Bus Quick Peek | `py -3 -B scripts/move_ai_bus.py intake-check --workspace-descriptor workspaces/descriptors/ivan-bezich.yaml --write-status continuity/views/ai-bus-intake-status.json --ttl-seconds 300 --allow-unconfigured` | Single AI Bus status line: pending remote count, local staged count, or `unconfigured` |
+| 4. AI Bus Quick Peek | `py -3 -B scripts/move_ai_bus.py intake-check --workspace-descriptor workspaces/descriptors/<your-workspace>.yaml --write-status continuity/views/ai-bus-intake-status.json --ttl-seconds 300 --allow-unconfigured` | Single AI Bus status line: pending remote count, local staged count, or `unconfigured` |
 
 Report local staging separately. For AI Bus errors or missing configuration, report the remote count as unknown. Ignore numeric placeholders when `pending_remote_known` is false or `status` differs from `ok`. Label cached successful counts.
 

@@ -1,0 +1,15 @@
+{
+  "task_id": "task-d5b84fcb7ad5",
+  "source_harness": "hermes",
+  "target_harness": "antigravity",
+  "tool": "shell",
+  "command": "echo a",
+  "status": "pending",
+  "created_at": "2026-12-23T21:02:25Z",
+  "claimed_at": null,
+  "claimed_by": null,
+  "completed_at": null,
+  "worktree": null,
+  "receipt_id": null,
+  "error": null
+}

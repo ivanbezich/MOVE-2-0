@@ -5,8 +5,10 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import sys
 import tempfile
+import time
 import unittest
 from contextlib import redirect_stdout
 from datetime import datetime, timedelta, timezone
@@ -721,6 +723,337 @@ class MoveAiBusTests(unittest.TestCase):
         self.assertIsInstance(ctx["transport"], move_ai_bus.GDriveTransport)
         self.assertEqual(ctx["transport"].gdrive_bin, str(dummy_bin))
 
+
+    def test_tier1_lane_all_into_move_common_fails_closed(self) -> None:
+        """Ingest --lane all into MOVE Common with tier1_ref configured must exit 2 (fail-closed)."""
+        env_file = self.base / "personal.env"
+        env_file.write_text(
+            "MOVE_PERSONAL_GDRIVE_TIER1_INTAKE_FOLDER_ID=tier1_folder_123\n",
+            encoding="utf-8",
+        )
+        with mock.patch.dict(
+            move_ai_bus.os.environ,
+            {"MOVE_PERSONAL_ENV_PATH": str(env_file)},
+            clear=False,
+        ):
+            rc, out = self._run_cli([
+                "ingest",
+                "--root", str(REPO_ROOT),
+                "--json",
+            ])
+        self.assertEqual(rc, 2, out)
+
+    def test_intake_check_cache_isolation_across_workspaces(self) -> None:
+        """Cached intake status for one workspace must not be reused for another."""
+        status_out = self.base / "ai-bus-isolation-status.json"
+        (self.tier0 / "03_Inbox").mkdir(parents=True, exist_ok=True)
+
+        real_transport = move_ai_bus.LocalTransport()
+
+        class CountingTransport:
+            mode = "local"
+            def __init__(self) -> None:
+                self.calls = 0
+            def list_folder(self, folder_ref: str) -> list[move_ai_bus.RemoteItem]:
+                self.calls += 1
+                return real_transport.list_folder(folder_ref)
+            def ensure_subfolder(self, parent_ref: str, name: str) -> str:
+                return real_transport.ensure_subfolder(parent_ref, name)
+            def upload_or_update(self, local_path: Path, parent_ref: str, remote_name: str) -> str:
+                return real_transport.upload_or_update(local_path, parent_ref, remote_name)
+            def download_file(self, item: move_ai_bus.RemoteItem, dest_path: Path) -> Path:
+                return real_transport.download_file(item, dest_path)
+
+        transport_a = CountingTransport()
+        transport_b = CountingTransport()
+
+        ctx_a = {
+            "root": REPO_ROOT, "descriptor_path": None, "descriptor": {"workspace_id": "ws-a"},
+            "transport": transport_a, "tier0_ref": str(self.tier0), "tier1_ref": None,
+            "staging_root": self.base / "staging-a",
+        }
+        ctx_b = {
+            "root": REPO_ROOT, "descriptor_path": None, "descriptor": {"workspace_id": "ws-b"},
+            "transport": transport_b, "tier0_ref": str(self.tier0), "tier1_ref": None,
+            "staging_root": self.base / "staging-b",
+        }
+
+        with mock.patch("move_ai_bus.resolve_runtime_context", return_value=ctx_a):
+            rc, out = self._run_cli([
+                "intake-check", "--write-status", str(status_out),
+                "--ttl-seconds", "300", "--json",
+            ])
+        self.assertEqual(rc, 0)
+        data_a = json.loads(out)
+        self.assertFalse(data_a["cached"])
+        calls_after_a = transport_a.calls
+
+        # Same workspace + same bindings within TTL -> cache hit (0 new transport calls)
+        with mock.patch("move_ai_bus.resolve_runtime_context", return_value=ctx_a):
+            rc, out = self._run_cli([
+                "intake-check", "--write-status", str(status_out),
+                "--ttl-seconds", "300", "--json",
+            ])
+        self.assertEqual(rc, 0)
+        data_a2 = json.loads(out)
+        self.assertTrue(data_a2["cached"])
+        self.assertEqual(transport_a.calls, calls_after_a)
+
+        # Different workspace -> cache miss (live check, new transport calls)
+        with mock.patch("move_ai_bus.resolve_runtime_context", return_value=ctx_b):
+            rc, out = self._run_cli([
+                "intake-check", "--write-status", str(status_out),
+                "--ttl-seconds", "300", "--json",
+            ])
+        self.assertEqual(rc, 0)
+        data_b = json.loads(out)
+        self.assertFalse(data_b["cached"])
+        self.assertGreater(transport_b.calls, 0)
+
+    def test_count_local_staged_reconciles_total(self) -> None:
+        """staged.total must equal the sum of all status buckets, including unknown statuses."""
+        self.staging.mkdir(parents=True, exist_ok=True)
+        tier0_dir = self.staging / "tier0"
+        tier0_dir.mkdir(parents=True, exist_ok=True)
+
+        def write_receipt(drop_id: str, vstatus: str) -> None:
+            receipt = {
+                "schema_version": "1.0", "kind": "intake_receipt", "drop_id": drop_id,
+                "ingested_at": "2026-12-24T00:00:00Z", "lane": "tier0",
+                "remote_id": "remote-" + drop_id, "remote_name": f"{drop_id}.md",
+                "remote_modified_time": "2026-12-24T00:00:00Z", "sha256": "abc",
+                "size_bytes": 10, "vetting_status": vstatus, "violations": [],
+                "stamp": None, "approval_status": "pending_human_review",
+                "prohibited_auto_targets": ["profile/", "continuity/", "governance/"],
+            }
+            (tier0_dir / drop_id).mkdir(parents=True, exist_ok=True)
+            (tier0_dir / drop_id / "INTAKE_RECEIPT.yaml").write_text(
+                yaml.safe_dump(receipt), encoding="utf-8"
+            )
+
+        write_receipt("drop-1", "vetted_clean")
+        write_receipt("drop-2", "needs_stamp")
+        write_receipt("drop-3", "quarantined")
+        write_receipt("drop-4", "unknown_future_status")  # not in original 3 buckets
+
+        counts = move_ai_bus.count_local_staged(self.staging)
+        self.assertEqual(counts["vetted_clean"], 1)
+        self.assertEqual(counts["needs_stamp"], 1)
+        self.assertEqual(counts["quarantined"], 1)
+        self.assertEqual(counts["other_status"], 1)
+        self.assertEqual(counts["total"], 4)
+
+    def test_sidecar_late_arrival_re_triggers_vetting(self) -> None:
+        """A corrected .stamp.yaml sidecar must change the state_key and re-trigger vetting."""
+        self._run_cli(["init", "--root", str(REPO_ROOT), "--transport", "local",
+                       "--tier0-ref", str(self.tier0)])
+        inbox0 = self.tier0 / "03_Inbox"
+
+        # Drop 1: unstamped markdown -> needs_stamp
+        (inbox0 / "v1-2-notes.md").write_text("# Notes v1.2\n", encoding="utf-8")
+
+        rc_ing1, out_ing1 = self._run_cli([
+            "ingest", "--transport", "local", "--tier0-ref", str(self.tier0),
+            "--staging-root", str(self.staging), "--json",
+        ])
+        self.assertEqual(rc_ing1, 0)
+        ing1 = json.loads(out_ing1)
+        by_name = {i["remote_name"]: i for i in ing1["ingested"]}
+        self.assertEqual(by_name["v1-2-notes.md"]["vetting_status"], "needs_stamp")
+        drop_id = by_name["v1-2-notes.md"]["drop_id"]
+
+        # Simulate sidecar arriving later with same remote modified_time
+        sidecar_path = inbox0 / "v1-2-notes.md.stamp.yaml"
+        sidecar_path.write_text(
+            "schema_version: '1.0'\n"
+            "kind: ai_bus_stamp\n"
+            "producer: claude-web\n"
+            "created_at: '2026-12-24T01:00:00Z'\n"
+            "privacy_tier: tier-0-public\n"
+            "intake_kind: envelope_return\n"
+            "envelope_id: ENV-20261224-test\n"
+            "summary: Stamped later\n",
+            encoding="utf-8",
+        )
+        # Ensure sidecar mtime differs from drop mtime (Windows filesystem resolution)
+        time.sleep(0.01)
+        os.utime(sidecar_path, None)
+
+        rc_ing2, out_ing2 = self._run_cli([
+            "ingest", "--transport", "local", "--tier0-ref", str(self.tier0),
+            "--staging-root", str(self.staging), "--json",
+        ])
+        self.assertEqual(rc_ing2, 0)
+        ing2 = json.loads(out_ing2)
+        by_name2 = {i["remote_name"]: i for i in ing2["ingested"]}
+        # The sidecar changed the state_key, so this drop is re-processed, not skipped
+        self.assertIn("v1-2-notes.md", by_name2)
+        self.assertEqual(by_name2["v1-2-notes.md"]["vetting_status"], "vetted_clean")
+        self.assertEqual(ing2["skipped_count"], 0)
+
+    def test_ingest_duplicate_content_detected(self) -> None:
+        """Two drops with identical content produce a DUPLICATE_CONTENT violation on the second."""
+        self._run_cli(["init", "--root", str(REPO_ROOT), "--transport", "local",
+                       "--tier0-ref", str(self.tier0)])
+        inbox0 = self.tier0 / "03_Inbox"
+
+        # Drop 1: stamped, vetted_clean
+        (inbox0 / "drop-a.md").write_text(
+            "---\n"
+            "ai_bus_stamp:\n"
+            "  schema_version: '1.0'\n"
+            "  kind: ai_bus_stamp\n"
+            "  producer: claude-web\n"
+            "  created_at: '2026-12-24T10:00:00Z'\n"
+            "  privacy_tier: tier-0-public\n"
+            "  intake_kind: unsolicited_asset\n"
+            "  summary: Drop A\n"
+            "---\n"
+            "# Same content\n",
+            encoding="utf-8",
+        )
+        rc_ing1, out_ing1 = self._run_cli([
+            "ingest", "--transport", "local", "--tier0-ref", str(self.tier0),
+            "--staging-root", str(self.staging), "--json",
+        ])
+        self.assertEqual(rc_ing1, 0)
+        ing1 = json.loads(out_ing1)
+        by_name1 = {i["remote_name"]: i for i in ing1["ingested"]}
+        self.assertEqual(by_name1["drop-a.md"]["vetting_status"], "vetted_clean")
+
+        # Drop 2: byte-identical content to drop-a (same frontmatter + body), different filename
+        (inbox0 / "drop-b.md").write_text(
+            "---\n"
+            "ai_bus_stamp:\n"
+            "  schema_version: '1.0'\n"
+            "  kind: ai_bus_stamp\n"
+            "  producer: claude-web\n"
+            "  created_at: '2026-12-24T10:00:00Z'\n"
+            "  privacy_tier: tier-0-public\n"
+            "  intake_kind: unsolicited_asset\n"
+            "  summary: Drop A\n"
+            "---\n"
+            "# Same content\n",
+            encoding="utf-8",
+        )
+        rc_ing2, out_ing2 = self._run_cli([
+            "ingest", "--transport", "local", "--tier0-ref", str(self.tier0),
+            "--staging-root", str(self.staging), "--json",
+        ])
+        self.assertEqual(rc_ing2, 0)
+        ing2 = json.loads(out_ing2)
+        by_name2 = {i["remote_name"]: i for i in ing2["ingested"]}
+        self.assertEqual(by_name2["drop-b.md"]["vetting_status"], "vetted_clean")
+        self.assertTrue(any(v.startswith("DUPLICATE_CONTENT:") for v in by_name2["drop-b.md"]["violations"]))
+
+    def test_dispose_approve_reject_archive(self) -> None:
+        """dispose subcommand transitions approval_status on a staged receipt."""
+        self._run_cli(["init", "--root", str(REPO_ROOT), "--transport", "local",
+                       "--tier0-ref", str(self.tier0)])
+        inbox0 = self.tier0 / "03_Inbox"
+        (inbox0 / "drop-dispose.md").write_text("# To dispose\n", encoding="utf-8")
+        rc_ing, out_ing = self._run_cli([
+            "ingest", "--transport", "local", "--tier0-ref", str(self.tier0),
+            "--staging-root", str(self.staging), "--json",
+        ])
+        self.assertEqual(rc_ing, 0)
+        ing = json.loads(out_ing)
+        drop_id = ing["ingested"][0]["drop_id"]
+
+        # Approve
+        rc_d1, out_d1 = self._run_cli([
+            "dispose", "--transport", "local", "--tier0-ref", str(self.tier0),
+            "--staging-root", str(self.staging), "--lane", "tier0",
+            "--drop-id", drop_id, "--status", "approved", "--json",
+        ])
+        self.assertEqual(rc_d1, 0, out_d1)
+        res_d1 = json.loads(out_d1)
+        self.assertEqual(res_d1["approval_status"], "approved")
+
+        # Re-approve should fail (already not pending)
+        rc_d2, _ = self._run_cli([
+            "dispose", "--transport", "local", "--tier0-ref", str(self.tier0),
+            "--staging-root", str(self.staging), "--lane", "tier0",
+            "--drop-id", drop_id, "--status", "rejected", "--json",
+        ])
+        self.assertEqual(rc_d2, 2)
+
+        # Archive with prohibited destination should fail
+        rc_d3, _ = self._run_cli([
+            "dispose", "--transport", "local", "--tier0-ref", str(self.tier0),
+            "--staging-root", str(self.staging), "--lane", "tier0",
+            "--drop-id", drop_id, "--status", "archived",
+            "--disposition-dest", "profile/something", "--json",
+        ])
+        self.assertEqual(rc_d3, 2)
+
+        # Archive with valid destination (need to re-ingest a fresh drop since current is approved)
+        (inbox0 / "drop-archive.md").write_text("# To archive\n", encoding="utf-8")
+        rc_ing2, out_ing2 = self._run_cli([
+            "ingest", "--transport", "local", "--tier0-ref", str(self.tier0),
+            "--staging-root", str(self.staging), "--json",
+        ])
+        self.assertEqual(rc_ing2, 0)
+        ing2 = json.loads(out_ing2)
+        drop_id2 = ing2["ingested"][0]["drop_id"]
+        rc_d4, out_d4 = self._run_cli([
+            "dispose", "--transport", "local", "--tier0-ref", str(self.tier0),
+            "--staging-root", str(self.staging), "--lane", "tier0",
+            "--drop-id", drop_id2, "--status", "archived",
+            "--disposition-dest", "docs/research/archived.md",
+            "--disposition-by", "ivan-bezich", "--json",
+        ])
+        self.assertEqual(rc_d4, 0, out_d4)
+        res_d4 = json.loads(out_d4)
+        self.assertEqual(res_d4["approval_status"], "archived")
+        self.assertEqual(res_d4["disposition_dest"], "docs/research/archived.md")
+        self.assertEqual(res_d4["disposition_by"], "ivan-bezich")
+
+    def test_reconcile_promotes_needs_stamp_when_sidecar_arrives(self) -> None:
+        """reconcile subcommand promotes needs_stamp to vetted_clean when a sidecar arrives."""
+        self._run_cli(["init", "--root", str(REPO_ROOT), "--transport", "local",
+                       "--tier0-ref", str(self.tier0)])
+        inbox0 = self.tier0 / "03_Inbox"
+        (inbox0 / "reconcile-me.md").write_text("# Needs stamp\n", encoding="utf-8")
+
+        rc_ing, out_ing = self._run_cli([
+            "ingest", "--transport", "local", "--tier0-ref", str(self.tier0),
+            "--staging-root", str(self.staging), "--json",
+        ])
+        self.assertEqual(rc_ing, 0)
+        ing = json.loads(out_ing)
+        drop_id = ing["ingested"][0]["drop_id"]
+        self.assertEqual(ing["ingested"][0]["vetting_status"], "needs_stamp")
+
+        # Add sidecar
+        sidecar_path = inbox0 / "reconcile-me.md.stamp.yaml"
+        sidecar_path.write_text(
+            "schema_version: '1.0'\n"
+            "kind: ai_bus_stamp\n"
+            "producer: claude-web\n"
+            "created_at: '2026-12-24T02:00:00Z'\n"
+            "privacy_tier: tier-0-public\n"
+            "intake_kind: unsolicited_asset\n"
+            "summary: Late stamp\n",
+            encoding="utf-8",
+        )
+        import time
+        time.sleep(0.01)
+
+        rc_rcn, out_rcn = self._run_cli([
+            "reconcile", "--transport", "local", "--tier0-ref", str(self.tier0),
+            "--staging-root", str(self.staging), "--lane", "tier0", "--json",
+        ])
+        self.assertEqual(rc_rcn, 0, out_rcn)
+        res_rcn = json.loads(out_rcn)
+        self.assertEqual(res_rcn["reconciled"], 1)
+
+        # Verify receipt was updated
+        receipt_path = self.staging / "tier0" / drop_id / "INTAKE_RECEIPT.yaml"
+        import yaml
+        receipt = yaml.safe_load(receipt_path.read_text(encoding="utf-8"))
+        self.assertEqual(receipt["vetting_status"], "vetted_clean")
+        self.assertIsNotNone(receipt["stamp"])
 
 if __name__ == "__main__":
     unittest.main()

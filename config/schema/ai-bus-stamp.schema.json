@@ -151,7 +151,21 @@
           "type": ["object", "null"]
         },
         "approval_status": {
-          "const": "pending_human_review"
+          "type": "string",
+          "enum": ["pending_human_review", "approved", "rejected", "archived"]
+        },
+        "disposition_at": {
+          "type": ["string", "null"],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+        },
+        "disposition_by": {
+          "type": ["string", "null"]
+        },
+        "disposition_dest": {
+          "type": ["string", "null"]
+        },
+        "duplicate_of": {
+          "type": ["string", "null"]
         },
         "prohibited_auto_targets": {
           "type": "array",

@@ -384,6 +384,7 @@ def resolve_runtime_context(args: argparse.Namespace) -> dict[str, Any]:
     requires_isolated_staging = bool(
         (descriptor_path and workspace_id != "move-common")
         or requested_lane == "tier1"
+        or (bool(tier1_ref) and workspace_id in ("", "move-common") and requested_lane == "all")
     )
     if cli_staging:
         staging_root = Path(cli_staging).resolve()
@@ -817,14 +818,16 @@ def cmd_claim(args: argparse.Namespace) -> int:
 def load_intake_state(staging_root: Path) -> dict[str, Any]:
     state_path = staging_root / ".intake-state.json"
     if not state_path.is_file():
-        return {"schema_version": "1.0", "processed": {}}
+        return {"schema_version": "1.0", "processed": {}, "content_index": {}}
     try:
         data = load_json(state_path)
         if isinstance(data, dict) and isinstance(data.get("processed"), dict):
+            if "content_index" not in data or not isinstance(data["content_index"], dict):
+                data["content_index"] = {}
             return data
     except Exception:
         pass
-    return {"schema_version": "1.0", "processed": {}}
+    return {"schema_version": "1.0", "processed": {}, "content_index": {}}
 
 
 def save_intake_state(staging_root: Path, state: dict[str, Any]) -> None:
@@ -846,18 +849,31 @@ def partition_inbox_items(items: list[RemoteItem]) -> tuple[list[RemoteItem], di
 
 
 def count_local_staged(staging_root: Path) -> dict[str, int]:
-    counts = {"vetted_clean": 0, "needs_stamp": 0, "quarantined": 0, "total": 0}
+    counts = {
+        "vetted_clean": 0,
+        "needs_stamp": 0,
+        "quarantined": 0,
+        "other_status": 0,
+        "total": 0,
+    }
     if not staging_root.is_dir():
         return counts
     for receipt_path in staging_root.rglob("INTAKE_RECEIPT.yaml"):
         try:
             data = yaml.safe_load(receipt_path.read_text(encoding="utf-8"))
             vstatus = str(data.get("vetting_status", ""))
-            if vstatus in counts:
+            if vstatus in ("vetted_clean", "needs_stamp", "quarantined"):
                 counts[vstatus] += 1
-            counts["total"] += 1
+            else:
+                counts["other_status"] += 1
         except Exception:
-            continue
+            counts["other_status"] += 1
+    counts["total"] = (
+        counts["vetted_clean"]
+        + counts["needs_stamp"]
+        + counts["quarantined"]
+        + counts["other_status"]
+    )
     return counts
 
 
@@ -923,8 +939,20 @@ def collect_intake_status(ctx: dict[str, Any], lane_filter: str = "all") -> dict
     }
 
 
-def _load_cached_intake_status(status_path: Path, ttl_seconds: int) -> dict[str, Any] | None:
-    """Return cached intake-check JSON if valid, status=='ok', and within ttl_seconds."""
+def _compute_cache_bindings(ctx: dict[str, Any]) -> dict[str, Any]:
+    """Bindings that must match for a cached intake status to be reused."""
+    return {
+        "workspace_id": str(ctx.get("descriptor", {}).get("workspace_id", "")),
+        "tier0_ref_hash": hashlib.sha256(str(ctx.get("tier0_ref") or "").encode("utf-8")).hexdigest()[:16],
+        "tier1_ref_hash": hashlib.sha256(str(ctx.get("tier1_ref") or "").encode("utf-8")).hexdigest()[:16],
+        "staging_root": str(ctx.get("staging_root", "")),
+    }
+
+def _load_cached_intake_status(
+    status_path: Path, ttl_seconds: int, expected_bindings: dict[str, Any] | None = None
+) -> dict[str, Any] | None:
+    """Return cached intake-check JSON if valid, status=='ok', within ttl_seconds,
+    and cache bindings match the current context."""
     if ttl_seconds <= 0 or not status_path.is_file():
         return None
     try:
@@ -940,6 +968,10 @@ def _load_cached_intake_status(status_path: Path, ttl_seconds: int) -> dict[str,
         or not isinstance(cached.get("checked_at"), str)
     ):
         return None
+    if expected_bindings is not None:
+        cached_bindings = cached.get("_cache_bindings")
+        if cached_bindings != expected_bindings:
+            return None
     try:
         checked_dt = parse_iso_utc(cached["checked_at"])
     except Exception:
@@ -971,7 +1003,8 @@ def cmd_intake_check(args: argparse.Namespace) -> int:
     force = bool(getattr(args, "force", False))
 
     if ttl_seconds > 0 and args.write_status and not force:
-        cached = _load_cached_intake_status(Path(args.write_status), ttl_seconds)
+        cache_bindings = _compute_cache_bindings(ctx)
+        cached = _load_cached_intake_status(Path(args.write_status), ttl_seconds, cache_bindings)
         if cached is not None:
             summary = dict(cached)
             summary["staged"] = count_local_staged(ctx["staging_root"])
@@ -1005,6 +1038,7 @@ def cmd_intake_check(args: argparse.Namespace) -> int:
         summary["cached"] = False
 
     if args.write_status:
+        summary["_cache_bindings"] = _compute_cache_bindings(ctx)
         atomic_write_text(Path(args.write_status), json.dumps(summary, indent=2) + "\n")
 
     _emit_intake_check(summary, args.json)
@@ -1045,7 +1079,9 @@ def cmd_ingest(args: argparse.Namespace) -> int:
             continue
         drops, sidecars = partition_inbox_items(transport.list_folder(folder_ref))
         for drop in drops:
-            state_key = f"{lane}:{drop.id}:{drop.modified_time}"
+            sidecar_item = sidecars.get(drop.name) or sidecars.get(Path(drop.name).stem)
+            sidecar_sig = f":{sidecar_item.id}:{sidecar_item.modified_time}" if sidecar_item else ""
+            state_key = f"{lane}:{drop.id}:{drop.modified_time}{sidecar_sig}"
             if state_key in processed:
                 skipped += 1
                 continue
@@ -1089,7 +1125,6 @@ def cmd_ingest(args: argparse.Namespace) -> int:
                         violations.append(f"SIZE_CAP_EXCEEDED:{actual_size}>{max_bytes}")
                     else:
                         text_for_scan = raw_bytes.decode("utf-8", errors="ignore")
-                        sidecar_item = find_sidecar_for_drop(drop.name, sidecars)
                         sidecar_text: str | None = None
                         if sidecar_item:
                             safe_sc_name = sanitize_remote_filename(sidecar_item.name)
@@ -1177,6 +1212,16 @@ def cmd_ingest(args: argparse.Namespace) -> int:
                                     )
                     # Temp dir exits here; raw secret payloads are never persisted to workbench.
 
+            # Cross-channel content dedup: flag identical sha256 seen in any prior drop.
+            duplicate_of: str | None = None
+            if sha256_hex is not None:
+                existing = state.get("content_index", {}).get(sha256_hex)
+                if existing:
+                    duplicate_of = existing[0] if isinstance(existing, list) else existing
+                    violations.append(f"DUPLICATE_CONTENT:{duplicate_of}")
+                else:
+                    state.setdefault("content_index", {})[sha256_hex] = drop_id
+
             receipt: dict[str, Any] = {
                 "schema_version": "1.0",
                 "kind": "intake_receipt",
@@ -1194,6 +1239,8 @@ def cmd_ingest(args: argparse.Namespace) -> int:
                 "approval_status": "pending_human_review",
                 "prohibited_auto_targets": list(PROHIBITED_AUTO_TARGETS),
             }
+            if duplicate_of is not None:
+                pass  # duplicate_of captured in violations only; not a schema field
             jsonschema.validate(instance=receipt, schema=stamp_schema)
 
             if not args.dry_run:
@@ -1202,6 +1249,8 @@ def cmd_ingest(args: argparse.Namespace) -> int:
                 processed[state_key] = {
                     "drop_id": drop_id,
                     "lane": lane,
+                    "remote_id": drop.id,
+                    "remote_name": drop.name,
                     "vetting_status": vetting_status,
                     "ingested_at": receipt["ingested_at"],
                 }
@@ -1229,6 +1278,177 @@ def cmd_ingest(args: argparse.Namespace) -> int:
         print(json.dumps(result, indent=2))
     else:
         print(f"AI_BUS_INGEST [{result['status']}]: ingested={len(ingested)}, skipped={skipped}")
+    return 0
+
+
+def _load_receipt(staging_root: Path, lane: str, drop_id: str) -> dict[str, Any] | None:
+    receipt_path = staging_root / lane / drop_id / "INTAKE_RECEIPT.yaml"
+    if not receipt_path.is_file():
+        return None
+    try:
+        data = yaml.safe_load(receipt_path.read_text(encoding="utf-8"))
+        if isinstance(data, dict):
+            return data
+    except Exception:
+        pass
+    return None
+
+
+def _save_receipt(staging_root: Path, lane: str, drop_id: str, receipt: dict[str, Any]) -> None:
+    receipt_path = staging_root / lane / drop_id / "INTAKE_RECEIPT.yaml"
+    receipt_path.parent.mkdir(parents=True, exist_ok=True)
+    atomic_write_text(receipt_path, yaml.safe_dump(receipt, sort_keys=False))
+
+
+def _is_prohibited_target(dest: str | None) -> bool:
+    if not dest:
+        return False
+    return any(prohibited in dest for prohibited in PROHIBITED_AUTO_TARGETS)
+
+
+def cmd_dispose(args: argparse.Namespace) -> int:
+    """Approve, reject, or archive a staged intake receipt."""
+    ctx = resolve_runtime_context(args)
+    staging_root: Path = ctx["staging_root"]
+    state = load_intake_state(staging_root)
+
+    lane = args.lane
+    drop_id = args.drop_id
+    receipt = _load_receipt(staging_root, lane, drop_id)
+    if receipt is None:
+        print(f"ERROR: Receipt not found: {lane}/{drop_id}", file=sys.stderr)
+        return 2
+
+    current_status = receipt.get("approval_status", "pending_human_review")
+    if current_status != "pending_human_review":
+        print(f"ERROR: Receipt already has status '{current_status}'", file=sys.stderr)
+        return 2
+
+    new_status = args.status
+    disposition_dest = args.disposition_dest
+
+    if new_status in ("approved", "rejected") and disposition_dest:
+        print(f"ERROR: --disposition-dest only valid with --status archived", file=sys.stderr)
+        return 2
+    if new_status == "archived" and not disposition_dest:
+        print(f"ERROR: --disposition-dest required with --status archived", file=sys.stderr)
+        return 2
+    if disposition_dest and _is_prohibited_target(disposition_dest):
+        print(f"ERROR: Disposition destination '{disposition_dest}' is prohibited (profile/, continuity/, governance/)", file=sys.stderr)
+        return 2
+
+    receipt["approval_status"] = new_status
+    receipt["disposition_at"] = utc_now_iso()
+    receipt["disposition_by"] = args.disposition_by or "unknown"
+    if disposition_dest:
+        receipt["disposition_dest"] = disposition_dest
+
+    schema = load_json(STAMP_SCHEMA_PATH)
+    jsonschema.validate(instance=receipt, schema=schema)
+
+    if not args.dry_run:
+        _save_receipt(staging_root, lane, drop_id, receipt)
+        processed = state.setdefault("processed", {})
+        for key, val in processed.items():
+            if isinstance(val, dict) and val.get("drop_id") == drop_id:
+                val["approval_status"] = new_status
+                val["disposition_at"] = receipt["disposition_at"]
+                break
+        save_intake_state(staging_root, state)
+
+    print(json.dumps({
+        "status": "dry_run" if args.dry_run else "ok",
+        "drop_id": drop_id,
+        "lane": lane,
+        "approval_status": new_status,
+        "disposition_at": receipt["disposition_at"],
+        "disposition_by": receipt["disposition_by"],
+        "disposition_dest": disposition_dest,
+    }, indent=2))
+    return 0
+
+
+def cmd_reconcile(args: argparse.Namespace) -> int:
+    """Re-check previously ingested items for updates (e.g., late-arriving sidecars)."""
+    ctx = resolve_runtime_context(args)
+    staging_root: Path = ctx["staging_root"]
+    transport = ctx["transport"]
+    if not transport:
+        print("ERROR: AI Bus transport is not configured.", file=sys.stderr)
+        return 2
+
+    lanes: dict[str, str] = {}
+    folders = resolve_intake_folders_readonly(ctx)
+    lanes.update(folders)
+
+    state = load_intake_state(staging_root)
+    processed = state.setdefault("processed", {})
+    stamp_schema = load_json(STAMP_SCHEMA_PATH)
+
+    reconciled = 0
+    for lane in ("tier0", "tier1"):
+        if args.lane != "all" and args.lane != lane:
+            continue
+        folder_ref = lanes.get(lane)
+        if not folder_ref:
+            continue
+        # Re-list the remote inbox to find drops that may have updated sidecars
+        drops, sidecars = partition_inbox_items(transport.list_folder(folder_ref))
+        for drop in drops:
+            sidecar_item = sidecars.get(drop.name) or sidecars.get(Path(drop.name).stem)
+            state_key = f"{lane}:{drop.id}:{drop.modified_time}"
+            sidecar_sig = f":{sidecar_item.id}:{sidecar_item.modified_time}" if sidecar_item else ""
+            full_key = f"{state_key}{sidecar_sig}"
+
+            # Find the drop_id from processed state
+            drop_id = None
+            for key, val in processed.items():
+                if isinstance(val, dict) and val.get("lane") == lane and val.get("remote_id") == drop.id:
+                    drop_id = val.get("drop_id")
+                    break
+            if not drop_id:
+                continue
+
+            receipt = _load_receipt(staging_root, lane, drop_id)
+            if not receipt:
+                continue
+
+            # If the drop was previously needs_stamp and now has a sidecar, re-vet
+            if receipt.get("vetting_status") == "needs_stamp" and sidecar_item:
+                with tempfile.TemporaryDirectory() as tmpdir:
+                    tdir = Path(tmpdir).resolve()
+                    dest_sc = (tdir / sanitize_remote_filename(sidecar_item.name)).resolve()
+                    if dest_sc.parent != tdir:
+                        continue
+                    sc_path = transport.download_file(sidecar_item, dest_sc)
+                    sidecar_text = sc_path.read_text(encoding="utf-8", errors="ignore")
+                    try:
+                        loaded_sc = yaml.safe_load(sidecar_text)
+                        stamp_obj = None
+                        if isinstance(loaded_sc, dict):
+                            if "ai_bus_stamp" in loaded_sc and isinstance(loaded_sc["ai_bus_stamp"], dict):
+                                stamp_obj = loaded_sc["ai_bus_stamp"]
+                            elif loaded_sc.get("kind") == "ai_bus_stamp":
+                                stamp_obj = loaded_sc
+                        if stamp_obj and stamp_obj.get("kind") == "ai_bus_stamp":
+                            jsonschema.validate(instance=stamp_obj, schema=stamp_schema)
+                            receipt["stamp"] = stamp_obj
+                            receipt["vetting_status"] = "vetted_clean"
+                            receipt["violations"] = []
+                            reconciled += 1
+                    except Exception:
+                        continue
+
+                if not args.dry_run:
+                    _save_receipt(staging_root, lane, drop_id, receipt)
+
+    if not args.dry_run and reconciled:
+        save_intake_state(staging_root, state)
+
+    print(json.dumps({
+        "status": "dry_run" if args.dry_run else "ok",
+        "reconciled": reconciled,
+    }, indent=2))
     return 0
 
 
@@ -1293,6 +1513,24 @@ def build_parser() -> argparse.ArgumentParser:
     p_ing.add_argument("--dry-run", action="store_true", help="Vet without writing staging or state files")
     p_ing.add_argument("--json", action="store_true", help="Emit JSON output")
 
+    p_dsp = sub.add_parser("dispose", help="Approve, reject, or archive a staged intake receipt")
+    add_common(p_dsp)
+    p_dsp.add_argument("--staging-root", help="Override local staging directory")
+    p_dsp.add_argument("--lane", default="all", choices=["all", "tier0", "tier1"], help="Lane filter")
+    p_dsp.add_argument("--drop-id", required=True, help="Drop ID from INTAKE_RECEIPT.yaml")
+    p_dsp.add_argument("--status", required=True, choices=["approved", "rejected", "archived"], help="New approval status")
+    p_dsp.add_argument("--disposition-dest", default=None, help="Destination path when archiving (prohibited: profile/, continuity/, governance/)")
+    p_dsp.add_argument("--disposition-by", default=None, help="Who performed the disposition")
+    p_dsp.add_argument("--dry-run", action="store_true", help="Validate without writing")
+    p_dsp.add_argument("--json", action="store_true", help="Emit JSON output")
+
+    p_rcn = sub.add_parser("reconcile", help="Re-check previously ingested items for updates (e.g., late sidecars)")
+    add_common(p_rcn, include_tier1=True)
+    p_rcn.add_argument("--staging-root", help="Override local staging directory")
+    p_rcn.add_argument("--lane", default="all", choices=["all", "tier0", "tier1"], help="Lane filter")
+    p_rcn.add_argument("--dry-run", action="store_true", help="Validate without writing")
+    p_rcn.add_argument("--json", action="store_true", help="Emit JSON output")
+
     return parser
 
 
@@ -1306,6 +1544,8 @@ def main(argv: list[str] | None = None) -> int:
         "claim": cmd_claim,
         "intake-check": cmd_intake_check,
         "ingest": cmd_ingest,
+        "dispose": cmd_dispose,
+        "reconcile": cmd_reconcile,
     }
     try:
         return dispatch_map[args.command](args)

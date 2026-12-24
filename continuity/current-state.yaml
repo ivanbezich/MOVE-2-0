@@ -134,7 +134,7 @@ approved_decisions:
 open_items:
   - id: "OI-documentation-system"
     priority: "P2-medium"
-    summary: "MOVE Documentation Operating Model — GATE-4 CLOSED (2026-12-23): RECEIPT_OI-documentation-system.md written, all Gate-1/2/3 artifacts delivered, verify_move_contracts --strict PASS, docs_staleness.py (5 checked, 0 stale, 5 fresh). DEC-06: builder_session_id=e29cef56-a70b-4e25-8ef1-87efa46004cc, reviewer_session_id=pending_fresh_reviewer_designation (dec06_waiver applied; fresh independent reviewer acceptance pending Ivan's designation). Red Line 4: outward scriba->folio projection + git push require explicit Ivan approval. Notion reconciliation (8 pages, 2026-12-12) and Role Pack content deferred to Gate-3+ content work."
+    summary: "MOVE Documentation Operating Model — GATE-4 CLOSED (2026-12-23): RECEIPT_OI-documentation-system.md written, all Gate-1/2/3 artifacts delivered, DEC-06 fresh reviewer signed off (reviewer_session_id=fdbe14aa-a9e8-48ca-a93a-f0029e5332b7, independent Antigravity session != builder_session_id e29cef56-a70b-4e25-8ef1-87efa46004cc, ACCEPT; dec06_waiver removed), verify_move_contracts --strict PASS, docs_staleness.py (5 checked, 0 stale, 5 fresh). Red Line 4: outward scriba->folio projection + git push require explicit Ivan approval. Notion reconciliation (8 pages, 2026-12-12) and Role Pack content deferred to Gate-3+ content work."
   - id: "OI-future-repos"
     priority: "P2-medium"
     summary: "Provision mariangeles-bezich sibling repository (opusmorph & move-infra provisioned in M12; mariangeles-bezich held for separate personal mandate)."
@@ -156,6 +156,9 @@ open_items:
   - id: "OI-seven-layer-ai-os-concern"
     priority: "P3-low"
     summary: "Parked theoretical benchmark concern; no evaluation scheduled."
+  - id: "OI-ai-bus-lifecycle-dispose-reconcile"
+    priority: "P2-medium"
+    summary: "AI Bus governed-mode changes DEC-06 ACCEPTED, closed: ai-bus-stamp/ai-bus-envelope schema lifecycle states (approved/rejected/archived, closed/cancelled/superseded) + dispose/reconcile CLI subcommands in scripts/move_ai_bus.py. Blueprint at docs/blueprints/BLUEPRINT_OI-ai-bus-lifecycle-dispose-reconcile.md (gate_status: CLOSED, builder_session_id: hermes-session-approved, reviewer_session_id: e531dcba-a7e4-4f87-abe7-9191cbbc9688). All R0 checks pass; compile_mission_control --verify exit 1 is pre-existing stale snapshot from sessions S-031-S-037, unrelated to AI Bus changes."
 
 # Constraints by workstream, not a resume queue. Mission Control next step = continuity/pickup.yaml return_point.
 permitted_next:

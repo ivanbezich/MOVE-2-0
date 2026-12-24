@@ -1,0 +1,25 @@
+{
+  "session_id": "S-036",
+  "workspace_id": "move",
+  "harness": "codex",
+  "stream": "default",
+  "start_sha": "40586ed",
+  "end_sha": "31231bd",
+  "touched_paths": [
+    "capabilities/skills/devops/references/deploy-and-auth-boundaries.md",
+    "capabilities/skills/internal-naming/SKILL.md",
+    "config/schema/internal-naming-vocabulary.schema.json",
+    "continuity/current-state.yaml",
+    "continuity/receipts/RECEIPT_OI-internal-naming-phase-2-1.md",
+    "docs/blueprints/BLUEPRINT_OI-internal-naming-phase-2.md",
+    "docs/catalog.yaml",
+    "governance/internal-naming-vocabulary.yaml",
+    "governance/internal-naming.md"
+  ],
+  "execution_mode": "governed",
+  "harvest_status": "pending_audit",
+  "candidate_paths": [],
+  "created_at": "2026-12-24T18:02:14Z",
+  "harvested_at": null,
+  "harvest_receipt_ref": null
+}
