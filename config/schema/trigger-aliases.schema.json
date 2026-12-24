@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://move.local/config/schema/trigger-aliases.schema.json",
+  "title": "MOVE trigger aliases",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "aliases"],
+  "properties": {
+    "version": {"const": "1.0.0"},
+    "aliases": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["alias", "target"],
+        "properties": {
+          "alias": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "not": {"pattern": "[^a-z0-9-]"}
+          },
+          "target": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*:[a-z][a-z0-9]*(-[a-z0-9]+)*:[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "not": {"pattern": "[^a-z0-9:-]"}
+          }
+        }
+      }
+    }
+  }
+}
