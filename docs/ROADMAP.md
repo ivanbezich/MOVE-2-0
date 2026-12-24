@@ -122,10 +122,33 @@ flowchart LR
 
 ### Milestone `M14` — Living Sensory & Memory Layer
 *Goal:* Make knowledge and ideas flow into MOVE automatically instead of sitting in static folders.
-- **`M14.1` — First Live `GALILEO` Drive Index:** Run `scripts/galileo_index.py` over `04_Reference_Library/` (`OI-gdrive-concept-intake-audit`) and triage pending Tier-0 AI Bus drops.
-- **`M14.2` — Multi-Channel Intake Funnel (`SEED-003`) & Universal Provenance Stamps (`SEED-011`):** Unify messaging, Drive AI Bus drops, and local inbox notes into one daily triage loop with lightweight provenance headers.
-- **`M14.2b` — Harvest Rule-Consolidation & Episodic Pruning:** Ensure `cap-harvest` consolidates/replaces rules and prunes stale episodic logs rather than appending unbounded rules that cause persona/memory drift.
-- **`M14.3` — Living Docs `R0` Staleness Check (`OI-documentation-system` slim):** Deterministic `<2s` staleness check for canonical docs and skills without heavy documentation bureaucracy.
+The following checks define completion. Live intake, rule changes and baseline updates remain separate from this plan.
+
+#### M14.1 — First live GALILEO Drive index (`OI-gdrive-concept-intake-audit`)
+
+1. Use GALILEO to inventory the authorized portion of `04_Reference_Library/`. Record the scope, access date and any unreadable files. The [index tool](../scripts/galileo_index.py) accepts individual entries and does not enumerate Drive.
+2. Return findings for review under `return_report`. With `file_approved_finding`, use `add-entry` for each approved finding in the designated index. Include the Drive file ID, folder tier, source tier and verified excerpt. Treat adoption as a separate decision under `adopt_as_authoritative`.
+3. Run `validate` and query the saved entries by source. Reconcile the inventory against indexed, deferred and excluded sources. Record unresolved contradictions and the disposition of pending Tier-0 AI Bus drops separately from the library count.
+
+#### M14.2 — Daily intake and provenance (`SEED-003`, `SEED-011`)
+
+Review messages, Drive AI Bus drops and local inbox notes together within the active workspace. Keep private material in its authorized location. For each candidate, retain the source reference and compare it with existing records before creating a new item.
+
+Use the [AI Bus stamp schema](../config/schema/ai-bus-stamp.schema.json) for bus returns. Preserve producer, creation time, privacy tier, intake kind and summary when mapping other channels. Flag missing provenance for review. A failed remote check leaves the remote count unknown.
+
+**Completion check.** Trace one example from each channel to its source and disposition. Replay a duplicate across channels and confirm that both references lead to one item. Verify that an unstamped return remains outside the accepted set.
+
+#### M14.2b — Harvest consolidation and retention
+
+During [Harvest](../governance/harvest-protocol.md), compare each proposed rule with existing guidance. Record whether it repeats, refines or conflicts with a rule and link the supporting evidence. Route proposed replacements and retention decisions for review before changing durable records.
+
+**Completion check.** Replay a repeated lesson and a conflicting lesson. The first should produce no duplicate rule. The second should preserve both sources until resolved. Identify stale logs eligible for pruning and verify that handoffs, seals and cited evidence remain traceable.
+
+#### M14.3 — Living documentation checks (`OI-documentation-system` slim)
+
+The [R0 checker](../scripts/docs_staleness.py) hashes working-tree files listed in the [catalog](catalog.yaml) under `living_system_docs` and `role_packs`. Entries without watched paths are skipped. Check skill coverage explicitly.
+
+**Completion check.** Time a full local run against the intended docs and skills and record coverage and elapsed time against the two-second target. Inspect `summary_counts` even when the command succeeds. Test an unchanged source, an edited source, a missing watched file and an entry without a baseline. Review mismatches with the document owner before refreshing any baseline.
 
 ### Milestone `M15` — Dynamic Agent Foundry & Real Venture Mileage
 *Goal:* Unlock dynamic multi-lens synthesis and prove the full AI OS loop on real ventures.
