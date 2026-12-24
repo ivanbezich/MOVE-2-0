@@ -1,0 +1,67 @@
+version: "1.0.0"
+types:
+  role: Actor accountable for a defined responsibility.
+  gov: Control that checks or enforces a governance requirement.
+  comp: Software component with no more specific established type.
+  script: Executable utility that performs a bounded task.
+  skill: Reusable instructions for performing a capability.
+  app: Application providing a coherent set of user or system functions.
+  repository: Versioned collection of source artifacts.
+  folder: Directory grouping related artifacts.
+  file: Individual stored artifact without a more specific type.
+  tool: Interface exposing an operation for invocation.
+  service: Provider of operations through a stable interface.
+  worker: Background executor that processes assigned work.
+  workflow: Coordinated sequence of activities toward an outcome.
+  job: Defined unit of work triggered on demand or on a schedule.
+  adapter: Interface translating between incompatible contracts.
+  pipeline: Ordered stages processing data from input to output.
+  schema: Structural definition of valid data.
+  config: Settings that determine operational behavior.
+  registry: Authoritative collection of registered identities.
+  event: Record of an occurrence or state transition.
+  queue: Collection of work awaiting processing.
+  store: Persistent location for reading and writing data.
+  policy: Rule defining permitted or required behavior.
+  template: Reusable structure for creating instances.
+  report: Presentation of results or findings.
+  receipt: Evidence of an action and its outcome.
+  guide: Instructions for completing a task.
+  view: Complete interface destination.
+  panel: Section of an interface presenting related information or controls.
+  form: Interface collecting structured input.
+  dialog: Focused interaction requesting attention or a decision.
+  widget: Reusable interface element with a bounded interaction.
+  dataset: Related data maintained as a single collection.
+  endpoint: Addressable access point for an operation or resource.
+functions:
+  reviewer: Evaluates work and provides judgment.
+  auditor: Examines compliance against established criteria.
+  validator: Checks input against defined requirements.
+  verifier: Confirms that a specified condition holds.
+  guard: Prevents actions that violate a boundary.
+  router: Selects a destination according to intent or rules.
+  monitor: Observes and reports conditions.
+  manager: Coordinates the lifecycle of a defined resource.
+  generator: Produces an artifact from inputs.
+  adapter: Translates between incompatible interfaces.
+  registry: Maintains authoritative registrations.
+  coordinator: Aligns activities and dependencies across participants.
+  analyst: Examines evidence to identify requirements or explain patterns.
+  controller: Directs behavior in response to inputs and state.
+  dispatcher: Sends assigned work to an executor.
+  scheduler: Determines when work should run.
+  processor: Applies a defined operation to incoming work.
+  transformer: Converts data into a different representation.
+  connector: Establishes access to an external interface.
+  synchronizer: Reconciles state across sources.
+  tracker: Records changes over time.
+  reporter: Communicates collected results.
+  catalog: Describes available resources for discovery.
+  index: Organizes references for efficient lookup.
+  panel: Displays related information or controls within a view.
+abbreviations:
+  gov: governance control
+  comp: component
+  app: application
+  config: configuration
