@@ -2,6 +2,7 @@
 name: system-naming
 capability_id: cap-system-naming
 description: >-
+  For functional internal names, use internal-naming. For branded identities, follow this skill.
   Use after brainstorming or conceiving a new system, subsystem, holon, product, standalone tool, or major artifact to generate and evaluate cohesive, commercially marketable dual-layer names (ideally 4-6 letters, flexible up to 7+, including nouns, historical, or mythological names paired with a clean acronym/backronym or intentional typographic wordplay, in the style of MOVE, DAVINCI, SAGE, CORE, AXIS, ORBIS, and DomAIn AdvAIsory). Stops strictly at the user's final name selection—no skill drafting or code generation. Do NOT use to name agent skills, internal utility scripts, or routine config files, which must stay plain, self-explanatory kebab-case for routing accuracy and tokenomics.
 version: "0.1.0"
 author: ivan-bezich
@@ -25,7 +26,7 @@ compatible_participants:
   - chatgpt
   - ollama-local
 tags: ['system-naming', 'naming', 'dual-layer', 'acronym']
-related_skills: []
+related_skills: [internal-naming]
 ---
 
 # Dual-Layer System Naming
@@ -33,6 +34,8 @@ related_skills: []
 Names conceived systems, subsystems, holons, products, and major artifacts using Ivan Bezich's signature two-layer method: a memorable standalone word, noun, or historical/mythological figure paired with a meaningful, non-forced acronym or typographic wordplay.
 
 ## Scope & Guardrails
+
+Check the requested output first. If the request clearly calls for a branded identity, proceed here, even after a redirect. If the intended identity is unclear, ask for clarification and stop. If the request clearly calls for a functional internal name and has not been redirected, return the original request and [internal-naming](../internal-naming/SKILL.md) to the harness for one redirect, then stop without suggesting names. If another redirect would be needed, ask for clarification instead. Never redirect twice.
 
 - **Use for:** Systems, subsystems, holons, products, standalone tools, commercial offerings, and major artifacts (inside MOVE, an ideas incubator, standalone projects from scratch, or DomAIn AdvAIsory).
 - **Do NOT use for:** Agent skills, internal scripts, or routine config files. Keep skill slugs plain and self-explanatory (e.g., `system-naming`, `session-closeout-sync`) to avoid mistypes, ambiguity, and wasted tokens.
