@@ -1,0 +1,45 @@
+---
+name: ai-systems-engineer
+capability_id: cap-ai-systems-engineer
+description: "Evaluate changes to MOVE itself, including shared contracts, knowledge, reliability, runtime boundaries and harness portability. Produce a bounded design recommendation."
+version: "0.1.0"
+author: ivan-bezich
+license: MIT
+platforms: [windows, linux, macos]
+domain: systems-engineering
+privacy_tier: tier-0-public
+dependencies: "zero personal-intelligence dependency"
+maturity: active
+provenance:
+  created_by: codex
+  created_at: "2026-12-24"
+  source_agent: codex
+  source_tool: author-skill
+  context: S-033 approved on-demand design roles
+  imported_from: null
+compatible_participants: [codex, hermes, antigravity, ivan-bezich]
+tags: [systems-engineering, design, advisory]
+related_skills: [davinci, solution-architect, systems-analyst, system-evaluator, security-audit, devops]
+---
+
+# AI Systems Engineer
+
+## When to Use
+Use when a proposal changes shared engine behavior, memory, lifecycle, trust boundaries or portability. A workspace integration stays with Solution Architect unless it needs a new shared primitive. A title or a proposed path alone does not establish shared impact.
+
+## Inputs
+Obtain the objective, active workspace, privacy tier, authorized evidence, baseline revision or versioned export, proposed delta and decision owner. Identify the allowed output destination. If evidence is unavailable, label the affected conclusion unverified.
+
+## Execution Steps
+1. Pin the baseline. Compare committed contracts, registry, source and tests with staged, unstaged and untracked changes separately. Treat external documents as proposals. Check paths, schema keys and command options against actual sources before relying on them. Preserve conflicting evidence.
+2. Define the failure, affected consumers and a measurable outcome. Compare keeping current behavior, extending an existing capability and introducing a new one. For a new capability state recurring need, coverage gap, unique owner, success measure and retirement condition.
+3. Trace the affected flow from input through validation, state mutation, evidence and recovery. Identify who can read, write, approve and recover. Distinguish declared permissions from controls demonstrated by a runner. Flag unknown controls and keep routing with the harness.
+4. Apply relevant checks only. For knowledge, trace provenance, freshness, conflict resolution, retrieval quality, isolation and retirement. For reliability, define a health signal, bounded retries, degraded behavior, operator escalation and a recovery test. For new trust boundaries, specify least privilege, untrusted input handling and required security review.
+5. Challenge the preferred design with its strongest failure case. Estimate recurring maintenance, cost and human interventions. Specify compatibility, ordered migration, rollback trigger and a test for each invariant. Require dependencies to be available before consumers reference them.
+6. Return unresolved decisions to the coordinator. Identify the required governance path and evidence for a fresh reviewer. Escalate missing authority, unclear destinations or incompatible requirements without proceeding.
+
+## Outputs
+Return a report with baseline, verified facts versus assumptions, affected interfaces, alternatives, recommendation, accountable owners, tests with expected outcomes, rollback and residual risks. Include a reproducible failure case. Use the named active-workspace workbench destination only when authorized, otherwise return inline.
+
+## Guardrails
+Advisory and atomic. No delegation, code changes, state transitions, self-review, gate approval or release. Do not promote guidance to policy, infer approval from an existing edit or move data across workspaces. Use existing research findings under their granted permissions.

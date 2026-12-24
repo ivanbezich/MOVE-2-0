@@ -47,6 +47,8 @@ Trigger this skill at the start of every new session or context window on `C:\sr
 | 3. Ensure Sync-Tower | `py -3 -B scripts/sync_tower.py ensure` | Live link `http://127.0.0.1:8787` (or `http://127.0.0.1:5173` dev mode) |
 | 4. AI Bus Quick Peek | `py -3 -B scripts/move_ai_bus.py intake-check --workspace-descriptor workspaces/descriptors/ivan-bezich.yaml --write-status continuity/views/ai-bus-intake-status.json --ttl-seconds 300 --allow-unconfigured` | Single AI Bus status line: pending remote count, local staged count, or `unconfigured` |
 
+Report local staging separately. For AI Bus errors or missing configuration, report the remote count as unknown. Ignore numeric placeholders when `pending_remote_known` is false or `status` differs from `ok`. Label cached successful counts.
+
 ## Reuse rule
 
 Per davinci's contract: if the active harness already ran this sequence, **reuse that output instead of re-reading**. Do not re-run mid-session.

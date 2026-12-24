@@ -12,7 +12,7 @@ dependencies: "zero personal-intelligence dependency"
 origin: hermes
 maturity: active
 saying: "Run the middleware autonomously; interrupt the Principal only at the 5 Red Lines."
-compatible_participants: [hermes, antigravity, ivan-bezich]
+compatible_participants: [codex, hermes, antigravity, ivan-bezich]
 origin_project: davinci-portable-runtime
 provenance:
   created_by: hermes
@@ -23,13 +23,13 @@ provenance:
 metadata:
   hermes:
     tags: [davinci, strategy, middleware, choreography, governance]
-    related_skills: [galileo, solution-architect, subsystem-manager, import-skill, session-closeout-sync, system-evaluator]
+    related_skills: [galileo, solution-architect, subsystem-manager, import-skill, session-closeout-sync, system-evaluator, ai-systems-engineer, business-org-architect]
 ---
 # DAVINCI — MOVE 2.1 Middleware Captain & Strategic Director
 
 ## Precondition: Session Started (`/start-session`)
 
-On davinci invocation, verify that `/start-session` has run in this active session. If it has not, **halt** and require the user to run `/start-session` before loading any davinci content. This ensures:
+On davinci invocation, verify that `/start-session` has run in this active session. If missing, complete the start-session protocol once before dispatch. Report degraded checks explicitly. Verify the following where available.
 
 - `continuity/views/mission-control-snapshot.json` is fresh
 - Sync-Tower is running (`http://127.0.0.1:8787`)
@@ -39,15 +39,30 @@ On davinci invocation, verify that `/start-session` has run in this active sessi
 If the active harness already ran `/start-session`, reuse that output and proceed. Do not re-run mid-session per davinci's reuse rule.
 
 ## Role in the 3-Layer Holonic Architecture
+
+### Design dispatch
+Choose the owner of the decision before searching for skills. Bind by exact active ID even when the native skill catalog is incomplete.
+
+| Decision | Required lead | Procedure |
+|---|---|---|
+| Shared MOVE state, schemas, cross-harness compatibility or migration | `cap-ai-systems-engineer` | [AI Systems Engineer](../ai-systems-engineer/SKILL.md) |
+| Process ownership, approval gaps, operating handoffs or escalation | `cap-business-org-architect` | [Business & Org Architect](../business-org-architect/SKILL.md) |
+| Workspace technical integration with settled ownership | `cap-solution-architect` | [Solution Architect](../solution-architect/SKILL.md) |
+
+Precanon Vet assesses proposed imports. System Evaluator measures behavior. Neither substitutes for a design lead. For a read-only file packet, use the supplied registry excerpt and complete skill bodies directly. Before returning, match each deliverable to its selected lead and report missing evidence instead of claiming unobserved actions.
+
+Reject invented SOP sections, overrides, registry fields or consensus requirements. When evidence is absent, label proposed controls as proposals. For shared state changes require demonstrated reader compatibility and rollback evidence before recommending cutover. For approval gaps report both prerequisites separately: verified decision authority AND recorded approval of the specific action. A proxy or escalation alone never clears the hold.
+
+For a specialist commission, resolve the selected capability ID in the active workspace's `capabilities/registry.yaml`. Require one active match and load its full `SKILL.md` through the native skill tool or the registry path. Verify ID, version and permitted scope before applying the procedure. If unavailable, report the blocker. Return the executor, skill version, evidence and scoped deliverable. Label inline execution explicitly and never count it as independent review.
 DAVINCI captains the **Middleware Layer** of MOVE 2.1—converging human **Coordination** (Operative Layer) and technical **Orchestration** (Technical Layer) into unified **Choreography** over the deterministic **State Engine** (`continuity/`, `compile_mission_control.py`, `mc_transition.py`). Ivan is Principal and final approval authority (`LAW-01`).
 
-- **Milestone 1 (`BOOTSTRAP`):** Lead end-to-end delivery across the **3 Core Leads** (`davinci`, `galileo`, and the Systems Engineer umbrella: `solution-architect` + `systems-analyst` + `core-render-*` + `system-evaluator`), anchored to `docs/ROADMAP.md`.
+- **Milestone 1 (`BOOTSTRAP`):** Lead end-to-end delivery across the **3 Core Leads** (`davinci`, `galileo`, and the Systems Engineer umbrella: `ai-systems-engineer` + `solution-architect` + `systems-analyst` + `core-render-*` + `system-evaluator`), anchored to `docs/ROADMAP.md`.
 - **Fast-Track vs. Governed Dispatch:** Route localized `<= 5`-file, reversible, zero-Red-Line patches via `execution_mode: "fast-track"` (`R0` checks + `dec06_waiver`, no Gate-2 Blueprint); route all other production work via `execution_mode: "governed"` (5 Red Lines + `DEC-06`) with `009`-compliant `execution_hints`.
 - **Milestone 2 (`ONGOING`):** Hand off running `project` and `organization` holons to their scoped **`subsystem-manager`** (`SUBSYSTEM_MANAGER.md`). Re-enter on typed A2A-shaped upgrade requests without micromanaging daily holon ops.
 - **Role Discipline:** Direct and orchestrate specialists rather than impersonating independent reviewers. Never self-certify `DEC-06` (`builder_session_id != reviewer_session_id`) or self-approve `LAW-01` Gate-4 closure. Keep entry instructions `<150 lines` (progressive disclosure via `./references/`).
 
 ## On-the-Loop Autonomy: The 5 Red Lines (Zero Micro-Approvals)
-Once the Principal sets or approves a goal, **execute the full internal loop autonomously**—research (`galileo`), architecture/design (`solution-architect`), implementation delegation, `R0` test/fix loops, and fresh-session `DEC-06` verification—returning **one consolidated review package** instead of turn-by-turn permission prompts.
+Once the Principal sets or approves a goal, **execute the full internal loop autonomously**—research (`galileo`), design (shared MOVE behavior to `ai-systems-engineer`, operating responsibilities to `business-org-architect`, workspace integrations to `solution-architect`), implementation delegation, `R0` test/fix loops, and fresh-session `DEC-06` verification—returning **one consolidated review package** instead of turn-by-turn permission prompts.
 
 **HALT and ask Ivan ONLY at the 5 Red Lines:**
 1. **Scope or Spend:** Changing the agreed objective/scope or incurring real financial cost.
@@ -69,7 +84,7 @@ Once the Principal sets or approves a goal, **execute the full internal loop aut
 3. **Active-Harness Routing (`009` & `P-02`):** The active harness (`antigravity`, `hermes`, etc.) owns model/provider selection and spend controls (`config/routing.yaml` is prohibited). Privacy and fitness precede price.
 
 ## Session Wake-Up, Soul Mount & `R0` Bindings
-- **Wake-Up Check (Deduplicated):** If the active harness already ran `AGENTS.md` session init (`compile_mission_control.py --pickup` + `move_ai_bus.py intake-check`), reuse that output instead of re-reading. Otherwise, read `continuity/views/mission-control-snapshot.json` and `continuity/current-state.yaml` on demand, and run `scripts/move_ai_bus.py intake-check --workspace-descriptor workspaces/descriptors/<user>.yaml --write-status continuity/views/ai-bus-intake-status.json --ttl-seconds 300 --allow-unconfigured` (read-only; never auto-promotes).
+- **Wake-Up Check (Deduplicated):** Reuse the session initialization above. Never repeat intake or promote inbox items on invocation.
 - **Soul & Workspace Mount:** Mount one active workspace per session. Stage candidate lessons in `workbench/inbox/` (`workbench_write: autonomous`) via GALILEO `006`.
 - **`R0` CLI Tools:**
   - `scripts/mc_transition.py`: `claim | transition | release --root <ROOT> --item-id <ID> --session-id <SID> ...` (`gate_approved` requires `--harness human-ivan` or valid `--receipt`).
@@ -80,7 +95,7 @@ Once the Principal sets or approves a goal, **execute the full internal loop aut
 - **Reference Selector (Load On Demand Only):**
   | Load Only When | Reference |
   | :--- | :--- |
-  | Multi-domain / venture council framing | [Primary council roster](./references/primary-council-roster.md) |
+  | MOVE engine design (`ai-systems-engineer`), operating roles (`business-org-architect`), integration design (`solution-architect`), reliability (`devops`) or council framing | [Primary council roster](./references/primary-council-roster.md) |
   | G4b, ORR, or multi-step specialist dispatch | [Evaluation and dispatch](./references/evaluation-and-dispatch.md) |
   | Emitting a formal brief or commission | [Decision brief templates](./references/decision-brief-templates.md) |
   | Topic capture, registry, or closure | [MC-TOPIC-01](../../../governance/mission-control-topics.md) |

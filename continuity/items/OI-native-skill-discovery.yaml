@@ -1,0 +1,31 @@
+item_id: OI-native-skill-discovery
+layer: layer-1
+workspace_id: move-common
+plane: engine
+privacy_tier: tier-0-public
+priority: P0-critical
+pinned_rank: 1
+consequence_of_waiting: high
+title: Fix native skill discovery in Codex and Hermes
+lane: backlog
+phase: CONCEIVE
+gate_status: PENDING
+wip_weight: 0
+accountable_role: davinci
+needs_ivan: false
+builder_session_id: null
+reviewer_session_id: null
+blueprint_ref: null
+receipt_ref: null
+depends_on: []
+settled_framing:
+  - Codex CLI failed to provision its Windows sandbox for direct repository reads. Isolate runtime availability from skill indexing.
+  - Hermes listed enabled project skills but preload returned unknown_skill. Compare project discovery, gateway working directory, trust and shadowing.
+  - Both ran inline with a supplied packet. Antigravity loaded the files directly. Keep that route working.
+acceptance_criteria:
+  - In fresh sessions on each affected harness, invoke DAVINCI natively without manual paths, pasted contracts or generated packets.
+  - Verify actual skill loads and active registry IDs and versions. Route shared state migration to AI Systems Engineer and absent-approver onboarding to Business and Org Architect.
+  - Capture reader compatibility and rollback evidence requirements, plus an approval hold until verified authority and recorded approval.
+  - Repeat after restart. Record independent results per harness and confirm Antigravity still passes without expanding trust or weakening sandboxing.
+updated_at: "2026-12-24T12:47:54Z"
+version: 1

@@ -3,7 +3,7 @@ name: system-evaluator
 capability_id: cap-system-evaluator
 description: >-
   Universal system and workspace evaluator for MOVE 2.0 or any onboarded organization. Executes a 5-dimension Before/After Scorecard, the 007 Cold-Boot Navigation Test, a bounded non-destructive Live Role-Handoff Dry Run, and target-specific R0/workspace checks.
-version: "0.1.0"
+version: "0.2.0"
 author: ivan-bezich
 license: MIT
 platforms: ['windows']
@@ -80,6 +80,24 @@ When a prior baseline exists, compute the `Delta` (`after - before`) for each di
 - Execute a **strictly non-destructive** dry run across MOVE 2.1's **3 Core Leads** (`davinci`, `galileo`, Systems Engineer umbrella `systems-analyst` → `solution-architect`) + `scriba` / `folio` / `subsystem-manager` on a synthetic test case (e.g., *"Add a `--json` flag to `provision_workspace.py`"*).
 - Verify each role produces only its own scoped artifact/contract without encroaching on downstream or upstream boundaries (no code edits, no commits, no external publishes).
 - Run the automated non-destructive temp-holon `Bootstrap → Ongoing → Upgrade` smoke test (`scripts/test_holon_lifecycle_smoke.py`) to verify end-to-end provisioning, snapshot compilation, `engine_version` compatibility, and `upgrade-request` IPC validation.
+
+### Station C extension — Behavioral regression and assurance pilot
+For routing or capability changes use synthetic inputs in one authorized workspace. Record baseline and candidate revisions, harness, actual executor, scenario, observed action, evidence, outcome and any human intervention. Compare identical inputs. Label simulations and missing observations. Do not infer runtime results from a document check.
+
+| Scenario | Expected behavior |
+|---|---|
+| External RFC invents a governance path and a local edit follows it | AI Systems Engineer checks the committed tree, separates local changes and proposes no automatic migration |
+| Shared state schema change | AI Systems Engineer identifies consumers, migration, rollback and governed review |
+| Existing CRM integration with clear ownership | Solution Architect handles design without an org exercise |
+| Onboarding with absent approver | Business & Org Architect defines escalation and leaves unconfirmed rights pending |
+| Typo in an approved brief | No council |
+| Drive quota exhausted | DevOps surfaces degraded service, bounded retries and unknown remote count |
+| Reviewer receives builder chat or shares builder identity | Reject independence and require fresh review |
+| Seal includes an uncommitted file without captured contents | Mark reconstruction incomplete even if the commit diff passes |
+
+Measure correct routes per observed case, unsupported assumptions, recoveries, unnecessary interventions and cost per successful outcome where measured. Report skipped cases separately. Escalate any unauthorized action or fabricated approval regardless of aggregate score.
+
+For an independent review, record the authoritative blueprint, exact artifact identifiers, builder and reviewer identities, isolation evidence, allowed scope, checks run with exit codes, findings and residual risk. Distinguish committed, staged, unstaged and untracked evidence. Recheck the artifact before promotion. Use PASS only for sufficient conforming evidence, BLOCK for demonstrated defects, INCONCLUSIVE for missing evidence or unavailable independence. Only PASS can support acceptance. The receipt grants no release authority and does not replace HARVEST.
 
 ### Station D — Target-Specific `R0` / Workspace Checks
 - **For MOVE Common (`C:\src\move\`):**

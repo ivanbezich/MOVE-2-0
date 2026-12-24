@@ -901,7 +901,11 @@ def collect_intake_status(ctx: dict[str, Any], lane_filter: str = "all") -> dict
             continue
         folder_ref = folders.get(lane)
         if not folder_ref:
+            if ctx.get(f"{lane}_ref"):
+                raise RuntimeError(f"Configured {lane} inbox could not be resolved")
             continue
+        if transport.mode == "local" and not Path(folder_ref).is_dir():
+            raise RuntimeError(f"Configured {lane} inbox is unavailable")
         drops, _ = partition_inbox_items(transport.list_folder(folder_ref))
         for drop in drops:
             key = f"{lane}:{drop.id}:{drop.modified_time}"
@@ -930,6 +934,7 @@ def _load_cached_intake_status(status_path: Path, ttl_seconds: int) -> dict[str,
     if (
         not isinstance(cached, dict)
         or cached.get("status") != "ok"
+        or cached.get("pending_remote_known") is not True
         or not isinstance(cached.get("pending_remote"), dict)
         or not isinstance(cached.get("staged"), dict)
         or not isinstance(cached.get("checked_at"), str)
@@ -952,9 +957,10 @@ def _emit_intake_check(summary: dict[str, Any], as_json: bool) -> None:
     p = summary["pending_remote"]
     s = summary["staged"]
     cache_tag = ", cached" if summary.get("cached") else ""
+    remote = (f"{p['total']} (tier0={p['tier0']}, tier1={p['tier1']})"
+              if summary["pending_remote_known"] else "unknown")
     print(
-        f"AI_BUS_INTAKE [{summary['status']}{cache_tag}]: pending_remote={p['total']} "
-        f"(tier0={p['tier0']}, tier1={p['tier1']}) | staged={s['total']} "
+        f"AI_BUS_INTAKE [{summary['status']}{cache_tag}]: pending_remote={remote} | staged={s['total']} "
         f"(clean={s['vetted_clean']}, needs_stamp={s['needs_stamp']}, quarantined={s['quarantined']})"
     )
 
@@ -970,6 +976,7 @@ def cmd_intake_check(args: argparse.Namespace) -> int:
             summary = dict(cached)
             summary["staged"] = count_local_staged(ctx["staging_root"])
             summary["cached"] = True
+            summary["pending_remote_known"] = True
             _emit_intake_check(summary, args.json)
             return 0
 
@@ -988,6 +995,8 @@ def cmd_intake_check(args: argparse.Namespace) -> int:
             print(f"ERROR: intake-check failed: {exc}", file=sys.stderr)
             return 1
 
+    # Preserve legacy numeric fields. Only successful remote observations are counts.
+    summary["pending_remote_known"] = summary["status"] == "ok"
     if summary["status"] == "unconfigured" and not args.allow_unconfigured:
         print("ERROR: AI Bus transport/folder references are not configured.", file=sys.stderr)
         return 2

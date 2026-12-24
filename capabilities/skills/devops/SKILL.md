@@ -23,6 +23,7 @@ metadata:
 Execute bounded infrastructure, packaging, local launcher, and deployment-boundary tasks across MOVE Common and provisioned sibling holons without introducing vendor lock-in (`009`) or crossing `LAW-05` / `LAW-06` boundaries.
 
 - **Owns:**
+  - Reliability triage. Identify the failed dependency, last successful observation, impact, retry budget and recovery probe. Preserve local work. For AI Bus quota failures, report degraded service and unknown remote counts even if legacy fields show zero. Report local staging separately. Respect backoff and stop at the retry limit. After cooldown use one authorized read-only check and confirm a fresh successful result before declaring recovery. Escalate repeated failures without bypassing quotas.
   - App packaging and 1-command local launchers (`scripts/start_*.ps1`, port/health checks, clean teardown).
   - Deploy, tunnel, and authentication boundary design (e.g., loopback `127.0.0.1` vs. remote/Cloudflare Tunnel auth upgrades).
   - Shared-substrate (`move-infra`) per-plane namespace, `${VAR_NAME}` env binding, and operational runbooks.

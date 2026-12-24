@@ -233,6 +233,7 @@ class MoveAiBusTests(unittest.TestCase):
         self.assertEqual(chk1["pending_remote"]["tier0"], 7)
         self.assertEqual(chk1["pending_remote"]["tier1"], 1)
         self.assertEqual(chk1["pending_remote"]["total"], 8)
+        self.assertTrue(chk1["pending_remote_known"])
 
         # Run ingest with max-bytes=2048 so huge.txt triggers SIZE_CAP_EXCEEDED
         rc_ing, out_ing = self._run_cli([
@@ -291,6 +292,7 @@ class MoveAiBusTests(unittest.TestCase):
         self.assertEqual(ing2["ingested_count"], 0)
         self.assertEqual(ing2["skipped_count"], 8)
 
+    @mock.patch.dict("os.environ", {}, clear=True)
     def test_intake_check_allow_unconfigured(self) -> None:
         status_out = self.base / "ai-bus-intake-status.json"
         rc, out = self._run_cli([
@@ -304,7 +306,54 @@ class MoveAiBusTests(unittest.TestCase):
         self.assertEqual(rc, 0)
         parsed = json.loads(out)
         self.assertEqual(parsed["status"], "unconfigured")
+        self.assertFalse(parsed["pending_remote_known"])
         self.assertTrue(status_out.is_file())
+
+    def test_missing_configured_inbox_is_unknown_until_recovery(self) -> None:
+        status = self.base / "status.json"
+        args = ["intake-check", "--write-status", str(status), "--ttl-seconds", "300",
+                "--allow-unconfigured", "--json"]
+        ctx = dict(transport=move_ai_bus.LocalTransport(), staging_root=self.staging,
+                   tier0_ref=str(self.tier0), tier1_ref=str(self.tier1))
+        with mock.patch.object(move_ai_bus, "resolve_runtime_context", return_value=ctx):
+            for missing in ("tier0", "tier1"):
+                with self.subTest(missing=missing):
+                    result = json.loads(self._run_cli(args)[1])
+                    self.assertEqual(result["status"], "error_non_blocking")
+                    self.assertFalse(result["pending_remote_known"])
+                    self.assertIn(missing, result["error"])
+                if missing == "tier0":
+                    (self.tier0 / "03_Inbox").mkdir()
+                    self.tier1.rmdir()
+            self.tier1.mkdir()
+            recovered = json.loads(self._run_cli(args)[1])
+            self.assertTrue(recovered["pending_remote_known"])
+            self.assertEqual(recovered["pending_remote"]["total"], 0)
+            self.assertFalse(recovered["cached"])
+            del recovered["pending_remote_known"]
+            status.write_text(json.dumps(recovered), encoding="utf-8")
+            self.assertIsNone(move_ai_bus._load_cached_intake_status(status, 300))
+
+    def test_intake_quota_exhaustion_is_unknown_and_not_cached(self) -> None:
+        status = self.base / "status.json"
+        args = ["intake-check", "--staging-root", str(self.staging),
+                "--write-status", str(status), "--ttl-seconds", "300", "--allow-unconfigured"]
+        transport = move_ai_bus.GDriveTransport(gdrive_bin="gdrive", max_retries=3)
+        ctx = dict(transport=transport, staging_root=self.staging, tier0_ref="fixture", tier1_ref=None)
+        failure = mock.Mock(returncode=1, stderr="rateLimitExceeded", stdout="")
+        with mock.patch.object(move_ai_bus, "resolve_runtime_context", return_value=ctx), \
+             mock.patch.object(move_ai_bus.subprocess, "run", return_value=failure) as run, \
+             mock.patch.object(move_ai_bus.time, "sleep") as sleep:
+            rc, out = self._run_cli(args)
+            self.assertEqual(rc, 0)
+            self.assertEqual(run.call_count, 3)
+            self.assertEqual(sleep.call_args_list, [mock.call(2), mock.call(4)])
+            self.assertIn("pending_remote=unknown", out)
+            self.assertIn("staged=0", out)
+            result = json.loads(status.read_text(encoding="utf-8"))
+            self.assertEqual(result["status"], "error_non_blocking")
+            self.assertFalse(result["pending_remote_known"])
+            self.assertIsNone(move_ai_bus._load_cached_intake_status(status, 300))
 
     def test_gdrive_transport_mocked_behaviors(self) -> None:
         transport = move_ai_bus.GDriveTransport(gdrive_bin="gdrive", max_retries=2)

@@ -11,7 +11,8 @@ A seat is a function with a charter, deliverables and limits. A binding assigns 
 ## Foundational menu: establish or change the system
 | Seat | Mandate and deliverable |
 |---|---|
-| Business & Org Architect — what/who | Process and value-stream maps, ownership, role boundaries, organigram, human/vendor SOPs |
+| AI Systems Engineer (`cap-ai-systems-engineer`) | Changes to MOVE itself, shared contracts, knowledge architecture, portability and failure recovery. Return design options and acceptance tests. |
+| Business & Org Architect (`cap-business-org-architect`) | Unresolved ownership, decision rights, process maps, escalation and human/vendor/AI SOPs |
 | Solution Architect — how/technology | Technical architecture, data flows, automation design, tool environment and blueprint; separate from DAVINCI |
 | Builder — implementation | Working artifacts, code/configuration and tested integrations against approved designs |
 | Legal, Risk & Compliance — when needed | Jurisdiction-specific legal/permit/compliance analysis and risk register; qualified human review where required |
@@ -36,6 +37,15 @@ Mix only the responsibilities warranted by the initiative; no industry-specific 
 | QA & Drift Auditor | Independent `DEC-06` checks where required, recurring friction, and `cap-harvest` quarantine audits |
 
 Record applicable owners, authority, access and escalation; explicitly mark inapplicable duties. Do not assume an autonomy percentage. Posture is not a lifecycle phase: foundational work can require all C.O.R.E. phases; material operational upgrades enter their own governed change cycle.
+
+## Choosing the smallest roster
+Route by the unresolved decision. Routine work needs no council. Keep workspace integrations with Solution Architect. If a shared primitive is missing, ask AI Systems Engineer to evaluate only that dependency. Business & Org Architect is optional when ownership is settled. Confirm availability in the active registry before binding.
+
+For consequential proposals assign a Challenger perspective to test assumptions, reuse, the cost of doing nothing and a failure case. Record the strongest objection and evidence that would change the recommendation. This perspective cannot establish independent verification.
+
+When relevant, commission DevOps for health signals, bounded retries, degraded operation, recovery drills and resource cost. Ask Security Audit to assess permissions, untrusted inputs and privacy boundaries. Product Manager and DAVINCI check comprehension, avoidable interventions and recovery usability. Return proposed changes to the accountable owner.
+
+Use System Evaluator for behavioral comparisons. For governed acceptance require a separate fresh reviewer with approved requirements and reproducible evidence under DEC-06. Design challenge, implementation verification and HARVEST have different purposes. Escalate missing independence or evidence.
 
 ## Binding, deliberation and remount
 1. Frame the open decision and evidence needed; select the smallest sufficient roster.
