@@ -77,5 +77,5 @@ closed_at: "2026-12-23T04:33:00-06:00"
 - `py -3 -B scripts/provision_workspace.py --check-compat "C:\src\organizations\move-infra\workspace.yaml"` — `COMPATIBLE (engine=2.1.0)`
 - `py -3 -B scripts/provision_workspace.py --check-compat "C:\src\organizations\opusmorph\workspace.yaml"` — `COMPATIBLE (engine=2.1.0)`
 - `py -3 -B -m unittest discover -s scripts -p "test_*.py"` — `158/158 OK`
-- `python -B -m pytest apps/visualizer/backend/tests` — `12/12 passed` *(Python 3.13.9)*
+- `python -B -m pytest apps/sync-tower/backend/tests` — `12/12 passed` *(Python 3.13.9)*
 - `py -3 -B scripts/verify_move_contracts.py --root "C:\src\move" --strict` — `MOVE CONTRACT VERIFICATION PASSED (strict=True)`

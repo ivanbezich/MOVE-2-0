@@ -5,10 +5,10 @@ scripts/__pycache__/
 .worktrees/
 workbench/active/outbox/
 workbench/active/sessions/
-apps/visualizer/backend/.venv/
+apps/sync-tower/backend/.venv/
 **/__pycache__/
 *.tsbuildinfo
-apps/visualizer/backend/.pytest_cache/
-apps/visualizer/frontend/node_modules/
-apps/visualizer/frontend/dist/
+apps/sync-tower/backend/.pytest_cache/
+apps/sync-tower/frontend/node_modules/
+apps/sync-tower/frontend/dist/
 workbench/outputs/*.bundle

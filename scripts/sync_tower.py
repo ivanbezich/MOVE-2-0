@@ -34,11 +34,11 @@ def _log_path(repo_root: Path) -> Path:
 
 
 def _backend_dir(repo_root: Path) -> Path:
-    return repo_root / "apps" / "visualizer" / "backend"
+    return repo_root / "apps" / "sync-tower" / "backend"
 
 
 def _frontend_dir(repo_root: Path) -> Path:
-    return repo_root / "apps" / "visualizer" / "frontend"
+    return repo_root / "apps" / "sync-tower" / "frontend"
 
 
 def _frontend_dist_index(repo_root: Path) -> Path:
@@ -91,6 +91,8 @@ def resolve_backend_python(repo_root: Path) -> list[str] | None:
         try:
             proc = subprocess.run(
                 [*cmd, "-B", "-c", "import fastapi, uvicorn"],
+                cwd=str(_backend_dir(repo_root)),
+                env=_build_child_env(repo_root, DEFAULT_PORT),
                 capture_output=True,
                 text=True,
                 timeout=5,
@@ -149,7 +151,8 @@ def _build_child_env(repo_root: Path, port: int) -> dict[str, str]:
     env["MOVE_ENGINE_ROOT"] = str(repo_root)
     env["VISUALIZER_HOST"] = DEFAULT_HOST
     env["VISUALIZER_PORT"] = str(port)
-    env["PYTHONPATH"] = str(_backend_dir(repo_root))
+    # Keep dependency paths supplied by the harness. Running -m app.main
+    # from the backend directory already puts the app on sys.path.
     return env
 
 

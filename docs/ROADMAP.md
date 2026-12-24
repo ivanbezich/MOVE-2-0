@@ -17,7 +17,7 @@ dependencies: "zero personal-intelligence dependency"
 
 MOVE 2.1 is an **AI factory and converged middleware hub** that builds (`Milestone 1: BOOTSTRAP`) and hands off (`Milestone 2: ONGOING`) isolated `user`, `project`, and `organization` holons without micromanaging daily operations or drowning the Principal in gate paperwork.
 
-- **Why `MOVE 2.1` (not `2.2` yet):** Roughly 60% of MOVE 2.1 is already live (`mc_storage.py` WAL/locks, `mc_transition.py` CAS/leases, `mc_ranker.py`, Dual-Lens Visual Cockpit `apps/visualizer/`, `davinci` 5 Red Lines, `subsystem-manager`, `galileo` v2.1). Milestones `M10` and `M11` reconcile the remaining 40% still stuck on `2.0` macro-gate ceremony before `M12` onboards live ventures. `MOVE 2.2` is reserved for post-`M12` learnings from production holons.
+- **Why `MOVE 2.1` (not `2.2` yet):** Roughly 60% of MOVE 2.1 is already live (`mc_storage.py` WAL/locks, `mc_transition.py` CAS/leases, `mc_ranker.py`, Dual-Lens Visual Cockpit `apps/sync-tower/`, `davinci` 5 Red Lines, `subsystem-manager`, `galileo` v2.1). Milestones `M10` and `M11` reconcile the remaining 40% still stuck on `2.0` macro-gate ceremony before `M12` onboards live ventures. `MOVE 2.2` is reserved for post-`M12` learnings from production holons.
 
 ---
 
@@ -51,9 +51,9 @@ MOVE prescribes **zero model names, vendor SDKs, or `config/routing.yaml`**. Ins
 
 ---
 
-## 4. Dual-Tracker & Visual Cockpit Model (`apps/visualizer/`)
+## 4. Dual-Tracker & Visual Cockpit Model (`apps/sync-tower/`)
 
-All workspaces (`move-common`, `user`, `project`, `organization`) share one Git-tracked State Engine (`continuity/items/*.yaml` + `continuity/sprints/*.yaml`) projected through two operational lenses in both CLI (`project-dashboard`) and the **Holonic Cockpit** (`apps/visualizer/`):
+All workspaces (`move-common`, `user`, `project`, `organization`) share one Git-tracked State Engine (`continuity/items/*.yaml` + `continuity/sprints/*.yaml`) projected through two operational lenses in both CLI (`project-dashboard`) and the **Holonic Cockpit** (`apps/sync-tower/`):
 
 1. **Operational Kanban (`Ops Lens`):** Continuous flow (`Backlog → Ready → In Progress → Review (HITL) → Blocked → Done`), **Gates Inbox** (`needs_ivan`), and **Quarantine / Drafts Inbox** (`pending_audit` session seals). Built for ongoing operations and Principal decisions without sprint overhead.
 2. **Technical Scrumban (`Command Center`):** Pull-based engineering (`Sprint / Backlog → Queued (Ready) → Running → Tech & HITL Gate → Halted / Blocked → Committed (Done)`) with WIP limits, active session leases, `SPRINT-*` filtering, `milestone_id` grouping (`M10–M12`), and `fast-track | governed` + `strength` badges.
@@ -87,7 +87,7 @@ flowchart LR
   1. **Versioned `R0` Git Hooks (`scripts/install_git_hooks.py`):** Opt-in local `pre-commit` / `pre-push` hooks enforcing secret hygiene, `LAW-05` `private-vault` push bans, `profile/` approval tokens, and `<150`-line entry `SKILL.md` budgets.
   2. **Verifier Hardening:** Make `--strict` meaningful in `verify_move_contracts.py` and fix `capabilities/skills/security-audit/references/` directory layout.
   3. **Cross-Holon Versioning & IPC Schema:** Add `engine_version` compatibility check to `config/schema/workspace.schema.json` + `provision_workspace.py`, and add `config/schema/upgrade-request.schema.json` for `subsystem-manager` → `davinci` escalations.
-  4. **Visual Cockpit & Launcher Polish (`apps/visualizer/`):** Add `scripts/start_visualizer.ps1` 1-command launcher, Milestone (`M10–M12`) progress header, `fast-track` & `execution_hints.strength` badges, and Quarantine `pending_audit` view in `DraftReviewPanel`.
+  4. **Visual Cockpit & Launcher Polish (`apps/sync-tower/`):** Add `scripts/start_visualizer.ps1` 1-command launcher, Milestone (`M10–M12`) progress header, `fast-track` & `execution_hints.strength` badges, and Quarantine `pending_audit` view in `DraftReviewPanel`.
   5. **Blocked-Item Resolution + Holon Smoke-Test:** Explicit keep-or-descope ruling on `OI-participant-onboarding` and `OI-topic-handoff-pilot`; automated temp-holon `Bootstrap → Ongoing → Upgrade` smoke test in `system-evaluator`.
 
 ### Milestone `M12` — Real Holon Dogfooding & Layer-0 Substrate *(CLOSED)*

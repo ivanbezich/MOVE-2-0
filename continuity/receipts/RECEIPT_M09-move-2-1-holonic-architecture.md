@@ -18,7 +18,7 @@ harvest_audit:
   skill_workflow: Upgraded cap-davinci (v0.3.0, 68 lines) to autonomous Middleware Captain (5 Red Lines, 3 Core Leads, Skill-Mount-First 90%, Depth-1 subagents 10%, A2A holon handoffs) and added cap-subsystem-manager (v0.1.0, 46 lines).
   prompt_pattern: Enforced <150 lines progressive-disclosure entry cap on Core Lead skills and untrusted-input data-only boundary (OWASP ASI01).
   template_boilerplate: Added workspaces/_template/SUBSYSTEM_MANAGER.md and extended workspace.schema.json + provision_workspace.py with --type project and --descriptor-dir.
-  decision_lesson: Keep single-write-master continuity/items/*.yaml + events.jsonl and derive Dual-Lens Ops/Command Center and Gates views in apps/visualizer/ without parallel STATE.yaml or GATES.json files.
+  decision_lesson: Keep single-write-master continuity/items/*.yaml + events.jsonl and derive Dual-Lens Ops/Command Center and Gates views in apps/sync-tower/ without parallel STATE.yaml or GATES.json files.
   identity_context: None in MOVE Common (tier-0-public hygiene verified; private project descriptors stay inside user workspaces).
 findings_vs_decisions:
   findings:
@@ -46,13 +46,13 @@ created_at: "2026-12-21T23:49:00Z"
    - `config/schema/workspace.schema.json` + `scripts/provision_workspace.py` (`--type project`, `--descriptor-dir`, `LAW-06` `MOVE_ROOT` leak guard, automatic initial Mission Control compile).
    - `scripts/compile_mission_control.py` & `scripts/mc_transition.py` (`_resolve_schema_dir` engine fallback for sibling repos).
    - `workspaces/descriptors/opusmorph.yaml` fixed to `tier-1-org-private` (provisioning deferred).
-4. **Dual-Lens Visualizer (`apps/visualizer/`):**
+4. **Dual-Lens Visualizer (`apps/sync-tower/`):**
    - Decoupled `engine_root` from `move_root`, added `WorkspaceService` (`GET /api/workspaces`, `POST /api/workspaces/select`), dynamic `SseService` workspace tracking, **Ops Lens** vs. **Command Center** toggle, *Live Runtime vs. Backlog* / *Sprint* swimlanes, 1-click `Ready` dispatch, and derived **Gates** tab (`GatesPanel.tsx`).
 
 ## Verification & `DEC-06` Audit
 - `verify_move_contracts.py --strict`: `PASSED`
 - `compile_mission_control.py --verify`: `PASSED`
 - `pytest scripts`: `110 / 110 passed`
-- `pytest apps/visualizer/backend`: `11 / 11 passed`
-- `apps/visualizer/frontend` (`tsc -b && vite build`): `PASSED`
+- `pytest apps/sync-tower/backend`: `11 / 11 passed`
+- `apps/sync-tower/frontend` (`tsc -b && vite build`): `PASSED`
 - **DEC-06 Separation:** Builder `592b772d-0290-4615-9e5b-80a7ea63d8be` != Independent Reviewer `de039d40-6198-4e17-9fed-83d26e6763b0` (`ACCEPT`).

@@ -26,7 +26,7 @@ findings_vs_decisions:
   approved_decisions:
     - "Ivan approved Macro-Gate 1 (Hybrid Banded DAG spec), Macro-Gate 2 (BLUEPRINT_OI-backlog-intake-and-triage.md), Macro-Gate 3 (RENDER handoff to fresh DEC-06 reviewer), and Macro-Gate 4 (local closeout and git commit without push) on 2026-12-21."
   open_items:
-    - "Deferred follow-up: Optional apps/visualizer/ frontend panel rendering snapshot.ranking.ranked_queue (backend already passes snapshot through)."
+    - "Deferred follow-up: Optional apps/sync-tower/ frontend panel rendering snapshot.ranking.ranked_queue (backend already passes snapshot through)."
     - "Deferred follow-up: Cross-workspace (workspace_id:item_id) dependency edges under LAW-06 privacy filtering (v2)."
     - "All pre-existing holds (OI-participant-onboarding, OI-topic-handoff-pilot, no live dispatch, no spend, no unattended work) remain unchanged."
   permitted_next:
@@ -50,4 +50,4 @@ closed_at: "2026-12-21T21:13:00-06:00"
 ## Independent `DEC-06` Verification
 - **Builder Session ID:** `8e5252a8-08aa-4b06-98ca-27c73679d018`
 - **Fresh Reviewer Session ID:** `3a52e1f9-6680-4f3f-8b07-8be70e361bed` (independent read-only audit; caught and verified remediation of lease-clock conflation before issuing `ACCEPT`)
-- **Checks:** `unittest` (26/26 OK), `pytest apps/visualizer/backend/tests` (11/11 OK), `compile_mission_control --verify` (PASS), `--pickup` (PASS), `--dashboard` md/json (PASS), `verify_move_contracts --strict` (PASS).
+- **Checks:** `unittest` (26/26 OK), `pytest apps/sync-tower/backend/tests` (11/11 OK), `compile_mission_control --verify` (PASS), `--pickup` (PASS), `--dashboard` md/json (PASS), `verify_move_contracts --strict` (PASS).

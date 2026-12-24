@@ -48,7 +48,7 @@ corestream_state:
    - Provision `C:\src\organizations\move-infra\` via `py -3 -B scripts/provision_workspace.py --type organization --id move-infra --display-name "MOVE Infrastructure" --workspace C:/src/organizations/move-infra --privacy-tier tier-1-org-private --owner ivan-bezich --register-descriptor`, initialize independent sibling git repo (`git init -b main`), and customize `SUBSYSTEM_MANAGER.md` charter for shared-substrate per-plane isolation (clients excluded, zero Soul mount).
    - Provision `C:\src\organizations\opusmorph\` via `py -3 -B scripts/provision_workspace.py --type organization --id opusmorph --display-name "OpusMorph" --workspace C:/src/organizations/opusmorph --privacy-tier tier-1-org-private --owner ivan-bezich` (omitting `--register-descriptor` because `workspaces/descriptors/opusmorph.yaml` already exists and `provision_workspace.py` refuses to overwrite existing descriptors), initialize independent sibling git repo (`git init -b main`), and customize `SUBSYSTEM_MANAGER.md` charter.
    - Edit `workspaces/descriptors/opusmorph.yaml`: promote `provisioning_status: "schema-only-deferred"` → `"provisioned"`, stamp `engine_version: "2.1.0"`, `lifecycle_milestone: "bootstrap"`, `manager_charter_path: "SUBSYSTEM_MANAGER.md"`, `acl: {owners: ["ivan-bezich"]}`, `roots.operations`, `roots.data_rooms`, and `knowledge_index`.
-   - Run `provision_workspace.py --check-compat` and `compile_mission_control.py --root <workspace> --verify` on both provisioned org holons; verify MOVE Sync-Tower (`apps/visualizer/`) Workspace Switcher detects both descriptors without errors.
+   - Run `provision_workspace.py --check-compat` and `compile_mission_control.py --root <workspace> --verify` on both provisioned org holons; verify MOVE Sync-Tower (`apps/sync-tower/`) Workspace Switcher detects both descriptors without errors.
    - Update `continuity/items/OI-move-infra-layer0.yaml`, `continuity/items/OI-devops-capability.yaml`, `continuity/items/OI-pr-ai-bus.yaml`, and `continuity/items/OI-future-repos.yaml` (keeping `OI-future-repos` open specifically for the held `mariangeles-bezich` mandate; noting `profile/resource-registry.yaml` migration remains deferred to a separate `profile_write` approval).
 5. **Slice `M12.4` — Live Cross-Holon Dogfooding Round-Trip + Fresh `DEC-06` Review & Gate-4 Pack (`governed` / `deep`):**
    - Execute one bounded live `subsystem-manager -> davinci` upgrade-request dry-run in `C:\src\organizations\opusmorph\workbench\outputs\UPGRADE_REQUEST_opusmorph-001.json` validated against `config/schema/upgrade-request.schema.json`.
@@ -145,7 +145,7 @@ py -3 -B scripts/provision_workspace.py --check-compat "C:\src\organizations\opu
 py -3 -B -m unittest discover -s scripts -p "test_*.py"
 
 # 4. Verify Visualizer backend tests
-py -3 -B -m pytest apps/visualizer/backend/tests
+py -3 -B -m pytest apps/sync-tower/backend/tests
 
 # 5. Run full MOVE contract, strict layout, schema & registry parity verification
 py -3 -B scripts/verify_move_contracts.py --root "C:\src\move" --strict

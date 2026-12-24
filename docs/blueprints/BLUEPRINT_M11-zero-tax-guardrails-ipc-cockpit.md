@@ -42,9 +42,9 @@ corestream_state:
    - Create `scripts/test_cross_holon_ipc.py` covering `engine_version` stamping/compat and `upgrade-request.schema.json`.
 4. **Slice `M11.3` — Visual Cockpit & 1-Command Launcher Polish (`governed` / `standard`):**
    - Create `scripts/start_visualizer.ps1`: 1-command Windows PowerShell launcher for FastAPI (`127.0.0.1:8765`) + Vite (`127.0.0.1:5173`) with port checks and `-NoBrowser` flag.
-   - Update `apps/visualizer/backend/app/{models.py,main.py,services/draft_service.py}` to expose `GET /api/quarantine` reading `continuity/quarantine/*.json` + summary, and pass through `milestone_id`, `execution_mode`, and `execution_hints`.
-   - Update `apps/visualizer/frontend/src/{types/visualizer.ts,api/client.ts,App.tsx,components/ScrumbanBoard.tsx,components/DraftReviewPanel.tsx}` to add a Milestone (`M10–M12`) progress header, `fast-track`/`governed` & `execution_hints.strength` badges, and a Quarantine `pending_audit` view in `DraftReviewPanel`.
-   - Add/update pytest coverage in `apps/visualizer/backend/tests/` for `/api/quarantine` and milestone/badge fields.
+   - Update `apps/sync-tower/backend/app/{models.py,main.py,services/draft_service.py}` to expose `GET /api/quarantine` reading `continuity/quarantine/*.json` + summary, and pass through `milestone_id`, `execution_mode`, and `execution_hints`.
+   - Update `apps/sync-tower/frontend/src/{types/visualizer.ts,api/client.ts,App.tsx,components/ScrumbanBoard.tsx,components/DraftReviewPanel.tsx}` to add a Milestone (`M10–M12`) progress header, `fast-track`/`governed` & `execution_hints.strength` badges, and a Quarantine `pending_audit` view in `DraftReviewPanel`.
+   - Add/update pytest coverage in `apps/sync-tower/backend/tests/` for `/api/quarantine` and milestone/badge fields.
 5. **Slice `M11.4` — Temp-Holon Smoke-Test + Fresh `DEC-06` Review & Gate-4 Pack (`governed` / `deep`):**
    - Create `scripts/test_holon_lifecycle_smoke.py`: automated non-destructive temp-dir `Bootstrap -> Ongoing -> Upgrade` smoke test.
    - Update `capabilities/skills/system-evaluator/SKILL.md` to wire the temp-holon smoke test into Station C (keeping `<120` lines).
@@ -66,7 +66,7 @@ corestream_state:
 | **`M11.3`** Visual Cockpit & 1-Command Launcher Polish | `M11.0` | `governed` | `strength: standard`, `locality: any_approved`, `scheduling: deferrable`, `autonomy: draft_patch` | `m` |
 | **`M11.4`** Temp-Holon Smoke-Test + Fresh `DEC-06` Review & Gate-4 Pack | `M11.2`, `M11.3` | `governed` | `strength: deep`, `locality: any_approved`, `scheduling: interactive`, `autonomy: report_only` | `s` |
 
-*(Note: `M11.1` and `M11.2` both edit `scripts/verify_move_contracts.py`, so run `M11.1 -> M11.2` sequentially. `M11.3` touches disjoint `apps/visualizer/` and `scripts/start_visualizer.ps1` files and may run in parallel with `M11.1`/`M11.2`.)*
+*(Note: `M11.1` and `M11.2` both edit `scripts/verify_move_contracts.py`, so run `M11.1 -> M11.2` sequentially. `M11.3` touches disjoint `apps/sync-tower/` and `scripts/start_visualizer.ps1` files and may run in parallel with `M11.1`/`M11.2`.)*
 
 ---
 
@@ -95,15 +95,15 @@ corestream_state:
 
 ### Slice `M11.3`
 - `[CREATE]` `scripts/start_visualizer.ps1` — 1-command Windows PowerShell launcher for FastAPI (`127.0.0.1:8765`) + Vite (`127.0.0.1:5173`) with port checks and `-NoBrowser` flag.
-- `[EDIT]` `apps/visualizer/backend/app/models.py` — Add Quarantine summary/seal response models and `milestone_id` / `execution_mode` / `execution_hints` pass-through fields.
-- `[EDIT]` `apps/visualizer/backend/app/services/draft_service.py` — Read `continuity/quarantine/*.json` and compute summary for `GET /api/quarantine`.
-- `[EDIT]` `apps/visualizer/backend/app/main.py` — Expose `GET /api/quarantine`.
-- `[EDIT]` `apps/visualizer/frontend/src/types/visualizer.ts` — Add Quarantine types and `milestone_id` / `execution_mode` / `execution_hints` fields.
-- `[EDIT]` `apps/visualizer/frontend/src/api/client.ts` — Add `getQuarantine()` API client method.
-- `[EDIT]` `apps/visualizer/frontend/src/App.tsx` — Render Milestone (`M10–M12`) progress header.
-- `[EDIT]` `apps/visualizer/frontend/src/components/ScrumbanBoard.tsx` — Render `fast-track`/`governed` and `execution_hints.strength` badges.
-- `[EDIT]` `apps/visualizer/frontend/src/components/DraftReviewPanel.tsx` — Add Quarantine `pending_audit` view.
-- `[EDIT/CREATE]` `apps/visualizer/backend/tests/` — Add pytest coverage for `/api/quarantine` and milestone/badge fields.
+- `[EDIT]` `apps/sync-tower/backend/app/models.py` — Add Quarantine summary/seal response models and `milestone_id` / `execution_mode` / `execution_hints` pass-through fields.
+- `[EDIT]` `apps/sync-tower/backend/app/services/draft_service.py` — Read `continuity/quarantine/*.json` and compute summary for `GET /api/quarantine`.
+- `[EDIT]` `apps/sync-tower/backend/app/main.py` — Expose `GET /api/quarantine`.
+- `[EDIT]` `apps/sync-tower/frontend/src/types/visualizer.ts` — Add Quarantine types and `milestone_id` / `execution_mode` / `execution_hints` fields.
+- `[EDIT]` `apps/sync-tower/frontend/src/api/client.ts` — Add `getQuarantine()` API client method.
+- `[EDIT]` `apps/sync-tower/frontend/src/App.tsx` — Render Milestone (`M10–M12`) progress header.
+- `[EDIT]` `apps/sync-tower/frontend/src/components/ScrumbanBoard.tsx` — Render `fast-track`/`governed` and `execution_hints.strength` badges.
+- `[EDIT]` `apps/sync-tower/frontend/src/components/DraftReviewPanel.tsx` — Add Quarantine `pending_audit` view.
+- `[EDIT/CREATE]` `apps/sync-tower/backend/tests/` — Add pytest coverage for `/api/quarantine` and milestone/badge fields.
 
 ### Slice `M11.4`
 - `[CREATE]` `scripts/test_holon_lifecycle_smoke.py` — Automated non-destructive temp-dir `Bootstrap -> Ongoing -> Upgrade` smoke test.
@@ -129,8 +129,8 @@ py -3 -B -m unittest discover -s scripts -p "test_*.py"
 node --test capabilities/skills/security-audit/scripts/*.test.cjs
 
 # 4. Verify Visualizer backend & frontend build
-py -3 -B -m pytest apps/visualizer/backend/tests
-npm --prefix apps/visualizer/frontend run build
+py -3 -B -m pytest apps/sync-tower/backend/tests
+npm --prefix apps/sync-tower/frontend run build
 
 # 5. Run full MOVE contract, strict layout, schema & registry parity verification
 py -3 -B scripts/verify_move_contracts.py --root "C:\src\move" --strict

@@ -8,7 +8,7 @@
 - When constructing child PowerShell command strings inside double quotes, escape `$env:` variables (e.g., `` `$env:MOVE_ROOT ``) so the parent shell does not expand them to empty strings.
 
 ## 2. Tunnel & Remote Exposure Gate
-- Loopback services (such as `apps/visualizer/` Sync-Tower) rely on local host trust (`--harness human-ivan`).
+- Loopback services (such as `apps/sync-tower/` Sync-Tower) rely on local host trust (`--harness human-ivan`).
 - Before exposing any service over a LAN interface, reverse proxy, or Cloudflare Tunnel:
   1. Require explicit Principal approval (Red Line #4).
   2. Replace loopback identity assumptions with real authentication/authorization (Zero Trust / OAuth / signed session tokens).

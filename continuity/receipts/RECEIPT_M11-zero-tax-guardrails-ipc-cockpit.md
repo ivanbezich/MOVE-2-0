@@ -14,7 +14,7 @@ harvest_status: "complete"
 harvest_audit:
   skill_workflow: "Added R0 git hook installer (scripts/install_git_hooks.py), hardened verify_move_contracts.py --strict skill/quarantine checks, wired temp-holon smoke test into system-evaluator/SKILL.md (91 lines, <120-line budget), and adjusted security-audit/SKILL.md to match its flat upstream layout (deferred references/ + scripts/ move via legacy_layout)."
   prompt_pattern: "Enforced 5 Red Lines and <150-line entry SKILL.md budgets at pre-commit/pre-push and --strict contract verification; preserved 009-compliant execution_hints metadata across M11 work item and Sync-Tower UI."
-  template_boilerplate: "Extended workspace.schema.json with optional engine_version and min_engine_version, created config/schema/upgrade-request.schema.json, added scripts/start_sync_tower.ps1 (+ start_visualizer.ps1 shim), and exposed GET /api/quarantine + Milestone/Quarantine UI in apps/visualizer/."
+  template_boilerplate: "Extended workspace.schema.json with optional engine_version and min_engine_version, created config/schema/upgrade-request.schema.json, added scripts/start_sync_tower.ps1 (+ start_visualizer.ps1 shim), and exposed GET /api/quarantine + Milestone/Quarantine UI in apps/sync-tower/."
   decision_lesson: "py -3 targets Python 3.14 on this Windows host (which lacks uvicorn/pytest), whereas python on PATH runs Python 3.13.9; scripts/start_sync_tower.ps1 currently hardcodes py -3 and has an unescaped $env:MOVE_ROOT inside double quotes (P1 runtime defect)."
   identity_context: "None in MOVE Common (tier-0-public hygiene preserved; profile_write: approval_required enforced by pre-commit hook and untouched)."
 findings_vs_decisions:
@@ -61,7 +61,7 @@ closed_at: "2026-12-22T22:50:00-06:00"
    - `scripts/provision_workspace.py` stamps `engine_version` and implements `--check-compat`.
    - `config/schema/upgrade-request.schema.json`, `scripts/verify_move_contracts.py` (Check 5 version compat + Check 12 IPC schema), and `scripts/test_cross_holon_ipc.py` pass.
 4. **Slice `M11.3` (`d0c37e9`) — Sync-Tower Cockpit & 1-Command Launcher:** `PASS` *(with P1 Launcher Runtime Defect)*
-   - `apps/visualizer/` backend (`GET /api/quarantine`, `QuarantineResponse`, `SprintSummary.milestone_id`) and frontend (`MOVE 2.1 Sync-Tower`, Milestone `M10–M12` progress header, `milestone_id`/`execution_mode`/`execution_hints.strength` badges, Quarantine `pending_audit` panel) pass `pytest` (`12/12`) and `npm run build`.
+   - `apps/sync-tower/` backend (`GET /api/quarantine`, `QuarantineResponse`, `SprintSummary.milestone_id`) and frontend (`MOVE 2.1 Sync-Tower`, Milestone `M10–M12` progress header, `milestone_id`/`execution_mode`/`execution_hints.strength` badges, Quarantine `pending_audit` panel) pass `pytest` (`12/12`) and `npm run build`.
    - **P1 Runtime Defect (`scripts/start_sync_tower.ps1`):** Line 32 hardcodes `py -3 -B -m uvicorn ...` (fails with `ModuleNotFoundError: No module named 'uvicorn'` on Python 3.14; `uvicorn`/`fastapi` are installed in `python` 3.13.9), and line 47 puts `$env:MOVE_ROOT='$RepoRoot'` inside double quotes without escaping `$` (expands to `='C:\src\move'` in the child PowerShell command).
 5. **Slice `M11.4` (`6365560`) — Temp-Holon Smoke Test & System Evaluator:** `PASS`
    - `scripts/test_holon_lifecycle_smoke.py` runs non-destructive `Bootstrap -> Ongoing -> Upgrade` lifecycle verification.
@@ -71,7 +71,7 @@ closed_at: "2026-12-22T22:50:00-06:00"
 - `py -3 -B scripts/compile_mission_control.py --root "C:\src\move" --pickup` — `PASS` (`6365560`, saved snapshot matches local inputs, 1 `pending_audit` seal `S-014`)
 - `py -3 -B scripts/compile_mission_control.py --root "C:\src\move" --verify` — `MISSION CONTROL VERIFY PASSED`
 - `py -3 -B -m unittest discover -s scripts -p "test_*.py"` — `155/155 OK`
-- `pytest apps/visualizer/backend/tests` — `12/12 passed` *(Python 3.13.9; `py -3` targets Python 3.14 without `pytest`/`uvicorn`)*
-- `npm --prefix apps/visualizer/frontend run build` — `PASS` (`tsc -b && vite build`)
+- `pytest apps/sync-tower/backend/tests` — `12/12 passed` *(Python 3.13.9; `py -3` targets Python 3.14 without `pytest`/`uvicorn`)*
+- `npm --prefix apps/sync-tower/frontend run build` — `PASS` (`tsc -b && vite build`)
 - `py -3 -B scripts/verify_move_contracts.py --root "C:\src\move" --strict` — `MOVE CONTRACT VERIFICATION PASSED (strict=True)`
 - `node --test capabilities/skills/security-audit/scripts/*.test.cjs` — `N/A` *(0 files matched due to P2 flat-layout deviation)*

@@ -48,7 +48,7 @@ corestream_state:
    - Fresh reviewer session executes full `R0` test/contract suite, verifies 37-skill registry parity, recompiles `continuity/views/`, and prepares Gate-4 closure package for Ivan.
 
 ### Out of Scope (Deferred to `M11` & `M12`)
-- Local git `pre-commit`/`pre-push` hook installer, `engine_version` workspace schema check, `upgrade-request.schema.json`, `security-audit` folder refactor, and React UI changes in `apps/visualizer/` (all scheduled in `M11`).
+- Local git `pre-commit`/`pre-push` hook installer, `engine_version` workspace schema check, `upgrade-request.schema.json`, `security-audit` folder refactor, and React UI changes in `apps/sync-tower/` (all scheduled in `M11`).
 - Provisioning `opusmorph` / `mariangeles-bezich` or Layer-0 cloud infra (scheduled in `M12`).
 
 ---
@@ -203,7 +203,7 @@ py -3 -B scripts/compile_mission_control.py --root "C:\src\move" --verify
 py -3 -B -m unittest discover -s scripts -p "test_*.py"
 
 # 3. Verify Visualizer backend compatibility with updated schemas/snapshot
-py -3 -B -m pytest apps/visualizer/backend/tests
+py -3 -B -m pytest apps/sync-tower/backend/tests
 
 # 4. Run full MOVE contract, secret, schema & registry<->SKILL.md parity verification
 py -3 -B scripts/verify_move_contracts.py --root "C:\src\move" --strict

@@ -72,7 +72,7 @@ Previous message assumed "different items = zero conflict" and recommended immed
 
 4. **Cross-harness lease visibility**: Leases are local files. Codex (cli) and Hermes (separate process) see same filesystem — OK. But if Hermes runs in a worktree or container with different `continuity/leases/` mount — lease isolation breaks.
 
-5. **Visualizer Outbox concurrency**: `apps/visualizer/backend/app/services/transition_service.py` shells out to `mc_transition.py`. Multiple API requests → multiple subprocesses → same races as CLI.
+5. **Visualizer Outbox concurrency**: `apps/sync-tower/backend/app/services/transition_service.py` shells out to `mc_transition.py`. Multiple API requests → multiple subprocesses → same races as CLI.
 
 ---
 

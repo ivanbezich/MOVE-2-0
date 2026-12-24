@@ -11,7 +11,7 @@ corestream_state:
   reviewer_session_id: "fd97e797-346a-46c1-9cde-4bd3ded717b0"
 ---
 
-# Gate-2 Execution Blueprint — MOVE Maintenance Visualizer (`apps/visualizer`)
+# Gate-2 Execution Blueprint — MOVE Maintenance Visualizer (`apps/sync-tower`)
 - **Source:** Commander-scoped `OI-move-maintenance-visualizer` (COREpulse Station 1 & Station 2 locked decisions)
 - **Target Repo & Mode:** `C:\src\move\` (`standard` — isolated `.worktrees/` worktree during `COREpump`, `core.longpaths true`)
 - **Privacy Tier & Plane:** `tier-0-public` | `personal` (stateless governance/continuity UI; zero `personal-intelligence` dependency; zero Tier-2 secrets)
@@ -43,7 +43,7 @@ corestream_state:
 ## Exact File Touchlist
 
 ### Root & Continuity Contracts (`C:\src\move\`)
-- `[EDIT]` `.gitignore` — Ignore `workbench/active/outbox/`, `workbench/active/sessions/`, `apps/visualizer/backend/.venv/`, `apps/visualizer/backend/__pycache__/`, `apps/visualizer/backend/.pytest_cache/`, `apps/visualizer/frontend/node_modules/`, and `apps/visualizer/frontend/dist/`.
+- `[EDIT]` `.gitignore` — Ignore `workbench/active/outbox/`, `workbench/active/sessions/`, `apps/sync-tower/backend/.venv/`, `apps/sync-tower/backend/__pycache__/`, `apps/sync-tower/backend/.pytest_cache/`, `apps/sync-tower/frontend/node_modules/`, and `apps/sync-tower/frontend/dist/`.
 - `[EDIT]` `config/schema/work-item.schema.json` — Add optional `sprint_id` property (`{"type": ["string", "null"], "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"}`) without adding it to `required`.
 - `[EDIT]` `config/schema/mission-control-snapshot.schema.json` — Add optional `sprints` property (array of sprint objects) without adding it to `required`.
 - `[CREATE]` `config/schema/sprint.schema.json` — JSON Schema (Draft 2020-12) defining `continuity/sprints/*.yaml`.
@@ -51,38 +51,38 @@ corestream_state:
 - `[EDIT]` `scripts/compile_mission_control.py` — Load `continuity/sprints/*.yaml`, validate against `config/schema/sprint.schema.json`, emit `sprints` array in `mission-control-snapshot.json` (and include in `compute_projection_hash` when non-empty, preserving exact hash backwards-compatibility when `continuity/sprints/` has no `.yaml` files).
 - `[EDIT]` `scripts/test_mission_control.py` — Add unit tests covering optional `sprint_id` on work items, `continuity/sprints/*.yaml` validation/compilation, and unchanged hash when no sprints exist.
 
-### Backend (`C:\src\move\apps\visualizer\backend\`)
-- `[CREATE]` `apps/visualizer/backend/requirements.txt` — Pinned runtime & test dependencies (`fastapi`, `uvicorn[standard]`, `pydantic`, `pyyaml`, `jsonschema`, `httpx`, `pytest`).
-- `[CREATE]` `apps/visualizer/backend/app/__init__.py` — Package marker.
-- `[CREATE]` `apps/visualizer/backend/app/config.py` — `VisualizerSettings` resolving `MOVE_ROOT`, `VISUALIZER_HOST=127.0.0.1`, `VISUALIZER_PORT=8787`, `VISUALIZER_OUTBOX_DIR`, `VISUALIZER_SESSIONS_DIR`, and optional `${ANTIGRAVITY_CONVERSATION_SERVICE_URL}` / `${ANTIGRAVITY_CONVERSATION_TOKEN}`.
-- `[CREATE]` `apps/visualizer/backend/app/models.py` — Pydantic v2 models for `TransitionRequest`, `TransitionResponse`, `OutboxDispatchRequest`, `OutboxMessage`, `LiveSession`, `DraftEntry`, `DraftContentResponse`, `DraftDiffResponse`, and `SprintSummary`.
-- `[CREATE]` `apps/visualizer/backend/app/services/snapshot_service.py` — Reads `continuity/views/mission-control-snapshot.json` (auto-compiling if missing) and `continuity/sprints/*.yaml`, exposes snapshot + sprint-filtered views.
-- `[CREATE]` `apps/visualizer/backend/app/services/transition_service.py` — Invokes `scripts/mc_transition.py transition` with `--harness human-ivan`, CAS `--expected-version`, `--idempotency-key`, and runs `scripts/compile_mission_control.py --root <MOVE_ROOT> --format all` on success.
-- `[CREATE]` `apps/visualizer/backend/app/services/outbox_service.py` — Harness adapter registry (`AntigravityAdapter`, `HermesAdapter`, `CliAdapter`) writing validated `OutboxMessage` JSON files to gitignored `workbench/active/outbox/`.
-- `[CREATE]` `apps/visualizer/backend/app/services/draft_service.py` — Sandboxed lister, Markdown reader, and `git diff` runner strictly restricted to `workbench/`, `docs/blueprints/`, and `continuity/receipts/`.
-- `[CREATE]` `apps/visualizer/backend/app/services/session_service.py` — Merges `continuity/leases/*.lease.json`, recent `continuity/events.jsonl`, `workbench/active/sessions/*.json`, and optional Antigravity ConversationService into unified `LiveSession` records (preserving `is_subagent` and `parent_session_id`).
-- `[CREATE]` `apps/visualizer/backend/app/services/sse_service.py` — Async SSE broadcaster polling/watching `mission-control-snapshot.json`, `events.jsonl`, `leases/`, `sessions/`, and `outbox/` and emitting typed events (`snapshot_updated`, `sessions_updated`, `outbox_updated`, `heartbeat`).
-- `[CREATE]` `apps/visualizer/backend/app/main.py` — FastAPI app factory, CORS (`http://127.0.0.1:5173`, `http://localhost:5173`), REST + SSE routes, and `uvicorn` `127.0.0.1` entrypoint.
-- `[CREATE]` `apps/visualizer/backend/tests/conftest.py` — Temp MOVE workspace fixture with schemas, sample item, sprint YAML, lease, heartbeat session, and allowed/disallowed draft files.
-- `[CREATE]` `apps/visualizer/backend/tests/test_api_board_and_transitions.py` — Tests `/api/health`, `/api/snapshot`, `/api/sprints`, `/api/items/{item_id}/transition` (CAS success, CAS `409` conflict, `mc_transition.py` error handling).
-- `[CREATE]` `apps/visualizer/backend/tests/test_api_outbox_and_drafts.py` — Tests `/api/outbox/dispatch` across `antigravity`, `hermes`, `cli` adapters, and `/api/drafts/*` path-traversal rejection (`403`) vs allowed roots (`workbench/`, `docs/blueprints/`, `continuity/receipts/`).
-- `[CREATE]` `apps/visualizer/backend/tests/test_api_sessions_and_sse.py` — Tests `/api/sessions` merge logic, `?subagents_only=true` filtering (`is_subagent == true || parent_session_id != null`), and `/api/events/stream` SSE handshake/payload.
+### Backend (`C:\src\move\apps\sync-tower\backend\`)
+- `[CREATE]` `apps/sync-tower/backend/requirements.txt` — Pinned runtime & test dependencies (`fastapi`, `uvicorn[standard]`, `pydantic`, `pyyaml`, `jsonschema`, `httpx`, `pytest`).
+- `[CREATE]` `apps/sync-tower/backend/app/__init__.py` — Package marker.
+- `[CREATE]` `apps/sync-tower/backend/app/config.py` — `VisualizerSettings` resolving `MOVE_ROOT`, `VISUALIZER_HOST=127.0.0.1`, `VISUALIZER_PORT=8787`, `VISUALIZER_OUTBOX_DIR`, `VISUALIZER_SESSIONS_DIR`, and optional `${ANTIGRAVITY_CONVERSATION_SERVICE_URL}` / `${ANTIGRAVITY_CONVERSATION_TOKEN}`.
+- `[CREATE]` `apps/sync-tower/backend/app/models.py` — Pydantic v2 models for `TransitionRequest`, `TransitionResponse`, `OutboxDispatchRequest`, `OutboxMessage`, `LiveSession`, `DraftEntry`, `DraftContentResponse`, `DraftDiffResponse`, and `SprintSummary`.
+- `[CREATE]` `apps/sync-tower/backend/app/services/snapshot_service.py` — Reads `continuity/views/mission-control-snapshot.json` (auto-compiling if missing) and `continuity/sprints/*.yaml`, exposes snapshot + sprint-filtered views.
+- `[CREATE]` `apps/sync-tower/backend/app/services/transition_service.py` — Invokes `scripts/mc_transition.py transition` with `--harness human-ivan`, CAS `--expected-version`, `--idempotency-key`, and runs `scripts/compile_mission_control.py --root <MOVE_ROOT> --format all` on success.
+- `[CREATE]` `apps/sync-tower/backend/app/services/outbox_service.py` — Harness adapter registry (`AntigravityAdapter`, `HermesAdapter`, `CliAdapter`) writing validated `OutboxMessage` JSON files to gitignored `workbench/active/outbox/`.
+- `[CREATE]` `apps/sync-tower/backend/app/services/draft_service.py` — Sandboxed lister, Markdown reader, and `git diff` runner strictly restricted to `workbench/`, `docs/blueprints/`, and `continuity/receipts/`.
+- `[CREATE]` `apps/sync-tower/backend/app/services/session_service.py` — Merges `continuity/leases/*.lease.json`, recent `continuity/events.jsonl`, `workbench/active/sessions/*.json`, and optional Antigravity ConversationService into unified `LiveSession` records (preserving `is_subagent` and `parent_session_id`).
+- `[CREATE]` `apps/sync-tower/backend/app/services/sse_service.py` — Async SSE broadcaster polling/watching `mission-control-snapshot.json`, `events.jsonl`, `leases/`, `sessions/`, and `outbox/` and emitting typed events (`snapshot_updated`, `sessions_updated`, `outbox_updated`, `heartbeat`).
+- `[CREATE]` `apps/sync-tower/backend/app/main.py` — FastAPI app factory, CORS (`http://127.0.0.1:5173`, `http://localhost:5173`), REST + SSE routes, and `uvicorn` `127.0.0.1` entrypoint.
+- `[CREATE]` `apps/sync-tower/backend/tests/conftest.py` — Temp MOVE workspace fixture with schemas, sample item, sprint YAML, lease, heartbeat session, and allowed/disallowed draft files.
+- `[CREATE]` `apps/sync-tower/backend/tests/test_api_board_and_transitions.py` — Tests `/api/health`, `/api/snapshot`, `/api/sprints`, `/api/items/{item_id}/transition` (CAS success, CAS `409` conflict, `mc_transition.py` error handling).
+- `[CREATE]` `apps/sync-tower/backend/tests/test_api_outbox_and_drafts.py` — Tests `/api/outbox/dispatch` across `antigravity`, `hermes`, `cli` adapters, and `/api/drafts/*` path-traversal rejection (`403`) vs allowed roots (`workbench/`, `docs/blueprints/`, `continuity/receipts/`).
+- `[CREATE]` `apps/sync-tower/backend/tests/test_api_sessions_and_sse.py` — Tests `/api/sessions` merge logic, `?subagents_only=true` filtering (`is_subagent == true || parent_session_id != null`), and `/api/events/stream` SSE handshake/payload.
 
-### Frontend (`C:\src\move\apps\visualizer\frontend\`)
-- `[CREATE]` `apps/visualizer/frontend/package.json` — React 18, Vite, TypeScript, Tailwind CSS, `lucide-react`, `react-markdown`, and scripts (`dev`, `build`, `typecheck`).
-- `[CREATE]` `apps/visualizer/frontend/tsconfig.json` — Strict TypeScript config (`noEmit: true` for `typecheck`).
-- `[CREATE]` `apps/visualizer/frontend/vite.config.ts` — Vite config proxying `/api` to `http://127.0.0.1:8787`.
-- `[CREATE]` `apps/visualizer/frontend/tailwind.config.js` & `apps/visualizer/frontend/postcss.config.js` — Tailwind setup.
-- `[CREATE]` `apps/visualizer/frontend/index.html` — SPA HTML shell.
-- `[CREATE]` `apps/visualizer/frontend/src/main.tsx` & `apps/visualizer/frontend/src/index.css` — React mount + Tailwind directives.
-- `[CREATE]` `apps/visualizer/frontend/src/types/visualizer.ts` — TypeScript interfaces mirroring backend REST & SSE contracts.
-- `[CREATE]` `apps/visualizer/frontend/src/api/client.ts` — Typed fetch wrappers and `EventSource` SSE subscriber for `/api/*`.
-- `[CREATE]` `apps/visualizer/frontend/src/components/ScrumbanBoard.tsx` — 6-lane Scrumban board (`backlog`, `ready`, `in-progress`, `review`, `blocked`, `done`), WIP limit badges, Sprint filter/grouping bar, and item cards.
-- `[CREATE]` `apps/visualizer/frontend/src/components/TransitionModal.tsx` — LAW-01 gate approval & lane transition modal (displays current `version`, `gate_status`, `needs_ivan`, and submits CAS transition).
-- `[CREATE]` `apps/visualizer/frontend/src/components/OutboxDrawer.tsx` — "Talk to DAVINCI" prompt composer with harness selector (`antigravity`, `hermes`, `cli`), optional `item_id` context, and outbox queue status.
-- `[CREATE]` `apps/visualizer/frontend/src/components/DraftReviewPanel.tsx` — Sandboxed file browser (`workbench/`, `docs/blueprints/`, `continuity/receipts/`), Markdown renderer, and `git diff` viewer.
-- `[CREATE]` `apps/visualizer/frontend/src/components/LiveSessionsDrawer.tsx` — Live session & collaboration feed with **"Subagents Only"** toggle button/drawer (`is_subagent === true || parent_session_id !== null`).
-- `[CREATE]` `apps/visualizer/frontend/src/App.tsx` — Top-level shell integrating SSE live updates, Scrumban board, Outbox drawer, Draft Review panel, and Live Sessions / Subagents Only drawer.
+### Frontend (`C:\src\move\apps\sync-tower\frontend\`)
+- `[CREATE]` `apps/sync-tower/frontend/package.json` — React 18, Vite, TypeScript, Tailwind CSS, `lucide-react`, `react-markdown`, and scripts (`dev`, `build`, `typecheck`).
+- `[CREATE]` `apps/sync-tower/frontend/tsconfig.json` — Strict TypeScript config (`noEmit: true` for `typecheck`).
+- `[CREATE]` `apps/sync-tower/frontend/vite.config.ts` — Vite config proxying `/api` to `http://127.0.0.1:8787`.
+- `[CREATE]` `apps/sync-tower/frontend/tailwind.config.js` & `apps/sync-tower/frontend/postcss.config.js` — Tailwind setup.
+- `[CREATE]` `apps/sync-tower/frontend/index.html` — SPA HTML shell.
+- `[CREATE]` `apps/sync-tower/frontend/src/main.tsx` & `apps/sync-tower/frontend/src/index.css` — React mount + Tailwind directives.
+- `[CREATE]` `apps/sync-tower/frontend/src/types/visualizer.ts` — TypeScript interfaces mirroring backend REST & SSE contracts.
+- `[CREATE]` `apps/sync-tower/frontend/src/api/client.ts` — Typed fetch wrappers and `EventSource` SSE subscriber for `/api/*`.
+- `[CREATE]` `apps/sync-tower/frontend/src/components/ScrumbanBoard.tsx` — 6-lane Scrumban board (`backlog`, `ready`, `in-progress`, `review`, `blocked`, `done`), WIP limit badges, Sprint filter/grouping bar, and item cards.
+- `[CREATE]` `apps/sync-tower/frontend/src/components/TransitionModal.tsx` — LAW-01 gate approval & lane transition modal (displays current `version`, `gate_status`, `needs_ivan`, and submits CAS transition).
+- `[CREATE]` `apps/sync-tower/frontend/src/components/OutboxDrawer.tsx` — "Talk to DAVINCI" prompt composer with harness selector (`antigravity`, `hermes`, `cli`), optional `item_id` context, and outbox queue status.
+- `[CREATE]` `apps/sync-tower/frontend/src/components/DraftReviewPanel.tsx` — Sandboxed file browser (`workbench/`, `docs/blueprints/`, `continuity/receipts/`), Markdown renderer, and `git diff` viewer.
+- `[CREATE]` `apps/sync-tower/frontend/src/components/LiveSessionsDrawer.tsx` — Live session & collaboration feed with **"Subagents Only"** toggle button/drawer (`is_subagent === true || parent_session_id !== null`).
+- `[CREATE]` `apps/sync-tower/frontend/src/App.tsx` — Top-level shell integrating SSE live updates, Scrumban board, Outbox drawer, Draft Review panel, and Live Sessions / Subagents Only drawer.
 
 ---
 
@@ -198,7 +198,7 @@ On `CAS_MISMATCH:` / `LEASE_CONFLICT:` / `LAW_01_GATE_AUTHORITY_REQUIRED:` / `DE
 ## Deterministic Verification Commands (`R0` for Phase 3 SMOKE-TEST)
 1. `python -m pytest "C:\src\move\scripts\test_mission_control.py" -v`
 2. `python "C:\src\move\scripts\compile_mission_control.py" --root "C:\src\move" --verify`
-3. `python -m pytest "C:\src\move\apps\visualizer\backend\tests" -v`
-4. `npm --prefix "C:\src\move\apps\visualizer\frontend" run typecheck`
-5. `npm --prefix "C:\src\move\apps\visualizer\frontend" run build`
+3. `python -m pytest "C:\src\move\apps\sync-tower\backend\tests" -v`
+4. `npm --prefix "C:\src\move\apps\sync-tower\frontend" run typecheck`
+5. `npm --prefix "C:\src\move\apps\sync-tower\frontend" run build`
 6. `python "C:\src\move\scripts\verify_move_contracts.py" --root "C:\src\move" --strict`

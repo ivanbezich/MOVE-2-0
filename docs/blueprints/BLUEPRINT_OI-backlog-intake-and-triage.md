@@ -35,7 +35,7 @@ corestream_state:
 
 ### Out of Scope (Explicitly Deferred)
 - Cross-workspace (`workspace_id:item_id`) dependency edges (deferred to v2 to preserve clean `LAW-06` boundaries).
-- `apps/visualizer/` frontend UI rendering of `ranking.ranked_queue` (backend `models.py` already passes `snapshot: dict[str, Any]` cleanly; UI widget is a separate follow-up).
+- `apps/sync-tower/` frontend UI rendering of `ranking.ranked_queue` (backend `models.py` already passes `snapshot: dict[str, Any]` cleanly; UI widget is a separate follow-up).
 - Retroactive editing of `priority`/`appetite` across all 27 existing `continuity/items/*.yaml` files (backwards-compatible defaults handle them cleanly).
 - Any lifting of unrelated holds (`OI-participant-onboarding`, `OI-topic-handoff-pilot`, no live dispatch, no spend, no unattended execution).
 
@@ -139,7 +139,7 @@ All fields optional (existing items remain valid without modification):
 5. `py -3 -B scripts/compile_mission_control.py --root . --dashboard --top 5`
 6. `py -3 -B scripts/compile_mission_control.py --root . --dashboard --dashboard-format json --top 5`
 7. `py -3 -B scripts/verify_move_contracts.py --root . --strict`
-8. `py -3 -B -m pytest apps/visualizer/backend/tests -q`
+8. `py -3 -B -m pytest apps/sync-tower/backend/tests -q`
 
 ---
 

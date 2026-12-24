@@ -48,7 +48,7 @@ corestream_state:
 - Autonomous write-through to `profile/`, `continuity/`, or `governance/`.
 - Vendor-specific browser automation or per-vendor custom skills (no new `capabilities/registry.yaml` entry).
 - Always-on background polling daemon or replacement Windows Scheduled Task.
-- Competing task board or `apps/visualizer/` UI/BFF modifications (deferred to v2; envelope schema reserves `outbox_message_id` for future `AiBusAdapter`).
+- Competing task board or `apps/sync-tower/` UI/BFF modifications (deferred to v2; envelope schema reserves `outbox_message_id` for future `AiBusAdapter`).
 - Bulk Drive taxonomy reorganization (remains in `OI-gdrive-organize-and-bind`).
 - Live Google Drive API calls inside `R0` `unittest` or `verify_move_contracts.py`.
 

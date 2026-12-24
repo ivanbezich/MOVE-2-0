@@ -8,8 +8,8 @@ param(
 
 $ErrorActionPreference = "Stop"
 $RepoRoot = Split-Path -Parent $PSScriptRoot
-$BackendDir = Join-Path $RepoRoot "apps\visualizer\backend"
-$FrontendDir = Join-Path $RepoRoot "apps\visualizer\frontend"
+$BackendDir = Join-Path $RepoRoot "apps\sync-tower\backend"
+$FrontendDir = Join-Path $RepoRoot "apps\sync-tower\frontend"
 $SyncTowerScript = Join-Path $PSScriptRoot "sync_tower.py"
 $Url = if ($Dev) { "http://127.0.0.1:$FrontendPort" } else { "http://127.0.0.1:$BackendPort" }
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import io
 import json
 import os
 import sys
@@ -33,11 +34,12 @@ class SyncTowerTests(unittest.TestCase):
     def setUp(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()
         self.root = Path(self._tmp.name)
-        (self.root / "apps" / "visualizer" / "backend").mkdir(parents=True)
-        (self.root / "apps" / "visualizer" / "frontend" / "dist").mkdir(parents=True)
-        (self.root / "apps" / "visualizer" / "frontend" / "dist" / "index.html").write_text(
-            "<html></html>", encoding="utf-8"
-        )
+        app = self.root / "apps" / "sync-tower"
+        self.backend = app / "backend"
+        self.backend.mkdir(parents=True)
+        self.index = app / "frontend" / "dist" / "index.html"
+        self.index.parent.mkdir(parents=True)
+        self.index.write_text("<html></html>", encoding="utf-8")
 
     def tearDown(self) -> None:
         self._tmp.cleanup()
@@ -51,6 +53,7 @@ class SyncTowerTests(unittest.TestCase):
 
     def test_resolve_backend_python_prefers_venv(self) -> None:
         venv_py = sync_tower._venv_python(self.root)
+        self.assertEqual(venv_py.parents[2], self.backend)
         venv_py.parent.mkdir(parents=True, exist_ok=True)
         venv_py.write_text("", encoding="utf-8")
 
@@ -98,15 +101,30 @@ class SyncTowerTests(unittest.TestCase):
             mock.patch("sync_tower.check_health", side_effect=health_seq),
             mock.patch("sync_tower.resolve_backend_python", return_value=["python"]),
             mock.patch("sync_tower._spawn_detached_backend", return_value=fake_proc),
+            mock.patch("sys.stdout", new_callable=io.StringIO) as output,
         ):
             rc = sync_tower.cmd_ensure(self.root, 8787, 2.0, strict=True, as_json=True)
 
         self.assertEqual(rc, 0)
+        self.assertIs(json.loads(output.getvalue())["frontend_dist_ready"], True)
         pid_file = sync_tower._pid_path(self.root)
         self.assertTrue(pid_file.is_file())
         pid_data = json.loads(pid_file.read_text(encoding="utf-8"))
         self.assertEqual(pid_data["pid"], 42424)
         self.assertEqual(pid_data["port"], 8787)
+
+    def test_status_reports_frontend_readiness_independently_of_backend_health(self) -> None:
+        for ready in (True, False):
+            if not ready:
+                self.index.unlink()
+            with (
+                self.subTest(ready=ready),
+                mock.patch("sync_tower.check_health", return_value={"status": "ok"}),
+                mock.patch("sync_tower.resolve_backend_python", return_value=["python"]),
+                mock.patch("sys.stdout", new_callable=io.StringIO) as output,
+            ):
+                self.assertEqual(sync_tower.cmd_status(self.root, 8787, as_json=True), 0)
+                self.assertIs(json.loads(output.getvalue())["frontend_dist_ready"], ready)
 
     def test_status_and_stop_lifecycle(self) -> None:
         sync_tower._write_pid_record(self.root, {"pid": 51515, "host": "127.0.0.1", "port": 8787})

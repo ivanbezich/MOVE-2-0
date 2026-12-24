@@ -11,7 +11,7 @@ def _default_engine_root() -> Path:
     env_engine = os.environ.get("MOVE_ENGINE_ROOT")
     if env_engine:
         return Path(env_engine).resolve()
-    # apps/visualizer/backend/app/config.py -> 4 parents up is MOVE Common engine root
+    # apps/sync-tower/backend/app/config.py -> 4 parents up is MOVE Common engine root
     return Path(__file__).resolve().parents[4]
 
 
