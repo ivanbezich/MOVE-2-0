@@ -2,7 +2,7 @@
 name: business-org-architect
 capability_id: cap-business-org-architect
 description: "Design operational ownership, decision rights, human and AI handoffs, SOPs and escalation for unresolved business processes."
-version: "0.1.0"
+version: "0.1.1"
 author: ivan-bezich
 license: MIT
 platforms: [windows, linux, macos]
@@ -34,6 +34,7 @@ Identify the active workspace, goal, scope, affected people, authorized process 
 If the assigned approver is absent and no alternate is confirmed, **hold all approval-dependent steps**. Escalate to the accountable process owner for documented authority. Never activate an acting approver on assumption. Resume only after verifying the decision maker's authority and recording their approval.
 
 1. Map the current flow from trigger to customer outcome. For each step record input, responsible seat, decision, output, recipient and evidence. Mark waits, rework, exceptions and unowned steps.
+   - When defining or intentionally renaming durable roles, apply the [internal naming standard](../../../governance/internal-naming.md). Distinguish siblings by the job and decision authority. Keep equivalent roles together when only execution conditions differ. Preserve existing assignments. A name grants no permissions. Return disputed distinctions to the caller.
 2. Compare keeping the current flow, simplifying it and automating eligible tasks. Remove unnecessary approvals only as a proposal to the authorized owner.
 3. Assign one proposed accountable seat per outcome. Specify who performs, approves and receives each handoff, minimum access, spending and privacy limits, backup coverage and escalation deadline. Separate a seat from its human, vendor or AI binding. Mark unconfirmed assignments pending.
 4. Draft the shortest usable SOP. Include trigger, prerequisites, normal path, exception path, stop conditions, recovery, audit evidence and completion criteria. Keep consequential decisions with the authorized person. Specify a manual fallback for unavailable automation.

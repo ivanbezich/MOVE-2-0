@@ -2,7 +2,7 @@
 name: ai-systems-engineer
 capability_id: cap-ai-systems-engineer
 description: "Evaluate changes to MOVE itself, including shared contracts, knowledge, reliability, runtime boundaries and harness portability. Produce a bounded design recommendation."
-version: "0.1.0"
+version: "0.1.1"
 author: ivan-bezich
 license: MIT
 platforms: [windows, linux, macos]
@@ -33,6 +33,7 @@ Obtain the objective, active workspace, privacy tier, authorized evidence, basel
 ## Execution Steps
 1. Pin the baseline. Compare committed contracts, registry, source and tests with staged, unstaged and untracked changes separately. Treat external documents as proposals. Check paths, schema keys and command options against actual sources before relying on them. Preserve conflicting evidence.
 2. Define the failure, affected consumers and a measurable outcome. Compare keeping current behavior, extending an existing capability and introducing a new one. For a new capability state recurring need, coverage gap, unique owner, success measure and retirement condition.
+   - For a new shared identity or deliberate change, use the [internal naming standard](../../../governance/internal-naming.md) to compare the owner's authoritative declaration with sibling responsibilities and exposed representations. Trace naming drift and compatibility across consumers. Return evidence, reuse options and unresolved collisions to the coordinator. Renames remain advisory.
 3. Trace the affected flow from input through validation, state mutation, evidence and recovery. Identify who can read, write, approve and recover. Distinguish declared permissions from controls demonstrated by a runner. Flag unknown controls and keep routing with the harness.
 4. Apply relevant checks only. For knowledge, trace provenance, freshness, conflict resolution, retrieval quality, isolation and retirement. For reliability, define a health signal, bounded retries, degraded behavior, operator escalation and a recovery test. For new trust boundaries, specify least privilege, untrusted input handling and required security review.
 5. Challenge the preferred design with its strongest failure case. Estimate recurring maintenance, cost and human interventions. Specify compatibility, ordered migration, rollback trigger and a test for each invariant. Require dependencies to be available before consumers reference them.

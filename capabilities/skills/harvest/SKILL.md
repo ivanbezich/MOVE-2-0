@@ -3,7 +3,7 @@ name: harvest
 capability_id: cap-harvest
 description: >-
   Portable, vendor-free MOVE learning and capability harvest skill (harness-agnostic /learn equivalent). Detects milestone or correction triggers, walks the 5 Harvest questions, proposes update-first skill/rule/memory deltas under GALILEO 006 and profile_write approval gates, and verifies MOVE contracts.
-version: "0.2.0"
+version: "0.2.1"
 author: ivan-bezich
 license: MIT
 platforms: [windows, linux, macos]
@@ -55,6 +55,7 @@ Activate on-demand, during scheduled/cooldown batch runs, or mid-session wheneve
    - **Identity / Context Delta:** Change in active priorities, public profile, or environment inventory?
 3. **Update-First & Sanitization Check:**
    - Prefer **updating an existing active skill/rule** over creating a new one; split into `references/` if a file approaches size/budget limits.
+   - When the diff or authorized corrections show repeated naming confusion, synonyms or coverage gaps, apply the [internal naming standard](../../../governance/internal-naming.md). Reconcile evidence with existing topics before proposing one candidate per distinct gap. Route shared terminology through the existing approval step. Never promote vocabulary automatically or add closeout questions.
    - Sanitize `tier-0-public` targets: strip secrets, personal names, or client details (`data-classification.md`).
 4. **Two-Tier Promotion & Proposal-Before-Edit (`006` + `profile_write: approval_required`):**
    - **Auto-Allow (`return_report` / `file_approved_finding`):** Grounded updates to `docs/knowledge/galileo-index.json` (source/citation index) and staging unconfirmed candidate deltas in `workbench/inbox/`.

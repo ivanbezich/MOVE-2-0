@@ -3,7 +3,7 @@ name: author-skill
 capability_id: cap-author-skill
 description: >-
   Authors, refactors, and standardizes vendor-free, harness-agnostic skills for MOVE following strict DAG composition (depth <= 2), privacy-tier placement, deterministic workbench file handoffs, registry parity, and R0 contract verification. Use when creating a new native skill or refactoring an existing MOVE skill.
-version: "1.0.0"
+version: "1.0.1"
 author: ivan-bezich
 license: MIT
 platforms: [windows, linux, macos]
@@ -36,7 +36,7 @@ Invoke when creating a **new native MOVE skill** from scratch, or when refactori
 **Boundary vs. Sibling Skills:**
 - Use `import-skill` when starting from an **existing external** skill (Cursor, Codex, Antigravity plugin, Hermes, or pasted `SKILL.md`).
 - Use `harvest` when extracting a reusable skill delta from **session learnings**.
-- Follow `system-naming` Rule 2: skill slugs must stay **plain, self-explanatory kebab-case** (never dual-layer acronyms).
+- Apply the [internal naming standard](../../../governance/internal-naming.md) to new or deliberately changed skill identities. Use plain, self-explanatory kebab-case. Keep governance references in metadata.
 
 ## Mandatory Design Rules
 
@@ -64,11 +64,11 @@ Invoke when creating a **new native MOVE skill** from scratch, or when refactori
 ## Execution Steps
 
 1. **Classify Tier & Archetype:** Lock `privacy_tier`, `domain`, and `Orchestrator` vs. `Atomic` classification. Confirm the slug is plain kebab-case.
-2. **Duplicate & Overlap Check:** Scan `C:\src\move\capabilities\registry.yaml`, `C:\src\move\capabilities\skills\*\SKILL.md`, and (if `tier-1-personal-private`) `C:\src\users\<user>\skills\*\SKILL.md` for slug or responsibility collisions before drafting.
+2. **Duplicate & Overlap Check:** Compare the proposed slug and job with sibling declarations in the authorized registry and active workspace. Reuse the existing decision if scope is unchanged. Return unresolved overlap to the caller before drafting. Do not search another workspace.
 3. **Draft `SKILL.md`:** Author a concise, imperative `SKILL.md` containing:
    - Required MOVE frontmatter: `name`, `capability_id` (`cap-<slug>`), `description`, `version`, `author`, `license`, `platforms`, `domain`, `privacy_tier`, `dependencies`, `maturity`, `provenance`, `compatible_participants`, `tags`, `related_skills`, and (for Orchestrators) optional `requires_skills`.
    - Structured body: **When to Use**, **Inputs**, **Execution Steps**, **Outputs**, and **Guardrails**.
-4. **HITL Approval Gate:** Present the complete draft, target path, and registry entry (or diff for refactors). Wait for explicit user approval.
+4. **HITL Approval Gate:** Present the complete draft, target path, privacy tier and registry entry (or diff for refactors). For new or renamed skills, include the job, proposed slug, closest sibling, distinction and any compatibility gaps in the same proposal. Wait for explicit user approval.
 5. **Write & Register:**
    - Write the approved `SKILL.md` to its target path.
    - If `tier-0-public`, append the matching entry to `C:\src\move\capabilities\registry.yaml`:

@@ -3,7 +3,7 @@ name: core-organize-blueprint
 capability_id: cap-core-organize-blueprint
 description: >-
   Executes C.O.R.E. Phase 2 (ORGANIZE / COREpulse) for MOVE under COREstream canon v1.1.3. Use immediately after a S.E.E.D. (COREspark) Gate-1 PROMOTION_BRIEF or bounded OI-* task is approved to run ANALYZE -> STRUCTURE -> BLUEPRINT -> VALIDATE and emit a deterministic Gate-2 Execution Blueprint for blind Phase 3 (RENDER / COREpump) execution.
-version: "0.1.0"
+version: "0.1.1"
 author: ivan-bezich
 license: MIT
 platforms: ['windows']
@@ -65,6 +65,7 @@ Converts a Gate-1 concept (`PROMOTION_BRIEF_<ID>.md`) or Commander-injected boun
 
 ### Station 2 — `STRUCTURE` *(Information Architect)*
 - Assign target sibling Git repo (or isolated worktree under `C:\src\`; never nest Git repos; enforce `core.longpaths true` and 1 active IDE/build per worktree).
+- Apply the [internal naming standard](../../../governance/internal-naming.md) only to new durable identities and intentional changes. Check local paths and labels inline. For shared, registered or exposed identities, reuse the design decision unless the role, ownership, siblings or exposure changed. Specify affected consumers, verification and rollback. Return unresolved choices to the coordinator. Routine edits require no naming section or extra gate.
 - Lock **Compute Route & `execution_hints` (`009` & `P-02`):** Tag slices with `strength`, `locality`, `scheduling`, and `autonomy` (never hardcode model/provider names; bar `tier-1-*` from free/logging endpoints).
 - Lock **Multi-Agent Fresh-Context Assignments (`DEC-06`):** Assign an explicit **Phase-3 Builder (`COREpump`)** and a separate **Fresh Phase-4 Reviewer (`COREpurify`)** (never the same context).
 - Lock **Secret & Storage Boundaries:** `${VAR_NAME}` placeholders only in Git; zero Tier-2 secrets; `mode: private-vault` repos (`seed-vault`) never pushed/mirrored or copied into `docs/blueprints/`.
@@ -97,6 +98,7 @@ corestream_state:
 
 ## Data Contracts / Interfaces
 - <Key schemas, CLI flags, YAML fields, or `${VAR_NAME}` placeholders>
+- <Only for applicable shared changes: Naming — job and owner · current → proposed identity and native representation · closest sibling and distinction · decision evidence · outstanding compatibility or approval. Omit this line otherwise.>
 
 ## Deterministic Verification Commands (`R0` for Phase 3 SMOKE-TEST)
 1. `<exact lint/test/check command>`

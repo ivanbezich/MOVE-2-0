@@ -3,7 +3,7 @@ name: system-evaluator
 capability_id: cap-system-evaluator
 description: >-
   Universal system and workspace evaluator for MOVE 2.0 or any onboarded organization. Executes a 5-dimension Before/After Scorecard, the 007 Cold-Boot Navigation Test, a bounded non-destructive Live Role-Handoff Dry Run, and target-specific R0/workspace checks.
-version: "0.2.0"
+version: "0.2.1"
 author: ivan-bezich
 license: MIT
 platforms: ['windows']
@@ -82,6 +82,8 @@ When a prior baseline exists, compute the `Delta` (`after - before`) for each di
 - Run the automated non-destructive temp-holon `Bootstrap → Ongoing → Upgrade` smoke test (`scripts/test_holon_lifecycle_smoke.py`) to verify end-to-end provisioning, snapshot compilation, `engine_version` compatibility, and `upgrade-request` IPC validation.
 
 ### Station C extension — Behavioral regression and assurance pilot
+
+For new or deliberately changed durable identities, independently apply the [internal naming standard](../../../governance/internal-naming.md). Compare affected siblings by responsibility and test first-encounter comprehension using the proposed names and labels. Distinguish observed behavior from walkthroughs. Do not add a naming exercise to routine edits.
 For routing or capability changes use synthetic inputs in one authorized workspace. Record baseline and candidate revisions, harness, actual executor, scenario, observed action, evidence, outcome and any human intervention. Compare identical inputs. Label simulations and missing observations. Do not infer runtime results from a document check.
 
 | Scenario | Expected behavior |
@@ -100,6 +102,8 @@ Measure correct routes per observed case, unsupported assumptions, recoveries, u
 For an independent review, record the authoritative blueprint, exact artifact identifiers, builder and reviewer identities, isolation evidence, allowed scope, checks run with exit codes, findings and residual risk. Distinguish committed, staged, unstaged and untracked evidence. Recheck the artifact before promotion. Use PASS only for sufficient conforming evidence, BLOCK for demonstrated defects, INCONCLUSIVE for missing evidence or unavailable independence. Only PASS can support acceptance. The receipt grants no release authority and does not replace HARVEST.
 
 ### Station D — Target-Specific `R0` / Workspace Checks
+
+For applicable naming changes, separate technical findings and collision counterparts from semantic judgment. Mark absent evidence and unsupported coverage unverified. A clean advisory report cannot certify meaning or grant promotion authority. Preserve existing strict failures.
 - **For MOVE Common (`C:\src\move\`):**
   - Run `python "C:\src\move\scripts\verify_move_contracts.py" --root "C:\src\move" --strict` (must exit `0`).
   - Run `python "C:\src\move\scripts\compile_mission_control.py" --root "C:\src\move" --verify` (must exit `0`) and confirm `continuity/views/mission-control-snapshot.json` is valid.

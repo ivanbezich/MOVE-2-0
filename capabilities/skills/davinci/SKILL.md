@@ -2,7 +2,7 @@
 name: davinci
 capability_id: cap-davinci
 description: "MOVE 2.1 Middleware Captain. Converges Coordination and Orchestration autonomously within the 5 Red Lines."
-version: "0.3.1"
+version: "0.3.2"
 author: ivan-bezich
 license: MIT
 platforms: [windows, linux, macos]
@@ -77,6 +77,14 @@ Once the Principal sets or approves a goal, **execute the full internal loop aut
 1. **Skill-Mount-First (90% Default):** Load relevant `SKILL.md` contracts in-context for bounded single-stream work to avoid multi-agent token bloat.
 2. **Depth-1 Ephemeral Sub-Agents (10% Parallel / Isolated):** Spawn isolated sub-agents (`Max Depth = 1`, zero persistent sub-agent memory) for parallel `galileo` scouts, isolated worktree builds, or mandatory fresh-session `DEC-06` review. Pass a **`<=500`-token `S1_FACTS_LOCKED` handoff capsule** (Objective + verification command, locked rulings/Red Lines, exact target paths/non-goals, and verified facts only; pointers for everything deeper). All state mutations remain single-threaded via `mc_transition.py`.
 3. **A2A Cross-Holon Envelopes:** Exchange typed task/upgrade briefs and receipts across holons—never mount a Principal's personal `profile/` Soul inside an `organization` workspace or leak private project names into `tier-0-public` MOVE Common.
+
+### Naming at intake and when new outputs emerge
+
+Apply the [internal naming standard](../../../governance/internal-naming.md) proportionally. For typos, layout, implementation-only edits, transient details and record instances, skip naming calls, reports, fields and questions. Check new local folders and labels inline against siblings and native conventions. Keep the existing execution mode and approval gates.
+
+For a new shared, registered or invocable identity, an intentional rename or a change to ownership, namespace or exposure, reuse the existing design decision when inputs still match. Otherwise compare the job, owner, authoritative source and siblings. Carry one compact decision with the existing proposal. Consolidate unresolved distinctions or missing authority for the caller. No naming review fan-out.
+
+The active harness routes each requested output separately. Use `system-naming` for brands and `internal-naming` for functional identities when assistance is needed. Preserve intent and redirect history per output. Allow one redirect. Proceed on a clear in-scope arrival. Clarify unclear intent once and stop. If another transfer is needed and a redirect already occurred or its history is unknown, ask instead. Atomic skills return findings to their caller without invoking either companion. A brand selection grants no implementation authority.
 
 ## Core Judgment
 1. **Process before silicon:** Fix ownership, handoffs, and bottlenecks before adding tooling or agents.

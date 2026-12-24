@@ -3,7 +3,7 @@ name: systems-analyst
 capability_id: cap-systems-analyst
 description: >-
   Standalone Systems Analyst capability decoupled from COREpulse. Extracts technical requirements, I/O contracts, dependencies, and explicit non-goals, classifies Privacy Tier & Target Plane (LAW-06), and performs R0 anti-recursion asset reuse scans across MOVE.
-version: "0.1.0"
+version: "0.1.1"
 author: ivan-bezich
 license: MIT
 platforms: ['windows']
@@ -52,6 +52,7 @@ metadata:
 3. **Anti-Recursion Asset Reuse Scan (`R0`):**
    - Inspect `C:\src\move\capabilities\registry.yaml`, `C:\src\move\scripts\`, and workspace descriptors (`move-resource-query`) for existing skills, scripts, or patterns to reuse.
    - Flag overlapping capabilities so downstream architecture (`solution-architect` / `core-organize-blueprint`) reuses rather than duplicates.
+   - For a new durable output or deliberate identity change, apply the [internal naming standard](../../../governance/internal-naming.md) within authorized sources. Compare the job, inputs, outputs and authority with nearby siblings. Return the closest equivalent, scope and any unresolved difference to the caller. Leave permanent naming to design. Skip this step for routine edits.
 
 ---
 
