@@ -1,0 +1,19 @@
+{
+  "session_id": "S-043",
+  "workspace_id": "move",
+  "harness": "antigravity",
+  "stream": "internal-naming",
+  "start_sha": "9868a20",
+  "end_sha": "9868a20",
+  "touched_paths": [
+    "AGENTS.md",
+    "continuity/current-state.yaml",
+    "docs/knowledge/galileo-index.json"
+  ],
+  "execution_mode": "governed",
+  "harvest_status": "pending_audit",
+  "candidate_paths": [],
+  "created_at": "2026-12-25T08:09:10Z",
+  "harvested_at": null,
+  "harvest_receipt_ref": null
+}
