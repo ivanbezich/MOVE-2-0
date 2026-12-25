@@ -100,12 +100,12 @@ role_packs:
 
   - id: "rolepack-devops-sre-finops"
     name: "DevOps / SRE / FinOps Role Pack"
-    owner: "devops"
+    owner: "deployment-operations"
     privacy_tier: "tier-0-public"
     watched_paths: []
     last_verified_sha: null
     status: "placeholder"
-    notes: "Not yet authored. cap-devops (added M12) is the accountable capability."
+    notes: "Not yet authored. cap-deployment-operations (added M12) is the accountable capability."
 
   - id: "rolepack-operator-end-user"
     name: "Operator & End-User Guides Role Pack"

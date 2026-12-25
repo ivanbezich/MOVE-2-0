@@ -26,5 +26,5 @@ lifecycle_milestone: bootstrap
 manager_charter_path: SUBSYSTEM_MANAGER.md
 inherited_capabilities:
 - cap-subsystem-manager
-- cap-devops
+- cap-deployment-operations
 external_repo_path: C:/src/organizations/move-infra/

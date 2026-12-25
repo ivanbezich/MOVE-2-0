@@ -3,7 +3,10 @@ import pathlib
 import runpy
 import sys
 
-import mission_control_handoff as _target
+if __package__:
+    from . import mission_control_handoff as _target
+else:
+    import mission_control_handoff as _target
 
 globals().update({k: v for k, v in _target.__dict__.items() if not k.startswith("__")})
 

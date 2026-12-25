@@ -25,7 +25,7 @@ The initial 2026-12-15 vetting reports predated the live `C:\src\move\` checkout
 | Candidate | 2026-12-15 Status | Live MOVE 2.0 Registry Match | Current Status |
 | :--- | :--- | :--- | :--- |
 | `mattpocock/decision-interview` | `ready_to_adopt` (pending repo) | `cap-decision-interview` (`capabilities/skills/decision-interview/SKILL.md`) | `already_active` |
-| `mattpocock/handoff` | `future` (memory overlap) | `cap-session-handoff` (`capabilities/skills/session-handoff/SKILL.md`) + `scripts/mc_handoff.py` | `discard` (overlap) |
+| `mattpocock/handoff` | `future` (memory overlap) | `cap-session-handoff` (`capabilities/skills/session-handoff/SKILL.md`) + `scripts/mission_control_handoff.py` | `discard` (overlap) |
 | `mattpocock/tdd` | `discard` (overlap) | `cap-test-driven-development` | `discard` (overlap) |
 | `mattpocock/diagnosing-bugs` | `discard` (overlap) | `cap-systematic-debugging` | `discard` (overlap) |
 | `mattpocock/research` | `discard` (overlap) | `cap-galileo` + `cap-grounded-citations` | `discard` (overlap) |

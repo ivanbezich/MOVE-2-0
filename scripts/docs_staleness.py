@@ -3,7 +3,10 @@ import pathlib
 import runpy
 import sys
 
-import docs_staleness_checker as _target
+if __package__:
+    from . import docs_staleness_checker as _target
+else:
+    import docs_staleness_checker as _target
 
 globals().update({k: v for k, v in _target.__dict__.items() if not k.startswith("__")})
 

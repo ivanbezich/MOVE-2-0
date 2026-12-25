@@ -87,7 +87,7 @@ flowchart LR
   1. **Versioned `R0` Git Hooks (`scripts/install_git_hooks.py`):** Opt-in local `pre-commit` / `pre-push` hooks enforcing secret hygiene, `LAW-05` `private-vault` push bans, `profile/` approval tokens, and `<150`-line entry `SKILL.md` budgets.
   2. **Verifier Hardening:** Make `--strict` meaningful in `verify_move_contracts.py` and fix `capabilities/skills/security-audit/references/` directory layout.
   3. **Cross-Holon Versioning & IPC Schema:** Add `engine_version` compatibility check to `config/schema/workspace.schema.json` + `provision_workspace.py`, and add `config/schema/upgrade-request.schema.json` for `subsystem-manager` → `davinci` escalations.
-  4. **Visual Cockpit & Launcher Polish (`apps/sync-tower/`):** Add `scripts/start_visualizer.ps1` 1-command launcher, Milestone (`M10–M12`) progress header, `fast-track` & `execution_hints.strength` badges, and Quarantine `pending_audit` view in `DraftReviewPanel`.
+  4. **Visual Cockpit & Launcher Polish (`apps/sync-tower/`):** Add `scripts/start_sync_tower.ps1` 1-command launcher, Milestone (`M10–M12`) progress header, `fast-track` & `execution_hints.strength` badges, and Quarantine `pending_audit` view in `DraftReviewPanel`.
   5. **Blocked-Item Resolution + Holon Smoke-Test:** Explicit keep-or-descope ruling on `OI-participant-onboarding` and `OI-topic-handoff-pilot`; automated temp-holon `Bootstrap → Ongoing → Upgrade` smoke test in `system-evaluator`.
 
 ### Milestone `M12` — Real Holon Dogfooding & Layer-0 Substrate *(CLOSED)*
