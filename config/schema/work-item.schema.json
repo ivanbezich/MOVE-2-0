@@ -138,8 +138,27 @@
     },
     "execution_mode": {
       "type": ["string", "null"],
-      "enum": ["fast-track", "governed", null],
-      "description": "Governance proportionality lane: fast-track (<=5 files, reversible, 0 Red Lines) or governed (5 Red Lines + DEC-06)."
+      "enum": ["fast-track", "governed", "hotfix", null],
+      "description": "Governance proportionality lane: fast-track (<=5 files, reversible, 0 Red Lines), hotfix (<=2 non-kernel files, live blocker, zero scope creep), or governed (5 Red Lines + DEC-06)."
+    },
+    "track": {
+      "type": ["string", "null"],
+      "enum": ["ops", "sprint", "runtime", null],
+      "description": "Dual-deck track: ops (Operations Upper Deck Kanban), sprint (Mission Control Lane 1), or runtime (Mission Control Lane 2 / Hotfix)."
+    },
+    "risk_tier": {
+      "type": ["string", "null"],
+      "enum": ["T0", "T1", "T2", null],
+      "description": "Risk tier: T0 (autonomous read/scratchpad), T1 (bounded fast-track/hotfix), T2 (5 Red Lines HITL)."
+    },
+    "linked_intent_id": {
+      "type": ["string", "null"],
+      "pattern": "^INT-[A-Za-z0-9._-]+$",
+      "description": "Optional WorkIntent ID linking an Operations card to a Mission Control runtime job."
+    },
+    "log_ref": {
+      "type": ["string", "null"],
+      "description": "Optional pointer to trace/audit log file (raw logs never rendered on cards)."
     },
     "execution_hints": {
       "type": ["object", "null"],

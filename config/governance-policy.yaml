@@ -1,0 +1,75 @@
+schema_version: "1.0.0"
+
+risk_tiers:
+  T0_autonomous:
+    require_hitl: false
+    allowed_actions:
+      - read_file
+      - web_search
+      - write_scratchpad
+  T1_bounded:
+    require_hitl: false
+    max_files_fast_track: 5
+    allowed_actions:
+      - write_workspace
+      - run_tests
+      - git_commit_branch
+      - propose_sot_diff
+    auto_approve_conditions:
+      - schema_valid == true
+      - linter_pass == true
+      - files_changed <= 5
+  T2_critical:
+    require_hitl: true
+    red_lines:
+      - scope_or_spend
+      - profile_or_destructive_ops
+      - secrets_or_privacy_boundary
+      - external_release_or_push
+      - gate4_closure_or_dispute
+    allowed_actions:
+      - modify_governance
+      - merge_main
+      - external_api_write
+      - delete_file
+      - commit_sot
+
+circuit_breakers:
+  express_boardless:
+    max_turns: 3
+    on_trip: promote_to_sync_tower_card
+  standard_runtime:
+    max_turns: 12
+    max_identical_tool_calls: 3
+    max_wall_time_sec: 900
+    on_trip: halt_and_escalate
+
+hotfix_gate:
+  max_files: 2
+  non_kernel_only: true
+  blocking_live_work: true
+  zero_scope_creep: true
+  kernel_path_prefixes:
+    - governance/
+    - config/schema/
+    - config/governance-policy.yaml
+    - scripts/verify_move_contracts.py
+
+scope_jail:
+  denied_write_paths_for_runtime:
+    - governance/
+    - config/schema/
+    - profile/
+  on_violation: halt_and_security_audit
+
+log_streams:
+  - name: system_runtime
+    purpose: Engine health, latency, lock contention, and circuit breaker trips.
+  - name: session_transcript
+    purpose: Turn-by-turn conversation streams for replay and Harvest memory extraction.
+  - name: execution_trace
+    purpose: Step traces, tool calls, idempotency hits, and sub-worker spawns.
+  - name: audit_governance
+    purpose: Tamper-evident records of T2 HITL approvals and scope violations.
+  - name: change_state
+    purpose: Versioned diffs for OS sprint releases, schema migrations, and SoT commits.

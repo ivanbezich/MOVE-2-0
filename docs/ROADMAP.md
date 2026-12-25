@@ -53,10 +53,10 @@ MOVE prescribes **zero model names, vendor SDKs, or `config/routing.yaml`**. Ins
 
 ## 4. Dual-Tracker & Visual Cockpit Model (`apps/sync-tower/`)
 
-All workspaces (`move-common`, `user`, `project`, `organization`) share one Git-tracked State Engine (`continuity/items/*.yaml` + `continuity/sprints/*.yaml`) projected through two operational lenses in both CLI (`project-dashboard`) and the **Holonic Cockpit** (`apps/sync-tower/`):
+All workspaces (`move-common`, `user`, `project`, `organization`) share one Git-tracked State Engine (`continuity/items/*.yaml` + `continuity/sprints/*.yaml`) projected through two decks in both CLI (`project-dashboard`) and Sync Tower (`apps/sync-tower/`):
 
-1. **Operational Kanban (`Ops Lens`):** Continuous flow (`Backlog → Ready → In Progress → Review (HITL) → Blocked → Done`), **Gates Inbox** (`needs_ivan`), and **Quarantine / Drafts Inbox** (`pending_audit` session seals). Built for ongoing operations and Principal decisions without sprint overhead.
-2. **Technical Scrumban (`Command Center`):** Pull-based engineering (`Sprint / Backlog → Queued (Ready) → Running → Tech & HITL Gate → Halted / Blocked → Committed (Done)`) with WIP limits, active session leases, `SPRINT-*` filtering, `milestone_id` grouping (`M10–M12`), and `fast-track | governed` + `strength` badges.
+1. **Operations (Upper Deck — `track: ops`):** Continuous-flow Kanban (`Backlog → Ready → In Progress → Review (HITL) → Blocked → Done`), **Gates Inbox** (`needs_ivan`), and **Quarantine / Drafts Inbox** (`pending_audit` session seals). Built for business deliverables and running installed workflows without sprint or engineering overhead.
+2. **Mission Control (Lower Deck — `track: sprint | runtime`):** Two-lane Scrumban (`Lane 1: track: sprint` WIP 1–2 with `SPRINT-*` & `milestone_id` grouping; `Lane 2: track: runtime` + 1 reserved `hotfix` slot WIP 2–3), active session leases, and `fast-track | governed | hotfix` + `strength` badges.
 
 ---
 
@@ -155,6 +155,11 @@ The [R0 checker](../scripts/docs_staleness_checker.py) hashes working-tree files
 - **`M15.1` — Real Holon Ops Mileage:** Run `opusmorph` and `move-infra` in daily `Subsystem Manager` ops and complete one live `UPGRADE_REQUEST` round-trip back to MOVE Common.
 - **`M15.2` — Council of Experts on Demand (`SEED-002`), GraSP Recovery & `S2b` Specialists:** Lean skill for parallel multi-lens review (Architect, Security, Operator, Critic), local graph-repair primitives (*Rebind / InsertPrereq / Bypass*), and `S2b` dynamic domain-specialist packets on high-stakes decisions.
 - **`M15.3` — VULCAN Lite (`SEED-015`), A2A v1.0 Readiness & 7-Layer AI OS Benchmark (`OI-seven-layer-ai-os-concern`):** Structured agent/holon spawning, optional A2A Agent Card readiness where cross-machine discovery is needed, and evaluation against the 7-layer AI OS concern.
+
+### Milestone `M16` — Dual-Deck Architecture & Universal Session Control
+*Goal:* Eliminate "plane-building while flying" collisions and enforce deterministic, risk-tiered session controls across `Operations` (`track: ops`) and `Mission Control` (`track: sprint | runtime`) without breaking `Rule 009`.
+- **Wave 1 (`BLUEPRINT_M16-dual-deck-session-control.md`):** Backwards-compatible `work-item.schema.json` extensions (`track`, `risk_tier`, `linked_intent_id`, `log_ref`, `hotfix`), `work-intent.schema.json`, `governance-policy.schema.json` + `config/governance-policy.yaml`, deterministic Hotfix `R0` gate & `sprint_id` track guard (`mission_control_transition.py` + `compile_mission_control.py`), and roster/routing-stamp alignment (`davinci`, `subsystem-manager`, `primary-council-roster.md`). *(Sync Tower Visualizer UI `apps/sync-tower/frontend` explicitly untouched; queued as the next topic.)*
+- **Wave 2 *(Sequenced After Wave 1)*:** Runtime control-plane hardening on MOVE-owned runtimes (`mission_control_dispatch.py`, Hermes hooks, MCP/CLI): Hibernate-on-Gate checkpoints, extended Tool-Call Idempotency Ledger, and Island Mode offline policy cache.
 
 #### Re-Evaluated Priority Weights (`M13`–`M15`)
 | Rank | Slice / Item | Weight | Appetite | Rationale |

@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://move.local/config/schema/governance-policy.schema.json",
+  "title": "MOVE 2.2 Governance Policy Schema",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "risk_tiers",
+    "circuit_breakers",
+    "hotfix_gate",
+    "scope_jail",
+    "log_streams"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "risk_tiers": {
+      "type": "object",
+      "required": ["T0_autonomous", "T1_bounded", "T2_critical"],
+      "additionalProperties": false,
+      "properties": {
+        "T0_autonomous": {
+          "type": "object",
+          "required": ["require_hitl", "allowed_actions"],
+          "additionalProperties": false,
+          "properties": {
+            "require_hitl": { "type": "boolean" },
+            "allowed_actions": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "T1_bounded": {
+          "type": "object",
+          "required": ["require_hitl", "max_files_fast_track", "allowed_actions", "auto_approve_conditions"],
+          "additionalProperties": false,
+          "properties": {
+            "require_hitl": { "type": "boolean" },
+            "max_files_fast_track": { "type": "integer", "minimum": 1 },
+            "allowed_actions": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "auto_approve_conditions": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "T2_critical": {
+          "type": "object",
+          "required": ["require_hitl", "red_lines", "allowed_actions"],
+          "additionalProperties": false,
+          "properties": {
+            "require_hitl": { "type": "boolean" },
+            "red_lines": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "allowed_actions": {
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    },
+    "circuit_breakers": {
+      "type": "object",
+      "required": ["express_boardless", "standard_runtime"],
+      "additionalProperties": false,
+      "properties": {
+        "express_boardless": {
+          "type": "object",
+          "required": ["max_turns", "on_trip"],
+          "additionalProperties": false,
+          "properties": {
+            "max_turns": { "type": "integer", "minimum": 1 },
+            "on_trip": { "type": "string", "minLength": 1 }
+          }
+        },
+        "standard_runtime": {
+          "type": "object",
+          "required": ["max_turns", "max_identical_tool_calls", "max_wall_time_sec", "on_trip"],
+          "additionalProperties": false,
+          "properties": {
+            "max_turns": { "type": "integer", "minimum": 1 },
+            "max_identical_tool_calls": { "type": "integer", "minimum": 1 },
+            "max_wall_time_sec": { "type": "integer", "minimum": 1 },
+            "on_trip": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "hotfix_gate": {
+      "type": "object",
+      "required": ["max_files", "non_kernel_only", "blocking_live_work", "zero_scope_creep", "kernel_path_prefixes"],
+      "additionalProperties": false,
+      "properties": {
+        "max_files": { "type": "integer", "minimum": 1 },
+        "non_kernel_only": { "type": "boolean" },
+        "blocking_live_work": { "type": "boolean" },
+        "zero_scope_creep": { "type": "boolean" },
+        "kernel_path_prefixes": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "scope_jail": {
+      "type": "object",
+      "required": ["denied_write_paths_for_runtime", "on_violation"],
+      "additionalProperties": false,
+      "properties": {
+        "denied_write_paths_for_runtime": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "on_violation": { "type": "string", "minLength": 1 }
+      }
+    },
+    "log_streams": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "required": ["name", "purpose"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "purpose": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

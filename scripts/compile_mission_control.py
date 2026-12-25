@@ -212,10 +212,16 @@ def _build_snapshot(
     receipts = sorted(p.name for p in receipts_dir.glob("RECEIPT_*.md")) if receipts_dir.is_dir() else []
 
     wip_summary: dict[str, int] = {lane: 0 for lane in LANES}
+    track_summary: dict[str, int] = {"ops": 0, "sprint": 0, "runtime": 0, "unassigned": 0}
     dec06_violations: list[str] = []
     needs_ivan_queue: list[dict[str, Any]] = []
 
     for item in items:
+        track = item.get("track")
+        if track in ("ops", "sprint", "runtime"):
+            track_summary[str(track)] += 1
+        else:
+            track_summary["unassigned"] += 1
         lane = str(item.get("lane", "backlog"))
         weight = int(item.get("wip_weight", 0))
         if lane in wip_summary:
@@ -277,6 +283,7 @@ def _build_snapshot(
         "pickup": pickup,
         "wip_limits": dict(DEFAULT_WIP_LIMITS),
         "wip_summary": wip_summary,
+        "track_summary": track_summary,
         "wip_warnings": wip_warnings,
         "items": items,
         "sprints": sprints,
@@ -408,6 +415,20 @@ def _verify_mission_control(root: Path) -> tuple[bool, list[str]]:
             jsonschema.validate(instance=item, schema=work_item_schema)
         except jsonschema.ValidationError as exc:
             errors.append(f"Item '{item.get('item_id')}' schema invalid: {exc.message}")
+        if item.get("sprint_id") and item.get("track") in ("ops", "runtime"):
+            errors.append(
+                f"Item '{item.get('item_id')}' has sprint_id '{item.get('sprint_id')}' on track '{item.get('track')}'"
+            )
+
+    policy_schema_path = schema_dir / "governance-policy.schema.json"
+    policy_path = root / "config" / "governance-policy.yaml"
+    if policy_schema_path.is_file() and policy_path.is_file():
+        policy_schema = json.loads(policy_schema_path.read_text(encoding="utf-8"))
+        try:
+            policy_data = yaml.safe_load(policy_path.read_text(encoding="utf-8"))
+            jsonschema.validate(instance=policy_data, schema=policy_schema)
+        except (yaml.YAMLError, jsonschema.ValidationError) as exc:
+            errors.append(f"Governance policy invalid: {getattr(exc, 'message', exc)}")
 
     for evt in load_events(root):
         try:

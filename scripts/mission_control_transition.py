@@ -37,6 +37,66 @@ def utc_now() -> datetime:
     return datetime.now(timezone.utc)
 
 
+DEFAULT_KERNEL_PREFIXES: tuple[str, ...] = (
+    "governance/",
+    "config/schema/",
+    "config/governance-policy.yaml",
+    "scripts/verify_move_contracts.py",
+)
+
+
+def validate_track_sprint_binding(item: dict[str, Any]) -> tuple[bool, str | None]:
+    """Ensure sprint_id is only attached to track=='sprint' (or legacy items without track)."""
+    track = item.get("track")
+    sprint_id = item.get("sprint_id")
+    if sprint_id and track in ("ops", "runtime"):
+        return (
+            False,
+            f"SPRINT_TRACK_MISMATCH: Item '{item.get('item_id')}' has sprint_id '{sprint_id}' "
+            f"on track '{track}'; sprint_id is only permitted on track 'sprint'.",
+        )
+    return True, None
+
+
+def load_governance_policy(root: Path) -> dict[str, Any] | None:
+    """Load config/governance-policy.yaml if present."""
+    policy_path = root / "config" / "governance-policy.yaml"
+    if not policy_path.is_file():
+        return None
+    loaded = yaml.safe_load(policy_path.read_text(encoding="utf-8"))
+    return loaded if isinstance(loaded, dict) else None
+
+
+def evaluate_hotfix_eligibility(
+    changed_files: list[str],
+    blocking_live_work: bool,
+    zero_scope_creep: bool,
+    policy: dict[str, Any] | None = None,
+) -> tuple[bool, list[str]]:
+    """Evaluate the 3 deterministic R0 Hotfix entry criteria."""
+    gate_cfg = (policy or {}).get("hotfix_gate", {}) if isinstance(policy, dict) else {}
+    max_files = int(gate_cfg.get("max_files", 2))
+    prefixes = tuple(gate_cfg.get("kernel_path_prefixes") or DEFAULT_KERNEL_PREFIXES)
+    reasons: list[str] = []
+
+    if not changed_files:
+        reasons.append("No changed files supplied for hotfix evaluation.")
+    elif len(changed_files) > max_files:
+        reasons.append(f"Changed file count {len(changed_files)} exceeds hotfix limit of {max_files}.")
+
+    for raw_path in changed_files:
+        norm = raw_path.replace("\\", "/").lstrip("./")
+        if any(norm == p.rstrip("/") or norm.startswith(p) for p in prefixes):
+            reasons.append(f"Kernel path '{norm}' is not eligible for hotfix.")
+
+    if not blocking_live_work:
+        reasons.append("Hotfix requires blocking_live_work=True.")
+    if not zero_scope_creep:
+        reasons.append("Hotfix requires zero_scope_creep=True.")
+
+    return len(reasons) == 0, reasons
+
+
 def utc_iso(dt: datetime) -> str:
     return dt.strftime("%Y-%m-%dT%H:%M:%SZ")
 
@@ -234,6 +294,23 @@ def cmd_route(args: argparse.Namespace) -> int:
         print(f"ERROR: Item not found: {item_path}", file=sys.stderr)
         return 1
     item = yaml.safe_load(item_path.read_text(encoding="utf-8"))
+
+    track_ok, track_err = validate_track_sprint_binding(item)
+    if not track_ok:
+        print(track_err, file=sys.stderr)
+        return 1
+
+    if item.get("execution_mode") == "hotfix" and getattr(args, "hotfix_file", None):
+        policy = load_governance_policy(root)
+        hf_ok, hf_reasons = evaluate_hotfix_eligibility(
+            list(args.hotfix_file),
+            bool(getattr(args, "blocking_live_work", False)),
+            bool(getattr(args, "zero_scope_creep", False)),
+            policy=policy,
+        )
+        if not hf_ok:
+            print(f"HOTFIX_GATE_FAILED: {'; '.join(hf_reasons)}", file=sys.stderr)
+            return 1
     resources = load_resource_register(Path(args.resource_register)) if args.resource_register else None
     result = evaluate_claim_route(
         item,
@@ -395,6 +472,23 @@ def _transition(args: argparse.Namespace, state: Path) -> int:
         print(f"ERROR: Item not found: {item_path}", file=sys.stderr)
         return 1
     item = yaml.safe_load(item_path.read_text(encoding="utf-8"))
+
+    track_ok, track_err = validate_track_sprint_binding(item)
+    if not track_ok:
+        print(track_err, file=sys.stderr)
+        return 1
+
+    if item.get("execution_mode") == "hotfix" and getattr(args, "hotfix_file", None):
+        policy = load_governance_policy(root)
+        hf_ok, hf_reasons = evaluate_hotfix_eligibility(
+            list(args.hotfix_file),
+            bool(getattr(args, "blocking_live_work", False)),
+            bool(getattr(args, "zero_scope_creep", False)),
+            policy=policy,
+        )
+        if not hf_ok:
+            print(f"HOTFIX_GATE_FAILED: {'; '.join(hf_reasons)}", file=sys.stderr)
+            return 1
 
     # 3. Lease conflict & claim-first check (shared across linked worktrees)
     lease_path = shared_leases_dir(root) / f"{args.item_id}.lease.json"
@@ -622,6 +716,9 @@ def build_parser() -> argparse.ArgumentParser:
         help="Explicit DEC-06 waiver reason (permitted only when item execution_mode is 'fast-track')",
     )
     p_trans.add_argument("--needs-ivan", choices=["true", "false"], help="Update needs_ivan flag")
+    p_trans.add_argument("--hotfix-file", action="append", default=None, help="Changed file path for hotfix R0 gate")
+    p_trans.add_argument("--blocking-live-work", action="store_true", help="Confirm hotfix blocks live work")
+    p_trans.add_argument("--zero-scope-creep", action="store_true", help="Confirm hotfix introduces zero scope creep")
 
     return parser
 

@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://move.local/config/schema/work-intent.schema.json",
+  "title": "MOVE 2.2 WorkIntent Bridge Schema",
+  "type": "object",
+  "required": [
+    "intent_id",
+    "source_item_id",
+    "workspace_id",
+    "owner_role",
+    "goal",
+    "risk_tier",
+    "status",
+    "created_at"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "intent_id": {
+      "type": "string",
+      "pattern": "^INT-[A-Za-z0-9._-]+$"
+    },
+    "source_item_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "workspace_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "owner_role": {
+      "type": "string",
+      "minLength": 1
+    },
+    "goal": {
+      "type": "string",
+      "minLength": 1
+    },
+    "risk_tier": {
+      "type": "string",
+      "enum": ["T0", "T1", "T2"]
+    },
+    "status": {
+      "type": "string",
+      "enum": ["queued", "active", "blocked", "completed", "failed"]
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "linked_runtime_item_id": {
+      "type": ["string", "null"]
+    },
+    "output_schema": {
+      "type": ["string", "null"]
+    },
+    "upward_badge": {
+      "type": ["string", "null"]
+    },
+    "budget_envelope": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "max_turns": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_tokens": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_wall_time_sec": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

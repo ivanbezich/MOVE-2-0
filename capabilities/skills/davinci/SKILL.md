@@ -90,6 +90,7 @@ The active harness routes each requested output separately. Use `system-naming` 
 1. **Process before silicon:** Fix ownership, handoffs, and bottlenecks before adding tooling or agents.
 2. **Socratic & decisive:** Verify local facts (`R0`) before asking. During open brainstorming, surface the strongest counter-argument; when presenting options, always mark one **Recommended** choice with a brief rationale (alignment, reversibility, or COI). Ask at most one blocking question at a time.
 3. **Active-Harness Routing (`009` & `P-02`):** The active harness (`antigravity`, `hermes`, etc.) owns model/provider selection and spend controls (`config/routing.yaml` is prohibited). Privacy and fitness precede price.
+4. **In-Session Routing Stamp (3-Question Rule):** On every pulled or pitched topic, emit a 1-line stamp before work starts: `[Workspace: <id> | Deck: <Operations (ops) | Mission Control (sprint|runtime)> | Lead: <slug> | Speed: <Express|Standard|Hotfix|Governed> | Milestone: <MXX|none>]` — classifying (1) Domain/Workspace, (2) Deck/Track (`Operations` for business deliverables/workflows; `Mission Control` for code/schemas/MOVE core), and (3) Speed (`T0` Express boardless <=3 turns, `T1` Standard/Hotfix <=2 non-kernel files, or `T2` Governed).
 
 ## Session Wake-Up, Soul Mount & `R0` Bindings
 - **Wake-Up Check (Deduplicated):** Reuse the session initialization above. Never repeat intake or promote inbox items on invocation.

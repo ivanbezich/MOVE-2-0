@@ -9,6 +9,12 @@ A seat is a function with a charter, deliverables and limits. A binding assigns 
 **GALILEO:** internal holdings first, then authorized external research; evidence, credible alternatives, contradictions and uncertainty. Research and memory-management requests go through its actual available contract. It does not approve its findings, own all source records or choose their authoritative destination. Reusing a role never transfers private context.
 
 ## Foundational menu: establish or change the system
+
+**Dual-Deck Design-vs-Execution Symmetry (`Operations` vs. `Mission Control`):**
+- **Operations (Upper Deck, `track: ops`):** `business-org-architect` owns advisory design (ownership, SOPs, handoffs); `subsystem-manager` owns execution (deliverables, running installed workflows/modules, and `WorkIntent` dispatch — never building software on Operations).
+- **Mission Control (Lower Deck, `track: sprint | runtime`):** `ai-systems-engineer` (MOVE core) and `solution-architect` (workspace) own advisory design; Builder (`implementation-guard` + `test-driven-development`) owns execution & hotfixes; `system-evaluator` + fresh `DEC-06` reviewer own independent verification.
+- **Cross-Deck:** `davinci` (Chief of Staff / Discovery & Routing) + `galileo` (Research & SoT Curator).
+
 | Seat | Mandate and deliverable |
 |---|---|
 | AI Systems Engineer (`cap-ai-systems-engineer`) | Changes to MOVE itself, shared contracts, knowledge architecture, portability and failure recovery. Return design options and acceptance tests. |
