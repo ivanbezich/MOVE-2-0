@@ -68,6 +68,7 @@ Invoke when creating a **new native MOVE skill** from scratch, or when refactori
 3. **Draft `SKILL.md`:** Author a concise, imperative `SKILL.md` containing:
    - Required MOVE frontmatter: `name`, `capability_id` (`cap-<slug>`), `description`, `version`, `author`, `license`, `platforms`, `domain`, `privacy_tier`, `dependencies`, `maturity`, `provenance`, `compatible_participants`, `tags`, `related_skills`, and (for Orchestrators) optional `requires_skills`.
    - Structured body: **When to Use**, **Inputs**, **Execution Steps**, **Outputs**, and **Guardrails**.
+   - Place companion docs (e.g., `setup.md`) under `references/` (or `scripts/`, `assets/`, `examples/`, `templates/`) — never at the skill root, which allows `SKILL.md` only (`Strict/SkillLayout`).
 4. **HITL Approval Gate:** Present the complete draft, target path, privacy tier and registry entry (or diff for refactors). For new or renamed skills, include the job, proposed slug, closest sibling, distinction and any compatibility gaps in the same proposal. Wait for explicit user approval.
 5. **Write & Register:**
    - Write the approved `SKILL.md` to its target path.
