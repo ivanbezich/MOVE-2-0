@@ -236,3 +236,8 @@ capabilities:
     status: "active"
     path: "capabilities/skills/session-start/SKILL.md"
     privacy_tier: "tier-0-public"
+  - id: "cap-notebooklm"
+    name: "notebooklm"
+    status: "active"
+    path: "capabilities/skills/notebooklm/SKILL.md"
+    privacy_tier: "tier-0-public"

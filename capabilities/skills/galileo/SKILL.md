@@ -17,7 +17,7 @@ permissions:
 metadata:
   hermes:
     tags: ['galileo', 'holon', 'research', 'gdrive-index', 'true-seeker', 'citations']
-    related_skills: ['scriba', 'folio', 'davinci', 'technical-writer', 'grounded-citations', 'concept-vetting', 'web-extract']
+    related_skills: ['scriba', 'folio', 'davinci', 'technical-writer', 'grounded-citations', 'concept-vetting', 'web-extract', 'notebooklm']
 ---
 
 # GALILEO — Holon v1 Research, Knowledge Index & Citation Contract
@@ -75,6 +75,13 @@ During batch Harvest (`cap-harvest`), ground candidate lessons/claims against th
 
 **Web Extraction Handoff (`capabilities/skills/web-extract/SKILL.md`):**
 When `task_envelope.allowed_sources` authorizes `web_reference` URLs, delegate page fetching to the atomic `web-extract` (`cap-web-extract`, depth `<= 2`) skill with `output_path` in `<active_workspace>/workbench/active/web-extract-<slug>.md` (use `mode: verbatim-text` when downstream `grounded-citations` quote verification is required). Read the clean extracted file to capture `verified_excerpt` for `galileo_index.py add-entry`, and record any `status: blocked` URL and `block_reason` directly in `citation-packet.gaps[]` without attempting to bypass access gates.
+
+**NotebookLM RAG Research Handoff (`capabilities/skills/notebooklm/SKILL.md`):**
+GALILEO may optionally delegate to the atomic `notebooklm` (`cap-notebooklm`, depth `<= 2`) skill for two bounded RAG workflows:
+1. **Investigate existing notebooks:** Under `return_report`, list and query authorized notebooks (`nlm notebook list|get|describe|query`) and stage results to `<active_workspace>/workbench/active/notebooklm-<slug>.md`.
+2. **Create RAG research notebooks:** When a multi-source investigation benefits from a dedicated grounded workspace, GALILEO may create a research notebook (`nlm notebook create`) and attach approved sources (`nlm source`) to synthesize, cross-check, and hunt contradictions across documents.
+
+Guardrails: NotebookLM is **not ZDR** — never upload secrets or unapproved `tier-1-personal-private` material, and confirm with the human operator before deleting or sharing notebooks. Keep `galileo-index.json` schema-clean: treat NotebookLM answers as synthesis leads and index the underlying `gdrive_file`, `web_reference`, or `repo_doc` source with `verified_excerpt` (never commit literal notebook IDs or personal account data to `tier-0-public` indexes).
 
 ## Reference Sub-Modules (`references/`)
 
