@@ -1,0 +1,70 @@
+schema_version: "1.0"
+privacy_tier: "tier-0-public"
+# Rule 5 (009) & P-02 compliant: abstract capability scopes and cost-tier priority only.
+# Concrete models, endpoints, API keys, and harnesses live in each workspace's resources.json.
+default_cost_order:
+  - local_owned
+  - always_free
+  - free
+  - payg_always_free
+  - trial_credit
+  - paid
+
+capability_exemptions:
+  full_delegation:
+    condition: "harness.supports_mcp == true and model.supports_tools == true"
+    enforce_inline_block: true
+  cli_bridge_fallback:
+    condition: "harness.supports_mcp == false and harness.supports_shell == true"
+    enforce_inline_block: true
+    notes: "Delegate through the local CLI router wrapper (cli_delegate.py) when MCP is unavailable."
+  inline_exemption:
+    condition: "model.supports_tools == false or harness.chat_only == true or live_free_supply_unavailable == true"
+    enforce_inline_block: false
+    gate_tag: "unverified_inline"
+    requires_dec06_audit: true
+    prompt_directive: "Execute in bounded steps and tag output [UNVERIFIED_INLINE] for DEC-06 verification."
+
+scopes:
+  compression:
+    required_capability: "summarize"
+    min_strength: "light"
+    allow_paid_escalation: false
+    inline_allowed: false
+    requires_delegation_receipt: true
+    description: "Distill logs, transcripts, or large files into concise structured summaries."
+  triage:
+    required_capability: "summarize"
+    min_strength: "light"
+    allow_paid_escalation: false
+    inline_allowed: false
+    requires_delegation_receipt: true
+    description: "Classify inbox items, command errors, or backlog signals."
+  drafting:
+    required_capability: "drafting"
+    min_strength: "standard"
+    allow_paid_escalation: false
+    inline_allowed: false
+    requires_delegation_receipt: true
+    description: "Generate docstrings, boilerplate, release notes, or initial test skeletons."
+  bulk_synthesis:
+    required_capability: "research"
+    min_strength: "standard"
+    allow_paid_escalation: true
+    inline_allowed: false
+    requires_delegation_receipt: true
+    description: "Multi-file research synthesis, comparison tables, and structured extraction."
+  deep_reasoning:
+    required_capability: "deep_reasoning"
+    min_strength: "deep"
+    allow_paid_escalation: true
+    inline_allowed: false
+    requires_delegation_receipt: true
+    description: "Complex architecture trade-offs, security analysis, and contradiction hunting."
+  coding:
+    required_capability: "coding_harness"
+    min_strength: "frontier"
+    allow_paid_escalation: true
+    inline_allowed: true
+    requires_delegation_receipt: false
+    description: "Production code edits, refactors, and test-driven implementation on an approved coding harness."

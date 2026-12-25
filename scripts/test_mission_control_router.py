@@ -15,7 +15,11 @@ import yaml
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
-from mission_control_router import evaluate_claim_route  # noqa: E402
+from mission_control_router import (  # noqa: E402
+    evaluate_claim_route,
+    evaluate_scope_route,
+    format_boot_summary,
+)
 
 
 SAMPLE_RESOURCES = [
@@ -230,6 +234,55 @@ class TestMcRouter(unittest.TestCase):
             )
             self.assertEqual(lease["route_decision"], "claim_and_delegate")
             self.assertTrue(lease["unattended_eligible"])
+
+    def test_evaluate_scope_route_cost_waterfall_and_privacy_guard(self) -> None:
+        policy = {
+            "schema_version": "1.0",
+            "privacy_tier": "tier-0-public",
+            "default_cost_order": ["local_owned", "always_free", "free", "paid"],
+            "scopes": {
+                "compression": {
+                    "required_capability": "summarize",
+                    "min_strength": "light",
+                    "allow_paid_escalation": False,
+                    "inline_allowed": False,
+                    "requires_delegation_receipt": True,
+                },
+                "coding": {
+                    "required_capability": "coding_harness",
+                    "min_strength": "frontier",
+                    "allow_paid_escalation": True,
+                    "inline_allowed": True,
+                    "requires_delegation_receipt": False,
+                },
+            },
+        }
+        res_tier1 = evaluate_scope_route(
+            "compression",
+            privacy_tier="tier-1-personal-private",
+            policy=policy,
+            resources=SAMPLE_RESOURCES,
+        )
+        self.assertEqual(res_tier1["decision"], "delegate")
+        ids = [r["resource_id"] for r in res_tier1["matched_resources"]]
+        self.assertEqual(ids, ["local-ollama", "oracle-ollama-arm-01"])
+        self.assertNotIn("free-logging-cloud", ids)
+
+        res_coding = evaluate_scope_route(
+            "coding",
+            privacy_tier="tier-0-public",
+            policy=policy,
+            resources=SAMPLE_RESOURCES,
+        )
+        self.assertEqual(res_coding["decision"], "inline_allowed")
+
+    def test_format_boot_summary_and_cli(self) -> None:
+        banner = format_boot_summary(SAMPLE_RESOURCES)
+        lines = banner.splitlines()
+        self.assertEqual(len(lines), 5)
+        self.assertIn("local_owned=1", banner)
+        self.assertIn("always_free=1", banner)
+        self.assertIn("free_api=1", banner)
 
 
 if __name__ == "__main__":

@@ -96,6 +96,29 @@ def check_forbidden_files(root: Path, errors: list[str]) -> None:
     if routing_yaml.exists():
         errors.append(f"[Check 2] Forbidden file exists: {routing_yaml}")
 
+    for folder_name in ("config", "modules"):
+        folder = root / folder_name
+        if not folder.exists():
+            continue
+        for candidate in folder.rglob("routing_rules.yaml"):
+            errors.append(f"[Check 2] Forbidden routing rules file exists (Rule 5 / 009): {candidate}")
+
+    scopes_yaml = root / "config" / "delegation-scopes.yaml"
+    if scopes_yaml.is_file():
+        try:
+            scopes_data = yaml.safe_load(scopes_yaml.read_text(encoding="utf-8")) or {}
+            if not isinstance(scopes_data, dict):
+                errors.append(f"[Check 2] Invalid delegation-scopes.yaml (expected mapping): {scopes_yaml}")
+            else:
+                forbidden_keys = {"model_pools", "providers", "fallback_chain", "api_key"}
+                present = sorted(k for k in forbidden_keys if k in scopes_data)
+                if present:
+                    errors.append(
+                        f"[Check 2] Forbidden concrete routing key(s) {present} in {scopes_yaml} (Rule 5 / 009)"
+                    )
+        except Exception as exc:
+            errors.append(f"[Check 2] Failed to parse {scopes_yaml}: {exc}")
+
 
 SCAN_SKIP_DIRS = {
     ".git",

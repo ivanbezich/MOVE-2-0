@@ -9,9 +9,13 @@ and ZDR guards).
 
 from __future__ import annotations
 
+import argparse
 import json
+import sys
 from pathlib import Path
 from typing import Any
+
+import yaml
 
 LIVE_STATUSES = frozenset({"active", "trial"})
 STATUS_RANK = {"active": 0, "trial": 1}
@@ -254,3 +258,161 @@ def evaluate_claim_route(
         "unmatched_capabilities": unmatched_caps,
         "unattended_eligible": unattended_eligible,
     }
+
+
+def load_delegation_scopes(path: Path) -> dict[str, Any]:
+    """Load vendor-free abstract delegation scope policy (Rule 5 / 009 compliant)."""
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or not isinstance(data.get("scopes"), dict):
+        raise ValueError(f"Invalid delegation scope policy '{path}': expected mapping with 'scopes'")
+    return data
+
+
+def evaluate_scope_route(
+    scope: str,
+    *,
+    privacy_tier: str,
+    policy: dict[str, Any],
+    resources: list[dict[str, Any]],
+    locality: str = "any_approved",
+) -> dict[str, Any]:
+    """Deterministically match an abstract task scope against live workspace supply."""
+    scopes = policy.get("scopes") or {}
+    if scope not in scopes:
+        raise ValueError(f"Unknown delegation scope '{scope}'")
+    spec = scopes[scope]
+    req_cap = str(spec.get("required_capability") or scope)
+    allow_paid = bool(spec.get("allow_paid_escalation", False))
+    inline_allowed = bool(spec.get("inline_allowed", False))
+    cost_order = list(policy.get("default_cost_order") or COST_RANK.keys())
+    order_map = {tier: idx for idx, tier in enumerate(cost_order)}
+
+    candidates: list[tuple[tuple[int, int, str], dict[str, Any]]] = []
+    for res in resources:
+        status = str(res.get("status") or "staged")
+        if status not in LIVE_STATUSES:
+            continue
+        ok, _ = _is_privacy_compatible(
+            res,
+            item_privacy_tier=privacy_tier,
+            locality=locality,
+        )
+        if not ok:
+            continue
+        eff_cost = _effective_cost(res)
+        if eff_cost == "paid" and not allow_paid:
+            continue
+        res_caps = set(res.get("capabilities") or [])
+        if req_cap not in res_caps:
+            continue
+        sort_key = (
+            order_map.get(eff_cost, len(order_map)),
+            STATUS_RANK.get(status, 9),
+            str(res.get("resource_id") or ""),
+        )
+        candidates.append((sort_key, res))
+
+    candidates.sort(key=lambda entry: entry[0])
+    matched = [
+        {
+            "resource_id": res.get("resource_id"),
+            "category": res.get("category"),
+            "status": res.get("status"),
+            "cost_tier": _effective_cost(res),
+            "zdr_status": res.get("zdr_status", "unknown"),
+        }
+        for _, res in candidates
+    ]
+
+    if matched:
+        decision = "delegate"
+    elif inline_allowed:
+        decision = "inline_allowed"
+    else:
+        decision = "hold_for_human"
+
+    return {
+        "scope": scope,
+        "privacy_tier": privacy_tier,
+        "required_capability": req_cap,
+        "min_strength": spec.get("min_strength", "standard"),
+        "allow_paid_escalation": allow_paid,
+        "inline_allowed": inline_allowed,
+        "requires_delegation_receipt": bool(spec.get("requires_delegation_receipt", False)),
+        "decision": decision,
+        "matched_resources": matched,
+    }
+
+
+def format_boot_summary(
+    resources: list[dict[str, Any]],
+    policy: dict[str, Any] | None = None,
+) -> str:
+    """Emit a concise 5-line deterministic boot banner (0 LLM tokens)."""
+    live = [r for r in resources if str(r.get("status") or "staged") in LIVE_STATUSES]
+    counts: dict[str, int] = {"local_owned": 0, "always_free": 0, "free": 0, "paid": 0}
+    coding_ids: list[str] = []
+    for res in live:
+        eff = _effective_cost(res)
+        if eff in counts:
+            counts[eff] += 1
+        elif eff in {"payg_always_free", "trial_credit"}:
+            counts["free"] += 1
+        caps = set(res.get("capabilities") or [])
+        if "coding_harness" in caps or "coding" in caps:
+            coding_ids.append(str(res.get("resource_id") or "unknown"))
+
+    delegatable: list[str] = []
+    if policy and isinstance(policy.get("scopes"), dict):
+        delegatable = sorted(
+            name for name, cfg in policy["scopes"].items() if not cfg.get("inline_allowed", False)
+        )
+
+    lines = [
+        "ACTIVE ROUTING CONTRACT (R0 Boot Summary | 0 LLM tokens)",
+        f"- Live Supply ({len(live)} active/trial): local_owned={counts['local_owned']} | always_free={counts['always_free']} | free_api={counts['free']} | paid={counts['paid']}",
+        f"- Cost Waterfall: local_owned -> always_free -> free -> paid (tier-1-* blocks non-ZDR free APIs)",
+        f"- Coding Harnesses: {', '.join(sorted(coding_ids)) if coding_ids else 'none tagged (tag coding_harness in resources.json)'}",
+        f"- Delegate-First Scopes: {', '.join(delegatable) if delegatable else 'compression, triage, drafting, bulk_synthesis, deep_reasoning'}",
+    ]
+    return "\n".join(lines)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="MOVE deterministic scope & resource router (009-compliant)")
+    parser.add_argument("--register", type=Path, required=True, help="Explicit workspace resources.json path")
+    parser.add_argument("--policy", type=Path, default=Path(__file__).resolve().parent.parent / "config" / "delegation-scopes.yaml", help="Abstract delegation-scopes.yaml path")
+    parser.add_argument("--boot-summary", action="store_true", help="Print 5-line active routing boot banner")
+    parser.add_argument("--scope", type=str, default=None, help="Evaluate a single abstract scope")
+    parser.add_argument("--privacy-tier", type=str, default="tier-0-public", help="Privacy tier for scope check")
+    parser.add_argument("--locality", type=str, default="any_approved", help="Locality constraint")
+    parser.add_argument("--json", action="store_true", help="Emit JSON output")
+    args = parser.parse_args(argv)
+
+    resources = load_resource_register(args.register)
+    policy = load_delegation_scopes(args.policy) if args.policy.is_file() else None
+
+    if args.boot_summary:
+        print(format_boot_summary(resources, policy))
+        return 0
+
+    if args.scope:
+        if policy is None:
+            print(f"ERROR: scope policy not found at {args.policy}", file=sys.stderr)
+            return 2
+        res = evaluate_scope_route(
+            args.scope,
+            privacy_tier=args.privacy_tier,
+            policy=policy,
+            resources=resources,
+            locality=args.locality,
+        )
+        print(json.dumps(res, indent=2) if args.json else f"{res['scope']} -> {res['decision']} ({len(res['matched_resources'])} match(es))")
+        return 0
+
+    parser.print_help()
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

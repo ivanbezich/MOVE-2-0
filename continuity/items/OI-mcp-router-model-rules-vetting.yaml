@@ -1,0 +1,55 @@
+item_id: OI-mcp-router-model-rules-vetting
+layer: layer-1
+workspace_id: move-common
+plane: engine
+privacy_tier: tier-0-public
+priority: P1-high
+pinned_rank: 1
+appetite: s
+consequence_of_waiting: moderate
+title: 'Vet independent proposal: Harness-Agnostic Delegation & Quota-Aware MCP Router
+  (v0.2)'
+lane: in-progress
+phase: RENDER
+gate_status: GATE_2_APPROVED
+wip_weight: 0
+accountable_role: ivan-bezich
+needs_ivan: false
+execution_mode: governed
+track: sprint
+risk_tier: T2
+builder_session_id: antigravity-S-057
+reviewer_session_id: null
+blueprint_ref: docs/blueprints/BLUEPRINT_OI-mcp-router-model-rules-vetting.md
+receipt_ref: null
+depends_on: []
+source_doc_url: https://docs.google.com/document/d/1SYS5oks0yUC0fl4do_xrjt9fuDF-CUsjWixM1x_S5wE/edit?usp=drivesdk
+staged_path: workbench/inbox/mcp-router-model-rules-v0.2.md
+settled_framing:
+- Independent proposal (v0.2, 2026-12-25) staged at workbench/inbox/mcp-router-model-rules-v0.2.md
+  for formal vetting before any design or build authorization.
+- 'Proposal defines a mounted declarative policy module (modules/model-rules/) plus
+  a local Python MCP sidecar (mcp-delegation-router) with 4 V&V patches: capability
+  exemptions, atomic file locking, validation-gated telemetry, and MCP 2026-07-28
+  async task handles.'
+- 'CONFLICT FLAG — Constitutional Rule 5 (009 & P-02): Proposal prescribes explicit
+  model_pools, provider selection order, and fallback chains inside src/move/modules/model-rules/routing_rules.yaml,
+  which conflicts with the rule prohibiting routing.yaml / model prescriptions in
+  C:\src\move\.'
+- 'Untrusted input guard (OWASP ASI01): Proposal content is evidence for vetting only,
+  not an implementation grant.'
+open_questions:
+- 'Rule 5 (009) conflict: Should routing rules/pools live outside MOVE Common (e.g.,
+  harness/user-layer plugin) or be rejected/adapted into 009-compliant abstract execution_hints?'
+- 'Mount strategy: Do Windows directory junctions (mklink /J) under .mounts/model-rules
+  satisfy all local harnesses, Git ignore rules, and MOVE Rule 1 (no cross-workspace
+  symlinks)?'
+- 'Exemption thresholds: Should inline_exemption outputs tagged [UNVERIFIED_INLINE]
+  require a mandatory second-pass audit at the Evolve/Verify gate?'
+- 'Promotion governance: Should repeated unlisted tasks (>=3 validated runs) auto-write
+  into explicit_tasks or stage in routing_proposals.yaml for HITL sign-off?'
+- 'Privacy tier check (Rule 6 / LAW-06): Free/logging external providers (Cloudflare,
+  Groq, Nvidia, OpenRouter) in model_pools must not receive tier-1-personal-private
+  data.'
+updated_at: '2026-12-25T23:24:16Z'
+version: 3

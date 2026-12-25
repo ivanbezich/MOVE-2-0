@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://move.local/config/schema/delegation-scopes.schema.json",
+  "title": "MOVE 2.1 Abstract Delegation Scope Policy Schema (009-Compliant)",
+  "description": "Vendor-free abstract scope-to-capability policy. Zero concrete model, provider, or harness names permitted in MOVE Common.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "privacy_tier",
+    "default_cost_order",
+    "capability_exemptions",
+    "scopes"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "privacy_tier": {
+      "const": "tier-0-public"
+    },
+    "default_cost_order": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "local_owned",
+          "always_free",
+          "free",
+          "payg_always_free",
+          "trial_credit",
+          "paid"
+        ]
+      }
+    },
+    "capability_exemptions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "full_delegation",
+        "cli_bridge_fallback",
+        "inline_exemption"
+      ],
+      "properties": {
+        "full_delegation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["condition", "enforce_inline_block"],
+          "properties": {
+            "condition": { "type": "string", "minLength": 1 },
+            "enforce_inline_block": { "type": "boolean" }
+          }
+        },
+        "cli_bridge_fallback": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["condition", "enforce_inline_block"],
+          "properties": {
+            "condition": { "type": "string", "minLength": 1 },
+            "enforce_inline_block": { "type": "boolean" },
+            "notes": { "type": "string" }
+          }
+        },
+        "inline_exemption": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["condition", "enforce_inline_block", "gate_tag", "requires_dec06_audit"],
+          "properties": {
+            "condition": { "type": "string", "minLength": 1 },
+            "enforce_inline_block": { "type": "boolean" },
+            "gate_tag": { "type": "string", "minLength": 1 },
+            "requires_dec06_audit": { "type": "boolean" },
+            "prompt_directive": { "type": "string" }
+          }
+        }
+      }
+    },
+    "scopes": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "required_capability",
+          "min_strength",
+          "allow_paid_escalation",
+          "inline_allowed",
+          "requires_delegation_receipt",
+          "description"
+        ],
+        "properties": {
+          "required_capability": { "type": "string", "minLength": 1 },
+          "min_strength": {
+            "type": "string",
+            "enum": ["r0_deterministic", "light", "standard", "deep", "frontier"]
+          },
+          "allow_paid_escalation": { "type": "boolean" },
+          "inline_allowed": { "type": "boolean" },
+          "requires_delegation_receipt": { "type": "boolean" },
+          "description": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

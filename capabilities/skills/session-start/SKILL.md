@@ -46,6 +46,7 @@ Trigger this skill at the start of every new session or context window on `C:\sr
 | 2. Load Handoff & State | Read `continuity/pickup.yaml`, active `HANDOFF_S-XXX_*.md`, `continuity/current-state.yaml` | Scope, decisions due, remaining holds, evidence gaps, return point |
 | 3. Ensure Sync-Tower | `py -3 -B scripts/sync_tower.py ensure` | Live link `http://127.0.0.1:8787` (or `http://127.0.0.1:5173` dev mode) |
 | 4. AI Bus Quick Peek | `py -3 -B scripts/ai_bus.py intake-check --workspace-descriptor workspaces/descriptors/<your-workspace>.yaml --write-status continuity/views/ai-bus-intake-status.json --ttl-seconds 300 --allow-unconfigured` | Single AI Bus status line: pending remote count, local staged count, or `unconfigured` |
+| 5. Active Routing Boot Banner *(optional)* | `py -3 -B scripts/mission_control_router.py --boot-summary --register <workspace>/resources.json` | 5-line 0-token summary of live supply (`local_owned -> always_free -> free -> paid`), coding harnesses, and delegate-first scopes |
 
 Report local staging separately. For AI Bus errors or missing configuration, report the remote count as unknown. Ignore numeric placeholders when `pending_remote_known` is false or `status` differs from `ok`. Label cached successful counts.
 
