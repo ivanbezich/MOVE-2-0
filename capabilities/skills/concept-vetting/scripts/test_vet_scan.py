@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit tests for precanon-vet/scripts/vet_scan.py."""
+"""Unit tests for concept-vetting/scripts/vet_scan.py."""
 
 from __future__ import annotations
 

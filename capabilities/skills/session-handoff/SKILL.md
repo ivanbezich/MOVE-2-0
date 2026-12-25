@@ -1,6 +1,6 @@
 ---
-name: hand-off
-capability_id: cap-hand-off
+name: session-handoff
+capability_id: cap-session-handoff
 description: >-
   User-driven context transfer skill that inserts a verified handoff briefing into a fresh session or bot, with a mandatory user check-in before any work proceeds and an optional Two-Way return contract.
 version: "0.1.0"
@@ -24,13 +24,13 @@ compatible_participants:
   - antigravity
   - chatgpt
   - ollama-local
-tags: ['hand-off', 'handoff', 'context-transfer', 'session-handoff', 'fresh-context', 'user-driven']
+tags: ['session-handoff', 'handoff', 'context-transfer', 'session-handoff', 'fresh-context', 'user-driven']
 related_skills: []
 ---
 
-# hand-off — User-Driven Context Transfer Skill
+# session-handoff — User-Driven Context Transfer Skill
 
-**Invocable via:** `/hand-off` or natural-language triggers.
+**Invocable via:** `/session-handoff` or natural-language triggers.
 
 ## What this replaces
 

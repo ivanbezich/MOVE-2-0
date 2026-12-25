@@ -29,7 +29,7 @@ compatible_participants:
 metadata:
   hermes:
     tags: ['project-dashboard', 'mission-control', 'pending-ranker', 'dependencies', 'bootstrap']
-    related_skills: ['davinci', 'subsystem-manager', 'move-resource-query']
+    related_skills: ['davinci', 'subsystem-manager', 'workspace-resource-query']
 ---
 
 # MOVE Project Dashboard (`cap-project-dashboard`)

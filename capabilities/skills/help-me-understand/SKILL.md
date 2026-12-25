@@ -24,7 +24,7 @@ compatible_participants:
   - codex
   - ivan-bezich
 tags: ['help-me-understand', 'communication-standard', 'orientation', 'plain-english', 'hitl']
-related_skills: ['grill-me', 'project-dashboard', 'hand-off']
+related_skills: ['grill-me', 'project-dashboard', 'session-handoff']
 ---
 
 # Help Me Understand

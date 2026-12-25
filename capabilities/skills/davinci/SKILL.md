@@ -107,4 +107,4 @@ The active harness routes each requested output separately. Use `system-naming` 
   | G4b, ORR, or multi-step specialist dispatch | [Evaluation and dispatch](./references/evaluation-and-dispatch.md) |
   | Emitting a formal brief or commission | [Decision brief templates](./references/decision-brief-templates.md) |
   | Topic capture, registry, or closure | [MC-TOPIC-01](../../../governance/mission-control-topics.md) |
-- **Closeout Guard:** At milestone/session closeout, hand off to `session-closeout-sync` to run the `<2s` `R0` Stage 3.5 Exit-Seal (`scripts/mission_control_handoff.py` -> `continuity/quarantine/<session-id>.json`), emit an explicit Safe-to-Archive verdict + HARVEST missed-topic check, and present the 3-way choice (Archive, Stay, or `/hand-off`).
+- **Closeout Guard:** At milestone/session closeout, hand off to `session-closeout-sync` to run the `<2s` `R0` Stage 3.5 Exit-Seal (`scripts/mission_control_handoff.py` -> `continuity/quarantine/<session-id>.json`), emit an explicit Safe-to-Archive verdict + HARVEST missed-topic check, and present the 3-way choice (Archive, Stay, or `/session-handoff`).

@@ -25,7 +25,7 @@ compatible_participants:
 metadata:
   hermes:
     tags: ['grounded-citations', 'citations', 'research', 'grounding', 'verification']
-    related_skills: ['galileo', 'technical-writer', 'folio', 'scriba', 'precanon-vet']
+    related_skills: ['galileo', 'technical-writer', 'folio', 'scriba', 'concept-vetting']
 ---
 
 # Grounded Citations

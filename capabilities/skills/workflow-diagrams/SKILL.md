@@ -1,6 +1,6 @@
 ---
-name: move-workflow-diagrams
-capability_id: cap-move-workflow-diagrams
+name: workflow-diagrams
+capability_id: cap-workflow-diagrams
 description: >-
   Use when mapping workflows. Create editable local diagrams.
 version: "0.1.0"

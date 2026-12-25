@@ -1,6 +1,6 @@
 ---
-name: move-resource-query
-capability_id: cap-move-resource-query
+name: workspace-resource-query
+capability_id: cap-workspace-resource-query
 description: >-
   Query MOVE 2.0 workspace descriptors (workspaces/descriptors/*.yaml) and capability registry (capabilities/registry.yaml) for available workspaces, isolation tiers, and active capabilities.
 version: "0.2.0"
@@ -24,7 +24,7 @@ compatible_participants:
   - antigravity
   - chatgpt
   - ollama-local
-tags: ['move-resource-query', 'move', 'workspaces', 'registry', 'davinci']
+tags: ['workspace-resource-query', 'move', 'workspaces', 'registry', 'davinci']
 related_skills: ['core-organize-blueprint', 'solution-architect']
 ---
 

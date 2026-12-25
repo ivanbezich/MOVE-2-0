@@ -1,6 +1,6 @@
 ---
-name: precanon-vet
-capability_id: cap-precanon-vet
+name: concept-vetting
+capability_id: cap-concept-vetting
 description: >-
   Pre-canon vetting procedure for MOVE 2.0: Mode A single-source deep concept vetting and Mode B deterministic R0 bulk inventory, hash-dedup, and canon delta-vetting prior to any promotion.
 version: "0.2.0"
@@ -17,18 +17,18 @@ provenance:
   source_agent: antigravity
   source_tool: import-skill
   context: hermes-freeze-week-adopt-sprint
-  imported_from: "hermes:skills/precanon-vet/SKILL.md (v0.1.0)"
+  imported_from: "hermes:skills/concept-vetting/SKILL.md (v0.1.0)"
 compatible_participants:
   - antigravity
   - hermes
   - ivan-bezich
 metadata:
   hermes:
-    tags: ['precanon-vet', 'vetting', 'ingest', 'governance', 'bulk-audit', 'r0']
+    tags: ['concept-vetting', 'vetting', 'ingest', 'governance', 'bulk-audit', 'r0']
     related_skills: ['davinci', 'galileo', 'scriba', 'import-skill', 'grounded-citations']
 ---
 
-# `precanon-vet` — Pre-Canon Vetting Procedure (MOVE 2.0)
+# `concept-vetting` — Pre-Canon Vetting Procedure (MOVE 2.0)
 
 **Triggers:**
 - **Mode A (Single Source):** `ingest <source> against MOVE 2.0` or `vet <source>`
@@ -83,7 +83,7 @@ Use when vetting an entire legacy directory, external skill pack, or freeze-week
 
 1. **Deterministic `R0` Scan (Zero LLM Token Burn):**
    ```powershell
-   python C:\src\move\capabilities\skills\precanon-vet\scripts\vet_scan.py `
+   python C:\src\move\capabilities\skills\concept-vetting\scripts\vet_scan.py `
      --target "<CANDIDATE_DIR>" `
      --canon-root "C:\src\move" `
      --personal-skills "C:\src\users\<user>\skills" `

@@ -1,6 +1,6 @@
 # GALILEO Verification Output Schema (Worked Example)
 
-Topical depth for `precanon-vet` Mode A Step 3 (Verify). Pass this `output_schema` when delegating claim verification to an air-gapped GALILEO worker (or apply the identical JSON structure when running GALILEO inline, clearly labeled inline).
+Topical depth for `concept-vetting` Mode A Step 3 (Verify). Pass this `output_schema` when delegating claim verification to an air-gapped GALILEO worker (or apply the identical JSON structure when running GALILEO inline, clearly labeled inline).
 
 ## Output Schema
 

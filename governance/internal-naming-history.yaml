@@ -200,3 +200,67 @@ entries:
   status: renamed
   wave: wave-3
   reason: Expand undocumented mc_ abbreviation to mission_control_
+- former_name: capabilities/skills/move-ai-bus-intake
+  canonical_name: capabilities/skills/ai-bus-intake
+  former_capability_id: cap-move-ai-bus-intake
+  canonical_capability_id: cap-ai-bus-intake
+  artifact_type: skill
+  status: renamed
+  wave: wave-4
+  reason: Drop redundant move- prefix inside MOVE Common
+- former_name: capabilities/skills/move-ai-bus-refresh
+  canonical_name: capabilities/skills/ai-bus-refresh
+  former_capability_id: cap-move-ai-bus-refresh
+  canonical_capability_id: cap-ai-bus-refresh
+  artifact_type: skill
+  status: renamed
+  wave: wave-4
+  reason: Drop redundant move- prefix inside MOVE Common
+- former_name: capabilities/skills/move-resource-query
+  canonical_name: capabilities/skills/workspace-resource-query
+  former_capability_id: cap-move-resource-query
+  canonical_capability_id: cap-workspace-resource-query
+  artifact_type: skill
+  status: renamed
+  wave: wave-4
+  reason: Replace redundant move- prefix with specific context workspace-
+- former_name: capabilities/skills/move-workflow-diagrams
+  canonical_name: capabilities/skills/workflow-diagrams
+  former_capability_id: cap-move-workflow-diagrams
+  canonical_capability_id: cap-workflow-diagrams
+  artifact_type: skill
+  status: renamed
+  wave: wave-4
+  reason: Drop redundant move- prefix inside MOVE Common
+- former_name: capabilities/skills/gui-secret-handoff
+  canonical_name: capabilities/skills/masked-secret-handoff
+  former_capability_id: cap-gui-secret-handoff
+  canonical_capability_id: cap-masked-secret-handoff
+  artifact_type: skill
+  status: renamed
+  wave: wave-4
+  reason: Replace gui abbreviation with plain-English masked-secret-handoff
+- former_name: capabilities/skills/hand-off
+  canonical_name: capabilities/skills/session-handoff
+  former_capability_id: cap-hand-off
+  canonical_capability_id: cap-session-handoff
+  artifact_type: skill
+  status: renamed
+  wave: wave-4
+  reason: Align unhyphenated/symmetric session-handoff subject-function slug
+- former_name: capabilities/skills/precanon-vet
+  canonical_name: capabilities/skills/concept-vetting
+  former_capability_id: cap-precanon-vet
+  canonical_capability_id: cap-concept-vetting
+  artifact_type: skill
+  status: renamed
+  wave: wave-4
+  reason: Replace compressed jargon precanon-vet with plain-English concept-vetting
+- former_name: capabilities/skills/docs-staleness
+  canonical_name: capabilities/skills/docs-staleness-checker
+  former_capability_id: cap-docs-staleness
+  canonical_capability_id: cap-docs-staleness-checker
+  artifact_type: skill
+  status: renamed
+  wave: wave-4
+  reason: Add explicit -checker function noun per subject-function pattern

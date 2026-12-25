@@ -25,4 +25,4 @@ Every entry in `knowledge-index.schema.json` carries a `status` field:
 - **Durable cross-session knowledge index & writer packets:** `scripts/galileo_index.py` (`cap-galileo`).
 - **Task-scoped inline `[n]` citation ledger & verbatim quote verifier:** `capabilities/skills/grounded-citations/scripts/sources.py` (`cap-grounded-citations`).
 - **Atomic web page extraction (workbench handoff for `web_reference` sources):** `capabilities/skills/web-extract/SKILL.md` (`cap-web-extract`).
-- **Pre-canon source & bulk delta-vetting:** `capabilities/skills/precanon-vet/` (`vet_scan.py`, `cap-precanon-vet`).
+- **Pre-canon source & bulk delta-vetting:** `capabilities/skills/concept-vetting/` (`vet_scan.py`, `cap-concept-vetting`).

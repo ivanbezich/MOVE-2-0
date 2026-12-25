@@ -15,7 +15,7 @@ compatible_participants: [antigravity, hermes, ivan-bezich]
 metadata:
   hermes:
     tags: [devops, packaging, launchers, deploy, auth-boundaries, layer0]
-    related_skills: [scriba, security-audit, subsystem-manager, solution-architect, gui-secret-handoff]
+    related_skills: [scriba, security-audit, subsystem-manager, solution-architect, masked-secret-handoff]
 ---
 # DevOps Specialist (`cap-devops`)
 
@@ -30,7 +30,7 @@ Execute bounded infrastructure, packaging, local launcher, and deployment-bounda
 - **Does NOT own (Boundary Discipline):**
   - Git/GitHub PRs, branch protection, `vX.Y.Z` release tags, and `scriba-folio-ready` certification (`cap-scriba`).
   - Vulnerability auditing and code-level security reviews (`cap-security-audit`).
-  - Interactive masked Tier-2 secret entry (`cap-gui-secret-handoff`).
+  - Interactive masked Tier-2 secret entry (`cap-masked-secret-handoff`).
 
 ## 5 Red Lines & Secret Hygiene
 1. **Zero Tier-2 Secrets in Git:** Use `${VAR_NAME}` placeholders only; never commit `.env`, tokens, or private keys.

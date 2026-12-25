@@ -29,7 +29,7 @@ compatible_participants:
 metadata:
   hermes:
     tags: ['security-audit', 'auditing', 'vulnerability-review', 'threat-modeling', 'source-first']
-    related_skills: ['system-evaluator', 'scriba', 'precanon-vet']
+    related_skills: ['system-evaluator', 'scriba', 'concept-vetting']
 ---
 
 # Security Audit

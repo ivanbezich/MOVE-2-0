@@ -55,7 +55,7 @@ At every session closure (including lightweight closures), run the HARVEST misse
 
 **Explicit Skip Rule (Non-Production / Pure Q&A):**
 - Skip full production closeout for pure Q&A or `mode: private-vault` (`seed-vault`) ideation drafts (local `seed.py index/lint/commit/backup` only).
-- Emit an explicit **Safe-to-Archive verdict** + **3-way User Choice** (Archive/close, Stay, or `/hand-off`). Note: `mission_control_handoff.py` sets `harvest_status: "none"` automatically when `start_sha == end_sha` and `candidate_paths` is empty.
+- Emit an explicit **Safe-to-Archive verdict** + **3-way User Choice** (Archive/close, Stay, or `/session-handoff`). Note: `mission_control_handoff.py` sets `harvest_status: "none"` automatically when `start_sha == end_sha` and `candidate_paths` is empty.
 
 ---
 

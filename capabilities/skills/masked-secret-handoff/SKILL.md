@@ -1,6 +1,6 @@
 ---
-name: gui-secret-handoff
-capability_id: cap-gui-secret-handoff
+name: masked-secret-handoff
+capability_id: cap-masked-secret-handoff
 description: >-
   Two-stage Windows PowerShell masked secret handoff so Tier-2 credentials are typed directly by the human and never enter agent context, tool calls, or logs.
 version: "1.1.0"
@@ -17,14 +17,14 @@ provenance:
   source_agent: antigravity
   source_tool: import-skill
   context: hermes-freeze-week-adopt-sprint
-  imported_from: "hermes:skills/gui-secret-handoff/SKILL.md (v1.0.0)"
+  imported_from: "hermes:skills/masked-secret-handoff/SKILL.md (v1.0.0)"
 compatible_participants:
   - antigravity
   - hermes
   - ivan-bezich
 metadata:
   hermes:
-    tags: ['gui-secret-handoff', 'secrets', 'tier-2-secrets', 'powershell', 'security']
+    tags: ['masked-secret-handoff', 'secrets', 'tier-2-secrets', 'powershell', 'security']
     related_skills: ['core-render-guard']
 ---
 

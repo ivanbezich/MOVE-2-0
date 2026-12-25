@@ -1,6 +1,6 @@
 ---
-name: move-ai-bus-intake
-capability_id: cap-move-ai-bus-intake
+name: ai-bus-intake
+capability_id: cap-ai-bus-intake
 description: Check and ingest incoming asynchronous postal packages from AI participants across MOVE Tier-0 and Personal Tier-1 AI Bus landing zones on demand or on session init.
 version: "0.1.0"
 author: ivan-bezich
@@ -22,8 +22,8 @@ compatible_participants:
   - hermes
   - codex
   - ivan-bezich
-tags: ['move-ai-bus-intake', 'ai-bus', 'intake', 'ingest', 'move']
-related_skills: ['move-ai-bus-refresh', 'galileo', 'precanon-vet']
+tags: ['ai-bus-intake', 'ai-bus', 'intake', 'ingest', 'move']
+related_skills: ['ai-bus-refresh', 'galileo', 'concept-vetting']
 ---
 
 # MOVE AI Bus Intake

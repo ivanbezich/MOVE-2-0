@@ -1,6 +1,6 @@
 ---
-name: docs-staleness
-capability_id: cap-docs-staleness
+name: docs-staleness-checker
+capability_id: cap-docs-staleness-checker
 description: Deterministic R0 staleness checker for MOVE Documentation Operating Model (docs/catalog.yaml).
 version: "0.1.0"
 author: davinci
@@ -21,11 +21,11 @@ compatible_participants:
   - hermes
   - antigravity
   - ivan-bech
-tags: ['docs-staleness', 'documentation', 'r0', 'move', 'catalog']
+tags: ['docs-staleness-checker', 'documentation', 'r0', 'move', 'catalog']
 related_skills: ['folio', 'session-closeout-sync']
 ---
 
-# docs-staleness — MOVE Documentation Staleness Checker
+# docs-staleness-checker — MOVE Documentation Staleness Checker
 
 Deterministic R0 staleness check for `docs/catalog.yaml` (Living System Docs + Role Packs).
 Compares current git SHA of each entry's `watched_paths` against `last_verified_sha`.

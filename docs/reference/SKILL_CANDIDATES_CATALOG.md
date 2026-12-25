@@ -25,12 +25,12 @@ The initial 2026-12-15 vetting reports predated the live `C:\src\move\` checkout
 | Candidate | 2026-12-15 Status | Live MOVE 2.0 Registry Match | Current Status |
 | :--- | :--- | :--- | :--- |
 | `mattpocock/grill-me` | `ready_to_adopt` (pending repo) | `cap-grill-me` (`capabilities/skills/grill-me/SKILL.md`) | `already_active` |
-| `mattpocock/handoff` | `future` (memory overlap) | `cap-hand-off` (`capabilities/skills/hand-off/SKILL.md`) + `scripts/mc_handoff.py` | `discard` (overlap) |
+| `mattpocock/handoff` | `future` (memory overlap) | `cap-session-handoff` (`capabilities/skills/session-handoff/SKILL.md`) + `scripts/mc_handoff.py` | `discard` (overlap) |
 | `mattpocock/tdd` | `discard` (overlap) | `cap-core-render-tdd` | `discard` (overlap) |
 | `mattpocock/diagnosing-bugs` | `discard` (overlap) | `cap-core-render-debug` | `discard` (overlap) |
 | `mattpocock/research` | `discard` (overlap) | `cap-galileo` + `cap-grounded-citations` | `discard` (overlap) |
 | `obra/superpowers` (core skills) | `future` (individual) | `cap-core-render-tdd`, `cap-core-render-debug`, `cap-core-render-verify`, `cap-core-render-worktree` | `discard` (block/bootstrap/telemetry) |
-| `tt-a1i/archify` (core) | `potential_to_adopt` | Partial overlap with `cap-move-workflow-diagrams` | `potential_to_adopt` |
+| `tt-a1i/archify` (core) | `potential_to_adopt` | Partial overlap with `cap-workflow-diagrams` | `potential_to_adopt` |
 
 ## 2. Active Candidate Queue
 
@@ -41,7 +41,7 @@ The initial 2026-12-15 vetting reports predated the live `C:\src\move\` checkout
 | `to-questionnaire` | `https://github.com/mattpocock/skills` | `1.3.2` / MIT | Prompt-only, no telemetry (Tier-1 safe) | `spike_first` | Standalone async decision questionnaire; quick local test |
 | `security-audit` | `https://github.com/cloudflare/security-audit-skill` | `1.0` / MIT | MIT, zero-overlap DEC-06 fit; imported in `S-007` | `already_active` | Promoted as `cap-security-audit` (`capabilities/skills/security-audit/SKILL.md`); `references/` layout polish queued in `M11` |
 | `ui-ux-pro-max` | `https://github.com/nextlevelbuilder/ui-ux-pro-max-skill` | TBD / MIT | Local Python stdlib BM25 (`search.py`); verify no remote tracking | `spike_first` | Mode A vetted (`workbench/active/VET_2026-12-22-nextlevelbuilder-ui-ux-pro-max-skill.md`); compare side-by-side with `impeccable` |
-| `archify` (core) | `https://github.com/tt-a1i/archify` | `3.3.5` / Apache-2.0 | Needs CLI + network audit | `potential_to_adopt` | Compare delta against `cap-move-workflow-diagrams` |
+| `archify` (core) | `https://github.com/tt-a1i/archify` | `3.3.5` / Apache-2.0 | Needs CLI + network audit | `potential_to_adopt` | Compare delta against `cap-workflow-diagrams` |
 | `unslop` | `https://github.com/heydamir/unslop` | unknown / CC-BY-4.0 | Local prompt + scripts; attribution required | `potential_to_adopt` | Compare against `impeccable` to avoid overlapping UI skills |
 | `hallmark` | `https://github.com/Nutlope/hallmark` | `2.0.0` / MIT | Together AI dependency (Tier-1 concern) | `potential_to_adopt` | Adopt only if Together AI calls can be stripped or opt-in |
 
@@ -56,12 +56,12 @@ The initial 2026-12-15 vetting reports predated the live `C:\src\move\` checkout
 
 ## 4. Already Active / Discarded
 
-- **Already active (`capabilities/registry.yaml`):** `grill-me` (`cap-grill-me`), `hand-off` (`cap-hand-off`)
+- **Already active (`capabilities/registry.yaml`):** `grill-me` (`cap-grill-me`), `session-handoff` (`cap-session-handoff`)
 - **Discarded:** `mattpocock/setup-matt-pocock-skills` (staging conflict), `mattpocock/{tdd,code-review,diagnosing-bugs,research,handoff}` (overlap), `obra/superpowers` (`hermes plugins install`, mandatory bootstrap, telemetry), `vercel-labs/skills` (`find-skills`, non-Hermes-native)
 
 ## 5. Promotion Rules
 
-1. Run `precanon-vet` before any `spike_first` or `ready_to_adopt` promotion.
+1. Run `concept-vetting` before any `spike_first` or `ready_to_adopt` promotion.
 2. Verify Tier-1 compatibility (no outbound vendor telemetry or silent cloud calls).
 3. Check for overlap against `capabilities/registry.yaml` before creating a new skill.
 4. Keep active promoted skills in `capabilities/skills/` + `capabilities/registry.yaml`; keep candidates here.

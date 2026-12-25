@@ -52,7 +52,7 @@ flowchart TB
     end
 
     subgraph BOT["3. TECHNICAL LAYER (3 Core Leads + Progressive Skill Packs)"]
-        L1["Research Lead: galileo (+ precanon-vet, grounded-citations)"]
+        L1["Research Lead: galileo (+ concept-vetting, grounded-citations)"]
         L2["Systems Engineer Lead: solution-architect + systems-analyst + core-render-*"]
         L3["Verification & Release: system-evaluator, technical-writer, scriba, folio"]
     end

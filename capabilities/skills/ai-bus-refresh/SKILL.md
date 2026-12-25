@@ -1,6 +1,6 @@
 ---
-name: move-ai-bus-refresh
-capability_id: cap-move-ai-bus-refresh
+name: ai-bus-refresh
+capability_id: cap-ai-bus-refresh
 description: Refresh MOVE and Personal AI Bus charters to Google Drive on demand.
 version: "0.1.0"
 author: ivan-bezich
@@ -21,8 +21,8 @@ compatible_participants:
   - hermes
   - ivan-bech
   - antigravity
-tags: ['move-ai-bus-refresh', 'ai-bus', 'project', 'projection', 'move']
-related_skills: ['move-resource-query', 'hermes-reconcile-sync']
+tags: ['ai-bus-refresh', 'ai-bus', 'project', 'projection', 'move']
+related_skills: ['workspace-resource-query', 'hermes-reconcile-sync']
 ---
 
 # MOVE AI Bus On-Demand Refresh

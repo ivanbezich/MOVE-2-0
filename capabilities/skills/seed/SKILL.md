@@ -23,7 +23,7 @@ compatible_participants:
   - hermes
   - ivan-bezich
 tags: ['seed', 'ideation', 'scope-protection', 'core-spark', 'law-03', 'law-05', 'r0']
-related_skills: ['core-conceive-spark', 'core-gate-router', 'core-organize-blueprint', 'precanon-vet']
+related_skills: ['core-conceive-spark', 'core-gate-router', 'core-organize-blueprint', 'concept-vetting']
 ---
 
 # `seed` — S.E.E.D. Incubator CLI Wrapper (`cap-seed`)

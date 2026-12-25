@@ -28,7 +28,7 @@ compatible_participants:
 metadata:
   hermes:
     tags: ['systems-analyst', 'requirements', 'io-contracts', 'law-06', 'asset-scan']
-    related_skills: ['core-organize-blueprint', 'product-manager', 'solution-architect', 'move-resource-query']
+    related_skills: ['core-organize-blueprint', 'product-manager', 'solution-architect', 'workspace-resource-query']
 ---
 
 # Systems Analyst (`cap-systems-analyst`)
@@ -50,7 +50,7 @@ metadata:
    - **Target Plane:** `engine | personal | organization` — **never mix planes**.
    - **Execution Mode & `execution_hints` (`009`):** Tag `fast-track` (`<= 5` files, reversible, 0 Red Lines) vs. `governed` (5 Red Lines + `DEC-06`), plus `strength`, `locality`, `scheduling`, and `autonomy` without naming models/vendors.
 3. **Anti-Recursion Asset Reuse Scan (`R0`):**
-   - Inspect `C:\src\move\capabilities\registry.yaml`, `C:\src\move\scripts\`, and workspace descriptors (`move-resource-query`) for existing skills, scripts, or patterns to reuse.
+   - Inspect `C:\src\move\capabilities\registry.yaml`, `C:\src\move\scripts\`, and workspace descriptors (`workspace-resource-query`) for existing skills, scripts, or patterns to reuse.
    - Flag overlapping capabilities so downstream architecture (`solution-architect` / `core-organize-blueprint`) reuses rather than duplicates.
    - For a new durable output or deliberate identity change, apply the [internal naming standard](../../../governance/internal-naming.md) within authorized sources. Compare the job, inputs, outputs and authority with nearby siblings. Return the closest equivalent, scope and any unresolved difference to the caller. Leave permanent naming to design. Skip this step for routine edits.
 
