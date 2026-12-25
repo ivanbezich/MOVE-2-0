@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "workspace_id": "move-common",
   "index_privacy_tier": "tier-0-public",
-  "updated_at": "2026-12-23T04:52:07Z",
+  "updated_at": "2026-12-25T08:06:50Z",
   "entries": [
     {
       "entry_id": "gdrive-ref-001",
@@ -177,6 +177,43 @@
         "comparison",
         "delegation-patterns",
         "decision-guide"
+      ]
+    },
+    {
+      "entry_id": "ollama-arm64-moe-vs-dense-2026-12",
+      "source_type": "web_reference",
+      "privacy_tier": "tier-0-public",
+      "status": "verified",
+      "title": "Ollama Sparse MoE (qwen3:30b-a3b) vs Dense on 4-OCPU ARM64 CPU + Cloudflare Tunnel Pinning",
+      "accessed_date": "2026-12-25",
+      "verified_excerpt": "On 4-OCPU Ampere A1 ARM64 (24 GB RAM, CPU-only), sparse MoE qwen3:30b-a3b (3.3B active, 17.28 GiB Q4_K_M / 19 GB loaded RAM) runs at 13.23 tok/s warm (9.43 tok/s HTTPS), outperforming dense qwen3:8b (6.15 tok/s) and qwen3:4b (10.89 tok/s) with 4.9 GiB RAM free. Cold CPU_REPACK load takes ~172s-5m54s (> Cloudflare 120s HTTP 524 and default 5m OLLAMA_LOAD_TIMEOUT); fix with OLLAMA_LOAD_TIMEOUT=15m, OLLAMA_KEEP_ALIVE=-1, OLLAMA_FLASH_ATTENTION=1, OLLAMA_KV_CACHE_TYPE=q8_0, and a boot warmup oneshot service.",
+      "added_by_permission": "adopt_as_authoritative",
+      "url": "https://ollama.com/library/qwen3",
+      "tags": [
+        "ollama",
+        "arm64",
+        "moe",
+        "qwen3",
+        "cloudflare-tunnel",
+        "benchmark"
+      ]
+    },
+    {
+      "entry_id": "kaggle-free-gpu-p100-sunset-2026",
+      "source_type": "web_reference",
+      "privacy_tier": "tier-0-public",
+      "status": "verified",
+      "title": "Kaggle Free GPU Tier: T4 x2 (32 GB VRAM), P100 Sunset 2026-09-15, Ephemeral Limits",
+      "accessed_date": "2026-12-25",
+      "verified_excerpt": "Kaggle free-tier notebooks provide GPU T4 x2 (32 GB VRAM) at ~30 hours/week (resetting Saturday 00:00 UTC) with 60-min interactive idle timeout and 12-hour max batch commit runtime. Tesla P100 was retired 2026-09-15. Strictly ephemeral burst compute; never rely on Kaggle for always-on backup or scheduled cron.",
+      "added_by_permission": "adopt_as_authoritative",
+      "url": "https://www.kaggle.com/docs/notebooks",
+      "tags": [
+        "kaggle",
+        "gpu",
+        "free-tier",
+        "ephemeral",
+        "ollama"
       ]
     }
   ]

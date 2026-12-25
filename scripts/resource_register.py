@@ -5,8 +5,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -404,6 +409,318 @@ def cmd_query(args: argparse.Namespace) -> int:
     return 0
 
 
+def _load_register_any(path: Path) -> dict[str, Any]:
+    """Load a resource register from JSON or YAML (read-only helper for check-drift)."""
+    raw = path.read_text(encoding="utf-8")
+    if path.suffix.lower() in (".yaml", ".yml"):
+        try:
+            import yaml  # type: ignore[import-untyped]
+        except ImportError as exc:
+            raise RuntimeError(
+                f"PyYAML is required to read YAML register {path}"
+            ) from exc
+        data = yaml.safe_load(raw)
+        if not isinstance(data, dict):
+            raise RuntimeError(f"Expected mapping in YAML register {path}")
+        return data
+    return load_json(path)
+
+
+def _check_env_presence(var_name: str) -> dict[str, bool]:
+    """Return boolean-only presence in Process and Windows HKCU\\Environment (never values)."""
+    in_process = bool(os.environ.get(var_name))
+    in_user_reg = False
+    if sys.platform == "win32":
+        try:
+            import winreg
+
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Environment") as key:
+                reg_val, _ = winreg.QueryValueEx(key, var_name)
+                in_user_reg = bool(reg_val)
+        except OSError:
+            pass
+    return {"process_set": in_process, "user_registry_set": in_user_reg}
+
+
+def _env_value_silent(var_name: str) -> str:
+    """Internal helper to read header credentials without ever returning them in reports."""
+    val = os.environ.get(var_name)
+    if val:
+        return val.strip()
+    if sys.platform == "win32":
+        try:
+            import winreg
+
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Environment") as key:
+                reg_val, _ = winreg.QueryValueEx(key, var_name)
+                if isinstance(reg_val, str) and reg_val.strip():
+                    return reg_val.strip()
+        except OSError:
+            pass
+    return ""
+
+
+def _parse_iso_date(raw: Any) -> datetime | None:
+    if not raw or not isinstance(raw, str):
+        return None
+    text = raw.strip()
+    try:
+        if len(text) == 10 and text[4] == "-" and text[7] == "-":
+            return datetime.strptime(text, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+        if text.endswith("Z"):
+            text = text[:-1] + "+00:00"
+        dt_obj = datetime.fromisoformat(text)
+        return dt_obj if dt_obj.tzinfo else dt_obj.replace(tzinfo=timezone.utc)
+    except ValueError:
+        return None
+
+
+def _http_get_json(url: str, headers: dict[str, str], timeout: int) -> dict[str, Any]:
+    req = urllib.request.Request(url, headers=headers, method="GET")
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        body = resp.read().decode("utf-8", errors="replace")
+        return json.loads(body) if body.strip() else {}
+
+
+def _build_probe_headers(entry: dict[str, Any]) -> tuple[dict[str, str], bool]:
+    """Attach optional CF-Access headers if credential_refs specify them. Never logs values."""
+    headers = {"Accept": "application/json", "User-Agent": "move-resource-drift/1.0"}
+    refs = [str(r) for r in entry.get("credential_refs") or []]
+    id_vars = [r[2:-1] for r in refs if r.startswith("${") and r.endswith("}") and "CF_CLIENT_ID" in r]
+    sec_vars = [r[2:-1] for r in refs if r.startswith("${") and r.endswith("}") and "CF_CLIENT_SECRET" in r]
+    if id_vars and sec_vars:
+        cid = _env_value_silent(id_vars[0])
+        csec = _env_value_silent(sec_vars[0])
+        if cid and csec:
+            headers["CF-Access-Client-Id"] = cid
+            headers["CF-Access-Client-Secret"] = csec
+            return headers, True
+    return headers, False
+
+
+def _probe_ollama_endpoint(
+    endpoint: str, entry: dict[str, Any], timeout: int
+) -> dict[str, Any]:
+    base = endpoint.rstrip("/")
+    headers, cf_auth = _build_probe_headers(entry)
+    result: dict[str, Any] = {
+        "endpoint": base,
+        "reachable": False,
+        "cf_access_configured": cf_auth,
+        "installed_models": [],
+        "loaded_models": [],
+        "error": None,
+    }
+    try:
+        tags = _http_get_json(f"{base}/api/tags", headers=headers, timeout=timeout)
+        result["reachable"] = True
+        result["installed_models"] = [
+            str(m.get("name")) for m in tags.get("models", []) if m.get("name")
+        ]
+        try:
+            ps = _http_get_json(f"{base}/api/ps", headers=headers, timeout=timeout)
+            result["loaded_models"] = [
+                str(m.get("name")) for m in ps.get("models", []) if m.get("name")
+            ]
+        except Exception:
+            pass
+    except urllib.error.HTTPError as exc:
+        result["error"] = f"HTTP {exc.code}"
+    except Exception as exc:
+        result["error"] = str(exc)
+    return result
+
+
+def _bench_ollama_model(
+    endpoint: str,
+    model: str,
+    headers: dict[str, str],
+    timeout: int,
+) -> dict[str, Any]:
+    base = endpoint.rstrip("/")
+    payload = json.dumps(
+        {
+            "model": model,
+            "prompt": "Reply with one concise sentence explaining why sparse MoE helps CPU inference.",
+            "stream": False,
+            "think": False,
+            "options": {"num_ctx": 2048, "num_predict": 64, "temperature": 0.2},
+        }
+    ).encode("utf-8")
+    req_headers = {**headers, "Content-Type": "application/json"}
+    req = urllib.request.Request(
+        f"{base}/api/generate", data=payload, headers=req_headers, method="POST"
+    )
+    t0 = time.time()
+    out: dict[str, Any] = {"endpoint": base, "model": model, "warnings": []}
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            data = json.loads(resp.read().decode("utf-8", errors="replace"))
+        wall = time.time() - t0
+        eval_n = int(data.get("eval_count") or 0)
+        eval_ns = int(data.get("eval_duration") or 1)
+        p_n = int(data.get("prompt_eval_count") or 0)
+        p_ns = int(data.get("prompt_eval_duration") or 1)
+        load_s = float(data.get("load_duration") or 0) / 1e9
+        out.update(
+            {
+                "status": "ok",
+                "eval_tok_s": round(eval_n / (eval_ns / 1e9), 2) if eval_n else 0.0,
+                "prompt_tok_s": round(p_n / (p_ns / 1e9), 2) if p_n else 0.0,
+                "load_s": round(load_s, 2),
+                "wall_s": round(wall, 2),
+            }
+        )
+        if load_s > 100.0:
+            out["warnings"].append("cf_524_cold_load_risk")
+    except urllib.error.HTTPError as exc:
+        out["status"] = "cold_load_timeout" if exc.code == 524 else "error"
+        out["error"] = f"HTTP {exc.code}"
+        if exc.code == 524:
+            out["warnings"].append("cf_524_cold_load_risk")
+    except Exception as exc:
+        out["status"] = "error"
+        out["error"] = str(exc)
+    return out
+
+
+def cmd_check_drift(args: argparse.Namespace) -> int:
+    reg_path = Path(args.register)
+    if not reg_path.is_file():
+        print(f"ERROR: Register not found: {reg_path}", file=sys.stderr)
+        return 1
+    try:
+        data = _load_register_any(reg_path)
+    except Exception as exc:
+        print(f"ERROR: Failed to load register {reg_path}: {exc}", file=sys.stderr)
+        return 1
+
+    now = datetime.now(timezone.utc)
+    max_age = int(args.max_age_days)
+    resources = data.get("resources", [])
+    report_items: list[dict[str, Any]] = []
+    drift_count = 0
+
+    for entry in resources:
+        if args.status and entry.get("status") != args.status:
+            continue
+        rid = str(entry.get("resource_id") or "")
+        if args.id and rid != args.id:
+            continue
+        verified_raw = entry.get("verified_at") or entry.get("last_verified")
+        verified_dt = _parse_iso_date(verified_raw)
+        age_days = (now - verified_dt).days if verified_dt else None
+        flags: list[str] = []
+
+        if entry.get("status") == "active":
+            if age_days is None:
+                flags.append("missing_verified_at")
+            elif age_days > max_age:
+                flags.append("stale")
+
+        cred_status: dict[str, dict[str, bool]] = {}
+        for ref in entry.get("credential_refs") or []:
+            ref_s = str(ref)
+            if ref_s.startswith("${") and ref_s.endswith("}"):
+                var_name = ref_s[2:-1]
+                presence = _check_env_presence(var_name)
+                cred_status[var_name] = presence
+                if not presence["process_set"] and presence["user_registry_set"]:
+                    flags.append(f"env_not_in_process:{var_name}")
+
+        probe_info: dict[str, Any] | None = None
+        if args.probe:
+            specs = entry.get("specs") if isinstance(entry.get("specs"), dict) else {}
+            native_ep = specs.get("native_endpoint")
+            if isinstance(native_ep, str) and native_ep.startswith(("http://", "https://")):
+                probe_info = _probe_ollama_endpoint(native_ep, entry, timeout=int(args.timeout))
+                if not probe_info["reachable"]:
+                    flags.append("unreachable")
+
+        item_status = "drifted" if flags else "fresh"
+        if flags:
+            drift_count += 1
+
+        row: dict[str, Any] = {
+            "resource_id": rid,
+            "status": item_status,
+            "register_status": entry.get("status"),
+            "verified_at": verified_raw,
+            "age_days": age_days,
+            "flags": flags,
+        }
+        if cred_status:
+            row["credential_presence"] = cred_status
+        if probe_info is not None:
+            row["probe"] = probe_info
+        report_items.append(row)
+
+    bench_result: dict[str, Any] | None = None
+    if args.bench:
+        if not args.bench_endpoint or not args.bench_model:
+            print("ERROR: --bench requires --bench-endpoint and --bench-model", file=sys.stderr)
+            return 1
+        matched_entry = next(
+            (
+                e
+                for e in resources
+                if isinstance(e.get("specs"), dict)
+                and str(e["specs"].get("native_endpoint") or "").rstrip("/")
+                == args.bench_endpoint.rstrip("/")
+            ),
+            {},
+        )
+        headers, _ = _build_probe_headers(matched_entry)
+        bench_result = _bench_ollama_model(
+            args.bench_endpoint, args.bench_model, headers, timeout=int(args.bench_timeout)
+        )
+        if bench_result.get("warnings"):
+            drift_count += 1
+
+    payload: dict[str, Any] = {
+        "register": str(reg_path),
+        "checked_at": utc_now_iso(),
+        "max_age_days": max_age,
+        "total_checked": len(report_items),
+        "drift_count": drift_count,
+        "items": report_items,
+    }
+    if bench_result is not None:
+        payload["benchmark"] = bench_result
+
+    if args.format == "markdown":
+        lines = [
+            f"### Resource Drift Report (`{reg_path.name}`)",
+            f"- Checked: `{payload['total_checked']}` | Drift items: `{drift_count}` | TTL: `{max_age}d`",
+            "",
+            "| Resource ID | Drift Status | Age (d) | Flags |",
+            "| :--- | :--- | :---: | :--- |",
+        ]
+        for it in report_items:
+            age_s = str(it["age_days"]) if it["age_days"] is not None else "—"
+            flag_s = ", ".join(it["flags"]) if it["flags"] else "none"
+            lines.append(f"| `{it['resource_id']}` | {it['status']} | {age_s} | {flag_s} |")
+        if bench_result is not None:
+            lines.extend(
+                [
+                    "",
+                    f"**Benchmark (`{bench_result['model']}`):** `{bench_result.get('status')}`"
+                    + (
+                        f" — `{bench_result.get('eval_tok_s')} tok/s`, load `{bench_result.get('load_s')}s`"
+                        if bench_result.get("status") == "ok"
+                        else f" — `{bench_result.get('error', '')}`"
+                    ),
+                ]
+            )
+        print("\n".join(lines))
+    else:
+        print(json.dumps(payload, indent=2))
+
+    if drift_count > 0 and not args.no_fail:
+        return 2
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="MOVE 2.0 Workspace Resource & Tech-Stack Register CLI (R0)"
@@ -484,6 +801,24 @@ def build_parser() -> argparse.ArgumentParser:
     p_qry.add_argument("--format", default="json", choices=("json", "markdown"))
     p_qry.add_argument("--schema", default=str(DEFAULT_SCHEMA))
     p_qry.set_defaults(func=cmd_query)
+
+    p_drift = sub.add_parser(
+        "check-drift",
+        help="Read-only R0 staleness, env-presence, and optional live endpoint drift check",
+    )
+    p_drift.add_argument("--register", required=True)
+    p_drift.add_argument("--id", help="Check a single resource_id")
+    p_drift.add_argument("--status", choices=STATUSES, help="Filter by register status")
+    p_drift.add_argument("--max-age-days", type=int, default=30)
+    p_drift.add_argument("--probe", action="store_true", help="Probe live HTTP endpoints (read-only)")
+    p_drift.add_argument("--timeout", type=int, default=5, help="HTTP probe timeout seconds")
+    p_drift.add_argument("--bench", action="store_true", help="Explicit opt-in single micro-benchmark")
+    p_drift.add_argument("--bench-endpoint", help="Endpoint URL for --bench")
+    p_drift.add_argument("--bench-model", help="Model tag for --bench")
+    p_drift.add_argument("--bench-timeout", type=int, default=180)
+    p_drift.add_argument("--format", default="json", choices=("json", "markdown"))
+    p_drift.add_argument("--no-fail", action="store_true", help="Exit 0 even when drift is detected")
+    p_drift.set_defaults(func=cmd_check_drift)
 
     return parser
 

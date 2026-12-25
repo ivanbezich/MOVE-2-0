@@ -439,6 +439,119 @@ class ResourceRegisterTests(unittest.TestCase):
         self.assertNotEqual(r_leak.returncode, 0)
         self.assertIn("Tier leak", r_leak.stderr)
 
+    def test_check_drift_staleness_and_no_secret_leak(self) -> None:
+        import os
+        import subprocess as sp
+
+        run_cli(
+            "init",
+            "--path",
+            str(self.reg_path),
+            "--workspace-id",
+            "demo-ws",
+            "--privacy-tier",
+            "tier-1-personal-private",
+        )
+        run_cli(
+            "stage",
+            "--register",
+            str(self.reg_path),
+            "--id",
+            "stale-node",
+            "--name",
+            "Stale Node",
+            "--category",
+            "ai_model",
+            "--provider",
+            "Oracle",
+            "--credential-refs",
+            "${TEST_DRIFT_SECRET_XYZ}",
+            "--verified-at",
+            "2025-01-01",
+        )
+        run_cli(
+            "promote",
+            "--register",
+            str(self.reg_path),
+            "--id",
+            "stale-node",
+            "--status",
+            "active",
+            "--verified-at",
+            "2025-01-01",
+        )
+        env = dict(os.environ)
+        env["TEST_DRIFT_SECRET_XYZ"] = "super-secret-value-never-print"
+        res = sp.run(
+            [
+                sys.executable,
+                "-B",
+                str(CLI),
+                "check-drift",
+                "--register",
+                str(self.reg_path),
+                "--max-age-days",
+                "30",
+            ],
+            capture_output=True,
+            text=True,
+            env=env,
+            check=False,
+        )
+        self.assertEqual(res.returncode, 2, res.stderr)
+        self.assertNotIn("super-secret-value-never-print", res.stdout)
+        self.assertNotIn("super-secret-value-never-print", res.stderr)
+        payload = json.loads(res.stdout)
+        self.assertEqual(payload["drift_count"], 1)
+        self.assertIn("stale", payload["items"][0]["flags"])
+        self.assertTrue(
+            payload["items"][0]["credential_presence"]["TEST_DRIFT_SECRET_XYZ"]["process_set"]
+        )
+
+        # --no-fail returns 0 even with drift
+        res_nf = run_cli(
+            "check-drift",
+            "--register",
+            str(self.reg_path),
+            "--format",
+            "markdown",
+            "--no-fail",
+        )
+        self.assertEqual(res_nf.returncode, 0, res_nf.stderr)
+        self.assertIn("stale-node", res_nf.stdout)
+
+    def test_check_drift_bench_flags_cf_524_risk(self) -> None:
+        import io
+        from unittest import mock
+
+        sys.path.insert(0, str(REPO_ROOT / "scripts"))
+        import resource_register as rr
+
+        fake_resp = json.dumps(
+            {
+                "eval_count": 64,
+                "eval_duration": 5_000_000_000,
+                "prompt_eval_count": 20,
+                "prompt_eval_duration": 500_000_000,
+                "load_duration": 150_000_000_000,
+            }
+        ).encode("utf-8")
+
+        class _FakeCtx(io.BytesIO):
+            def __enter__(self) -> "_FakeCtx":
+                return self
+
+            def __exit__(self, *_: object) -> bool:
+                return False
+
+        with mock.patch.object(rr.urllib.request, "urlopen", return_value=_FakeCtx(fake_resp)):
+            out = rr._bench_ollama_model(
+                "https://example.invalid", "qwen3:30b-a3b", {}, timeout=10
+            )
+        self.assertEqual(out["status"], "ok")
+        self.assertEqual(out["load_s"], 150.0)
+        self.assertIn("cf_524_cold_load_risk", out["warnings"])
+
 
 if __name__ == "__main__":
     unittest.main()

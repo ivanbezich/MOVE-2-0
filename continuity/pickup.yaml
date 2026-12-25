@@ -1,11 +1,10 @@
 # Local reading index only. These keys do not register topics or grant authority.
-current: session-s-037
-scope: Internal naming Phase 2.3 workflow integration
+current: session-s-044
+scope: oracle-moe-pinning-and-resource-check-drift
 decisions_due: &id001 []
-return_point: Phase 2.3 workflow design from 1af4a61. Map naming triggers to architecture,
-  blueprints, authoring, import, implementation, verification and Harvest. Keep atomic
-  skills independent and orchestration with the harness. Preserve ordinary edits and
-  distinguish advisory results from semantic review.
+return_point: Review and commit/push the staged MOVE Common changes (resource_register.py,
+  test_resource_register.py, resource-drift-and-pinning.md, galileo-index.json, AGENTS.md)
+  and profile/resource-registry.yaml via scriba if ready, or start a new topic.
 supersedes: Replaces S-036 design pickup. No alias activation, migration, production
   blocking, external spending, push, unattended edits or profile writes.
 holds:
@@ -60,9 +59,16 @@ sources:
   session-s-035: workbench/outputs/HANDOFF_S-035_internal_naming_phase_2_design.md
   session-s-036: workbench/outputs/HANDOFF_S-036_internal_naming_phase_2_2_validation_design.md
   session-s-037: workbench/outputs/HANDOFF_S-037_internal_naming_phase_2_3_workflow_integration.md
-session_count: 37
-latest_session: S-037
-last_harness: codex
+  session-s-038: workbench/outputs/HANDOFF_S-038_move_ai_bus_phase_2_governed_mode_intake_lifecyc.md
+  session-s-039: workbench/outputs/HANDOFF_S-039_internal_naming_phase_2_6_assurance_blueprint_re.md
+  session-s-040: workbench/outputs/HANDOFF_S-040_internal_naming_phase_2_6_offline_kit_accepted.md
+  session-s-041: workbench/outputs/HANDOFF_S-041_internal_naming_phase_2_6_live_trials_s_041.md
+  session-s-042: workbench/outputs/HANDOFF_S-042_internal_naming_phase_2_6_antigravity_cli_effort.md
+  session-s-043: workbench/outputs/HANDOFF_S-043_internal_naming_phase_2_6_antigravity_restart_co.md
+  session-s-044: workbench/outputs/HANDOFF_S-044_oracle_moe_pinning_and_resource_check_drift.md
+session_count: 44
+latest_session: S-044
+last_harness: antigravity
 streams:
   oi-gdrive-organize-and-bind:
     current: session-s-004
@@ -109,20 +115,20 @@ streams:
     status: closed
     updated_at: '2026-12-22T05:43:08Z'
   default:
-    current: session-s-037
-    topic: Internal naming Phase 2.3 workflow integration
-    scope: Internal naming Phase 2.3 workflow integration
+    current: session-s-044
+    topic: oracle-moe-pinning-and-resource-check-drift
+    scope: oracle-moe-pinning-and-resource-check-drift
     decisions_due: *id001
-    return_point: Phase 2.3 workflow design from 1af4a61. Map naming triggers to architecture,
-      blueprints, authoring, import, implementation, verification and Harvest. Keep
-      atomic skills independent and orchestration with the harness. Preserve ordinary
-      edits and distinguish advisory results from semantic review.
+    return_point: Review and commit/push the staged MOVE Common changes (resource_register.py,
+      test_resource_register.py, resource-drift-and-pinning.md, galileo-index.json,
+      AGENTS.md) and profile/resource-registry.yaml via scriba if ready, or start
+      a new topic.
     supersedes: Replaces S-036 design pickup. No alias activation, migration, production
       blocking, external spending, push, unattended edits or profile writes.
-    latest_session: S-037
-    last_harness: codex
-    status: closed
-    updated_at: '2026-12-24T18:17:13Z'
+    latest_session: S-044
+    last_harness: antigravity
+    status: paused
+    updated_at: '2026-12-25T08:19:08Z'
   skill-authoring-and-galileo-research:
     current: session-s-009
     topic: MOVE contract verification extended for top-level related_skills / requires_skills
@@ -151,6 +157,22 @@ streams:
     last_harness: antigravity
     status: closed
     updated_at: '2026-12-23T21:13:32Z'
+  internal-naming:
+    current: session-s-043
+    topic: Internal naming Phase 2.6 Antigravity restart completion (S-043)
+    scope: OI-internal-naming Phase 2.6 Antigravity CLI restart completion (I1, I2,
+      A1); AI Bus S-038 excluded
+    decisions_due: []
+    return_point: EVAL_S-043_internal-naming-phase-2-6.json/.md and REVIEW_DEC-06_S-043_internal-naming-phase-2-6.md
+      committed locally on main; alias index empty; Antigravity restart tail (I1,
+      I2, A1) PASS.
+    supersedes: Continues S-042 (9868a20) and S-040 offline baseline (9443b72). AI
+      Bus S-038 remains a separate paused stream. Existing privacy, spending, commit
+      and push holds apply.
+    latest_session: S-043
+    last_harness: antigravity
+    status: paused
+    updated_at: '2026-12-25T08:09:10Z'
 open_items:
 - id: OI-four-pillar-design-core
   priority: P2-medium
