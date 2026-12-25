@@ -16,7 +16,7 @@ provenance:
   created_by: ivan-bezich
   created_at: "2026-12-21"
   source_agent: ollama-local+antigravity
-  source_tool: core-render-guard
+  source_tool: implementation-guard
   context: oi-backlog-intake-and-triage
   imported_from: null
 compatible_participants:

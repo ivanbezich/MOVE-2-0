@@ -1,6 +1,6 @@
 ---
-name: core-render-guard
-capability_id: cap-core-render-guard
+name: implementation-guard
+capability_id: cap-implementation-guard
 description: >-
   Executes C.O.R.E. Phase 3 (RENDER / COREpump) on the COREstream engine (canon v1.1.3) for MOVE. Use only after Commander Gate-2 sign-off on an Execution Blueprint to run STAGE -> SCAFFOLD -> FABRICATE (including AI_PROMPTER) -> SMOKE-TEST with blind blueprint adherence, harness-owned R0-R3 tokenomics, max fractal depth 2, Scope Protection, and DEC-06 fresh-context Gate-3 handoff.
 version: "0.2.3"
@@ -27,8 +27,8 @@ compatible_participants:
   - ollama-local
 metadata:
   hermes:
-    tags: ['core-render-guard', 'core-pump', 'render', 'phase-3', 'execution']
-    related_skills: ['core-organize-blueprint', 'session-closeout-sync', 'core-render-worktree', 'core-render-tdd', 'core-render-debug', 'core-render-verify']
+    tags: ['implementation-guard', 'core-pump', 'render', 'phase-3', 'execution']
+    related_skills: ['execution-blueprint-planner', 'session-closeout-sync', 'git-worktree-isolation', 'test-driven-development', 'systematic-debugging', 'completion-verifier']
 ---
 
 # C.O.R.E. Phase 3 — `RENDER` Execution Guard (`COREpump`, Canon `v1.1.3`)
@@ -44,11 +44,11 @@ Enforces disciplined, boring, deterministic production execution of a Gate-2 Exe
 
 ## 0. Hard Execution Rules
 
-1. **Blueprint vs. Fast-Track (`LAW-01`):** For `governed` work, **HALT** and invoke `core-organize-blueprint` if no Commander-signed Gate-2 blueprint (`artifact_pointer` + `corestream_state`) exists. For `fast-track` (`<= 5` files, reversible, 0 Red Lines), a Gate-2 Blueprint is not required; run `R0` verification and record `dec06_waiver` on close.
+1. **Blueprint vs. Fast-Track (`LAW-01`):** For `governed` work, **HALT** and invoke `execution-blueprint-planner` if no Commander-signed Gate-2 blueprint (`artifact_pointer` + `corestream_state`) exists. For `fast-track` (`<= 5` files, reversible, 0 Red Lines), a Gate-2 Blueprint is not required; run `R0` verification and record `dec06_waiver` on close.
 2. **Blind Execution Only (`governed`):** Strictly forbidden to invent features, rename interfaces, mutate contracts, or expand scope beyond the Gate-2 file touchlist.
    - For new or deliberately changed durable identities, compare built names, paths and exposed representations with the approved scope under the [internal naming standard](../../../governance/internal-naming.md). Check local siblings inline. Return drift to the coordinator without silently renaming. A missing legacy note alone is not drift.
 3. **Max Fractal Depth = 2:** Execute `STAGE → SCAFFOLD → FABRICATE → SMOKE-TEST` as flat micro-stations only—never spawn nested C.O.R.E. sub-cycles.
-   - **3-Way Mid-RENDER Escalation (`core-gate-router/SKILL.md` §2.5):** Route blockers horizontally by scope—**Case 1:** stateless `GALILEO` `return_report` lookup for details within the signed Blueprint (`LAW-04` 2-attempt cap); **Case 2:** `HALT` → step back to `ORGANIZE` for Macro-Gate 2; **Case 3:** `HALT` → transition parent (`lane: "blocked"`, `gate_status: "HALTED"`, `depends_on`) and obtain Commander authorization (`LAW-01`) before starting Depth-1 `CONCEIVE` on the sibling vertical.
+   - **3-Way Mid-RENDER Escalation (`lifecycle-gate-router/SKILL.md` §2.5):** Route blockers horizontally by scope—**Case 1:** stateless `GALILEO` `return_report` lookup for details within the signed Blueprint (`LAW-04` 2-attempt cap); **Case 2:** `HALT` → step back to `ORGANIZE` for Macro-Gate 2; **Case 3:** `HALT` → transition parent (`lane: "blocked"`, `gate_status: "HALTED"`, `depends_on`) and obtain Commander authorization (`LAW-01`) before starting Depth-1 `CONCEIVE` on the sibling vertical.
 4. **Scope Protection (`LAW-03`):** Route any emergent idea immediately to the optional external `seed-vault` (if configured):
    ```powershell
    python <SEED_PIPELINE_DIR>/scripts/seed.py --vault <SEED_VAULT_DIR> new "<idea>" --spark sporadic

@@ -73,7 +73,7 @@ metadata:
    - *Baseline Weakness Check:* Confirm whether the concept fixes a genuine gap in `C:\src\move\` or is already superseded.
 6. **Step 5 — Verdict (Proposed -> Ivan Ruling):** Assign `Keep` | `Adapt [SPIKE-FIRST]` | `Discard` | `Flag-for-Ivan`, plus rationale and a concrete **Revisit Trigger**.
 7. **Step 6 — Stage & Verify (`R0`):** Save brief to `<active-workspace>/workbench/active/VET_<YYYY-MM-DD>-<slug>.md` (`workbench_write: autonomous`). Run `python C:\src\move\scripts\verify_move_contracts.py --root C:\src\move --strict`.
-8. **Step 7 — Exit Gate:** Present the brief to Ivan and halt. Only on Ivan's explicit sign-off does promotion (`import-skill` / `core-conceive-spark` -> `core-organize-blueprint`) or SCRIBA file cleanup run.
+8. **Step 7 — Exit Gate:** Present the brief to Ivan and halt. Only on Ivan's explicit sign-off does promotion (`import-skill` / `concept-ideation` -> `execution-blueprint-planner`) or SCRIBA file cleanup run.
 
 ---
 

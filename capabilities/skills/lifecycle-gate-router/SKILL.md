@@ -1,6 +1,6 @@
 ---
-name: core-gate-router
-capability_id: cap-core-gate-router
+name: lifecycle-gate-router
+capability_id: cap-lifecycle-gate-router
 description: >-
   Cross-phase C.O.R.E. governance router for the COREstream workflow engine in MOVE. Use at session start or whenever thinking through a new idea, flow, skill, script, or task that crosses between CONCEIVE (COREspark in-session or via S.E.E.D.), ORGANIZE (COREpulse), RENDER (COREpump), and EVOLVE (COREpurify) to enforce Macro-Gates 1-4, Depth-2 cap, Fresh-Context Gate boundaries, HALT rules, Scope Protection (seed.py new), and privacy-tier rules.
 version: "0.2.5"
@@ -27,8 +27,8 @@ compatible_participants:
   - ollama-local
 metadata:
   hermes:
-    tags: ['core-gate-router', 'core-stream', 'governance', 'gates', 'macro-gates']
-    related_skills: ['core-conceive-spark', 'core-organize-blueprint', 'core-render-guard', 'session-closeout-sync']
+    tags: ['lifecycle-gate-router', 'core-stream', 'governance', 'gates', 'macro-gates']
+    related_skills: ['concept-ideation', 'execution-blueprint-planner', 'implementation-guard', 'session-closeout-sync']
 ---
 
 # C.O.R.E. Cross-Phase Gate Router (`COREstream` v1.1.3 — `LAW-01`–`LAW-06`)
@@ -52,9 +52,9 @@ Prevents silent phase-crossing and enforces MOVE 2.1's **Fast-Track vs. Governed
 
 | Active Work Type | C.O.R.E. Phase | Subsystem / Skill to Load | Default Agent(s) | Hard Exit Gate (HITL Required) |
 | :--- | :--- | :--- | :--- | :--- |
-| Thinking through a new idea, fuzzy flow, skill, script, app, or S.E.E.D. spark | **Phase 1: `CONCEIVE`** | `COREspark` *(in-session default; optional S.E.E.D. save-point)* → `core-conceive-spark` | Harness `R4` Frontier or `R2` local (`seed.py` `R0` if S.E.E.D.) | **Gate 1:** Quantified Concept Brief (inline fast-track to `COREpulse` **or** `seed.py promote` → `PROMOTION_BRIEF_<ID>.md`; or park in `seed-vault` without roadmap impact) |
-| Scoping requirements, schemas, file touchlists, `OI-*` | **Phase 2: `ORGANIZE`** | `COREpulse` → `core-organize-blueprint` | Harness `R4` Architect; `R0` schema checks | **Gate 2:** Validated Execution Blueprint (`move/docs/blueprints/BLUEPRINT_<ID>-<slug>.md`) signed off by Commander |
-| Writing code, scripts, skills, or configs per blueprint | **Phase 3: `RENDER`** | `COREpump` → `core-render-guard` | Primary Builder (`R3`/`R4` per harness) + `R0–R2` support | **Gate 3:** Built strictly to spec; `R0` lint/tests/secret-scan green; `git diff --stat` |
+| Thinking through a new idea, fuzzy flow, skill, script, app, or S.E.E.D. spark | **Phase 1: `CONCEIVE`** | `COREspark` *(in-session default; optional S.E.E.D. save-point)* → `concept-ideation` | Harness `R4` Frontier or `R2` local (`seed.py` `R0` if S.E.E.D.) | **Gate 1:** Quantified Concept Brief (inline fast-track to `COREpulse` **or** `seed.py promote` → `PROMOTION_BRIEF_<ID>.md`; or park in `seed-vault` without roadmap impact) |
+| Scoping requirements, schemas, file touchlists, `OI-*` | **Phase 2: `ORGANIZE`** | `COREpulse` → `execution-blueprint-planner` | Harness `R4` Architect; `R0` schema checks | **Gate 2:** Validated Execution Blueprint (`move/docs/blueprints/BLUEPRINT_<ID>-<slug>.md`) signed off by Commander |
+| Writing code, scripts, skills, or configs per blueprint | **Phase 3: `RENDER`** | `COREpump` → `implementation-guard` | Primary Builder (`R3`/`R4` per harness) + `R0–R2` support | **Gate 3:** Built strictly to spec; `R0` lint/tests/secret-scan green; `git diff --stat` |
 | Auditing QA/privacy, committing, pushing, Notion, Harvest | **Phase 4: `EVOLVE`** | `COREpurify` → `session-closeout-sync` | **Fresh** Reviewer (`DEC-06`, distinct from Builder); `R0` Exit-Seal | **Gate 4:** Fresh QA passed + `R0` Exit-Seal (`mission_control_handoff.py`); async `cap-harvest` |
 
 ---

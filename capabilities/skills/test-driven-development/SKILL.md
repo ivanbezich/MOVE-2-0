@@ -1,6 +1,6 @@
 ---
-name: core-render-tdd
-capability_id: cap-core-render-tdd
+name: test-driven-development
+capability_id: cap-test-driven-development
 description: C.O.R.E. Phase 3 (RENDER) execution skill for Test-Driven Development
   (RED-GREEN-REFACTOR). Use when implementing any feature, bugfix, or refactor before
   writing production code.
@@ -36,9 +36,9 @@ metadata:
     - red-green-refactor
     - engineering-execution
     related_skills:
-    - core-render-guard
-    - core-render-debug
-    - core-render-verify
+    - implementation-guard
+    - systematic-debugging
+    - completion-verifier
 saying: No production code without a failing test first.
 ---
 

@@ -16,7 +16,7 @@ provenance:
   created_by: antigravity
   created_at: "2026-12-12"
   source_agent: antigravity
-  source_tool: core-render-guard
+  source_tool: implementation-guard
   context: M05-capability-realignment-and-docs
   imported_from: null
 compatible_participants:

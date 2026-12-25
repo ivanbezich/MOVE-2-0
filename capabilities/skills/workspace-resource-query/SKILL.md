@@ -25,14 +25,14 @@ compatible_participants:
   - chatgpt
   - ollama-local
 tags: ['workspace-resource-query', 'move', 'workspaces', 'registry', 'davinci']
-related_skills: ['core-organize-blueprint', 'solution-architect']
+related_skills: ['execution-blueprint-planner', 'solution-architect']
 ---
 
 # MOVE Resource Query Skill
 
 ## When to Use
 
-Use this skill when an agent (`davinci`, `solution-architect`, `core-organize-blueprint`, Antigravity, Hermes) needs to **discover active MOVE 2.0 workspaces and capabilities** for solution architecture:
+Use this skill when an agent (`davinci`, `solution-architect`, `execution-blueprint-planner`, Antigravity, Hermes) needs to **discover active MOVE 2.0 workspaces and capabilities** for solution architecture:
 
 - "Which user/organization workspaces are registered and what are their isolation tiers?"
 - "Where does `ivan-bezich` store `skills/`, `workbench/`, and `profile/`?"

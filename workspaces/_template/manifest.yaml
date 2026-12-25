@@ -7,5 +7,5 @@ profile_write: "approval_required"
 workbench_write: "autonomous"
 secret_env_path: "${MOVE_WORKSPACE_ENV_PATH}"
 capabilities:
-  - core-gate-router
+  - lifecycle-gate-router
   - session-closeout-sync

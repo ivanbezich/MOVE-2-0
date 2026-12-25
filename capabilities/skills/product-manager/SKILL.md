@@ -16,7 +16,7 @@ provenance:
   created_by: antigravity
   created_at: "2026-12-12"
   source_agent: antigravity
-  source_tool: core-render-guard
+  source_tool: implementation-guard
   context: M05-capability-realignment-and-docs
   imported_from: null
 compatible_participants:
@@ -28,7 +28,7 @@ compatible_participants:
 metadata:
   hermes:
     tags: ['product-manager', 'prd', 'functional-spec', 'acceptance-criteria', 'capability']
-    related_skills: ['davinci', 'systems-analyst', 'core-conceive-spark', 'core-organize-blueprint']
+    related_skills: ['davinci', 'systems-analyst', 'concept-ideation', 'execution-blueprint-planner']
 ---
 
 # Product Manager (`cap-product-manager`)
@@ -58,7 +58,7 @@ metadata:
    - Express functional requirements as testable statements with clear **Acceptance Criteria** (`Given / When / Then` or numbered checklist).
 3. **MVP Cutline & Handoff:**
    - Separate **IN Scope (MVP)** from **Deferred / Future** items (route emergent ideas to `seed-vault` via `seed.py new` if configured).
-   - Hand off the approved PRD / functional spec to `systems-analyst` (for technical decomposition and `LAW-06` classification) or `core-organize-blueprint` (`COREpulse`).
+   - Hand off the approved PRD / functional spec to `systems-analyst` (for technical decomposition and `LAW-06` classification) or `execution-blueprint-planner` (`COREpulse`).
 
 ---
 

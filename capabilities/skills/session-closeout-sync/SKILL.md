@@ -28,7 +28,7 @@ compatible_participants:
 metadata:
   hermes:
     tags: ['session-closeout-sync', 'move', 'imported', 'autonomous-ai-agents']
-    related_skills: ['scriba', 'core-render-verify', 'folio', 'system-evaluator', 'harvest']
+    related_skills: ['scriba', 'completion-verifier', 'folio', 'system-evaluator', 'harvest']
 ---
 
 # Session Closeout & Stage 3.5 Exit-Seal (`COREpurify` — Phase 4)

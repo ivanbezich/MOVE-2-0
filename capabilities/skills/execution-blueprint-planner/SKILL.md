@@ -1,6 +1,6 @@
 ---
-name: core-organize-blueprint
-capability_id: cap-core-organize-blueprint
+name: execution-blueprint-planner
+capability_id: cap-execution-blueprint-planner
 description: >-
   Executes C.O.R.E. Phase 2 (ORGANIZE / COREpulse) for MOVE under COREstream canon v1.1.3. Use immediately after a S.E.E.D. (COREspark) Gate-1 PROMOTION_BRIEF or bounded OI-* task is approved to run ANALYZE -> STRUCTURE -> BLUEPRINT -> VALIDATE and emit a deterministic Gate-2 Execution Blueprint for blind Phase 3 (RENDER / COREpump) execution.
 version: "0.1.1"
@@ -27,8 +27,8 @@ compatible_participants:
   - ollama-local
 metadata:
   hermes:
-    tags: ['core-organize-blueprint', 'core-pulse', 'organize', 'phase-2', 'blueprint']
-    related_skills: ['core-conceive-spark', 'core-gate-router', 'core-render-guard', 'systems-analyst', 'solution-architect', 'product-manager']
+    tags: ['execution-blueprint-planner', 'core-pulse', 'organize', 'phase-2', 'blueprint']
+    related_skills: ['concept-ideation', 'lifecycle-gate-router', 'implementation-guard', 'systems-analyst', 'solution-architect', 'product-manager']
 ---
 
 # C.O.R.E. Phase 2 — `ORGANIZE` Blueprint (`COREpulse`)

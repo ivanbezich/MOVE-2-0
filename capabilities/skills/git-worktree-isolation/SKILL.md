@@ -1,6 +1,6 @@
 ---
-name: core-render-worktree
-capability_id: cap-core-render-worktree
+name: git-worktree-isolation
+capability_id: cap-git-worktree-isolation
 description: C.O.R.E. Phase 3 (RENDER) git worktree isolation workflow. Use when starting
   feature or implementation work that needs an isolated workspace/branch without polluting
   the main checkout.
@@ -36,8 +36,8 @@ metadata:
     - isolation
     - engineering-execution
     related_skills:
-    - core-render-guard
-    - core-render-verify
+    - implementation-guard
+    - completion-verifier
 saying: Isolate the build, verify the baseline, protect main.
 ---
 

@@ -25,7 +25,7 @@ compatible_participants:
   - chatgpt
   - ollama-local
 tags: ['decision-interview', 'decision-interview', 'socratic', 'hitl']
-related_skills: ['core-conceive-spark', 'system-naming']
+related_skills: ['concept-ideation', 'system-naming']
 ---
 
 # Grill Me — Decision Interview

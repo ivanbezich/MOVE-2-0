@@ -1,6 +1,6 @@
 ---
-name: core-render-verify
-capability_id: cap-core-render-verify
+name: completion-verifier
+capability_id: cap-completion-verifier
 description: C.O.R.E. Phase 3 (RENDER) verification gate. Use before claiming any
   work is complete, fixed, or passing, and before committing or creating PRs—requires
   fresh command output confirming the claim.
@@ -35,9 +35,9 @@ metadata:
     - quality-gate
     - engineering-execution
     related_skills:
-    - core-render-guard
-    - core-render-tdd
-    - core-render-debug
+    - implementation-guard
+    - test-driven-development
+    - systematic-debugging
     - session-closeout-sync
 saying: Evidence before assertions, always.
 ---

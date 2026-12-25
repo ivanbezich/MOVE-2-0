@@ -24,7 +24,7 @@ compatible_participants:
   - codex
   - ivan-bezich
 tags: ['author-skill', 'capability-engineering', 'skill-scaffolding', 'dag', 'registry']
-related_skills: ['import-skill', 'harvest', 'core-conceive-spark', 'core-organize-blueprint', 'core-render-guard', 'scriba']
+related_skills: ['import-skill', 'harvest', 'concept-ideation', 'execution-blueprint-planner', 'implementation-guard', 'scriba']
 ---
 
 # Author MOVE Skill

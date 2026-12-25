@@ -1,6 +1,6 @@
 ---
-name: core-conceive-spark
-capability_id: cap-core-conceive-spark
+name: concept-ideation
+capability_id: cap-concept-ideation
 description: >-
   Executes C.O.R.E. Phase 1 (CONCEIVE / COREspark) in-session by default for any new idea, fuzzy flow, process, skill, script, or app concept — with optional S.E.E.D. (seed-vault) persistence at any station and direct Gate-1 fast-track to COREpulse when building immediately.
 version: "0.2.2"
@@ -27,8 +27,8 @@ compatible_participants:
   - ollama-local
 metadata:
   hermes:
-    tags: ['core-conceive-spark', 'core-spark', 'conceive', 'phase-1', 'seed']
-    related_skills: ['core-gate-router', 'core-organize-blueprint', 'decision-interview', 'system-naming']
+    tags: ['concept-ideation', 'core-spark', 'conceive', 'phase-1', 'seed']
+    related_skills: ['lifecycle-gate-router', 'execution-blueprint-planner', 'decision-interview', 'system-naming']
 ---
 
 # C.O.R.E. Phase 1 — `CONCEIVE` (`COREspark` Subsystem)
@@ -104,11 +104,11 @@ Runs frictionless upstream ideation across specialized agents so any fuzzy probl
     artifact_pointer: "inline | briefs/PROMOTION_BRIEF_SEED-XXX.md"
   ```
 - **Exit 1 — Direct Fast-Track to `COREpulse` (Mode A — Ready to Build Now):**
-  When Commander approves building a live flow, skill, script, or automation without parking in S.E.E.D., emit `[COREspark | CONCEIVE | Gate 1 Cleared]` with a compact **Inline Gate-1 Concept Brief** (Problem, Appetite, Trade-offs, Holon Fit, Risks, Privacy Tier) + `corestream_state` (`phase: "ORGANIZE"`, `subsystem: "COREpulse"`, `gate_status: "AWAITING_GATE_2"`, `artifact_pointer: "inline"`) for `core-organize-blueprint`. *(Only enters `continuity/current-state.yaml` if tracked as a production `OI-*`.)*
+  When Commander approves building a live flow, skill, script, or automation without parking in S.E.E.D., emit `[COREspark | CONCEIVE | Gate 1 Cleared]` with a compact **Inline Gate-1 Concept Brief** (Problem, Appetite, Trade-offs, Holon Fit, Risks, Privacy Tier) + `corestream_state` (`phase: "ORGANIZE"`, `subsystem: "COREpulse"`, `gate_status: "AWAITING_GATE_2"`, `artifact_pointer: "inline"`) for `execution-blueprint-planner`. *(Only enters `continuity/current-state.yaml` if tracked as a production `OI-*`.)*
 - **Exit 2 — S.E.E.D. Park or Promotion (Mode B):**
   - **Park for later (at any station):** Save to `seed-vault` at `raw`/`brainstormed`/`concept`/`ready` and close strictly locally (`seed.py index` → `seed.py lint` → local `git commit` → `seed.py backup`). Do **NOT** run `session-closeout-sync` or add to `continuity/current-state.yaml`/Notion.
   - **Promote to production (Commander Sign-Off Required):**
     ```powershell
     python <SEED_PIPELINE_DIR>/scripts/seed.py --vault <SEED_VAULT_DIR> promote SEED-XXX --to <target>
     ```
-    Emit `[COREspark | CONCEIVE | Gate 1 Cleared]` with `briefs/PROMOTION_BRIEF_SEED-XXX.md` for `core-organize-blueprint`.
+    Emit `[COREspark | CONCEIVE | Gate 1 Cleared]` with `briefs/PROMOTION_BRIEF_SEED-XXX.md` for `execution-blueprint-planner`.

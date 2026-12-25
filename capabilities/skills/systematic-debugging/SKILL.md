@@ -1,6 +1,6 @@
 ---
-name: core-render-debug
-capability_id: cap-core-render-debug
+name: systematic-debugging
+capability_id: cap-systematic-debugging
 description: C.O.R.E. Phase 3 (RENDER) 4-phase systematic debugging workflow (root-cause
   tracing, defense-in-depth, condition-based waiting). Use when encountering any bug,
   test failure, or unexpected behavior before proposing fixes.
@@ -35,9 +35,9 @@ metadata:
     - root-cause
     - engineering-execution
     related_skills:
-    - core-render-guard
-    - core-render-tdd
-    - core-render-verify
+    - implementation-guard
+    - test-driven-development
+    - completion-verifier
 saying: No fixes without root cause investigation first.
 ---
 
@@ -212,7 +212,7 @@ You MUST complete each phase before proceeding to the next.
    - Automated test if possible
    - One-off test script if no framework
    - MUST have before fixing
-   - Use the `core-render-tdd` skill for writing proper failing tests
+   - Use the `test-driven-development` skill for writing proper failing tests
 
 2. **Implement Single Fix**
    - Address the root cause identified
@@ -224,7 +224,7 @@ You MUST complete each phase before proceeding to the next.
    - Test passes now?
    - No other tests broken?
    - Issue actually resolved?
-   - Use the `core-render-verify` skill before claiming success
+   - Use the `completion-verifier` skill before claiming success
 
 4. **If Fix Doesn't Work**
    - STOP

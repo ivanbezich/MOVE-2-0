@@ -20,16 +20,16 @@ Canonical tracking list for external skill repositories and individual skills ve
 
 ## 1. Ground-Truth Reconciliations Against Active Registry
 
-The initial 2026-12-15 vetting reports predated the live `C:\src\move\` checkout. Re-checking against `capabilities/registry.yaml` (37 active capabilities after `M10.3` retired the 4 `core-organize-*` station wrappers into `core-organize-blueprint`, alongside `cap-security-audit`, `cap-author-skill`, and `cap-web-extract`) resolved these overlaps:
+The initial 2026-12-15 vetting reports predated the live `C:\src\move\` checkout. Re-checking against `capabilities/registry.yaml` (37 active capabilities after `M10.3` retired the 4 `core-organize-*` station wrappers into `execution-blueprint-planner`, alongside `cap-security-audit`, `cap-author-skill`, and `cap-web-extract`) resolved these overlaps:
 
 | Candidate | 2026-12-15 Status | Live MOVE 2.0 Registry Match | Current Status |
 | :--- | :--- | :--- | :--- |
 | `mattpocock/decision-interview` | `ready_to_adopt` (pending repo) | `cap-decision-interview` (`capabilities/skills/decision-interview/SKILL.md`) | `already_active` |
 | `mattpocock/handoff` | `future` (memory overlap) | `cap-session-handoff` (`capabilities/skills/session-handoff/SKILL.md`) + `scripts/mc_handoff.py` | `discard` (overlap) |
-| `mattpocock/tdd` | `discard` (overlap) | `cap-core-render-tdd` | `discard` (overlap) |
-| `mattpocock/diagnosing-bugs` | `discard` (overlap) | `cap-core-render-debug` | `discard` (overlap) |
+| `mattpocock/tdd` | `discard` (overlap) | `cap-test-driven-development` | `discard` (overlap) |
+| `mattpocock/diagnosing-bugs` | `discard` (overlap) | `cap-systematic-debugging` | `discard` (overlap) |
 | `mattpocock/research` | `discard` (overlap) | `cap-galileo` + `cap-grounded-citations` | `discard` (overlap) |
-| `obra/superpowers` (core skills) | `future` (individual) | `cap-core-render-tdd`, `cap-core-render-debug`, `cap-core-render-verify`, `cap-core-render-worktree` | `discard` (block/bootstrap/telemetry) |
+| `obra/superpowers` (core skills) | `future` (individual) | `cap-test-driven-development`, `cap-systematic-debugging`, `cap-completion-verifier`, `cap-git-worktree-isolation` | `discard` (block/bootstrap/telemetry) |
 | `tt-a1i/archify` (core) | `potential_to_adopt` | Partial overlap with `cap-workflow-diagrams` | `potential_to_adopt` |
 
 ## 2. Active Candidate Queue

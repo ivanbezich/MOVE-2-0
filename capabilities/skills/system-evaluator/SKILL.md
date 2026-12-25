@@ -16,7 +16,7 @@ provenance:
   created_by: antigravity
   created_at: "2026-12-12"
   source_agent: antigravity
-  source_tool: core-render-guard
+  source_tool: implementation-guard
   context: M07-system-evaluator-and-live-eval
   imported_from: null
 compatible_participants:

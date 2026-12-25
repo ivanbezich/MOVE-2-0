@@ -1,7 +1,7 @@
 # G4b Base Template — Holistic Execution Blueprint (All Modality Pods)
 
 > **Contract:** MOVE 2.0 C.O.R.E. Lifecycle (`governance/core-lifecycle.md`, Canon `v1.1.3`) + `davinci` Strategic Direction  
-> **Owner:** `davinci` (Strategy & Framing) + `solution-architect` (Topology) → `core-render-guard` (`COREpump` Builder)  
+> **Owner:** `davinci` (Strategy & Framing) + `solution-architect` (Topology) → `implementation-guard` (`COREpump` Builder)  
 > **Status:** Template — fields in `<angle brackets>` are completed at mount time  
 > **Actor-agnostic:** Seat bindings work identically for All-AI, Hybrid, or All-Human postures (harness-owned model routing per `009` & `P-02`).
 
@@ -51,8 +51,8 @@ Every provisioned sibling workspace under `<SRC_ROOT>` (`C:\src\users\<slug>\` o
 | :--- | :--- | :--- |
 | `davinci` / Business & Org Architect | Strategy framing & workflow design | `[AI-ASSIST]` |
 | `solution-architect` | Technical topology & Gate-2 blueprint | `[AI-ASSIST]` |
-| `core-render-guard` (`COREpump` Builder) | Code/config within approved Gate-2 touchlist | `[AI-AUTO]` |
-| `core-render-guard` (`COREpump` Builder) | Irreversible change / release | `[HITL-GATE]` |
+| `implementation-guard` (`COREpump` Builder) | Code/config within approved Gate-2 touchlist | `[AI-AUTO]` |
+| `implementation-guard` (`COREpump` Builder) | Irreversible change / release | `[HITL-GATE]` |
 | Commander / Governor | Macro-Gates 1–4 sign-off; `profile/` approval | `[HITL-GATE]` |
 | Dynamic Domain SME | Vertical rules & compliance validation | `[AI-ASSIST]` |
 

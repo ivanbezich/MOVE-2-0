@@ -2,7 +2,7 @@
 name: import-skill
 capability_id: cap-import-skill
 description: >-
-  Import an external skill into MOVE 2.0 by deconstructing it into MOVE SKILL.md + registry schema, recording provenance, checking duplicates, and routing it through core-conceive-spark / core-organize-blueprint / core-render-guard for HITL approval.
+  Import an external skill into MOVE 2.0 by deconstructing it into MOVE SKILL.md + registry schema, recording provenance, checking duplicates, and routing it through concept-ideation / execution-blueprint-planner / implementation-guard for HITL approval.
 version: "0.2.1"
 author: ivan-bezich
 license: MIT
@@ -25,7 +25,7 @@ compatible_participants:
   - chatgpt
   - ollama-local
 tags: ['import-skill', 'import', 'capability-engineering', 'move', 'provenance', 'registry']
-related_skills: ['core-conceive-spark', 'core-organize-blueprint', 'core-render-guard', 'scriba']
+related_skills: ['concept-ideation', 'execution-blueprint-planner', 'implementation-guard', 'scriba']
 ---
 
 # Import External Skill (MOVE 2.0)
@@ -34,7 +34,7 @@ related_skills: ['core-conceive-spark', 'core-organize-blueprint', 'core-render-
 
 Invoke when a reusable skill, prompt, or template exists outside MOVE 2.0 and needs to be brought into either the MOVE Common capability pool (`C:\src\move\capabilities\skills\`) or a personal/org workspace (`C:\src\users\<user>\skills\`): a Cursor skill pack, a Codex skill, an Antigravity plugin, a local prompt bundle, a Hermes skill dir, or a `SKILL.md` shared by pasting, file load, path, or URL.
 
-`import-skill` does not start from an idea — it starts from a finished product. It deconstructs an existing skill and feeds the normalized output into the C.O.R.E. pipeline (`core-conceive-spark` → `core-organize-blueprint` → `core-render-guard`, with HITL gate before any write or commit).
+`import-skill` does not start from an idea — it starts from a finished product. It deconstructs an existing skill and feeds the normalized output into the C.O.R.E. pipeline (`concept-ideation` → `execution-blueprint-planner` → `implementation-guard`, with HITL gate before any write or commit).
 
 ## Supported Sources
 

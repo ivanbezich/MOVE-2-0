@@ -121,7 +121,7 @@ The active harness decides model routing (`009` & `P-02`).
 | Phase & Subsystem | Primary Agent(s) | Supporting / `R0` Deterministic Checks | Gate Handoff Artifact |
 | :--- | :--- | :--- | :--- |
 | **1. `CONCEIVE` (`COREspark`)** | ChatGPT Plus / Frontier Architect or Antigravity | `seed.py` (`R0` if `S.E.E.D.`) | **Gate 1:** Inline Concept Brief or `PROMOTION_BRIEF_<ID>.md` |
-| **2. `ORGANIZE` (`COREpulse`)** | ChatGPT Plus or Antigravity Pro Architect | `core-organize-blueprint`, `R0` schema/repo checks | **Gate 2:** `docs/blueprints/BLUEPRINT_<ID>-<slug>.md` |
+| **2. `ORGANIZE` (`COREpulse`)** | ChatGPT Plus or Antigravity Pro Architect | `execution-blueprint-planner`, `R0` schema/repo checks | **Gate 2:** `docs/blueprints/BLUEPRINT_<ID>-<slug>.md` |
 | **3. `RENDER` (`COREpump`)** | Antigravity Pro IDE (primary builder) | `R0` checks (`verify_move_contracts.py --strict`) | **Gate 3:** Rendered artifact + green `R0` + `git diff --stat` |
 | **4. `EVOLVE` (`COREpurify`)** | **Fresh** Antigravity Reviewer / Hermes / ChatGPT Plus QA | `R0` contract & secret-scan verification | **Gate 4:** 4-line Checkpoint Receipt + Harvest + `CLOSED` state |
 
@@ -138,10 +138,10 @@ The active harness decides model routing (`009` & `P-02`).
 
 | Component | Version | Canonical Path |
 | :--- | :--- | :--- |
-| **`core-gate-router`** | `0.2.2` | `C:\src\move\capabilities\skills\core-gate-router\SKILL.md` |
-| **`core-conceive-spark`** | `0.2.2` | `C:\src\move\capabilities\skills\core-conceive-spark\SKILL.md` |
-| **`core-organize-blueprint`** | `0.2.0` | `C:\src\move\capabilities\skills\core-organize-blueprint\SKILL.md` |
-| **`core-render-guard`** | `0.2.0` | `C:\src\move\capabilities\skills\core-render-guard\SKILL.md` |
+| **`lifecycle-gate-router`** | `0.2.2` | `C:\src\move\capabilities\skills\lifecycle-gate-router\SKILL.md` |
+| **`concept-ideation`** | `0.2.2` | `C:\src\move\capabilities\skills\concept-ideation\SKILL.md` |
+| **`execution-blueprint-planner`** | `0.2.0` | `C:\src\move\capabilities\skills\execution-blueprint-planner\SKILL.md` |
+| **`implementation-guard`** | `0.2.0` | `C:\src\move\capabilities\skills\implementation-guard\SKILL.md` |
 | **`session-closeout-sync`** | `0.3.1` | `C:\src\move\capabilities\skills\session-closeout-sync\SKILL.md` |
 | **`notion-post-commit-sync` (`SCRIBA`)** | `0.4.0` | `C:\src\move\capabilities\skills\notion-post-commit-sync\SKILL.md` |
 | **`R0` Contract Verifier** | `0.1.0` | `C:\src\move\scripts\verify_move_contracts.py` |

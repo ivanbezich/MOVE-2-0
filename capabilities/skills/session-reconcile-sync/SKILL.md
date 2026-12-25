@@ -25,7 +25,7 @@ compatible_participants:
   - chatgpt
   - ollama-local
 tags: ['session-reconcile-sync', 'reconcile', 'wake-sync', 'stateless']
-related_skills: ['session-closeout-sync', 'core-gate-router', 'core-conceive-spark', 'scriba']
+related_skills: ['session-closeout-sync', 'lifecycle-gate-router', 'concept-ideation', 'scriba']
 ---
 
 # Hermes Reconcile-on-Wake Sync

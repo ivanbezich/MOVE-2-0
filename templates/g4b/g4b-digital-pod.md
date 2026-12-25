@@ -13,7 +13,7 @@ seat_posture: "<All-AI | Hybrid | All-Human>"
 
 ## Seat Bindings
 
-- **Core Kernel (always):** `davinci` (Strategic Direction), `solution-architect` (Topology), `core-render-guard` (`COREpump` Builder)
+- **Core Kernel (always):** `davinci` (Strategic Direction), `solution-architect` (Topology), `implementation-guard` (`COREpump` Builder)
 - **Pod 1 Foundational:** Product/UX Designer (`product-manager`), Systems/Software Engineer, Security & QA Tester
 - **Pod 1 Operational:** SRE, Product Analytics
 - **Shared Specialists (as needed):** Legal/Risk/Compliance Auditor, Financial & Unit Economics Analyst, Dynamic Domain SME, `galileo` (Research), `scriba` (Git/Certification)
@@ -30,5 +30,5 @@ seat_posture: "<All-AI | Hybrid | All-Human>"
 Complete Sections 1–6 of `templates/g4b/g4b-base.md`, then apply Pod 1 specifics:
 
 - **Digital domain benchmarks (`galileo`):** Verified research findings land in `workbench/inbox/DOMAIN_RULES.md` under `galileo`'s 3-permission boundary.
-- **Workbench & CI flow:** Active builds run in `workbench/active/` (or isolated Git worktrees via `core-render-worktree`); verified artifacts land in `workbench/outputs/`.
+- **Workbench & CI flow:** Active builds run in `workbench/active/` (or isolated Git worktrees via `git-worktree-isolation`); verified artifacts land in `workbench/outputs/`.
 - **Continuous Learning Loop:** At `EVOLVE` (`session-closeout-sync`), harvest reusable scripts, skills, and failure modes per `governance/harvest-protocol.md` and emit `projection-delta.schema.json` deltas via `scriba` for `davinci`, `galileo`, and org memory.

@@ -650,15 +650,15 @@ def check_ipc_contracts(root: Path, errors: list[str]) -> None:
 def check_strict_skill_and_quarantine(root: Path, target: list[str]) -> None:
     """Enforce <150-line SKILL.md budget, clean skill root layout, and quarantine seal schemas."""
     legacy_over_150 = {
-        "core-render-debug",
-        "core-render-tdd",
-        "core-render-verify",
-        "core-render-worktree",
+        "systematic-debugging",
+        "test-driven-development",
+        "completion-verifier",
+        "git-worktree-isolation",
         "grounded-citations",
     }
     legacy_layout = {
-        "core-render-debug",
-        "core-render-tdd",
+        "systematic-debugging",
+        "test-driven-development",
         "security-audit",
     }
     allowed_subdirs = {"references", "scripts", "assets", "examples", "templates"}

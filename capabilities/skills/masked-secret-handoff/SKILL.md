@@ -25,7 +25,7 @@ compatible_participants:
 metadata:
   hermes:
     tags: ['masked-secret-handoff', 'secrets', 'tier-2-secrets', 'powershell', 'security']
-    related_skills: ['core-render-guard']
+    related_skills: ['implementation-guard']
 ---
 
 # GUI Secret Handoff — PowerShell

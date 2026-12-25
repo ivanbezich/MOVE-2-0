@@ -15,10 +15,10 @@ import yaml
 HOOK_MARKER = "# MOVE-MANAGED-HOOK"
 
 LEGACY_OVER_150_SKILLS = {
-    "core-render-debug",
-    "core-render-tdd",
-    "core-render-verify",
-    "core-render-worktree",
+    "systematic-debugging",
+    "test-driven-development",
+    "completion-verifier",
+    "git-worktree-isolation",
     "grounded-citations",
 }
 

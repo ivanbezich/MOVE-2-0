@@ -348,3 +348,67 @@ entries:
   status: renamed
   wave: wave-6
   reason: Expand abbreviation to plain-English deployment-operations
+- former_name: capabilities/skills/core-gate-router
+  canonical_name: capabilities/skills/lifecycle-gate-router
+  former_capability_id: cap-core-gate-router
+  canonical_capability_id: cap-lifecycle-gate-router
+  artifact_type: skill
+  status: renamed
+  wave: wave-7
+  reason: Replace C.O.R.E. shorthand with plain-English lifecycle-gate-router
+- former_name: capabilities/skills/core-conceive-spark
+  canonical_name: capabilities/skills/concept-ideation
+  former_capability_id: cap-core-conceive-spark
+  canonical_capability_id: cap-concept-ideation
+  artifact_type: skill
+  status: renamed
+  wave: wave-7
+  reason: Replace C.O.R.E. metaphor with plain-English concept-ideation
+- former_name: capabilities/skills/core-organize-blueprint
+  canonical_name: capabilities/skills/execution-blueprint-planner
+  former_capability_id: cap-core-organize-blueprint
+  canonical_capability_id: cap-execution-blueprint-planner
+  artifact_type: skill
+  status: renamed
+  wave: wave-7
+  reason: Replace C.O.R.E. phase prefix with plain-English execution-blueprint-planner
+- former_name: capabilities/skills/core-render-guard
+  canonical_name: capabilities/skills/implementation-guard
+  former_capability_id: cap-core-render-guard
+  canonical_capability_id: cap-implementation-guard
+  artifact_type: skill
+  status: renamed
+  wave: wave-7
+  reason: Replace C.O.R.E. phase prefix with plain-English implementation-guard
+- former_name: capabilities/skills/core-render-debug
+  canonical_name: capabilities/skills/systematic-debugging
+  former_capability_id: cap-core-render-debug
+  canonical_capability_id: cap-systematic-debugging
+  artifact_type: skill
+  status: renamed
+  wave: wave-7
+  reason: Replace C.O.R.E. phase prefix with plain-English systematic-debugging
+- former_name: capabilities/skills/core-render-tdd
+  canonical_name: capabilities/skills/test-driven-development
+  former_capability_id: cap-core-render-tdd
+  canonical_capability_id: cap-test-driven-development
+  artifact_type: skill
+  status: renamed
+  wave: wave-7
+  reason: Expand tdd abbreviation and drop C.O.R.E. phase prefix
+- former_name: capabilities/skills/core-render-verify
+  canonical_name: capabilities/skills/completion-verifier
+  former_capability_id: cap-core-render-verify
+  canonical_capability_id: cap-completion-verifier
+  artifact_type: skill
+  status: renamed
+  wave: wave-7
+  reason: Replace C.O.R.E. phase prefix with plain-English completion-verifier
+- former_name: capabilities/skills/core-render-worktree
+  canonical_name: capabilities/skills/git-worktree-isolation
+  former_capability_id: cap-core-render-worktree
+  canonical_capability_id: cap-git-worktree-isolation
+  artifact_type: skill
+  status: renamed
+  wave: wave-7
+  reason: Replace C.O.R.E. phase prefix with plain-English git-worktree-isolation

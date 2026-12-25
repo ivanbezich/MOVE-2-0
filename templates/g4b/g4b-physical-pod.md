@@ -13,7 +13,7 @@ seat_posture: "<All-AI | Hybrid | All-Human>"
 
 ## Seat Bindings
 
-- **Core Kernel (always):** `davinci` (Strategic Direction), `solution-architect` (Topology), `core-render-guard` (`COREpump` Builder)
+- **Core Kernel (always):** `davinci` (Strategic Direction), `solution-architect` (Topology), `implementation-guard` (`COREpump` Builder)
 - **Pod 2 Foundational:** Permitting/Regulatory Specialist, Capital/Facility Estimator, Supply/Vendor Sourcing
 - **Pod 2 Operational:** Field/Vendor Coordinator, Asset Maintenance
 - **Shared Specialists (as needed):** Legal/Risk/Compliance Auditor, Financial & Unit Economics Analyst, Dynamic Domain SME, `galileo` (Research), `scriba` (Git/Certification)
