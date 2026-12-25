@@ -7,16 +7,16 @@ priority: P0-critical
 pinned_rank: 1
 consequence_of_waiting: high
 title: Fix native skill discovery in Codex and Hermes
-lane: backlog
-phase: CONCEIVE
-gate_status: PENDING
+lane: done
+phase: EVOLVE
+gate_status: CLOSED
 wip_weight: 0
 accountable_role: davinci
 needs_ivan: false
-builder_session_id: null
-reviewer_session_id: null
+builder_session_id: "30e51d62-cdc3-4807-8bca-49a276613ab6"
+reviewer_session_id: "74479918-b3cf-45ec-8025-016241263ba9"
 blueprint_ref: null
-receipt_ref: null
+receipt_ref: "continuity/receipts/RECEIPT_OI-native-skill-discovery.md"
 depends_on: []
 settled_framing:
   - Codex CLI failed to provision its Windows sandbox for direct repository reads. Isolate runtime availability from skill indexing.
@@ -27,5 +27,5 @@ acceptance_criteria:
   - Verify actual skill loads and active registry IDs and versions. Route shared state migration to AI Systems Engineer and absent-approver onboarding to Business and Org Architect.
   - Capture reader compatibility and rollback evidence requirements, plus an approval hold until verified authority and recorded approval.
   - Repeat after restart. Record independent results per harness and confirm Antigravity still passes without expanding trust or weakening sandboxing.
-updated_at: "2026-12-24T12:47:54Z"
-version: 1
+updated_at: "2026-12-25T09:42:00Z"
+version: 2
