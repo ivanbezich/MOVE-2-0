@@ -123,7 +123,7 @@ flowchart LR
 
 ## 5. Deterministic Verification Commands (`R0` for Phase 3 `SMOKE-TEST`)
 
-1. `py -3 -B -m unittest tests/test_dual_deck_policy.py tests/test_mission_control.py tests/test_mission_control_ranker.py tests/test_mission_control_router.py -v`
+1. `py -3 -B -m unittest tests/test_dual_deck_policy.py scripts/test_mission_control.py scripts/test_mission_control_ranker.py scripts/test_mission_control_router.py -v`
 2. `py -3 -B scripts/compile_mission_control.py --root "C:\src\move" --verify`
 3. `py -3 -B scripts/verify_move_contracts.py --root "C:\src\move" --strict`
 
@@ -131,7 +131,7 @@ flowchart LR
 
 ## 6. Station 4 (`VALIDATE`) QA Checklist
 
-- [x] **Canonical State & Path:** Valid `corestream_state` YAML header (`phase: "ORGANIZE"`, `subsystem: "COREpulse"`, `gate_status: "AWAITING_GATE_2"`) saved at `docs/blueprints/BLUEPRINT_M16-dual-deck-session-control.md`.
+- [x] **Canonical State & Path:** Valid `corestream_state` YAML header (`phase: "ORGANIZE"`, `subsystem: "COREpulse"`, `gate_status: "GATE_2_APPROVED"`) saved at `docs/blueprints/BLUEPRINT_M16-dual-deck-session-control.md`.
 - [x] **Fresh-Context Isolation (`DEC-06`):** Explicit Phase-3 Builder (`COREpump`) and separate Fresh Phase-4 Reviewer (`COREpurify`) assigned.
 - [x] **Zero Scope Creep:** Every file in the touchlist maps directly to Wave 1 (`M16.1`–`M16.4`); Visualizer UI (`apps/sync-tower/frontend`) and Wave 2 runtime hardening are excluded.
 - [x] **Anti-Recursion & Depth-2 Cap:** Reuses `work-item.schema.json`, `mission_control_transition.py`, `compile_mission_control.py`, and existing roster slugs with zero duplicate skills.
