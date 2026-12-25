@@ -44,11 +44,11 @@ Failed verification blocks advancement; preserve the failed version and evidence
 
 ## Deterministic `R0` CLI Invocation Examples
 All `R0` invocations run via the active harness shell tool using verified flags (never self-approving gates without `human-ivan` / valid `--receipt`):
-- **Claim / Transition / Release (`scripts/mc_transition.py`):**
+- **Claim / Transition / Release (`scripts/mission_control_transition.py`):**
   ```powershell
-  python scripts/mc_transition.py claim --root C:\src\move --item-id OI-example --session-id sess-123 --harness antigravity --actor-role davinci
-  python scripts/mc_transition.py transition --root C:\src\move --item-id OI-example --session-id sess-123 --to-lane review --to-phase RENDER --expected-version 1 --idempotency-key key-001 --harness antigravity --actor-role davinci
-  python scripts/mc_transition.py release --root C:\src\move --item-id OI-example --session-id sess-123
+  python scripts/mission_control_transition.py claim --root C:\src\move --item-id OI-example --session-id sess-123 --harness antigravity --actor-role davinci
+  python scripts/mission_control_transition.py transition --root C:\src\move --item-id OI-example --session-id sess-123 --to-lane review --to-phase RENDER --expected-version 1 --idempotency-key key-001 --harness antigravity --actor-role davinci
+  python scripts/mission_control_transition.py release --root C:\src\move --item-id OI-example --session-id sess-123
   ```
 - **GALILEO Index Query & Packet Emission (`scripts/galileo_index.py`):**
   ```powershell

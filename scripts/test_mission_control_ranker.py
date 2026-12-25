@@ -17,7 +17,7 @@ import yaml
 MOVE_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(MOVE_ROOT / "scripts"))
 
-import mc_ranker  # noqa: E402
+import mission_control_ranker  # noqa: E402
 
 COMPILE_SCRIPT = MOVE_ROOT / "scripts" / "compile_mission_control.py"
 
@@ -65,7 +65,7 @@ class TestMcRankerCore(unittest.TestCase):
             ),
             _make_item("OI-standalone-high", priority="P1-high", lane="ready"),
         ]
-        res = mc_ranker.evaluate_pending_ranker(items, as_of=self.as_of)
+        res = mission_control_ranker.evaluate_pending_ranker(items, as_of=self.as_of)
 
         ranked_ids = [r["item_id"] for r in res["ranked_queue"]]
         self.assertEqual(ranked_ids, ["OI-prereq", "OI-standalone-high"])
@@ -97,7 +97,7 @@ class TestMcRankerCore(unittest.TestCase):
                 _make_item(f"OI-low-{idx}", priority="P3-low", lane="backlog", depends_on=["OI-med-hub"])
             )
 
-        res = mc_ranker.evaluate_pending_ranker(items, as_of=self.as_of)
+        res = mission_control_ranker.evaluate_pending_ranker(items, as_of=self.as_of)
         ranked_ids = [r["item_id"] for r in res["ranked_queue"]]
         self.assertEqual(ranked_ids, ["OI-high-solo", "OI-med-hub"])
         self.assertEqual(res["ranked_queue"][0]["band"], 2)
@@ -113,7 +113,7 @@ class TestMcRankerCore(unittest.TestCase):
             _make_item("OI-legacy-crit", priority="critical", lane="backlog"),
             _make_item("OI-pinned", priority="P3-low", lane="backlog", pinned_rank=1),
         ]
-        res = mc_ranker.evaluate_pending_ranker(items, as_of=self.as_of)
+        res = mission_control_ranker.evaluate_pending_ranker(items, as_of=self.as_of)
         ranked_ids = [r["item_id"] for r in res["ranked_queue"]]
         self.assertEqual(ranked_ids, ["OI-pinned", "OI-legacy-crit", "OI-quick", "OI-large"])
         self.assertEqual(res["ranked_queue"][0]["band"], 0)
@@ -130,7 +130,7 @@ class TestMcRankerCore(unittest.TestCase):
             _make_item("OI-crit-downstream", priority="P0-critical", lane="ready", depends_on=["OI-halted-up"]),
             _make_item("OI-healthy", priority="P2-medium", lane="ready"),
         ]
-        res = mc_ranker.evaluate_pending_ranker(items, as_of=self.as_of)
+        res = mission_control_ranker.evaluate_pending_ranker(items, as_of=self.as_of)
 
         self.assertEqual([r["item_id"] for r in res["ranked_queue"]], ["OI-healthy"])
         self.assertEqual(res["dependency_health"]["cycles"], [["OI-cyc-a", "OI-cyc-b"]])

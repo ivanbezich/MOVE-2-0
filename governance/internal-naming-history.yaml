@@ -100,3 +100,103 @@ entries:
   wave: wave-1
   reason: Superseded workshop/pilot/rehearsal artifact archived out of active scripts/
     root
+- former_name: scripts/mc_dispatch.py
+  canonical_name: scripts/mission_control_dispatch.py
+  artifact_type: script
+  status: shimmed
+  shim_active: true
+  shim_path: scripts/mc_dispatch.py
+  wave: wave-3
+  reason: Expand undocumented mc_ abbreviation to mission_control_
+- former_name: scripts/mc_handoff.py
+  canonical_name: scripts/mission_control_handoff.py
+  artifact_type: script
+  status: shimmed
+  shim_active: true
+  shim_path: scripts/mc_handoff.py
+  wave: wave-3
+  reason: Expand undocumented mc_ abbreviation to mission_control_
+- former_name: scripts/mc_parallel.py
+  canonical_name: scripts/mission_control_parallel.py
+  artifact_type: script
+  status: shimmed
+  shim_active: true
+  shim_path: scripts/mc_parallel.py
+  wave: wave-3
+  reason: Expand undocumented mc_ abbreviation to mission_control_
+- former_name: scripts/mc_pickup.py
+  canonical_name: scripts/mission_control_pickup.py
+  artifact_type: script
+  status: shimmed
+  shim_active: true
+  shim_path: scripts/mc_pickup.py
+  wave: wave-3
+  reason: Expand undocumented mc_ abbreviation to mission_control_
+- former_name: scripts/mc_ranker.py
+  canonical_name: scripts/mission_control_ranker.py
+  artifact_type: script
+  status: shimmed
+  shim_active: true
+  shim_path: scripts/mc_ranker.py
+  wave: wave-3
+  reason: Expand undocumented mc_ abbreviation to mission_control_
+- former_name: scripts/mc_router.py
+  canonical_name: scripts/mission_control_router.py
+  artifact_type: script
+  status: shimmed
+  shim_active: true
+  shim_path: scripts/mc_router.py
+  wave: wave-3
+  reason: Expand undocumented mc_ abbreviation to mission_control_
+- former_name: scripts/mc_storage.py
+  canonical_name: scripts/mission_control_storage.py
+  artifact_type: script
+  status: shimmed
+  shim_active: true
+  shim_path: scripts/mc_storage.py
+  wave: wave-3
+  reason: Expand undocumented mc_ abbreviation to mission_control_
+- former_name: scripts/mc_transition.py
+  canonical_name: scripts/mission_control_transition.py
+  artifact_type: script
+  status: shimmed
+  shim_active: true
+  shim_path: scripts/mc_transition.py
+  wave: wave-3
+  reason: Expand undocumented mc_ abbreviation to mission_control_
+- former_name: scripts/test_mc_dispatch.py
+  canonical_name: scripts/test_mission_control_dispatch.py
+  artifact_type: script
+  status: renamed
+  wave: wave-3
+  reason: Expand undocumented mc_ abbreviation to mission_control_
+- former_name: scripts/test_mc_handoff.py
+  canonical_name: scripts/test_mission_control_handoff.py
+  artifact_type: script
+  status: renamed
+  wave: wave-3
+  reason: Expand undocumented mc_ abbreviation to mission_control_
+- former_name: scripts/test_mc_parallel.py
+  canonical_name: scripts/test_mission_control_parallel.py
+  artifact_type: script
+  status: renamed
+  wave: wave-3
+  reason: Expand undocumented mc_ abbreviation to mission_control_
+- former_name: scripts/test_mc_quarantine.py
+  canonical_name: scripts/test_mission_control_quarantine.py
+  artifact_type: script
+  status: renamed
+  wave: wave-3
+  reason: Expand undocumented mc_ abbreviation to mission_control_
+- former_name: scripts/test_mc_ranker.py
+  canonical_name: scripts/test_mission_control_ranker.py
+  artifact_type: script
+  status: renamed
+  wave: wave-3
+  reason: Expand undocumented mc_ abbreviation to mission_control_
+- former_name: scripts/test_mc_router.py
+  canonical_name: scripts/test_mission_control_router.py
+  artifact_type: script
+  status: renamed
+  wave: wave-3
+  reason: Expand undocumented mc_ abbreviation to mission_control_

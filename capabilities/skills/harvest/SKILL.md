@@ -37,7 +37,7 @@ Activate on-demand, during scheduled/cooldown batch runs, or mid-session wheneve
 1. **Quarantine Backlog (`pending_audit`):** One or more Stage 3.5 session seals await trace-grounded audit (advisory fires at `>= 3` pending seals).
 2. **Milestone Closeout / Commander Correction / Non-Trivial Failure / Recurring Pattern:** A milestone wraps up, the user corrects an agent, or a subtle bug/pattern recurs across sessions.
 
-*(Pure Q&A sessions auto-mark `harvest_status: "none"` in `mc_handoff.py` and are skipped.)*
+*(Pure Q&A sessions auto-mark `harvest_status: "none"` in `mission_control_handoff.py` and are skipped.)*
 
 ---
 

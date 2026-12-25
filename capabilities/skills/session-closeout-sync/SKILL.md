@@ -55,7 +55,7 @@ At every session closure (including lightweight closures), run the HARVEST misse
 
 **Explicit Skip Rule (Non-Production / Pure Q&A):**
 - Skip full production closeout for pure Q&A or `mode: private-vault` (`seed-vault`) ideation drafts (local `seed.py index/lint/commit/backup` only).
-- Emit an explicit **Safe-to-Archive verdict** + **3-way User Choice** (Archive/close, Stay, or `/hand-off`). Note: `mc_handoff.py` sets `harvest_status: "none"` automatically when `start_sha == end_sha` and `candidate_paths` is empty.
+- Emit an explicit **Safe-to-Archive verdict** + **3-way User Choice** (Archive/close, Stay, or `/hand-off`). Note: `mission_control_handoff.py` sets `harvest_status: "none"` automatically when `start_sha == end_sha` and `candidate_paths` is empty.
 
 ---
 
@@ -80,7 +80,7 @@ Confirm irreversible external actions (`git push`, Notion writes, `profile/` mut
 1. Update `continuity/current-state.yaml`, `continuity/items/OI-*.yaml`, and `continuity/receipts/RECEIPT_<ID>.md` (with `harvest_status` and `lessons_learned` frontmatter; stamp `harvest_audit` when `harvest_status: "complete"`). Update `corestream_state` to `phase: "EVOLVE"`, `subsystem: "COREpurify"`, `gate_status: "CLOSED"`.
 2. **Stage 3.5 Exit-Seal (`<2s` `R0` — Replaces Synchronous 5-Question Blockade):**
    - Stage any unconfirmed runtime lessons/candidates autonomously in `workbench/inbox/` (`status: unconfirmed`, `workbench_write: autonomous`) — **never** mutate `capabilities/`, `governance/`, or `profile/` silently during closeout.
-   - Run `py -3 -B scripts/mc_handoff.py --root . --harness <harness> ... [--candidate <path>]` to emit `HANDOFF_S-XXX_*.md`, write the immutable quarantine seal `continuity/quarantine/S-XXX.json` (`start_sha`, `end_sha`, `touched_paths`, `execution_mode`, `harvest_status`), update `continuity/pickup.yaml`, and recompile `continuity/views/`.
+   - Run `py -3 -B scripts/mission_control_handoff.py --root . --harness <harness> ... [--candidate <path>]` to emit `HANDOFF_S-XXX_*.md`, write the immutable quarantine seal `continuity/quarantine/S-XXX.json` (`start_sha`, `end_sha`, `touched_paths`, `execution_mode`, `harvest_status`), update `continuity/pickup.yaml`, and recompile `continuity/views/`.
    - Full 5-question Harvest runs asynchronously via **`cap-harvest`** (`governance/harvest-protocol.md`) grounded in `git diff <start_sha>..<end_sha>`.
 
 ### Pillar C — Multi-AI Integration & `R0` Verification

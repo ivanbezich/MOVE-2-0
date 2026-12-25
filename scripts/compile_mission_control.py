@@ -23,19 +23,19 @@ from typing import Any
 import yaml
 
 if __package__:
-    from . import mc_pickup
-    from .mc_storage import replace_bytes, shared_leases_dir, workspace_lock
+    from . import mission_control_pickup
+    from .mission_control_storage import replace_bytes, shared_leases_dir, workspace_lock
     try:
-        from . import mc_ranker
+        from . import mission_control_ranker
     except ImportError:
-        mc_ranker = None
+        mission_control_ranker = None
 else:
-    import mc_pickup
-    from mc_storage import replace_bytes, shared_leases_dir, workspace_lock
+    import mission_control_pickup
+    from mission_control_storage import replace_bytes, shared_leases_dir, workspace_lock
     try:
-        import mc_ranker
+        import mission_control_ranker
     except ImportError:
-        mc_ranker = None
+        mission_control_ranker = None
 
 LANES = ("backlog", "ready", "in-progress", "review", "blocked", "done")
 DEFAULT_WIP_LIMITS: dict[str, int] = {
@@ -261,7 +261,7 @@ def _build_snapshot(
         ),
     }
 
-    pickup, index = mc_pickup.pickup_inputs(root, current_state, items, events)
+    pickup, index = mission_control_pickup.pickup_inputs(root, current_state, items, events)
     if context is not None:
         context.update(state=current_state, index=index)
     projection_hash = compute_projection_hash(items, events, current_state, receipts, active_leases,
@@ -290,8 +290,8 @@ def _build_snapshot(
             "stale_leases": stale_leases,
         },
     }
-    if mc_ranker is not None:
-        snapshot["ranking"] = mc_ranker.evaluate_pending_ranker(items, as_of=ranking_dt)
+    if mission_control_ranker is not None:
+        snapshot["ranking"] = mission_control_ranker.evaluate_pending_ranker(items, as_of=ranking_dt)
     return snapshot
 
 
@@ -449,7 +449,7 @@ def _verify_mission_control(root: Path) -> tuple[bool, list[str]]:
 
     saved_as_of = _parse_optional_utc(existing_snapshot.get("compiled_at"))
     fresh_snapshot = _build_snapshot(root, ranking_as_of=saved_as_of)
-    changed = mc_pickup.differences(existing_snapshot, fresh_snapshot)
+    changed = mission_control_pickup.differences(existing_snapshot, fresh_snapshot)
     if changed:
         errors.append(f"Snapshot mismatch in fields: {', '.join(changed)}")
     if fresh_snapshot["pickup"]["ledger_conflicts"]:
@@ -528,16 +528,16 @@ def _compile(root: Path, args: argparse.Namespace, local: Path) -> int:
 
     if args.pickup:
         context: dict[str, Any] = {}
-        saved_as_of = _parse_optional_utc(mc_pickup.saved_compiled_at(root))
+        saved_as_of = _parse_optional_utc(mission_control_pickup.saved_compiled_at(root))
         snapshot = _build_snapshot(root, now=as_of_dt, ranking_as_of=as_of_dt or saved_as_of, context=context)
-        return mc_pickup.report(root, snapshot, **context, topic=args.topic)
+        return mission_control_pickup.report(root, snapshot, **context, topic=args.topic)
     if args.dashboard:
-        if mc_ranker is None:
-            print("ERROR: mc_ranker.py is required for --dashboard", file=sys.stderr)
+        if mission_control_ranker is None:
+            print("ERROR: mission_control_ranker.py is required for --dashboard", file=sys.stderr)
             return 2
         context = {}
         snapshot = _build_snapshot(root, now=as_of_dt, context=context)
-        payload = mc_ranker.build_dashboard_payload(
+        payload = mission_control_ranker.build_dashboard_payload(
             snapshot,
             current_state=context.get("state") or {},
             pickup_index=context.get("index") or {},
@@ -546,7 +546,7 @@ def _compile(root: Path, args: argparse.Namespace, local: Path) -> int:
         if args.dashboard_format == "json":
             print(json.dumps(payload, indent=2))
         else:
-            print(mc_ranker.render_dashboard_md(payload, top=args.top), end="")
+            print(mission_control_ranker.render_dashboard_md(payload, top=args.top), end="")
         return 0
     if args.verify:
         ok, errors = _verify_mission_control(root)

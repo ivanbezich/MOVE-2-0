@@ -380,9 +380,9 @@ def check_continuity_contracts(root: Path, errors: list[str]) -> None:
                     )
             if item_data.get("lane") == "done" and item_data.get("receipt_ref"):
                 if __package__:
-                    from .mc_pickup import validate_receipt_ref
+                    from .mission_control_pickup import validate_receipt_ref
                 else:
-                    from mc_pickup import validate_receipt_ref
+                    from mission_control_pickup import validate_receipt_ref
                 _, receipt_err = validate_receipt_ref(
                     root,
                     item_data.get("receipt_ref"),

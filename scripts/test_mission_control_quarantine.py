@@ -19,9 +19,9 @@ MOVE_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(MOVE_ROOT / "scripts"))
 
 import compile_mission_control  # noqa: E402
-import mc_handoff  # noqa: E402
-import mc_pickup  # noqa: E402
-import mc_ranker  # noqa: E402
+import mission_control_handoff  # noqa: E402
+import mission_control_pickup  # noqa: E402
+import mission_control_ranker  # noqa: E402
 import verify_move_contracts  # noqa: E402
 
 
@@ -69,7 +69,7 @@ class TestMcQuarantine(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self._seed_workspace(root, with_git=True)
-            init_info = mc_handoff.init_session(root=root, harness="antigravity")
+            init_info = mission_control_handoff.init_session(root=root, harness="antigravity")
             start_file = root / "continuity" / ".mc-local" / "session-start.json"
             self.assertTrue(start_file.is_file())
             start_sha = init_info["start_sha"]
@@ -79,7 +79,7 @@ class TestMcQuarantine(unittest.TestCase):
             _git(root, "add", "foo.txt")
             _git(root, "commit", "-m", "add foo")
 
-            res = mc_handoff.create_handoff(
+            res = mission_control_handoff.create_handoff(
                 root=root,
                 topic="Quarantine git diff test",
                 harness="antigravity",
@@ -107,8 +107,8 @@ class TestMcQuarantine(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self._seed_workspace(root, with_git=True)
-            mc_handoff.init_session(root=root, harness="hermes")
-            r_noop = mc_handoff.create_handoff(
+            mission_control_handoff.init_session(root=root, harness="hermes")
+            r_noop = mission_control_handoff.create_handoff(
                 root=root,
                 topic="Pure Q&A",
                 harness="hermes",
@@ -124,7 +124,7 @@ class TestMcQuarantine(unittest.TestCase):
             self.assertEqual(seal_noop["start_sha"], seal_noop["end_sha"])
             self.assertEqual(seal_noop["harvest_status"], "none")
 
-            r_cand = mc_handoff.create_handoff(
+            r_cand = mission_control_handoff.create_handoff(
                 root=root,
                 topic="Q&A with candidate",
                 harness="hermes",
@@ -145,7 +145,7 @@ class TestMcQuarantine(unittest.TestCase):
             self._seed_workspace(root, with_git=False)
             # Create 2 pending_audit seals -> no advisory
             for i in range(1, 3):
-                mc_handoff.create_handoff(
+                mission_control_handoff.create_handoff(
                     root=root,
                     topic=f"Pending {i}",
                     harness="antigravity",
@@ -162,7 +162,7 @@ class TestMcQuarantine(unittest.TestCase):
             self.assertIsNone(snap2["quarantine_summary"]["advisory"])
 
             # Create 3rd pending_audit seal -> advisory triggers
-            mc_handoff.create_handoff(
+            mission_control_handoff.create_handoff(
                 root=root,
                 topic="Pending 3",
                 harness="hermes",
@@ -180,9 +180,9 @@ class TestMcQuarantine(unittest.TestCase):
 
             state = yaml.safe_load((root / "continuity" / "current-state.yaml").read_text(encoding="utf-8"))
             idx = yaml.safe_load((root / "continuity" / "pickup.yaml").read_text(encoding="utf-8"))
-            payload = mc_ranker.build_dashboard_payload(snap3, current_state=state, pickup_index=idx, top=5)
+            payload = mission_control_ranker.build_dashboard_payload(snap3, current_state=state, pickup_index=idx, top=5)
             self.assertEqual(payload["quarantine_summary"]["pending_audit_count"], 3)
-            md = mc_ranker.render_dashboard_md(payload, top=5)
+            md = mission_control_ranker.render_dashboard_md(payload, top=5)
             self.assertIn("Harvest Advisory:", md)
             self.assertIn("S-001", md)
 
@@ -191,7 +191,7 @@ class TestMcQuarantine(unittest.TestCase):
             )
             buf = io.StringIO()
             with redirect_stdout(buf):
-                rc = mc_pickup.report(root, snap3, state, idx, None)
+                rc = mission_control_pickup.report(root, snap3, state, idx, None)
             self.assertEqual(rc, 0)
             out = buf.getvalue()
             self.assertIn("Quarantine: 3 pending_audit", out)
@@ -234,7 +234,7 @@ class TestMcQuarantine(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self._seed_workspace(root, with_git=True)
-            r1 = mc_handoff.create_handoff(
+            r1 = mission_control_handoff.create_handoff(
                 root=root,
                 topic="First session",
                 harness="antigravity",
@@ -252,7 +252,7 @@ class TestMcQuarantine(unittest.TestCase):
             _git(root, "add", "docs/committed.md")
             _git(root, "commit", "-m", "commit without init")
 
-            r2 = mc_handoff.create_handoff(
+            r2 = mission_control_handoff.create_handoff(
                 root=root,
                 topic="Second session without init",
                 harness="hermes",
@@ -279,7 +279,7 @@ class TestMcQuarantine(unittest.TestCase):
             (root / "capabilities" / "skills" / "demo").mkdir(parents=True, exist_ok=True)
             (root / "capabilities" / "skills" / "demo" / "SKILL.md").write_text("# demo\n", encoding="utf-8")
 
-            res = mc_handoff.create_handoff(
+            res = mission_control_handoff.create_handoff(
                 root=root,
                 topic="Uncommitted changes",
                 harness="hermes",
@@ -302,7 +302,7 @@ class TestMcQuarantine(unittest.TestCase):
             (root / "workbench" / "active").mkdir(parents=True, exist_ok=True)
             (root / "workbench" / "active" / "scratch.md").write_text("scratch\n", encoding="utf-8")
 
-            res = mc_handoff.create_handoff(
+            res = mission_control_handoff.create_handoff(
                 root=root,
                 topic="Scratch only",
                 harness="antigravity",

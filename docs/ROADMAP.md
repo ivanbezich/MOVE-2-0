@@ -17,7 +17,7 @@ dependencies: "zero personal-intelligence dependency"
 
 MOVE 2.1 is an **AI factory and converged middleware hub** that builds (`Milestone 1: BOOTSTRAP`) and hands off (`Milestone 2: ONGOING`) isolated `user`, `project`, and `organization` holons without micromanaging daily operations or drowning the Principal in gate paperwork.
 
-- **Why `MOVE 2.1` (not `2.2` yet):** Roughly 60% of MOVE 2.1 is already live (`mc_storage.py` WAL/locks, `mc_transition.py` CAS/leases, `mc_ranker.py`, Dual-Lens Visual Cockpit `apps/sync-tower/`, `davinci` 5 Red Lines, `subsystem-manager`, `galileo` v2.1). Milestones `M10` and `M11` reconcile the remaining 40% still stuck on `2.0` macro-gate ceremony before `M12` onboards live ventures. `MOVE 2.2` is reserved for post-`M12` learnings from production holons.
+- **Why `MOVE 2.1` (not `2.2` yet):** Roughly 60% of MOVE 2.1 is already live (`mission_control_storage.py` WAL/locks, `mission_control_transition.py` CAS/leases, `mission_control_ranker.py`, Dual-Lens Visual Cockpit `apps/sync-tower/`, `davinci` 5 Red Lines, `subsystem-manager`, `galileo` v2.1). Milestones `M10` and `M11` reconcile the remaining 40% still stuck on `2.0` macro-gate ceremony before `M12` onboards live ventures. `MOVE 2.2` is reserved for post-`M12` learnings from production holons.
 
 ---
 
@@ -76,9 +76,9 @@ flowchart LR
   - Closes/syncs `OI-skill-candidates-catalog` (already delivered in `S-006`; refreshes catalog parity).
   - Delivers the Proportionality Tiers & canon-freshness core of `OI-documentation-system`.
   - Clears stale `S-007` general hold in `continuity/pickup.yaml` and removes manual `open_items` dual-write drift in `continuity/current-state.yaml`.
-  - Upgrades `mc_handoff.py` with **Stage 3.5 Session Exit-Seal** (`start_sha..end_sha` in `continuity/quarantine/<session-id>.json` + `workbench/inbox/` unconfirmed staging), decoupling closeout from async/batch `cap-harvest`.
+  - Upgrades `mission_control_handoff.py` with **Stage 3.5 Session Exit-Seal** (`start_sha..end_sha` in `continuity/quarantine/<session-id>.json` + `workbench/inbox/` unconfirmed staging), decoupling closeout from async/batch `cap-harvest`.
   - Retires 4 duplicate `core-organize-{analyze,structure,plan,validate}` wrappers and upgrades `solution-architect`, `systems-analyst`, `system-evaluator`, `davinci`, and `galileo` to MOVE 2.1.
-- **Exit Criteria:** `verify_move_contracts.py --root . --strict` passes at `v2.1.0`; `SPRINT-M10-unification.yaml` active; `<2s` `mc_handoff.py seal` verified by unit tests; registry consolidated to 37 clean skills at M10 close (`41` active post-M12/AI-Bus).
+- **Exit Criteria:** `verify_move_contracts.py --root . --strict` passes at `v2.1.0`; `SPRINT-M10-unification.yaml` active; `<2s` `mission_control_handoff.py seal` verified by unit tests; registry consolidated to 37 clean skills at M10 close (`41` active post-M12/AI-Bus).
 
 ### Milestone `M11` — Zero-Tax `R0` Runtime Guardrails, Cross-Holon IPC & Cockpit Upgrades *(CLOSED)*
 *Receipt:* `continuity/receipts/RECEIPT_M11-zero-tax-guardrails-ipc-cockpit.md`
@@ -113,11 +113,11 @@ flowchart LR
 ### Milestone `M13` — Cross-Harness Nervous System *(Active Sprint: `SPRINT-M13-cross-harness-nervous-system`)*
 *Goal:* Eliminate cross-harness CLI/PATH friction, ship a thin `009`-compliant cross-harness dispatch bridge, and unify demand-vs-supply resource register routing across harnesses.
 - **`M13.1` — Cross-Harness CLI Parity & Hygiene (`DONE`, `e6dc20d`):** Added `MOVE_GDRIVE_BIN` override in `scripts/move_ai_bus.py` so every harness resolves the same verified `gdrive` CLI regardless of `PATH` order.
-- **`M13.1b` — DAVINCI Bugfix & Context Hygiene (`DONE`, `032a19c` / `98c3a1d`, Fast-Track):** Honored `dec06_waiver` on `fast-track` closes in `scripts/mc_transition.py`, deduplicated wake-up reads and added a reference-selector table + `<=500`-token `S1_FACTS_LOCKED` handoff capsule in `capabilities/skills/davinci/SKILL.md`.
-- **`M13.2` — Live Cross-Harness Dispatch Bridge (`DONE`, `0752628` — `OI-multiharness-protocol`):** Shipped `scripts/mc_dispatch.py` (local-first dispatch bridge + isolated worktrees + `Rule 009` compliant receipt collection).
+- **`M13.1b` — DAVINCI Bugfix & Context Hygiene (`DONE`, `032a19c` / `98c3a1d`, Fast-Track):** Honored `dec06_waiver` on `fast-track` closes in `scripts/mission_control_transition.py`, deduplicated wake-up reads and added a reference-selector table + `<=500`-token `S1_FACTS_LOCKED` handoff capsule in `capabilities/skills/davinci/SKILL.md`.
+- **`M13.2` — Live Cross-Harness Dispatch Bridge (`DONE`, `0752628` — `OI-multiharness-protocol`):** Shipped `scripts/mission_control_dispatch.py` (local-first dispatch bridge + isolated worktrees + `Rule 009` compliant receipt collection).
 - **`M13.3` — Demand-vs-Supply Resource Register & Dynamic Claim Routing (`P1-high`):**
   - *Supply Side (`DONE`, `810a550` / `69baf60`):* Upgraded `config/schema/resource-register.schema.json` and `scripts/resource_register.py` with `capabilities[]`, `quotas{}`, `plan`, `zdr_status`, and `--include-register` overlay.
-  - *`M13.3b` — Deterministic Claim-Time Router (`DONE`, `9dfbe50`):* Added `scripts/mc_router.py` (`evaluate_claim_route`) + `mc_transition.py route` and `claim --resource-register --strict-route` matching `execution_hints` demand against live supply under `009`, `LAW-01`, and `LAW-06` (`5/5` `test_mc_router.py` + `24/24` `test_mission_control.py`).
+  - *`M13.3b` — Deterministic Claim-Time Router (`DONE`, `9dfbe50`):* Added `scripts/mission_control_router.py` (`evaluate_claim_route`) + `mission_control_transition.py route` and `claim --resource-register --strict-route` matching `execution_hints` demand against live supply under `009`, `LAW-01`, and `LAW-06` (`5/5` `test_mission_control_router.py` + `24/24` `test_mission_control.py`).
   - *`M13.4` — Cloud Hermes Target: Oracle Cloud Free Tier + Oracle Ollama + Cloudflare Tunnel (`P1-high`):* Provision an Always Free ARM64 (Ampere A1) VM in `us-chicago-1` (2 OCPUs / 12 GB) running Linux Hermes, importing the local Hermes data dir (`skills/`, `plugins/`, `cron/`, `memories/`, `state/`, SQLite DBs, `config.yaml`) and pointing at the GitHub-pushed MOVE repo as workspace source of truth. Local Ollama on `127.0.0.1:11434` is primary; `https://oracle.opusmorph.com` is the designated Oracle Cloud fallback per AGENTS.md. Cloudflare Tunnel exposes A2A v1.0 + CLI endpoints inbound without open public ports. Secrets injected as `${VAR_NAME}` placeholders (never in image); idle-reclamation keepalive to avoid 7-day Always Free reclaim. $0 cost — `fast-track` eligible under Rule 11 (≤5 files, zero Red Lines).
 
 ### Milestone `M14` — Living Sensory & Memory Layer
@@ -159,9 +159,9 @@ The [R0 checker](../scripts/docs_staleness.py) hashes working-tree files listed 
 #### Re-Evaluated Priority Weights (`M13`–`M15`)
 | Rank | Slice / Item | Weight | Appetite | Rationale |
 | :---: | :--- | :--- | :---: | :--- |
-| **1** | `M13.2` Harness Bridge (`OI-multiharness-protocol`) | `DONE` | `l` | Landed (`0752628`, `scripts/mc_dispatch.py`). |
+| **1** | `M13.2` Harness Bridge (`OI-multiharness-protocol`) | `DONE` | `l` | Landed (`0752628`, `scripts/mission_control_dispatch.py`). |
 | **2** | `M13.1b` DAVINCI Bugfix & Hygiene | `DONE` | `xs` | Merged (`032a19c` / `98c3a1d`); `dec06_waiver` + `SKILL.md` hygiene. |
-| **3** | `M13.3b` Deterministic Claim Router | `DONE` | `s` | Landed (`9dfbe50`, `scripts/mc_router.py` + `mc_transition.py`). |
+| **3** | `M13.3b` Deterministic Claim Router | `DONE` | `s` | Landed (`9dfbe50`, `scripts/mission_control_router.py` + `mission_control_transition.py`). |
 | **4** | `M14.1`–`M14.3` Living Memory & Staleness | `P2-medium` | `m` | Automates intake, Harvest consolidation, and `<2s` doc staleness checks. |
 | **5** | `M15` Real Venture Mileage, Council & 7-Layer Eval | `P2-medium` (ops) / `P3-low` (eval) | `m` | Let live `opusmorph` / `move-infra` ops dictate new specialist skills. |
 | **6** | Parked Tail (`OI-future-repos`, `OI-workspace-legacy-audit`, `OI-legacy-porting`, `OI-overnight-worker-protocol`, `OI-pr-ai-bus`) | `P3-low` | — | Zero dependency on MOVE 2.2 rollout; hold until real holon demand. |

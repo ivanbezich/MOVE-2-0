@@ -29,7 +29,7 @@ Operate a single bootstrapped `project` or `organization` workspace (`Milestone 
 ## Delegation & Context Discipline
 1. **Skill-Mount-First (90%):** Load authorized `SKILL.md` packs in-context for single-card tasks (`<150 lines` local charter budget in `SUBSYSTEM_MANAGER.md`; supersede rules in place, never append-bloat).
 2. **Depth-1 Ephemeral Workers (10%):** Request isolated sub-agents only for parallel research (`galileo`) or independent verification (`DEC-06`: `builder_session_id != reviewer_session_id`). Sub-agents never spawn children and write drafts to `workbench/`.
-3. **Single State Master:** Track work items through MOVE Common's stateless `R0` engine pointed at this workspace (`compile_mission_control.py --root <THIS_WORKSPACE>`, `mc_transition.py --root <THIS_WORKSPACE>`). Never create parallel `STATE.yaml` or `GATES.json` files.
+3. **Single State Master:** Track work items through MOVE Common's stateless `R0` engine pointed at this workspace (`compile_mission_control.py --root <THIS_WORKSPACE>`, `mission_control_transition.py --root <THIS_WORKSPACE>`). Never create parallel `STATE.yaml` or `GATES.json` files.
 
 ## Autonomous Execution & The 5 Red Lines
 Execute routine work end-to-end inside an approved objective without turn-by-turn permission prompts. Pause and request Principal approval **only** at the **5 Red Lines**:

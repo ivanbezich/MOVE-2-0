@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit tests for auto-numbered session handoffs (mc_handoff.py + mc_pickup.py)."""
+"""Unit tests for auto-numbered session handoffs (mission_control_handoff.py + mission_control_pickup.py)."""
 
 from __future__ import annotations
 
@@ -15,8 +15,8 @@ import yaml
 MOVE_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(MOVE_ROOT / "scripts"))
 
-import mc_handoff  # noqa: E402
-import mc_pickup  # noqa: E402
+import mission_control_handoff  # noqa: E402
+import mission_control_pickup  # noqa: E402
 
 
 class TestMcHandoff(unittest.TestCase):
@@ -39,7 +39,7 @@ class TestMcHandoff(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self._seed_workspace(root)
-            res = mc_handoff.create_handoff(
+            res = mission_control_handoff.create_handoff(
                 root=root,
                 topic="Dry run test",
                 harness="antigravity",
@@ -60,7 +60,7 @@ class TestMcHandoff(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self._seed_workspace(root)
-            r1 = mc_handoff.create_handoff(
+            r1 = mission_control_handoff.create_handoff(
                 root=root,
                 topic="First topic",
                 harness="antigravity",
@@ -76,7 +76,7 @@ class TestMcHandoff(unittest.TestCase):
             text1 = (root / r1["handoff_rel"]).read_text(encoding="utf-8")
             self.assertIn('previous_handoff: "workbench/outputs/HANDOFF_prev.md"', text1)
 
-            r2 = mc_handoff.create_handoff(
+            r2 = mission_control_handoff.create_handoff(
                 root=root,
                 topic="Second topic",
                 harness="hermes",
@@ -102,7 +102,7 @@ class TestMcHandoff(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self._seed_workspace(root)
-            mc_handoff.create_handoff(
+            mission_control_handoff.create_handoff(
                 root=root,
                 topic="Report check",
                 harness="codex",
@@ -128,7 +128,7 @@ class TestMcHandoff(unittest.TestCase):
             state = {"as_of_checkpoint": "RECEIPT_TEST.md", "gate_status": "CLOSED", "approved_decisions": []}
             buf = io.StringIO()
             with redirect_stdout(buf):
-                mc_pickup.report(root, snapshot, state, idx, None)
+                mission_control_pickup.report(root, snapshot, state, idx, None)
             out = buf.getvalue()
             self.assertIn("Session: S-001 (last closed by codex) | Next: S-002", out)
 

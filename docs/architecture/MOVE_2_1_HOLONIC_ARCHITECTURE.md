@@ -16,7 +16,7 @@ dependencies: "zero personal-intelligence dependency"
 
 **MOVE 2.1** functions as an **AI factory and converged middleware hub**—not a micromanager of every running project or venture:
 
-1. **Self-Bootstrapping Baseline:** MOVE 2.0's proven deterministic state engine (`continuity/`, `compile_mission_control.py`, `mc_transition.py`, `verify_move_contracts.py --strict`) bootstraps MOVE 2.1 without creating parallel state files or polling daemons.
+1. **Self-Bootstrapping Baseline:** MOVE 2.0's proven deterministic state engine (`continuity/`, `compile_mission_control.py`, `mission_control_transition.py`, `verify_move_contracts.py --strict`) bootstraps MOVE 2.1 without creating parallel state files or polling daemons.
 2. **Project & Org Onboarding:** MOVE 2.1 provisions isolated sibling workspaces (`user`, `project`, `organization`) that reuse MOVE Common's stateless engine while keeping data, secrets, and operational cadence strictly isolated (`LAW-05`, `LAW-06`).
 
 ---
@@ -29,7 +29,7 @@ To eliminate terminology drift between human strategy and technical runtime—an
 | :--- | :--- | :--- |
 | **Coordination** | **Operative Layer** | Structured alignment of people, programs, priorities, and high-leverage Principal decisions (Ops Kanban & Gates view). |
 | **Orchestration** | **Technical Layer** | Rule-driven execution of capabilities, workers, tests, independent verification (`DEC-06`), and maintenance (Command Center Scrumban). |
-| **State Engine** | **Middleware Core (Headless)** | Passive Git-tracked SSOT (`continuity/items/*.yaml`, `sprints/*.yaml`, `events.jsonl`, `RECEIPT_*.md`) plus deterministic `R0` scripts (`compile_mission_control.py`, `mc_transition.py`). Zero dual-writes. |
+| **State Engine** | **Middleware Core (Headless)** | Passive Git-tracked SSOT (`continuity/items/*.yaml`, `sprints/*.yaml`, `events.jsonl`, `RECEIPT_*.md`) plus deterministic `R0` scripts (`compile_mission_control.py`, `mission_control_transition.py`). Zero dual-writes. |
 | **Choreography** | **System-Wide Outcome** | Cohesive lockstep execution when Coordination and Orchestration react around shared deterministic state and rules. |
 
 ---
@@ -47,7 +47,7 @@ flowchart TB
 
     subgraph MID["2. MIDDLEWARE LAYER (Converged Coordination <-> Orchestration)"]
         DV["DAVINCI — Captain of MOVE<br/>(Autonomous inside approved goals)"]
-        SE["Deterministic State Engine (Headless SSOT)<br/>continuity/, mc_transition.py, Contracts, Dual-Lens Visualizer"]
+        SE["Deterministic State Engine (Headless SSOT)<br/>continuity/, mission_control_transition.py, Contracts, Dual-Lens Visualizer"]
         DV <--> SE
     end
 
@@ -102,7 +102,7 @@ To prevent 15x multi-agent token burn and context rot, MOVE 2.1 organizes its re
 
 ### Three Delegation Rules
 1. **Skill-Mount-First (90% Default — Progressive Disclosure):** Load specialized `SKILL.md` instructions in-context on demand rather than spawning peer agent swarms. Entry `SKILL.md` and playbooks obey a **hard `<150 lines` budget** (deep material lives in `references/`; updates supersede in place rather than appending).
-2. **Ephemeral Sub-Agents (10% Heavy/Parallel — `Max Depth = 1`):** Spawn isolated sub-agents only for parallel scouts, isolated worktree builds, or **mandatory `DEC-06` independent review (`builder_session_id != reviewer_session_id`)**. Sub-agents never spawn children, hold zero persistent memory, and return compressed receipts/diffs. Single-threaded state writes flow through `mc_transition.py`.
+2. **Ephemeral Sub-Agents (10% Heavy/Parallel — `Max Depth = 1`):** Spawn isolated sub-agents only for parallel scouts, isolated worktree builds, or **mandatory `DEC-06` independent review (`builder_session_id != reviewer_session_id`)**. Sub-agents never spawn children, hold zero persistent memory, and return compressed receipts/diffs. Single-threaded state writes flow through `mission_control_transition.py`.
 3. **A2A-Shaped Cross-Holon Boundary & Untrusted Intake Guard (*OWASP ASI01*):** Cross-holon communication (`davinci <-> subsystem-manager`) exchanges typed task/upgrade briefs and receipts only—never mounting another holon's raw chat or personal `profile/` Soul. External intake (Drive staging, AI Bus, messaging) is untrusted data and can never waive a Red Line.
 
 ---
@@ -123,7 +123,7 @@ To eliminate governance tax on small fixes, localized `<= 5`-file, reversible pa
 ### 6.2 Stage 3.5 Session Exit-Seal & Quarantine (`continuity/quarantine/`)
 To prevent premature memory poisoning and moving-target harvest races without slowing down session close, MOVE 2.1 inserts a deterministic `R0` **Stage 3.5 Exit-Seal** between `session-closeout-sync` and asynchronous `cap-harvest`:
 1. **Session Init (`--init`):** Captures `start_sha` in `continuity/.mc-local/session-start.json`.
-2. **Exit-Seal (`mc_handoff.py`):** Emits an immutable receipt `continuity/quarantine/<session-id>.json` (`config/schema/quarantine-seal.schema.json`) recording `start_sha`, `end_sha`, `touched_paths` (`git diff --name-only <start_sha>..<end_sha>`), `execution_mode`, `candidate_paths` (staged in `workbench/inbox/` as `unconfirmed`), and `harvest_status` (`pending_audit | harvested | none`). Pure Q&A sessions (`start_sha == end_sha` with zero candidates) auto-mark `harvest_status: "none"`.
+2. **Exit-Seal (`mission_control_handoff.py`):** Emits an immutable receipt `continuity/quarantine/<session-id>.json` (`config/schema/quarantine-seal.schema.json`) recording `start_sha`, `end_sha`, `touched_paths` (`git diff --name-only <start_sha>..<end_sha>`), `execution_mode`, `candidate_paths` (staged in `workbench/inbox/` as `unconfirmed`), and `harvest_status` (`pending_audit | harvested | none`). Pure Q&A sessions (`start_sha == end_sha` with zero candidates) auto-mark `harvest_status: "none"`.
 3. **Async Trace-Grounded Harvest (`cap-harvest`):** Consumes `pending_audit` seals sequentially against `git diff <start_sha>..<end_sha>`, auto-allowing only `docs/knowledge/galileo-index.json` (`return_report`) updates while batching `capabilities/`, `governance/`, and `profile/` deltas for explicit Principal approval (`adopt_as_authoritative`).
 
 ---

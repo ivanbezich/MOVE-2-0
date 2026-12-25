@@ -40,8 +40,8 @@ class VisualizerSettings:
         local_scripts = self.move_root / "scripts"
         if (
             (local_scripts / script_name).is_file()
-            and (local_scripts / "mc_pickup.py").is_file()
-            and (local_scripts / "mc_storage.py").is_file()
+            and (local_scripts / "mission_control_pickup.py").is_file()
+            and (local_scripts / "mission_control_storage.py").is_file()
         ):
             return local_scripts / script_name
         return self.engine_root / "scripts" / script_name

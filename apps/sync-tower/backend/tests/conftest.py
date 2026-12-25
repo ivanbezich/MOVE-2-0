@@ -43,7 +43,7 @@ def temp_move_root(tmp_path: Path) -> Path:
     ):
         shutil.copy2(REPO_ROOT / "config" / "schema" / schema_name, root / "config" / "schema" / schema_name)
 
-    for script_name in ("compile_mission_control.py", "mc_transition.py", "mc_pickup.py", "mc_storage.py"):
+    for script_name in ("compile_mission_control.py", "mission_control_transition.py", "mission_control_pickup.py", "mission_control_router.py", "mission_control_storage.py"):
         shutil.copy2(REPO_ROOT / "scripts" / script_name, root / "scripts" / script_name)
 
     (root / "continuity" / "current-state.yaml").write_text(

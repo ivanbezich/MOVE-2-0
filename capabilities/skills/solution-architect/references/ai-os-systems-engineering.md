@@ -5,8 +5,8 @@
 - **Keep `SKILL.md` Lean (`<150 lines`):** Put deep reference tables, schemas, and checklists in `references/` (progressive disclosure).
 
 ## 2. State, IPC & Quarantine Contracts
-- **Single-Threaded State Engine:** All work-item mutations flow through `scripts/mc_transition.py` (lease + CAS + `idempotency_key` + `DEC-06` + `LAW-01`). Derived views compile via `scripts/compile_mission_control.py`.
-- **Stage 3.5 Quarantine Exit-Seal:** `scripts/mc_handoff.py` records immutable session diffs (`start_sha..end_sha`, `touched_paths`, `execution_mode`, `harvest_status`) in `continuity/quarantine/<session-id>.json` (`config/schema/quarantine-seal.schema.json`). Asynchronous `cap-harvest` consumes `pending_audit` seals sequentially against `git diff`.
+- **Single-Threaded State Engine:** All work-item mutations flow through `scripts/mission_control_transition.py` (lease + CAS + `idempotency_key` + `DEC-06` + `LAW-01`). Derived views compile via `scripts/compile_mission_control.py`.
+- **Stage 3.5 Quarantine Exit-Seal:** `scripts/mission_control_handoff.py` records immutable session diffs (`start_sha..end_sha`, `touched_paths`, `execution_mode`, `harvest_status`) in `continuity/quarantine/<session-id>.json` (`config/schema/quarantine-seal.schema.json`). Asynchronous `cap-harvest` consumes `pending_audit` seals sequentially against `git diff`.
 
 ## 3. `009`-Compliant Workload Sizing (`execution_hints`)
 Never hardcode model, provider, or endpoint names in blueprints or work items (`009` & `P-02`). Tag work items/slices with abstract `execution_hints` (`config/schema/work-item.schema.json`):

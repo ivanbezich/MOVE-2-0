@@ -58,7 +58,7 @@ py -3 -B scripts/compile_mission_control.py --root "<WORKSPACE_ROOT>" --dashboar
 
 > **Note:** `--dashboard` evaluates live from local Git SoT (`continuity/items/*.yaml`, `continuity/current-state.yaml`, optional `continuity/pickup.yaml`) and **never writes or compiles files**.
 
-## How Recommendations Are Ranked (`scripts/mc_ranker.py`)
+## How Recommendations Are Ranked (`scripts/mission_control_ranker.py`)
 
 1. **Upstream Eligibility Gate:** Only `ready` / `backlog` items whose `depends_on` prerequisites are all `done` (and not `HALTED` or cycle-affected) enter `ranked_queue`. Blocked dependents appear under **Waiting on Upstream** with their exact blockers and actionable `root_unblockers`.
 2. **Downstream → Upstream Inheritance:** A lower-priority prerequisite automatically inherits the highest `effective_priority` and earliest verified `effective_due_at` of any unfinished downstream item depending on it.

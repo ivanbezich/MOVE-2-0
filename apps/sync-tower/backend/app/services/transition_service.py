@@ -1,4 +1,4 @@
-"""Transition service shelling out to scripts/mc_transition.py & compile_mission_control.py."""
+"""Transition service shelling out to scripts/mission_control_transition.py & compile_mission_control.py."""
 
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ class TransitionService:
         self.snapshot_service = snapshot_service
 
     def transition_item(self, item_id: str, req: TransitionRequest) -> TransitionResponse:
-        script = self.settings.resolve_script("mc_transition.py")
+        script = self.settings.resolve_script("mission_control_transition.py")
         cmd: list[str] = [
             sys.executable,
             str(script),
@@ -64,7 +64,7 @@ class TransitionService:
         if res.returncode != 0:
             stderr = (res.stderr or "").strip()
             stdout = (res.stdout or "").strip()
-            detail = stderr or stdout or "mc_transition.py failed"
+            detail = stderr or stdout or "mission_control_transition.py failed"
             if any(prefix in detail for prefix in CONFLICT_PREFIXES):
                 raise HTTPException(status_code=409, detail=detail)
             raise HTTPException(status_code=400, detail=detail)

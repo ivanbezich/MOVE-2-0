@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit tests for scripts/mc_dispatch.py (M13.2 Cross-Harness Dispatch Bridge)."""
+"""Unit tests for scripts/mission_control_dispatch.py (M13.2 Cross-Harness Dispatch Bridge)."""
 
 from __future__ import annotations
 
@@ -17,14 +17,14 @@ MOVE_ROOT = SCRIPTS_DIR.parent
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
-import mc_dispatch  # noqa: E402
+import mission_control_dispatch  # noqa: E402
 
 
 def run_dispatch(argv: list[str]) -> subprocess.CompletedProcess:
     env = dict(os.environ)
-    env["MOVE_DISPATCH_DIR"] = str(mc_dispatch.DISPATCH_DIR)
+    env["MOVE_DISPATCH_DIR"] = str(mission_control_dispatch.DISPATCH_DIR)
     return subprocess.run(
-        [sys.executable, str(SCRIPTS_DIR / "mc_dispatch.py")] + argv,
+        [sys.executable, str(SCRIPTS_DIR / "mission_control_dispatch.py")] + argv,
         capture_output=True,
         text=True,
         env=env,
@@ -45,22 +45,22 @@ class DispatchTempDirs(unittest.TestCase):
             d.mkdir(parents=True, exist_ok=True)
 
         self._orig_dirs = (
-            mc_dispatch.DISPATCH_DIR,
-            mc_dispatch.TASKS_DIR,
-            mc_dispatch.RECEIPTS_DIR,
-            mc_dispatch.WORKTREES_DIR,
+            mission_control_dispatch.DISPATCH_DIR,
+            mission_control_dispatch.TASKS_DIR,
+            mission_control_dispatch.RECEIPTS_DIR,
+            mission_control_dispatch.WORKTREES_DIR,
         )
-        mc_dispatch.DISPATCH_DIR = self.dispatch_dir
-        mc_dispatch.TASKS_DIR = self.tasks_dir
-        mc_dispatch.RECEIPTS_DIR = self.receipts_dir
-        mc_dispatch.WORKTREES_DIR = self.worktrees_dir
+        mission_control_dispatch.DISPATCH_DIR = self.dispatch_dir
+        mission_control_dispatch.TASKS_DIR = self.tasks_dir
+        mission_control_dispatch.RECEIPTS_DIR = self.receipts_dir
+        mission_control_dispatch.WORKTREES_DIR = self.worktrees_dir
 
     def tearDown(self) -> None:
         (
-            mc_dispatch.DISPATCH_DIR,
-            mc_dispatch.TASKS_DIR,
-            mc_dispatch.RECEIPTS_DIR,
-            mc_dispatch.WORKTREES_DIR,
+            mission_control_dispatch.DISPATCH_DIR,
+            mission_control_dispatch.TASKS_DIR,
+            mission_control_dispatch.RECEIPTS_DIR,
+            mission_control_dispatch.WORKTREES_DIR,
         ) = self._orig_dirs
         self._tmp.cleanup()
 
@@ -244,8 +244,8 @@ class TestDispatchModuleFunctions(DispatchTempDirs):
     """Direct module function tests with monkeypatched directories."""
 
     def test_utc_iso_format(self) -> None:
-        dt = mc_dispatch.utc_now()
-        iso = mc_dispatch.utc_iso(dt)
+        dt = mission_control_dispatch.utc_now()
+        iso = mission_control_dispatch.utc_iso(dt)
         self.assertRegex(iso, r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z")
 
     def test_save_and_load_task_roundtrip(self) -> None:
@@ -256,7 +256,7 @@ class TestDispatchModuleFunctions(DispatchTempDirs):
             "tool": "shell",
             "command": "echo hi",
             "status": "pending",
-            "created_at": mc_dispatch.utc_iso(mc_dispatch.utc_now()),
+            "created_at": mission_control_dispatch.utc_iso(mission_control_dispatch.utc_now()),
             "claimed_at": None,
             "claimed_by": None,
             "completed_at": None,
@@ -264,14 +264,14 @@ class TestDispatchModuleFunctions(DispatchTempDirs):
             "receipt_id": None,
             "error": None,
         }
-        mc_dispatch.save_task(task)
-        loaded = mc_dispatch.load_task("task-test123")
+        mission_control_dispatch.save_task(task)
+        loaded = mission_control_dispatch.load_task("task-test123")
         self.assertIsNotNone(loaded)
         self.assertEqual(loaded["task_id"], "task-test123")
         self.assertEqual(loaded["status"], "pending")
 
     def test_load_missing_task_returns_none(self) -> None:
-        self.assertIsNone(mc_dispatch.load_task("task-missing"))
+        self.assertIsNone(mission_control_dispatch.load_task("task-missing"))
 
     def test_receipt_save_and_load_roundtrip(self) -> None:
         receipt = {
@@ -279,7 +279,7 @@ class TestDispatchModuleFunctions(DispatchTempDirs):
             "task_id": "task-test123",
             "builder_harness": "antigravity",
             "reviewer": "ivan",
-            "reviewed_at": mc_dispatch.utc_iso(mc_dispatch.utc_now()),
+            "reviewed_at": mission_control_dispatch.utc_iso(mission_control_dispatch.utc_now()),
             "status": "approved",
             "worktree": None,
             "command": "echo hi",
@@ -288,8 +288,8 @@ class TestDispatchModuleFunctions(DispatchTempDirs):
             "exit_code": 0,
             "error": None,
         }
-        mc_dispatch.save_receipt(receipt)
-        loaded = mc_dispatch.load_receipt("rcv-test123")
+        mission_control_dispatch.save_receipt(receipt)
+        loaded = mission_control_dispatch.load_receipt("rcv-test123")
         self.assertIsNotNone(loaded)
         self.assertEqual(loaded["receipt_id"], "rcv-test123")
         self.assertEqual(loaded["status"], "approved")

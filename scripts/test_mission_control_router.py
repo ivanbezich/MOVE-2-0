@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit tests for M13.3b deterministic claim-time router (mc_router.py + mc_transition.py)."""
+"""Unit tests for M13.3b deterministic claim-time router (mission_control_router.py + mission_control_transition.py)."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ import yaml
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
-from mc_router import evaluate_claim_route  # noqa: E402
+from mission_control_router import evaluate_claim_route  # noqa: E402
 
 
 SAMPLE_RESOURCES = [
@@ -186,7 +186,7 @@ class TestMcRouter(unittest.TestCase):
             proc = subprocess.run(
                 [
                     sys.executable,
-                    str(REPO_ROOT / "scripts" / "mc_transition.py"),
+                    str(REPO_ROOT / "scripts" / "mission_control_transition.py"),
                     "route",
                     "--root",
                     str(root),
@@ -208,7 +208,7 @@ class TestMcRouter(unittest.TestCase):
             claim_proc = subprocess.run(
                 [
                     sys.executable,
-                    str(REPO_ROOT / "scripts" / "mc_transition.py"),
+                    str(REPO_ROOT / "scripts" / "mission_control_transition.py"),
                     "claim",
                     "--root",
                     str(root),

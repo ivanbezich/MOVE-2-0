@@ -6,7 +6,7 @@
 - **Lifecycle Posture:** `Milestone 1 (Bootstrap) -> Milestone 2 (Ongoing)`
 
 ## 1. Local Mandate & Isolation Boundary (`LAW-06`)
-This holon operates as an independent sibling repository powered by MOVE 2.1's stateless State Engine (`compile_mission_control.py --root <THIS_WORKSPACE>`, `mc_transition.py --root <THIS_WORKSPACE>`).
+This holon operates as an independent sibling repository powered by MOVE 2.1's stateless State Engine (`compile_mission_control.py --root <THIS_WORKSPACE>`, `mission_control_transition.py --root <THIS_WORKSPACE>`).
 - **Single Write Master:** `continuity/items/*.yaml` and `continuity/events.jsonl` in this repository. Zero parallel `STATE.yaml` or `GATES.json` files.
 - **Strict Isolation:** Never read or mutate sibling workspaces or `C:\src\move\`. Never store Tier-2 secrets in Git (`${VAR_NAME}` placeholders only).
 

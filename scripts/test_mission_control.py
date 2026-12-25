@@ -15,7 +15,7 @@ import yaml
 
 MOVE_ROOT = Path(__file__).resolve().parent.parent
 COMPILE_SCRIPT = MOVE_ROOT / "scripts" / "compile_mission_control.py"
-TRANSITION_SCRIPT = MOVE_ROOT / "scripts" / "mc_transition.py"
+TRANSITION_SCRIPT = MOVE_ROOT / "scripts" / "mission_control_transition.py"
 
 
 class TestMissionControl(unittest.TestCase):
@@ -118,14 +118,14 @@ class TestMissionControl(unittest.TestCase):
                 "--session-id", "test-A", "--harness", "cli", "--to-lane", "review",
                 "--expected-version", "1", "--idempotency-key", "interrupted"]
         crash = """
-import os, sys, mc_storage, mc_transition
+import os, sys, mission_control_storage, mission_control_transition
 replace = os.replace
 def interrupt(src, dest):
     if dest.name == 'events.jsonl':
         os._exit(73)
     replace(src, dest)
-mc_storage.os.replace = interrupt
-sys.exit(mc_transition.main())
+mission_control_storage.os.replace = interrupt
+sys.exit(mission_control_transition.main())
 """
         failed = subprocess.run([sys.executable, "-B", "-c", crash, *args],
                                 cwd=TRANSITION_SCRIPT.parent, timeout=30)
@@ -233,7 +233,7 @@ sys.exit(mc_transition.main())
         self.assertNotIn("evidence incomplete", result.stdout)
 
     def test_validate_receipt_ref_enforces_path_and_closed_items(self):
-        from scripts.mc_pickup import validate_receipt_ref
+        from scripts.mission_control_pickup import validate_receipt_ref
 
         ref = "continuity/receipts/multi.md"
         receipt = self.tmp / ref

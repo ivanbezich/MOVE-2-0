@@ -17,9 +17,9 @@ MOVE_ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = MOVE_ROOT / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 
-import mc_handoff  # noqa: E402
-import mc_parallel  # noqa: E402
-import mc_pickup  # noqa: E402
+import mission_control_handoff  # noqa: E402
+import mission_control_parallel  # noqa: E402
+import mission_control_pickup  # noqa: E402
 
 
 def _git(cwd: Path, *args: str) -> subprocess.CompletedProcess[str]:
@@ -107,16 +107,16 @@ class TestMcParallel(unittest.TestCase):
 
     def test_shared_leases_across_worktrees_renew_and_path_conflict(self) -> None:
         s1 = self._run_py(
-            "mc_parallel.py", "start-worktree", "--root", str(self.tmp),
+            "mission_control_parallel.py", "start-worktree", "--root", str(self.tmp),
             "--name", "alpha", "--item-id", "OI-alpha", "--session-id", "sess-a",
-            "--claim-path", "scripts/mc_handoff.py",
+            "--claim-path", "scripts/mission_control_handoff.py",
         )
         self.assertEqual(s1.returncode, 0, s1.stderr)
         wt_a = self.tmp / ".worktrees" / "alpha"
         self.assertTrue(wt_a.is_dir())
 
         s2 = self._run_py(
-            "mc_parallel.py", "start-worktree", "--root", str(self.tmp),
+            "mission_control_parallel.py", "start-worktree", "--root", str(self.tmp),
             "--name", "beta",
         )
         self.assertEqual(s2.returncode, 0, s2.stderr)
@@ -124,7 +124,7 @@ class TestMcParallel(unittest.TestCase):
 
         # Same item leased in wt_a must conflict when claimed from wt_b.
         conflict = self._run_py(
-            "mc_transition.py", "claim", "--root", str(wt_b),
+            "mission_control_transition.py", "claim", "--root", str(wt_b),
             "--item-id", "OI-alpha", "--session-id", "sess-b",
         )
         self.assertNotEqual(conflict.returncode, 0)
@@ -132,47 +132,47 @@ class TestMcParallel(unittest.TestCase):
 
         # Different item with overlapping claimed_path must fail with PATH_CONFLICT.
         path_conflict = self._run_py(
-            "mc_transition.py", "claim", "--root", str(wt_b),
+            "mission_control_transition.py", "claim", "--root", str(wt_b),
             "--item-id", "OI-beta", "--session-id", "sess-b",
-            "--claim-path", "scripts/mc_handoff.py",
+            "--claim-path", "scripts/mission_control_handoff.py",
         )
         self.assertNotEqual(path_conflict.returncode, 0)
         self.assertIn("PATH_CONFLICT", path_conflict.stderr)
 
         # Non-overlapping path succeeds from wt_b.
         ok_b = self._run_py(
-            "mc_transition.py", "claim", "--root", str(wt_b),
+            "mission_control_transition.py", "claim", "--root", str(wt_b),
             "--item-id", "OI-beta", "--session-id", "sess-b",
-            "--claim-path", "scripts/mc_ranker.py",
+            "--claim-path", "scripts/mission_control_ranker.py",
         )
         self.assertEqual(ok_b.returncode, 0, ok_b.stderr)
 
         # Renew works for owner and fails for non-owner.
         bad_renew = self._run_py(
-            "mc_transition.py", "renew", "--root", str(wt_b),
+            "mission_control_transition.py", "renew", "--root", str(wt_b),
             "--item-id", "OI-alpha", "--session-id", "sess-b",
         )
         self.assertNotEqual(bad_renew.returncode, 0)
         good_renew = self._run_py(
-            "mc_transition.py", "renew", "--root", str(wt_a),
+            "mission_control_transition.py", "renew", "--root", str(wt_a),
             "--item-id", "OI-alpha", "--session-id", "sess-a", "--ttl", "1800",
         )
         self.assertEqual(good_renew.returncode, 0, good_renew.stderr)
         self.assertIn("RENEWED OI-alpha", good_renew.stdout)
 
         # list from main sees both leases.
-        ls = self._run_py("mc_transition.py", "list", "--root", str(self.tmp), "--json")
+        ls = self._run_py("mission_control_transition.py", "list", "--root", str(self.tmp), "--json")
         self.assertEqual(ls.returncode, 0, ls.stderr)
         data = json.loads(ls.stdout)
         self.assertEqual(len(data["active"]), 2)
 
         # check-merge detects overlap when branch edits a path leased by another session.
         (wt_b / "scripts").mkdir(exist_ok=True)
-        (wt_b / "scripts" / "mc_handoff.py").write_text("# edit\n", encoding="utf-8")
+        (wt_b / "scripts" / "mission_control_handoff.py").write_text("# edit\n", encoding="utf-8")
         _git(wt_b, "add", ".")
         _git(wt_b, "commit", "-m", "touch alpha path")
         chk = self._run_py(
-            "mc_parallel.py", "check-merge", "--root", str(self.tmp),
+            "mission_control_parallel.py", "check-merge", "--root", str(self.tmp),
             "--branch", "feat/beta", "--target", "main", "--session-id", "sess-b",
         )
         self.assertNotEqual(chk.returncode, 0)
@@ -180,12 +180,12 @@ class TestMcParallel(unittest.TestCase):
 
         # Clean up both worktrees and release leases.
         f1 = self._run_py(
-            "mc_parallel.py", "finish-worktree", "--root", str(self.tmp),
+            "mission_control_parallel.py", "finish-worktree", "--root", str(self.tmp),
             "--worktree", str(wt_a), "--item-id", "OI-alpha", "--session-id", "sess-a",
         )
         self.assertEqual(f1.returncode, 0, f1.stderr)
         f2 = self._run_py(
-            "mc_parallel.py", "finish-worktree", "--root", str(self.tmp),
+            "mission_control_parallel.py", "finish-worktree", "--root", str(self.tmp),
             "--worktree", str(wt_b), "--item-id", "OI-beta", "--session-id", "sess-b",
         )
         self.assertEqual(f2.returncode, 0, f2.stderr)
@@ -199,12 +199,12 @@ class TestMcParallel(unittest.TestCase):
             "--next-action", "NA", "--no-compile",
         ]
         p1 = subprocess.Popen(
-            [sys.executable, "-B", str(SCRIPTS / "mc_handoff.py"), *base_args,
+            [sys.executable, "-B", str(SCRIPTS / "mission_control_handoff.py"), *base_args,
              "--topic", "Stream Alpha", "--stream", "alpha", "--stream-status", "ready-to-merge", "--branch", "feat/alpha"],
             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
         )
         p2 = subprocess.Popen(
-            [sys.executable, "-B", str(SCRIPTS / "mc_handoff.py"), *base_args,
+            [sys.executable, "-B", str(SCRIPTS / "mission_control_handoff.py"), *base_args,
              "--topic", "Stream Beta", "--stream", "beta", "--stream-status", "active", "--branch", "feat/beta"],
             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
         )
@@ -234,12 +234,12 @@ class TestMcParallel(unittest.TestCase):
             json.dumps({"event_id": "e1", "idempotency_key": "k1", "new_state": {"version": 2}}) + "\n"
             + json.dumps({"event_id": "e2", "idempotency_key": "k2", "new_state": {"version": 3}}) + "\n"
         )
-        merged, conflicts = mc_parallel.merge_events_text(base_events, inc_events)
+        merged, conflicts = mission_control_parallel.merge_events_text(base_events, inc_events)
         self.assertEqual(conflicts, [])
         self.assertEqual([e["event_id"] for e in merged], ["e1", "e2"])
 
         bad_inc = json.dumps({"event_id": "e1", "idempotency_key": "k1", "new_state": {"version": 99}}) + "\n"
-        _, bad_conflicts = mc_parallel.merge_events_text(base_events, bad_inc)
+        _, bad_conflicts = mission_control_parallel.merge_events_text(base_events, bad_inc)
         self.assertTrue(bad_conflicts)
 
         base_p = {
@@ -260,7 +260,7 @@ class TestMcParallel(unittest.TestCase):
                 "beta": {"updated_at": "2026-12-21T10:30:00Z", "status": "ready-to-merge"},
             },
         }
-        mp, pconflicts = mc_parallel.merge_pickup_dicts(base_p, inc_p)
+        mp, pconflicts = mission_control_parallel.merge_pickup_dicts(base_p, inc_p)
         self.assertEqual(pconflicts, [])
         self.assertEqual(mp["session_count"], 3)
         self.assertEqual(mp["latest_session"], "S-003")

@@ -65,7 +65,7 @@ def test_drafts_allowed_roots_and_traversal_blocked(client: TestClient) -> None:
         "profile/secret.md",
         "workbench/../profile/secret.md",
         "../outside.md",
-        "scripts/mc_transition.py",
+        "scripts/mission_control_transition.py",
     ):
         r = client.get("/api/drafts/content", params={"path": forbidden})
         assert r.status_code == 403, f"Expected 403 for {forbidden}, got {r.status_code}"
