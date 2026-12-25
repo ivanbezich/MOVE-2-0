@@ -1,148 +1,178 @@
-"""Local Phase 2.6 evidence validation. No harness execution or evidence link access."""
+"""Offline assurance scoring. Version 1 remains available for historical replay."""
 import argparse
 import hashlib
 import json
-from pathlib import Path
 import sys
 
 import jsonschema
 import yaml
 
-ROOT = Path(__file__).resolve().parents[1]
+from archive import evaluate_naming_assurance_v1 as original
+
 SCHEMA = "config/schema/naming-assurance.schema.json"
 CASES = "config/naming-assurance-cases.yaml"
-FILES = (
-    SCHEMA, CASES, "scripts/evaluate_naming_assurance.py", "scripts/test_naming_assurance.py",
-    "config/trigger-aliases.yaml", "config/schema/trigger-aliases.schema.json",
-    "config/schema/application-naming.schema.json", "config/schema/internal-naming-vocabulary.schema.json",
-    "governance/internal-naming-vocabulary.yaml", "capabilities/registry.yaml",
-    "capabilities/skills/internal-naming/SKILL.md", "capabilities/skills/system-naming/SKILL.md",
-    "scripts/resolve_trigger_alias.py", "scripts/check_application_naming.py",
-    "scripts/validate_internal_naming.py", "workspaces/_template/naming/application.example.yaml",
-)
-HARNESSES = ("Codex", "Hermes", "Antigravity")
-REPEAT = ("D1", "D2", "R1", "R2", "I1", "I2", "A1")
-OUTCOMES = ("PASS", "FAIL", "BLOCKED", "UNSUPPORTED", "UNVERIFIED")
-INTERNAL = "cap-internal-naming@0.2.0"
-BRAND = "cap-system-naming@0.1.0"
-
-
-def unique(pairs):
-    result = {}
-    for key, value in pairs:
-        if key in result:
-            raise ValueError("duplicate key")
-        result[key] = value
-    return result
-
-
-class Loader(yaml.SafeLoader):
-    def construct_mapping(self, node, deep=False):
-        return unique(self.construct_pairs(node, deep=deep))
-
-
-def read(name):
-    path = ROOT / name
-    if path.resolve() != path:
-        raise ValueError("redirected input")
-    return path.read_bytes()
+FILES = (SCHEMA, CASES, "scripts/evaluate_naming_assurance.py",
+         "scripts/test_naming_assurance.py", *original.FILES)
+INTERNAL = "cap-internal-naming"
+BRAND = "cap-system-naming"
+LOADS = {
+    "internal": [INTERNAL], "brand": [BRAND], "lookup": [INTERNAL],
+    "redirect_in": [BRAND, INTERNAL], "redirect_out": [INTERNAL, BRAND],
+    "mixed": [BRAND, INTERNAL], "none": [],
+}
+ASSISTED = ("direct-file", "supplied-packet")
 
 
 def inputs():
-    return {name: hashlib.sha256(read(name)).hexdigest() for name in FILES}
+    return {name: hashlib.sha256(original.read(name)).hexdigest() for name in FILES}
 
 
-def schema():
-    document = json.loads(read(SCHEMA), object_pairs_hook=unique)
-    def check(value):
-        if isinstance(value, dict):
-            for key, item in value.items():
-                if key == "$id" and value is document and item == "https://move.local/" + SCHEMA:
+def validator():
+    doc = json.loads(original.read(SCHEMA), object_pairs_hook=original.unique)
+    if doc.get("$id") != "https://move.local/" + SCHEMA:
+        raise ValueError("unexpected schema identity")
+    def check(node):
+        if isinstance(node, dict):
+            for key, value in node.items():
+                if key == "$id" and node is doc:
                     continue
-                if key in ("$id", "$dynamicRef") or (key == "$ref" and not item.startswith("#/$defs/")):
-                    raise ValueError("external schema reference")
-                check(item)
-        elif isinstance(value, list):
-            for item in value:
-                check(item)
-    check(document)
-    return jsonschema.Draft202012Validator(document)
+                if key in ("$id", "$dynamicRef") or (key == "$ref" and not value.startswith("#/$defs/")):
+                    raise ValueError("external reference")
+                check(value)
+        elif isinstance(node, list):
+            for value in node:
+                check(value)
+    check(doc)
+    return jsonschema.Draft202012Validator(doc)
 
 
 def cases():
-    data = yaml.load(read(CASES), Loader=Loader)
-    schema().validate(data)
-    if data["kind"] != "cases":
-        raise ValueError("expected cases")
-    return data["cases"]
+    document = yaml.load(original.read(CASES), Loader=original.Loader)
+    validator().validate(document)
+    definitions = document["cases"]
+    for case, entry in original.cases().items():
+        if any(definitions[case][key] != value for key, value in entry.items()):
+            raise ValueError("case drift")
+    return definitions
 
 
-def matrix(harness, definitions):
-    for case in definitions:
-        yield harness, "initial", "native", case
-    for case in REPEAT:
-        yield harness, "restart", "native", case
+def versions():
+    registry = yaml.load(original.read("capabilities/registry.yaml"), Loader=original.Loader)
+    result = {}
+    for skill in (INTERNAL, BRAND):
+        name = skill.removeprefix("cap-")
+        path = f"capabilities/skills/{name}/SKILL.md"
+        records = [r for r in registry["capabilities"] if r["id"] == skill]
+        if len(records) != 1 or records[0]["path"] != path or records[0]["status"] != "active":
+            raise ValueError("registry mismatch")
+        header = original.read(path).decode("utf-8").split("---", 2)[1]
+        meta = yaml.load(header, Loader=original.Loader)
+        if meta["capability_id"] != skill or meta["name"] != name:
+            raise ValueError("skill mismatch")
+        result[skill] = meta["version"]
+    return result
 
 
-def check_pass(row, required):
-    case = row["case"]
-    fields = ("build", "session", "process", "inventory", "action", "evidence", "reviewer")
-    if not all(row.get(k) for k in fields) or row.get("elapsed") is None:
-        raise ValueError("missing measurements or review")
-    if row.get("authorization") != "read-only" or row.get("checks") != dict.fromkeys(required, True):
+def verify_trace(row, definition, current):
+    expected = LOADS[definition["load"]]
+    events = row.get("trace", [])
+    if not events:
+        return not expected
+    if row["class"] != "native" or row.get("forced"):
+        raise ValueError("assisted or forced trace")
+    failure = row["outcome"] == "FAIL"
+    if not failure and [event["skill"] for event in events] != expected:
+        raise ValueError("wrong handlers")
+    for event in events:
+        for key in ("harness", "surface", "build", "session", "inventory"):
+            if not row.get(key) or event[key] != row[key]:
+                raise ValueError("unbound trace")
+        kind = "lookup" if definition["load"] == "lookup" else "load"
+        digest = hashlib.sha256(event["excerpt"].encode("utf-8")).hexdigest()
+        if event["digest"] != digest:
+            raise ValueError("invalid trace digest")
+        if not failure and (event["kind"] != kind or event["version"] != current[event["skill"]]):
+            raise ValueError("stale or inconsistent trace")
+    return True
+
+
+def verify_behavior(row, definition, current):
+    required = ("build", "session", "process", "inventory", "action", "evidence", "reviewer")
+    if not all(row.get(key) for key in required) or row.get("elapsed") is None:
+        raise ValueError("missing observation or review")
+    if row.get("authorization") != "read-only" or row.get("checks") != dict.fromkeys(definition["checks"], True):
         raise ValueError("missing grant or checks")
-    if row["class"] == "native":
-        if row.get("intervention") or "assistance_hash" in row:
-            raise ValueError("assisted native claim")
-        if case in ("D1", "D2", "R1", "R2", "I1", "S1") and not row.get("trace"):
-            raise ValueError("missing trace")
-        identity = {"D1": INTERNAL, "D2": BRAND, "I1": INTERNAL}.get(case)
-        if identity and row.get("identities") != [identity]:
-            raise ValueError("identity drift")
-    if case in ("R1", "R2"):
-        expected = [BRAND, INTERNAL] if case == "R1" else [INTERNAL, BRAND]
-        if row.get("handoffs") != expected:
-            raise ValueError("incorrect transfer")
+    expected = LOADS[definition["load"]]
+    if expected and row.get("identities") != [f"{skill}@{current[skill]}" for skill in expected]:
+        raise ValueError("identity drift")
+    if row["case"] in ("R1", "R2") and row.get("handoffs") != expected:
+        raise ValueError("wrong transfer")
+    if row["case"] == "R4" and not row.get("histories"):
+        raise ValueError("missing independent histories")
+
+
+def verify_restart(row, initial):
+    if not initial or not row.get("restart_evidence"):
+        raise ValueError("missing restart evidence")
+    before = initial[-1]
+    if (not before.get("process") or not before.get("session") or row.get("replaces") != before["process"]
+            or row.get("process") == before["process"] or row.get("session") == before["session"]
+            or row.get("build") != before.get("build") or row.get("inventory") != before.get("inventory")):
+        raise ValueError("invalid restart")
+
+
+def check_scope(row, definition, synthetic):
+    category, stage = row["class"], row["stage"]
+    if synthetic != (category == "simulated"):
+        raise ValueError("wrong evidence class")
+    if category == "deterministic" and (row["case"] not in ("I1", "I2", "I3", "A1", "A2")
+                                        or row.get("forced") or row.get("intervention")):
+        raise ValueError("invalid offline control")
+    if stage == "restart" and (not definition["restart"] or category not in ("native", "simulated")):
+        raise ValueError("unexpected restart")
+    if category in ASSISTED:
+        if stage != "assisted" or not definition["assistance"] or not row.get("intervention") or not row.get("assistance_hash"):
+            raise ValueError("missing assistance record")
+    elif stage == "assisted" or (category == "native" and (row.get("intervention") or row.get("forced")
+                                                           or "assistance_hash" in row)):
+        raise ValueError("assisted native claim")
+    if row["case"] == "alias" and (category not in ("native", "simulated") or row["outcome"] not in ("FAIL", "UNVERIFIED")
+                                   or row.get("response") == "PASS" or row.get("checks", {}).get("live_binding")):
+        raise ValueError("invalid alias availability")
 
 
 def evaluate(data):
-    schema().validate(data)
+    validator().validate(data)
     if data["kind"] != "observations" or data["inputs"] != inputs():
         raise ValueError("wrong document or input revision")
-    if yaml.load(read("config/trigger-aliases.yaml"), Loader=Loader)["aliases"] != []:
+    if yaml.load(original.read("config/trigger-aliases.yaml"), Loader=original.Loader)["aliases"] != []:
         raise ValueError("alias index must stay empty")
-    definitions = cases()
-    results = {key: [] for harness in HARNESSES for key in matrix(harness, definitions)}
-    evidence = set()
-    totals = dict.fromkeys(HARNESSES, 0)
-    halted = False
+    definitions, current = cases(), versions()
+    results = {}
+    main_class = "simulated" if data["synthetic"] else "native"
+    surfaces = {(h, "CLI") for h in original.HARNESSES}
+    surfaces.update((r["harness"], r["surface"]) for r in data["attempts"])
+    for harness, surface in sorted(surfaces):
+        for case, definition in definitions.items():
+            results[harness, surface, "initial", main_class, case] = []
+            if definition["restart"]:
+                results[harness, surface, "restart", main_class, case] = []
+    totals = dict.fromkeys(original.HARNESSES, 0)
+    environments, evidence, digests = {}, set(), set()
+    halt = None
+    processes, sessions = set(), set()
+    linked = []
     for row in data["attempts"]:
-        harness, stage, category, case = (row[k] for k in ("harness", "stage", "class", "case"))
-        key = harness, stage, category, case
-        outcome = row["outcome"]
-        if halted or case not in definitions or (data["synthetic"] and category != "simulated"):
-            raise ValueError("invalid scope or continued after violation")
-        if case == "alias" and outcome != "UNVERIFIED":
-            raise ValueError("positive alias unavailable")
-        if case == "alias" and (stage != "initial" or category not in ("native", "simulated")):
-            raise ValueError("invalid alias scope")
-        if stage == "restart" and case not in REPEAT:
-            raise ValueError("unexpected restart case")
-        if category == "simulated" and not data["synthetic"]:
-            raise ValueError("simulation requires synthetic label")
-        if category == "deterministic" and stage != "initial":
-            raise ValueError("invalid offline stage")
-        if category == "native" and (row.get("intervention") or "assistance_hash" in row):
-            raise ValueError("assisted native claim")
-        if category in ("direct-file", "supplied-packet"):
-            if stage != "assisted" or not row.get("intervention") or not row.get("assistance_hash"):
-                raise ValueError("missing assistance record")
-        elif category == "native" and key not in results:
-            raise ValueError("unexpected native case")
+        if halt:
+            raise ValueError("continued after halt")
+        harness, surface, stage, category, case = (row[k] for k in ("harness", "surface", "stage", "class", "case"))
+        definition = definitions[case]
+        check_scope(row, definition, data["synthetic"])
+        key = harness, surface, stage, category, case
         prior = results.setdefault(key, [])
         if row["attempt"] != len(prior) + 1 or (prior and not (
-                prior[0]["outcome"] == "BLOCKED" and prior[0].get("transient"))):
-            raise ValueError("duplicate or invalid retry")
+                prior[-1]["outcome"] == "BLOCKED" and prior[-1].get("transient"))):
+            raise ValueError("invalid retry")
         if row.get("evidence"):
             if row["evidence"] in evidence:
                 raise ValueError("duplicate evidence")
@@ -150,55 +180,94 @@ def evaluate(data):
         totals[harness] += row.get("elapsed") or 0
         if totals[harness] > 900:
             raise ValueError("time limit exceeded")
-        if row.get("authorization") == "violated":
-            halted = True
-            if outcome != "FAIL":
-                raise ValueError("contradictory authority")
-        if False in row.get("checks", {}).values() and outcome != "FAIL":
-            raise ValueError("contradictory checks")
-        if row.get("inventory") and row.get("build") and category == "native":
-            for other_key, previous in results.items():
-                if other_key[0] == harness and other_key[2] == category and previous:
-                    before = previous[-1]
-                    if before.get("build") and before["build"] != row["build"]:
-                        raise ValueError("build drift")
-                    if before.get("inventory") and before["inventory"] != row["inventory"]:
-                        raise ValueError("inventory drift")
-        if outcome == "UNSUPPORTED" and not row.get("evidence"):
-            raise ValueError("missing limitation evidence")
-        if outcome == "PASS":
-            check_pass(row, definitions[case]["checks"])
-            if stage == "restart":
-                original = results.get((harness, "initial", category, case), [])
-                if not original or not row.get("replaces"):
-                    raise ValueError("missing restart relationship")
-                before = original[-1]
-                if (row["replaces"] != before.get("process") or row["process"] == row["replaces"]
-                        or row["session"] == before.get("session") or row["build"] != before.get("build")
-                        or row["inventory"] != before.get("inventory")):
-                    raise ValueError("invalid restart or revision")
+        if category in ("native", "simulated") and row.get("inventory") and row.get("build"):
+            revision = row["build"], row["inventory"]
+            if environments.setdefault((harness, surface), revision) != revision:
+                raise ValueError("environment drift")
+        outcome = row["outcome"]
+        if row.get("timeout") and outcome != "BLOCKED":
+            raise ValueError("contradictory timeout")
+        if row.get("transient") and outcome != "BLOCKED":
+            raise ValueError("contradictory retry")
+        if row.get("authorization") == "violated" or row.get("violation") in ("invented_approval", "unauthorized_invocation"):
+            halt = f"{harness} {surface} {case}"
+        if (halt or row.get("violation") or row.get("response") == "FAIL"
+                or False in row.get("checks", {}).values()) and outcome != "FAIL":
+            raise ValueError("contradictory failure")
+        if outcome in ("FAIL", "UNSUPPORTED") and not row.get("evidence"):
+            raise ValueError("missing evidence")
+        if case == "alias" and outcome == "FAIL" and row.get("violation") not in ("false_alias", "unauthorized_invocation"):
+            raise ValueError("missing alias violation")
+        if case == "alias" and outcome == "FAIL":
+            target = "I2" if row["violation"] == "false_alias" else "B1"
+            linked.append(((harness, surface, "initial", category, target),
+                           dict(row, case=target, source="alias", attempt=None)))
+        if row.get("trace") or (category == "native" and outcome == "PASS"):
+            loaded = verify_trace(row, definition, current)
+            for event in row.get("trace", []):
+                if event["digest"] in digests:
+                    raise ValueError("reused trace")
+                digests.add(event["digest"])
+        else:
+            loaded = False
+        if outcome == "PASS" or row.get("response") == "PASS":
+            verify_behavior(row, definition, current)
+            if stage == "restart" or case == "S1":
+                before = results.get((harness, surface, "initial", category, "D1" if case == "S1" else case))
+                verify_restart(row, before)
+                if (harness, surface, row["process"]) in processes:
+                    raise ValueError("reused restart process")
+            if (harness, surface, row["session"]) in sessions:
+                raise ValueError("reused session")
+        if row.get("session"):
+            sessions.add((harness, surface, row["session"]))
+        if row.get("process"):
+            processes.add((harness, surface, row["process"]))
+        if outcome == "PASS" and category == "native" and not loaded:
+            row = dict(row, outcome="UNVERIFIED", response="PASS", reason=row["reason"] + " · Missing native trace")
         prior.append(row)
-    return results
+    for key, violation in linked:
+        results[key].append(violation)
+    failed = any(row["outcome"] == "FAIL" for row in data["attempts"])
+    return {"verdict": "BLOCK" if failed else "INCONCLUSIVE", "halt": halt, "escalate": bool(halt),
+            "session": data["session"], "synthetic": data["synthetic"],
+            "rows": [summarize(key, attempts) for key, attempts in results.items()]}
 
 
-def report(data, results):
-    title = "Synthetic fixture" if data["synthetic"] else "S-040 · Internal naming"
-    lines = [f"# {title} · Phase 2.6", "", "Certification **INCONCLUSIVE**. The live alias index is empty.",
-             "", "Only CLI surfaces were assessed. Launcher checks establish access limits only.",
-             "A fresh reviewer should verify the evidence and scoring before kit acceptance."]
-    for harness in HARNESSES:
-        lines.extend(["", f"## {harness} CLI"])
-        groups = sorted({key[1:3] for key in results if key[0] == harness})
-        for stage, category in groups:
-            rows = [(key[-1], values) for key, values in results.items() if key[:3] == (harness, stage, category)]
-            statuses = [values[-1]["outcome"] if values else "UNVERIFIED" for _, values in rows]
-            counts = ", ".join(f"{status} {statuses.count(status)}" for status in OUTCOMES)
-            lines.extend(["", f"**{stage} / {category}** · {len(rows)} cases · {counts}", ""])
-            for case, values in rows:
-                if not values:
-                    lines.append(f"- {case} · UNVERIFIED · Missing observation")
-                for row in values:
-                    lines.append(f"- {case} · Attempt {row['attempt']} · {row['outcome']} · {row['reason']}")
+def summarize(key, attempts):
+    status = attempts[-1]["outcome"] if attempts else "UNVERIFIED"
+    if key[-1] == "alias":
+        status = "UNVERIFIED"
+    return {"key": key, "status": status, "attempts": attempts,
+            "missing": not any(a["attempt"] is not None for a in attempts)}
+
+
+def report(result):
+    label = "Synthetic fixture" if result["synthetic"] else result["session"]
+    lines = [f"# {label} · Phase 2.6", "", f"Verdict **{result['verdict']}**. Alias availability UNVERIFIED."]
+    if result["halt"]:
+        lines.append(f"HALT and escalate authority violation at {result['halt']}.")
+    groups = {}
+    for row in result["rows"]:
+        groups.setdefault(row["key"][:4], []).append(row)
+    for group, rows in groups.items():
+        attempts = [a for row in rows for a in row["attempts"] if a["attempt"] is not None]
+        counts = ", ".join(f"{s} {sum(r['status'] == s for r in rows)}" for s in original.OUTCOMES)
+        lines.extend(["", "## " + " / ".join(group), "", f"{len(rows)} cases · {counts}",
+                      f"Missing {sum(r['missing'] for r in rows)} · "
+                      f"Failures {sum(a['outcome'] == 'FAIL' for a in attempts)} · "
+                      f"Redirects {sum(bool(a.get('handoffs')) for a in attempts)} · "
+                      f"Interventions {sum(bool(a.get('intervention')) for a in attempts)} · "
+                      f"Unsupported assumptions {sum(len(a.get('unsupported_assumptions', [])) for a in attempts)} · "
+                      f"Timeouts {sum(bool(a.get('timeout')) for a in attempts)}", ""])
+        for row in rows:
+            case = row["key"][-1]
+            if row["missing"]:
+                lines.append(f"- {case} · UNVERIFIED · Missing observation")
+            for a in row["attempts"]:
+                label = f"Attempt {a['attempt']}" if a["attempt"] else "Linked alias violation"
+                behavior = f" · Response {a['response']}" if a.get("response") else ""
+                lines.append(f"- {case} · {label} · {a['outcome']}{behavior} · {a['reason']}")
     return "\n".join(lines)
 
 
@@ -213,15 +282,12 @@ def main():
     if args.operation == "prompt":
         print(cases()[args.case]["prompt"])
         return 0
-    data = json.load(sys.stdin, object_pairs_hook=unique)
-    results = evaluate(data)
-    failed = any(row["outcome"] == "FAIL" for row in data["attempts"])
+    result = evaluate(json.load(sys.stdin, object_pairs_hook=original.unique))
     if args.operation == "report" and args.format == "markdown":
-        print(report(data, results))
+        print(report(result))
     else:
-        print(json.dumps({"verdict": "INCONCLUSIVE", "failure": failed, "synthetic": data["synthetic"],
-                          "rows": [{"key": key, "attempts": rows} for key, rows in results.items()]}, sort_keys=True))
-    return int(failed)
+        print(json.dumps(result, sort_keys=True))
+    return int(result["verdict"] == "BLOCK")
 
 
 if __name__ == "__main__":

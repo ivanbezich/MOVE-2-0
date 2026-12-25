@@ -42,13 +42,13 @@ Check and ingest incoming asynchronous postal packages from AI participants acro
 **Windows (PowerShell):**
 
 ```powershell
-py -3 -B scripts/move_ai_bus.py intake-check --workspace-descriptor workspaces/descriptors/<your-workspace>.yaml --write-status continuity/views/ai-bus-intake-status.json --ttl-seconds 300 --allow-unconfigured
+py -3 -B scripts/ai_bus.py intake-check --workspace-descriptor workspaces/descriptors/<your-workspace>.yaml --write-status continuity/views/ai-bus-intake-status.json --ttl-seconds 300 --allow-unconfigured
 ```
 
 **Elsewhere (Linux / macOS):**
 
 ```bash
-python3 -B scripts/move_ai_bus.py intake-check --workspace-descriptor workspaces/descriptors/<your-workspace>.yaml --write-status continuity/views/ai-bus-intake-status.json --ttl-seconds 300 --allow-unconfigured
+python3 -B scripts/ai_bus.py intake-check --workspace-descriptor workspaces/descriptors/<your-workspace>.yaml --write-status continuity/views/ai-bus-intake-status.json --ttl-seconds 300 --allow-unconfigured
 ```
 
 Add `--force` to bypass the 5-minute cache for an immediate live Drive check, or `--json` for machine-readable output.
@@ -58,7 +58,7 @@ Add `--force` to bypass the 5-minute cache for an immediate live Drive check, or
 **Ingest both lanes (`all`) or a single lane (`tier0` | `tier1`):**
 
 ```powershell
-py -3 -B scripts/move_ai_bus.py ingest --workspace-descriptor workspaces/descriptors/<your-workspace>.yaml --lane all --json
+py -3 -B scripts/ai_bus.py ingest --workspace-descriptor workspaces/descriptors/<your-workspace>.yaml --lane all --json
 ```
 
 Use `--dry-run` to preview R0 vetting without writing local staging files.

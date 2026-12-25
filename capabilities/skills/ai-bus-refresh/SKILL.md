@@ -66,13 +66,13 @@ the latest version.
 **Windows (PowerShell / git-bash):**
 
 ```powershell
-py -3 -B scripts\move_ai_bus.py project --workspace-descriptor workspaces\descriptors\ivan-bezich.yaml --transport gdrive
+py -3 -B scripts\ai_bus.py project --workspace-descriptor workspaces\descriptors\ivan-bezich.yaml --transport gdrive
 ```
 
 **Elsewhere (Linux / macOS):**
 
 ```bash
-python3 -B scripts/move_ai_bus.py project --workspace-descriptor workspaces/descriptors/ivan-bezich.yaml --transport gdrive
+python3 -B scripts/ai_bus.py project --workspace-descriptor workspaces/descriptors/ivan-bezich.yaml --transport gdrive
 ```
 
 ### Personal AI Bus (tier-1-personal-private)
@@ -98,7 +98,7 @@ python project_personal_ai_bus.py --drive-folder-id <IMMUTABLE_DRIVE_FOLDER_ID>
 ### Validate MOVE bus without uploading (recommended first)
 
 ```powershell
-py -3 -B scripts\move_ai_bus.py project --workspace-descriptor workspaces\descriptors\ivan-bezich.yaml --transport gdrive --dry-run
+py -3 -B scripts\ai_bus.py project --workspace-descriptor workspaces\descriptors\ivan-bezich.yaml --transport gdrive --dry-run
 ```
 
 ## What It Does

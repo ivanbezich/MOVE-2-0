@@ -34,7 +34,7 @@ Report-only: always exits 0; never blocks R0. Closeout decides action on stale d
 ## CLI
 
 ```powershell
-py scripts/docs_staleness.py --catalog docs/catalog.yaml --root C:\src\move
+py scripts/docs_staleness_checker.py --catalog docs/catalog.yaml --root C:\src\move
 ```
 
 Output: JSON with `catalog_hash`, `entries_checked`, `stale_docs[]`, `unverified[]`,

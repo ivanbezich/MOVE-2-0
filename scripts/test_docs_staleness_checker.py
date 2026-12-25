@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit tests for scripts/docs_staleness.py — deterministic R0 staleness checker.
+"""Unit tests for scripts/docs_staleness_checker.py — deterministic R0 staleness checker.
 
 Uses isolated temp git repos; zero live Drive API calls; zero network.
 """
@@ -12,9 +12,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-# Allow running as `python scripts/test_docs_staleness.py` from repo root.
+# Allow running as `python scripts/test_docs_staleness_checker.py` from repo root.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import docs_staleness  # noqa: E402
+import docs_staleness_checker  # noqa: E402
 import yaml
 
 
@@ -77,10 +77,10 @@ class DocsStalenessTests(unittest.TestCase):
 
         old_argv = sys.argv
         old_stdout = sys.stdout
-        sys.argv = ["docs_staleness.py", "--catalog", str(catalog), "--root", str(root)]
+        sys.argv = ["docs_staleness_checker.py", "--catalog", str(catalog), "--root", str(root)]
         sys.stdout = captured = io.StringIO()
         try:
-            docs_staleness.main()
+            docs_staleness_checker.main()
         except SystemExit:
             pass
         finally:
@@ -111,7 +111,7 @@ class DocsStalenessTests(unittest.TestCase):
         with GitRepo() as root:
             root.write("docs/a.md", "hello v1")
             root.commit("init")
-            current_sha = docs_staleness.entry_sha(root.root, ["docs/a.md"])
+            current_sha = docs_staleness_checker.entry_sha(root.root, ["docs/a.md"])
             cat = make_catalog(root.root, [
                 {
                     "id": "doc-a", "name": "Doc A", "owner": "davinci",
@@ -131,7 +131,7 @@ class DocsStalenessTests(unittest.TestCase):
         with GitRepo() as root:
             root.write("docs/a.md", "v1")
             root.commit("init")
-            old_sha = docs_staleness.entry_sha(root.root, ["docs/a.md"])
+            old_sha = docs_staleness_checker.entry_sha(root.root, ["docs/a.md"])
             cat = make_catalog(root.root, [
                 {
                     "id": "doc-a", "name": "Doc A", "owner": "davinci",

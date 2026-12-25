@@ -264,3 +264,55 @@ entries:
   status: renamed
   wave: wave-4
   reason: Add explicit -checker function noun per subject-function pattern
+- former_name: scripts/docs_staleness.py
+  canonical_name: scripts/docs_staleness_checker.py
+  artifact_type: script
+  status: shimmed
+  shim_active: true
+  shim_path: scripts/docs_staleness.py
+  wave: wave-5
+  reason: Align script name with docs-staleness-checker skill
+- former_name: scripts/test_docs_staleness.py
+  canonical_name: scripts/test_docs_staleness_checker.py
+  artifact_type: script
+  status: renamed
+  wave: wave-5
+  reason: Align test name with docs_staleness_checker.py
+- former_name: scripts/move_ai_bus.py
+  canonical_name: scripts/ai_bus.py
+  artifact_type: script
+  status: shimmed
+  shim_active: true
+  shim_path: scripts/move_ai_bus.py
+  wave: wave-5
+  reason: Drop redundant move_ prefix
+- former_name: scripts/test_move_ai_bus.py
+  canonical_name: scripts/test_ai_bus.py
+  artifact_type: script
+  status: renamed
+  wave: wave-5
+  reason: Align test name with ai_bus.py
+- former_name: scripts/evaluate_naming_assurance_v2.py
+  canonical_name: scripts/evaluate_naming_assurance.py
+  artifact_type: script
+  status: renamed
+  wave: wave-5
+  reason: Remove version suffix from filename; keep version in metadata
+- former_name: scripts/test_naming_assurance_v2.py
+  canonical_name: scripts/test_naming_assurance.py
+  artifact_type: script
+  status: renamed
+  wave: wave-5
+  reason: Remove version suffix from test filename
+- former_name: config/schema/naming-assurance-v2.schema.json
+  canonical_name: config/schema/naming-assurance.schema.json
+  artifact_type: schema
+  status: renamed
+  wave: wave-5
+  reason: Remove version suffix from schema filename; keep version 2.0.0 in schema
+- former_name: config/naming-assurance-v2-cases.yaml
+  canonical_name: config/naming-assurance-cases.yaml
+  artifact_type: config
+  status: renamed
+  wave: wave-5
+  reason: Remove version suffix from config filename

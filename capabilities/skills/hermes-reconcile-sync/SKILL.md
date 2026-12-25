@@ -38,7 +38,7 @@ Ensures Hermes behaves as a stateless reconciler over shared MOVE 2.0 Git, `cont
    - Never treat Hermes's internal session history or profile memory as authoritative for open items or approved decisions.
 2. **Pull & Inspect Ground Truth (`R0`):**
    - Run `python "C:\src\move\scripts\verify_move_contracts.py" --root "C:\src\move" --strict`.
-   - Run read-only AI Bus intake check: `python "C:\src\move\scripts\move_ai_bus.py" intake-check --workspace-descriptor "C:\src\move\workspaces\descriptors\<your-workspace>.yaml" --write-status "C:\src\move\continuity\views\ai-bus-intake-status.json" --allow-unconfigured`.
+   - Run read-only AI Bus intake check: `python "C:\src\move\scripts\ai_bus.py" intake-check --workspace-descriptor "C:\src\move\workspaces\descriptors\<your-workspace>.yaml" --write-status "C:\src\move\continuity\views\ai-bus-intake-status.json" --allow-unconfigured`.
    - Check `git -C "C:\src\move" status --short` and `git -C "C:\src\move" log -n 10 --oneline` (plus `git -C "C:\src\users\<user>" status --short` for the active user workspace).
    - Read `C:\src\move\continuity\current-state.yaml` and recent receipts in `C:\src\move\continuity\receipts\`.
    - List and read any pending files in `C:\src\users\<user>\workbench\inbox\` (plus check `active/` and `outputs/`).

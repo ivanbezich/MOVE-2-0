@@ -112,7 +112,7 @@ flowchart LR
 
 ### Milestone `M13` — Cross-Harness Nervous System *(Active Sprint: `SPRINT-M13-cross-harness-nervous-system`)*
 *Goal:* Eliminate cross-harness CLI/PATH friction, ship a thin `009`-compliant cross-harness dispatch bridge, and unify demand-vs-supply resource register routing across harnesses.
-- **`M13.1` — Cross-Harness CLI Parity & Hygiene (`DONE`, `e6dc20d`):** Added `MOVE_GDRIVE_BIN` override in `scripts/move_ai_bus.py` so every harness resolves the same verified `gdrive` CLI regardless of `PATH` order.
+- **`M13.1` — Cross-Harness CLI Parity & Hygiene (`DONE`, `e6dc20d`):** Added `MOVE_GDRIVE_BIN` override in `scripts/ai_bus.py` so every harness resolves the same verified `gdrive` CLI regardless of `PATH` order.
 - **`M13.1b` — DAVINCI Bugfix & Context Hygiene (`DONE`, `032a19c` / `98c3a1d`, Fast-Track):** Honored `dec06_waiver` on `fast-track` closes in `scripts/mission_control_transition.py`, deduplicated wake-up reads and added a reference-selector table + `<=500`-token `S1_FACTS_LOCKED` handoff capsule in `capabilities/skills/davinci/SKILL.md`.
 - **`M13.2` — Live Cross-Harness Dispatch Bridge (`DONE`, `0752628` — `OI-multiharness-protocol`):** Shipped `scripts/mission_control_dispatch.py` (local-first dispatch bridge + isolated worktrees + `Rule 009` compliant receipt collection).
 - **`M13.3` — Demand-vs-Supply Resource Register & Dynamic Claim Routing (`P1-high`):**
@@ -146,7 +146,7 @@ During [Harvest](../governance/harvest-protocol.md), compare each proposed rule 
 
 #### M14.3 — Living documentation checks (`OI-documentation-system` slim)
 
-The [R0 checker](../scripts/docs_staleness.py) hashes working-tree files listed in the [catalog](catalog.yaml) under `living_system_docs` and `role_packs`. Entries without watched paths are skipped. Check skill coverage explicitly.
+The [R0 checker](../scripts/docs_staleness_checker.py) hashes working-tree files listed in the [catalog](catalog.yaml) under `living_system_docs` and `role_packs`. Entries without watched paths are skipped. Check skill coverage explicitly.
 
 **Completion check.** Time a full local run against the intended docs and skills and record coverage and elapsed time against the two-second target. Inspect `summary_counts` even when the command succeeds. Test an unchanged source, an edited source, a missing watched file and an entry without a baseline. Review mismatches with the document owner before refreshing any baseline.
 

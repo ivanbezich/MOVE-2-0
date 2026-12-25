@@ -21,7 +21,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
-import move_ai_bus  # noqa: E402
+import ai_bus  # noqa: E402
 
 REPO_ROOT = SCRIPT_DIR.parent
 
@@ -47,7 +47,7 @@ class MoveAiBusTests(unittest.TestCase):
     def _run_cli(self, argv: list[str]) -> tuple[int, str]:
         buf = io.StringIO()
         with redirect_stdout(buf):
-            rc = move_ai_bus.main(argv)
+            rc = ai_bus.main(argv)
         return rc, buf.getvalue()
 
     def test_init_and_project_creates_bus_structure_and_digests(self) -> None:
@@ -315,9 +315,9 @@ class MoveAiBusTests(unittest.TestCase):
         status = self.base / "status.json"
         args = ["intake-check", "--write-status", str(status), "--ttl-seconds", "300",
                 "--allow-unconfigured", "--json"]
-        ctx = dict(transport=move_ai_bus.LocalTransport(), staging_root=self.staging,
+        ctx = dict(transport=ai_bus.LocalTransport(), staging_root=self.staging,
                    tier0_ref=str(self.tier0), tier1_ref=str(self.tier1))
-        with mock.patch.object(move_ai_bus, "resolve_runtime_context", return_value=ctx):
+        with mock.patch.object(ai_bus, "resolve_runtime_context", return_value=ctx):
             for missing in ("tier0", "tier1"):
                 with self.subTest(missing=missing):
                     result = json.loads(self._run_cli(args)[1])
@@ -334,18 +334,18 @@ class MoveAiBusTests(unittest.TestCase):
             self.assertFalse(recovered["cached"])
             del recovered["pending_remote_known"]
             status.write_text(json.dumps(recovered), encoding="utf-8")
-            self.assertIsNone(move_ai_bus._load_cached_intake_status(status, 300))
+            self.assertIsNone(ai_bus._load_cached_intake_status(status, 300))
 
     def test_intake_quota_exhaustion_is_unknown_and_not_cached(self) -> None:
         status = self.base / "status.json"
         args = ["intake-check", "--staging-root", str(self.staging),
                 "--write-status", str(status), "--ttl-seconds", "300", "--allow-unconfigured"]
-        transport = move_ai_bus.GDriveTransport(gdrive_bin="gdrive", max_retries=3)
+        transport = ai_bus.GDriveTransport(gdrive_bin="gdrive", max_retries=3)
         ctx = dict(transport=transport, staging_root=self.staging, tier0_ref="fixture", tier1_ref=None)
         failure = mock.Mock(returncode=1, stderr="rateLimitExceeded", stdout="")
-        with mock.patch.object(move_ai_bus, "resolve_runtime_context", return_value=ctx), \
-             mock.patch.object(move_ai_bus.subprocess, "run", return_value=failure) as run, \
-             mock.patch.object(move_ai_bus.time, "sleep") as sleep:
+        with mock.patch.object(ai_bus, "resolve_runtime_context", return_value=ctx), \
+             mock.patch.object(ai_bus.subprocess, "run", return_value=failure) as run, \
+             mock.patch.object(ai_bus.time, "sleep") as sleep:
             rc, out = self._run_cli(args)
             self.assertEqual(rc, 0)
             self.assertEqual(run.call_count, 3)
@@ -355,10 +355,10 @@ class MoveAiBusTests(unittest.TestCase):
             result = json.loads(status.read_text(encoding="utf-8"))
             self.assertEqual(result["status"], "error_non_blocking")
             self.assertFalse(result["pending_remote_known"])
-            self.assertIsNone(move_ai_bus._load_cached_intake_status(status, 300))
+            self.assertIsNone(ai_bus._load_cached_intake_status(status, 300))
 
     def test_gdrive_transport_mocked_behaviors(self) -> None:
-        transport = move_ai_bus.GDriveTransport(gdrive_bin="gdrive", max_retries=2)
+        transport = ai_bus.GDriveTransport(gdrive_bin="gdrive", max_retries=2)
         calls: list[list[str]] = []
 
         def fake_run(cmd: list[str], **kwargs: object) -> mock.MagicMock:
@@ -431,7 +431,7 @@ class MoveAiBusTests(unittest.TestCase):
             res.stderr = ""
             if cmd[1:3] == ["readonly", "ls"]:
                 entries = (
-                    [{"id": "digests_id", "name": "01_Digests", "mimeType": move_ai_bus.GOOGLE_FOLDER_MIME, "modifiedTime": "2026-12-13T00:00:00Z"}]
+                    [{"id": "digests_id", "name": "01_Digests", "mimeType": ai_bus.GOOGLE_FOLDER_MIME, "modifiedTime": "2026-12-13T00:00:00Z"}]
                     if mkdir_done
                     else []
                 )
@@ -447,7 +447,7 @@ class MoveAiBusTests(unittest.TestCase):
         with mock.patch.dict("os.environ", {"MOVE_GDRIVE_QUOTA_PROJECT_ID": "my-quota-proj"}), mock.patch(
             "subprocess.run", side_effect=fake_run
         ):
-            transport = move_ai_bus.GDriveTransport(gdrive_bin="gdrive", max_retries=1)
+            transport = ai_bus.GDriveTransport(gdrive_bin="gdrive", max_retries=1)
             folder_id = transport.ensure_subfolder("parent_id", "01_Digests")
 
         self.assertEqual(folder_id, "digests_id")
@@ -457,21 +457,21 @@ class MoveAiBusTests(unittest.TestCase):
         class MockEvilTransport:
             mode = "gdrive"
 
-            def list_folder(self, folder_ref: str) -> list[move_ai_bus.RemoteItem]:
+            def list_folder(self, folder_ref: str) -> list[ai_bus.RemoteItem]:
                 if folder_ref == "tier0_root":
                     return [
-                        move_ai_bus.RemoteItem("inbox0", "03_Inbox", move_ai_bus.GOOGLE_FOLDER_MIME, "2026-12-13T00:00:00Z", 0)
+                        ai_bus.RemoteItem("inbox0", "03_Inbox", ai_bus.GOOGLE_FOLDER_MIME, "2026-12-13T00:00:00Z", 0)
                     ]
                 if folder_ref == "inbox0":
                     return [
-                        move_ai_bus.RemoteItem("trav1", "../../escape.md", "text/markdown", "2026-12-13T00:01:00Z", 32),
-                        move_ai_bus.RemoteItem("slash1", "2026/12 Notes", move_ai_bus.GOOGLE_DOC_MIME, "2026-12-13T00:02:00Z", 0),
+                        ai_bus.RemoteItem("trav1", "../../escape.md", "text/markdown", "2026-12-13T00:01:00Z", 32),
+                        ai_bus.RemoteItem("slash1", "2026/12 Notes", ai_bus.GOOGLE_DOC_MIME, "2026-12-13T00:02:00Z", 0),
                     ]
                 if folder_ref == "tier1_root":
                     return [
-                        move_ai_bus.RemoteItem("bad1", "bad-sidecar.md", "text/markdown", "2026-12-13T00:03:00Z", 16),
-                        move_ai_bus.RemoteItem("bad1_sc", "bad-sidecar.md.stamp.yaml", "text/yaml", "2026-12-13T00:03:00Z", 32),
-                        move_ai_bus.RemoteItem("spoof1", "spoofed.md", "text/markdown", "2026-12-13T00:04:00Z", 64),
+                        ai_bus.RemoteItem("bad1", "bad-sidecar.md", "text/markdown", "2026-12-13T00:03:00Z", 16),
+                        ai_bus.RemoteItem("bad1_sc", "bad-sidecar.md.stamp.yaml", "text/yaml", "2026-12-13T00:03:00Z", 32),
+                        ai_bus.RemoteItem("spoof1", "spoofed.md", "text/markdown", "2026-12-13T00:04:00Z", 64),
                     ]
                 return []
 
@@ -481,7 +481,7 @@ class MoveAiBusTests(unittest.TestCase):
             def upload_or_update(self, local_path: Path, parent_ref: str, remote_name: str) -> str:
                 return "unused"
 
-            def download_file(self, item: move_ai_bus.RemoteItem, dest_path: Path) -> Path:
+            def download_file(self, item: ai_bus.RemoteItem, dest_path: Path) -> Path:
                 if item.id == "trav1":
                     dest_path.write_text("# Safe content\n", encoding="utf-8")
                     return dest_path
@@ -528,7 +528,7 @@ class MoveAiBusTests(unittest.TestCase):
             "tier1_ref": "tier1_root",
             "staging_root": self.staging,
         }
-        with mock.patch("move_ai_bus.resolve_runtime_context", return_value=mock_ctx):
+        with mock.patch("ai_bus.resolve_runtime_context", return_value=mock_ctx):
             rc, out = self._run_cli(["ingest", "--staging-root", str(self.staging), "--json"])
 
         self.assertEqual(rc, 0, out)
@@ -616,12 +616,12 @@ class MoveAiBusTests(unittest.TestCase):
     def test_intake_check_ttl_cache_and_force(self) -> None:
         status_out = self.base / "ai-bus-ttl-status.json"
         call_count = {"list": 0}
-        real_transport = move_ai_bus.LocalTransport()
+        real_transport = ai_bus.LocalTransport()
 
         class CountingTransport:
             mode = "local"
 
-            def list_folder(self, folder_ref: str) -> list[move_ai_bus.RemoteItem]:
+            def list_folder(self, folder_ref: str) -> list[ai_bus.RemoteItem]:
                 call_count["list"] += 1
                 return real_transport.list_folder(folder_ref)
 
@@ -631,12 +631,12 @@ class MoveAiBusTests(unittest.TestCase):
             def upload_or_update(self, local_path: Path, parent_ref: str, remote_name: str) -> str:
                 return real_transport.upload_or_update(local_path, parent_ref, remote_name)
 
-            def download_file(self, item: move_ai_bus.RemoteItem, dest_path: Path) -> Path:
+            def download_file(self, item: ai_bus.RemoteItem, dest_path: Path) -> Path:
                 return real_transport.download_file(item, dest_path)
 
         (self.tier0 / "03_Inbox").mkdir(parents=True, exist_ok=True)
         mock_ctx = {
-            "root": move_ai_bus.REPO_ROOT,
+            "root": ai_bus.REPO_ROOT,
             "transport": CountingTransport(),
             "tier0_ref": str(self.tier0),
             "tier1_ref": str(self.tier1),
@@ -646,7 +646,7 @@ class MoveAiBusTests(unittest.TestCase):
             "ai_bus_cfg": {},
         }
 
-        with mock.patch("move_ai_bus.resolve_runtime_context", return_value=mock_ctx):
+        with mock.patch("ai_bus.resolve_runtime_context", return_value=mock_ctx):
             # 1. First call populates cache (live check)
             rc, out1 = self._run_cli([
                 "intake-check", "--write-status", str(status_out),
@@ -709,7 +709,7 @@ class MoveAiBusTests(unittest.TestCase):
             "  tier0_bus_folder: \"${MOVE_AI_BUS_TIER0_FOLDER_ID}\"\n",
             encoding="utf-8",
         )
-        args = move_ai_bus.argparse.Namespace(
+        args = ai_bus.argparse.Namespace(
             root=str(REPO_ROOT),
             workspace_descriptor=str(descriptor_file),
             transport="gdrive",
@@ -718,9 +718,9 @@ class MoveAiBusTests(unittest.TestCase):
             tier0_ref=None,
             tier1_ref=None,
         )
-        with mock.patch.dict(move_ai_bus.os.environ, {"MOVE_PERSONAL_ENV_PATH": str(env_file)}, clear=False):
-            ctx = move_ai_bus.resolve_runtime_context(args)
-        self.assertIsInstance(ctx["transport"], move_ai_bus.GDriveTransport)
+        with mock.patch.dict(ai_bus.os.environ, {"MOVE_PERSONAL_ENV_PATH": str(env_file)}, clear=False):
+            ctx = ai_bus.resolve_runtime_context(args)
+        self.assertIsInstance(ctx["transport"], ai_bus.GDriveTransport)
         self.assertEqual(ctx["transport"].gdrive_bin, str(dummy_bin))
 
 
@@ -732,7 +732,7 @@ class MoveAiBusTests(unittest.TestCase):
             encoding="utf-8",
         )
         with mock.patch.dict(
-            move_ai_bus.os.environ,
+            ai_bus.os.environ,
             {"MOVE_PERSONAL_ENV_PATH": str(env_file)},
             clear=False,
         ):
@@ -748,20 +748,20 @@ class MoveAiBusTests(unittest.TestCase):
         status_out = self.base / "ai-bus-isolation-status.json"
         (self.tier0 / "03_Inbox").mkdir(parents=True, exist_ok=True)
 
-        real_transport = move_ai_bus.LocalTransport()
+        real_transport = ai_bus.LocalTransport()
 
         class CountingTransport:
             mode = "local"
             def __init__(self) -> None:
                 self.calls = 0
-            def list_folder(self, folder_ref: str) -> list[move_ai_bus.RemoteItem]:
+            def list_folder(self, folder_ref: str) -> list[ai_bus.RemoteItem]:
                 self.calls += 1
                 return real_transport.list_folder(folder_ref)
             def ensure_subfolder(self, parent_ref: str, name: str) -> str:
                 return real_transport.ensure_subfolder(parent_ref, name)
             def upload_or_update(self, local_path: Path, parent_ref: str, remote_name: str) -> str:
                 return real_transport.upload_or_update(local_path, parent_ref, remote_name)
-            def download_file(self, item: move_ai_bus.RemoteItem, dest_path: Path) -> Path:
+            def download_file(self, item: ai_bus.RemoteItem, dest_path: Path) -> Path:
                 return real_transport.download_file(item, dest_path)
 
         transport_a = CountingTransport()
@@ -778,7 +778,7 @@ class MoveAiBusTests(unittest.TestCase):
             "staging_root": self.base / "staging-b",
         }
 
-        with mock.patch("move_ai_bus.resolve_runtime_context", return_value=ctx_a):
+        with mock.patch("ai_bus.resolve_runtime_context", return_value=ctx_a):
             rc, out = self._run_cli([
                 "intake-check", "--write-status", str(status_out),
                 "--ttl-seconds", "300", "--json",
@@ -789,7 +789,7 @@ class MoveAiBusTests(unittest.TestCase):
         calls_after_a = transport_a.calls
 
         # Same workspace + same bindings within TTL -> cache hit (0 new transport calls)
-        with mock.patch("move_ai_bus.resolve_runtime_context", return_value=ctx_a):
+        with mock.patch("ai_bus.resolve_runtime_context", return_value=ctx_a):
             rc, out = self._run_cli([
                 "intake-check", "--write-status", str(status_out),
                 "--ttl-seconds", "300", "--json",
@@ -800,7 +800,7 @@ class MoveAiBusTests(unittest.TestCase):
         self.assertEqual(transport_a.calls, calls_after_a)
 
         # Different workspace -> cache miss (live check, new transport calls)
-        with mock.patch("move_ai_bus.resolve_runtime_context", return_value=ctx_b):
+        with mock.patch("ai_bus.resolve_runtime_context", return_value=ctx_b):
             rc, out = self._run_cli([
                 "intake-check", "--write-status", str(status_out),
                 "--ttl-seconds", "300", "--json",
@@ -836,7 +836,7 @@ class MoveAiBusTests(unittest.TestCase):
         write_receipt("drop-3", "quarantined")
         write_receipt("drop-4", "unknown_future_status")  # not in original 3 buckets
 
-        counts = move_ai_bus.count_local_staged(self.staging)
+        counts = ai_bus.count_local_staged(self.staging)
         self.assertEqual(counts["vetted_clean"], 1)
         self.assertEqual(counts["needs_stamp"], 1)
         self.assertEqual(counts["quarantined"], 1)
