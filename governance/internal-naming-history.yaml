@@ -1,0 +1,3 @@
+version: "1.0.0"
+description: "Authoritative bidirectional dictionary of former MOVE internal names for forward/reverse lookup across immutable historical receipts, handoffs, and sibling workspaces."
+entries: []
