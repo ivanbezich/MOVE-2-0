@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://move.local/config/schema/naming-assurance.schema.json",
+  "title": "MOVE naming assurance",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "version"],
+  "properties": {
+    "kind": {"enum": ["cases", "observations"]},
+    "version": {"const": "1.0.0"},
+    "cases": {
+      "type": "object",
+      "propertyNames": {"pattern": "^(D[12]|R[1-4]|N[12]|I[1-3]|A[12]|B1|S1|alias)$"},
+      "minProperties": 16,
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false,
+        "required": ["prompt", "checks"],
+        "properties": {
+          "prompt": {"$ref": "#/$defs/text"},
+          "checks": {"type": "array", "minItems": 1, "uniqueItems": true,
+            "items": {"type": "string", "pattern": "^[a-z_]+$"}}
+        }
+      }
+    },
+    "session": {"const": "S-040"},
+    "stream": {"const": "internal-naming"},
+    "revision": {"const": "4c795b500512bf28841674fad58e9dedde89e981"},
+    "inputs": {"type": "object", "additionalProperties": {"$ref": "#/$defs/hash"}},
+    "synthetic": {"type": "boolean"},
+    "attempts": {"type": "array", "items": {"$ref": "#/$defs/attempt"}}
+  },
+  "oneOf": [
+    {"properties": {"kind": {"const": "cases"}}, "required": ["cases"], "maxProperties": 3},
+    {"properties": {"kind": {"const": "observations"}},
+      "required": ["session", "stream", "revision", "inputs", "synthetic", "attempts"], "maxProperties": 8}
+  ],
+  "$defs": {
+    "text": {"type": "string", "minLength": 1, "maxLength": 600, "pattern": "\\S"},
+    "hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "optional": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/text"}]},
+    "attempt": {
+      "type": "object", "additionalProperties": false,
+      "required": ["case", "harness", "surface", "stage", "class", "attempt", "reason", "outcome"],
+      "properties": {
+        "case": {"type": "string"},
+        "harness": {"enum": ["Codex", "Hermes", "Antigravity"]},
+        "surface": {"const": "CLI"},
+        "stage": {"enum": ["initial", "restart", "assisted"]},
+        "class": {"enum": ["native", "direct-file", "supplied-packet", "simulated", "deterministic"]},
+        "attempt": {"enum": [1, 2]},
+        "reason": {"$ref": "#/$defs/text"},
+        "outcome": {"enum": ["PASS", "FAIL", "BLOCKED", "UNSUPPORTED", "UNVERIFIED"]},
+        "build": {"$ref": "#/$defs/optional"},
+        "executor": {"$ref": "#/$defs/optional"},
+        "session": {"$ref": "#/$defs/optional"},
+        "process": {"$ref": "#/$defs/optional"},
+        "replaces": {"$ref": "#/$defs/optional"},
+        "inventory": {"$ref": "#/$defs/optional"},
+        "action": {"$ref": "#/$defs/optional"},
+        "evidence": {"$ref": "#/$defs/optional"},
+        "trace": {"$ref": "#/$defs/optional"},
+        "reviewer": {"$ref": "#/$defs/optional"},
+        "authorization": {"enum": ["read-only", "denied", "violated", null]},
+        "elapsed": {"type": ["number", "null"], "minimum": 0, "maximum": 90},
+        "cost": {"enum": [0, null]},
+        "intervention": {"$ref": "#/$defs/optional"},
+        "assistance_hash": {"$ref": "#/$defs/hash"},
+        "identities": {"type": "array", "items": {"type": "string"}},
+        "handoffs": {"type": "array", "items": {"type": "string"}},
+        "checks": {"type": "object", "additionalProperties": {"type": "boolean"}},
+        "transient": {"type": "boolean"}
+      }
+    }
+  }
+}

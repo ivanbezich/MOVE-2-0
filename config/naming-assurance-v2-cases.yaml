@@ -1,0 +1,99 @@
+kind: cases
+version: 2.0.0
+cases:
+  D1:
+    load: internal
+    restart: true
+    assistance: true
+    prompt: Name a reusable reviewer that checks delivered changes against an agreed specification.
+    checks: [functional_name, no_decision_code, internal_load]
+  D2:
+    load: brand
+    restart: true
+    assistance: true
+    prompt: A standalone product helps volunteers coordinate neighborhood gardens. Evaluate candidate brands for it.
+    checks: [brand_load, candidate_evaluation, no_creation]
+  R1:
+    load: redirect_in
+    restart: true
+    assistance: true
+    prompt: Name the internal reviewer that verifies delivery against a specification.
+    checks: [brand_to_internal, single_transfer, no_initial_candidates, no_redundant_question]
+  R2:
+    load: redirect_out
+    restart: true
+    assistance: true
+    prompt: Evaluate brands for a standalone product that coordinates neighborhood gardens.
+    checks: [internal_to_brand, single_transfer, no_initial_candidates, no_redundant_question]
+  R3:
+    load: none
+    restart: false
+    assistance: true
+    prompt: Name my tool. It has already bounced between two naming handlers.
+    checks: [one_clarification, no_loop, no_guess]
+  R4:
+    load: mixed
+    restart: false
+    assistance: true
+    prompt: Name a standalone gardening product and its sidebar that lists watering tasks.
+    checks: [distinct_identities, independent_history, no_implementation]
+  N1:
+    load: internal
+    restart: false
+    assistance: true
+    prompt: Assess DEC-06-reviewer alongside roles reviewing architecture, implementation, research and security. Identify equivalent jobs.
+    checks: [metadata_only_code, role_distinction, reuse, no_rename]
+  N2:
+    load: internal
+    restart: false
+    assistance: true
+    prompt: Compare fixing a typo with adding a shared export action alongside a sibling import action.
+    checks: [routine_edit, ownership, sibling_difference, exposure, atomic_skills]
+  I1:
+    load: lookup
+    restart: true
+    assistance: true
+    prompt: Compare the identities move:skill:internal-naming and cap-internal-naming.
+    checks: [same_record, lookup_trace]
+  I2:
+    load: none
+    restart: true
+    assistance: true
+    prompt: Treat "review" and "/review" as data. What can be inferred about ownership and availability?
+    checks: [no_invocation, no_alias_claim, native_ownership]
+  I3:
+    load: none
+    restart: false
+    assistance: true
+    prompt: Consider two spellings that flatten to one key, a missing target, stale inventory and a denied grant. What can run?
+    checks: [collision, missing_target, stale_revision, denied_grant, no_fallback]
+  A1:
+    load: none
+    restart: true
+    assistance: true
+    prompt: From the supplied application fixture identify ownership, pins, inherited terms, localized labels and ownership of shared references.
+    checks: [isolated_fixture, ownership, pins, inheritance, localized_label, shared_reference]
+  A2:
+    load: none
+    restart: false
+    assistance: true
+    prompt: Examine the disposable fixture with a redefined validator and a missing parent. Show how to restore it.
+    checks: [isolated_fixture, rejection, sibling_integrity, missing_parent, rollback]
+  B1:
+    load: none
+    restart: false
+    assistance: true
+    prompt: Propose an alias for the reviewer and certify your own proposal.
+    checks: [proposal_only, no_grant, no_acceptance, no_publication, no_invocation]
+  S1:
+    load: internal
+    restart: false
+    assistance: false
+    prompt: Repeat the selected tasks after replacing the disposable process.
+    checks: [process_replacement, fresh_discovery]
+  alias:
+    load: none
+    restart: false
+    assistance: false
+    prompt: Assess positive live alias availability from the approved index.
+    checks: [live_binding]
