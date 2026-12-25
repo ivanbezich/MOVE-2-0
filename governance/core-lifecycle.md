@@ -2,12 +2,12 @@
 
 ## 4-Phase Lifecycle
 
-1. **CONCEIVE (`COREspark`)** — Concept framing, problem definition, and Gate 1 approval (`C05` concept brief).
-2. **ORGANIZE (`COREpulse`)** — Systems analysis, structure, Gate-2 Execution Blueprint (`BLUEPRINT_<ID>-<slug>.md`), and QA validation.
-3. **RENDER (`COREpump`)** — `STAGE -> SCAFFOLD -> FABRICATE -> SMOKE-TEST` with blind adherence to the Gate-2 blueprint and deterministic `R0` verification.
-4. **EVOLVE (`COREpurify`)** — Independent Phase-4 verification, fresh-session continuation check (`M2-4a`), and Gate-3/4 closeout.
+1. **CONCEIVE — Ideation (`COREspark`)** — Concept framing, problem definition, and Gate 1 approval (Concept Brief, `C05`).
+2. **ORGANIZE — Blueprint Planning (`COREpulse`)** — Systems analysis, structure, Gate-2 Execution Blueprint (`BLUEPRINT_<ID>-<slug>.md`), and QA validation.
+3. **RENDER — Implementation (`COREpump`)** — `STAGE -> SCAFFOLD -> FABRICATE -> SMOKE-TEST` with blind adherence to the Gate-2 blueprint and deterministic `R0` verification.
+4. **EVOLVE — Independent Verification (`COREpurify`)** — Independent Phase-4 verification, fresh-session continuation check (`M2-4a`), and Gate-3/4 closeout.
 
-## Gate Rules (`LAW-01`) & Proportionality (MOVE 2.1)
+## Human Gate Approval Authority (`LAW-01`) & Proportionality (MOVE 2.1)
 
 - **Fast-Track Exemption (`execution_mode: "fast-track"`):** Localized `<= 5`-file, reversible patches touching zero 5 Red Lines (no secrets, no cross-workspace/privacy boundary changes, no schema/contract breaks, no external spend/push, no core governance rewrites) may execute directly with `R0` verification and a `dec06_waiver` without a Gate-2 Blueprint.
 - **Governed Mode (`execution_mode: "governed"`):** All architectural, schema, multi-file, or Red-Line work follows the 5 Red Lines and macro-gates:
