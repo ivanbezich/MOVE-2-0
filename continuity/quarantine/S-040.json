@@ -1,0 +1,31 @@
+{
+  "session_id": "S-040",
+  "workspace_id": "move",
+  "harness": "codex",
+  "stream": "internal-naming",
+  "start_sha": "4c795b5",
+  "end_sha": "9443b72",
+  "touched_paths": [
+    "config/naming-assurance-cases.yaml",
+    "config/naming-assurance-v2-cases.yaml",
+    "config/schema/naming-assurance-v2.schema.json",
+    "config/schema/naming-assurance.schema.json",
+    "continuity/current-state.yaml",
+    "continuity/receipts/RECEIPT_OI-internal-naming-phase-2-6.md",
+    "docs/blueprints/BLUEPRINT_OI-internal-naming-phase-2-6-remediation.md",
+    "scripts/evaluate_naming_assurance.py",
+    "scripts/evaluate_naming_assurance_v2.py",
+    "scripts/test_naming_assurance.py",
+    "scripts/test_naming_assurance_v2.py",
+    "workbench/outputs/EVAL_S-040_internal-naming-phase-2-6.json",
+    "workbench/outputs/EVAL_S-040_internal-naming-phase-2-6.md",
+    "workbench/outputs/REVIEW_DEC-06_S-040_internal-naming-phase-2-6.md",
+    "workbench/outputs/REVIEW_REQUEST_S-040_internal-naming-antigravity.md"
+  ],
+  "execution_mode": "governed",
+  "harvest_status": "harvested",
+  "candidate_paths": [],
+  "created_at": "2026-12-25T02:20:43Z",
+  "harvested_at": "2026-12-25T09:23:24Z",
+  "harvest_receipt_ref": "workbench/outputs/HARVEST_S-032_to_S-047_summary.md"
+}
