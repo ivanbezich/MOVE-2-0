@@ -1,3 +1,102 @@
-version: "1.0.0"
-description: "Authoritative bidirectional dictionary of former MOVE internal names for forward/reverse lookup across immutable historical receipts, handoffs, and sibling workspaces."
-entries: []
+version: 1.0.0
+description: Authoritative bidirectional dictionary of former MOVE internal names
+  for forward/reverse lookup across immutable historical receipts, handoffs, and sibling
+  workspaces.
+entries:
+- former_name: scripts/start_visualizer.ps1
+  canonical_name: scripts/start_sync_tower.ps1
+  artifact_type: script
+  status: retired
+  wave: wave-1
+  reason: Obsolete pre-rebrand launcher superseded by start_sync_tower.ps1
+- former_name: scripts/isolated_workshop.py
+  canonical_name: scripts/archive/isolated_workshop.py
+  artifact_type: script
+  status: archived
+  wave: wave-1
+  reason: Superseded workshop/pilot/rehearsal artifact archived out of active scripts/
+    root
+- former_name: scripts/isolated_workshop.cjs
+  canonical_name: scripts/archive/isolated_workshop.cjs
+  artifact_type: script
+  status: archived
+  wave: wave-1
+  reason: Superseded workshop/pilot/rehearsal artifact archived out of active scripts/
+    root
+- former_name: scripts/native_workshop.py
+  canonical_name: scripts/archive/native_workshop.py
+  artifact_type: script
+  status: archived
+  wave: wave-1
+  reason: Superseded workshop/pilot/rehearsal artifact archived out of active scripts/
+    root
+- former_name: scripts/native_workshop_canary.c
+  canonical_name: scripts/archive/native_workshop_canary.c
+  artifact_type: script
+  status: archived
+  wave: wave-1
+  reason: Superseded workshop/pilot/rehearsal artifact archived out of active scripts/
+    root
+- former_name: scripts/native_workshop_windows.py
+  canonical_name: scripts/archive/native_workshop_windows.py
+  artifact_type: script
+  status: archived
+  wave: wave-1
+  reason: Superseded workshop/pilot/rehearsal artifact archived out of active scripts/
+    root
+- former_name: scripts/participant_onboarding.py
+  canonical_name: scripts/archive/participant_onboarding.py
+  artifact_type: script
+  status: archived
+  wave: wave-1
+  reason: Superseded workshop/pilot/rehearsal artifact archived out of active scripts/
+    root
+- former_name: scripts/topic_handoff_pilot.py
+  canonical_name: scripts/archive/topic_handoff_pilot.py
+  artifact_type: script
+  status: archived
+  wave: wave-1
+  reason: Superseded workshop/pilot/rehearsal artifact archived out of active scripts/
+    root
+- former_name: scripts/topic_rehearsal.py
+  canonical_name: scripts/archive/topic_rehearsal.py
+  artifact_type: script
+  status: archived
+  wave: wave-1
+  reason: Superseded workshop/pilot/rehearsal artifact archived out of active scripts/
+    root
+- former_name: scripts/test_isolated_workshop.py
+  canonical_name: scripts/archive/test_isolated_workshop.py
+  artifact_type: script
+  status: archived
+  wave: wave-1
+  reason: Superseded workshop/pilot/rehearsal artifact archived out of active scripts/
+    root
+- former_name: scripts/test_native_workshop.py
+  canonical_name: scripts/archive/test_native_workshop.py
+  artifact_type: script
+  status: archived
+  wave: wave-1
+  reason: Superseded workshop/pilot/rehearsal artifact archived out of active scripts/
+    root
+- former_name: scripts/test_participant_onboarding.py
+  canonical_name: scripts/archive/test_participant_onboarding.py
+  artifact_type: script
+  status: archived
+  wave: wave-1
+  reason: Superseded workshop/pilot/rehearsal artifact archived out of active scripts/
+    root
+- former_name: scripts/test_topic_handoff_pilot.py
+  canonical_name: scripts/archive/test_topic_handoff_pilot.py
+  artifact_type: script
+  status: archived
+  wave: wave-1
+  reason: Superseded workshop/pilot/rehearsal artifact archived out of active scripts/
+    root
+- former_name: scripts/test_topic_rehearsal.py
+  canonical_name: scripts/archive/test_topic_rehearsal.py
+  artifact_type: script
+  status: archived
+  wave: wave-1
+  reason: Superseded workshop/pilot/rehearsal artifact archived out of active scripts/
+    root
