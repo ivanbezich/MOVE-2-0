@@ -1,0 +1,25 @@
+format_version: "1.0.0"
+owner: sync-tower
+purpose: Local-first Mission Control dashboard and review console for MOVE workspaces.
+standard_version: "1.0.0"
+vocabulary_version: "1.0.0"
+sources:
+  - type: service
+    path: apps/sync-tower/backend/app/services/snapshot_service.py
+  - type: panel
+    path: apps/sync-tower/frontend/src/components/DraftReviewPanel.tsx
+  - type: panel
+    path: apps/sync-tower/frontend/src/components/GatesPanel.tsx
+representations:
+  folder: kebab-case
+  service: snake_case Python module
+  panel: PascalCase React component
+  sidebar: Localized noun phrase
+extensions:
+  types: {}
+  functions: {}
+coverage:
+  service: declared
+  panel: declared
+shared_refs:
+  - move:skill:internal-naming

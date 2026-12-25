@@ -30,6 +30,11 @@
 - Requires `OLLAMA_ORACLE_CF_CLIENT_ID` and `OLLAMA_ORACLE_CF_CLIENT_SECRET` (Cloudflare Access Service Auth) — set locally, never in Git.
 - This is an operational convention for the cooldown queue; Rule 5 (harness-owned model routing, no `config/routing.yaml`) continues to govern general model selection in MOVE Common.
 
+**Internal Naming Standard (`1.0.0`):**
+- Functional internal names follow `governance/internal-naming.md` and `governance/internal-naming-vocabulary.yaml` (use `capabilities/skills/internal-naming/SKILL.md` for functional names and `capabilities/skills/system-naming/SKILL.md` for branded identities).
+- Independently owned apps declare `application-naming.yaml` at the app root and validate with `py -3 -B scripts/check_application_naming.py --root . --common --app <path>/application-naming.yaml` (or `naming/check_application_naming.py --root . --app application-naming.yaml` inside provisioned workspaces).
+- Existing pre-Phase-2.5 workspaces can install the `1.0.0` local `naming/` baseline with `py -3 -B C:/src/move/scripts/install_naming_baseline.py --dest <workspace_root>`.
+
 ## Resuming Mission Control in MOVE Common
 
 Run `/start-session` to initialize the session: mission-control pickup, handoff & state brief, Sync-Tower ensure, and AI Bus intake peek. This 4-step protocol is formalized as the `start-session` skill (`cap-start-session`). Reuse output if already run in-session; do not re-run mid-session.
