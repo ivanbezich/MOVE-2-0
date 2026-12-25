@@ -33,7 +33,7 @@ metadata:
 
 # Systems Analyst (`cap-systems-analyst`)
 
-> **Role:** Technical decomposition, I/O contracts, dependency mapping, `LAW-06` classification, `execution_hints` sizing, and anti-recursion asset reuse scanning.  
+> **Role:** Technical decomposition, I/O contracts, dependency mapping, Data Classification & Per-Plane Isolation (`LAW-06`) classification, `execution_hints` sizing, and anti-recursion asset reuse scanning.  
 > **Engine Separation:** Standalone capability callable across C.O.R.E. states (including `COREpulse` Station 1 via `execution-blueprint-planner`, `davinci`, or standalone technical scoping).
 
 ---

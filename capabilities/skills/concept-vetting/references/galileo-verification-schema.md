@@ -51,7 +51,7 @@ Returned claims JSON:
       "id": "C2",
       "claim": "External proposal claims zero-token R0 gating eliminates all human macro-gate approvals.",
       "tag": "CONTESTED",
-      "proof": "Contradicted by C:/src/move/governance/core-lifecycle.md and LAW-01: Macro-Gates 1-4 require explicit Commander approval.",
+      "proof": "Contradicted by C:/src/move/governance/core-lifecycle.md and Human Gate Approval Authority (LAW-01): Macro-Gates 1-4 require explicit Commander approval.",
       "source_url": "C:/src/move/governance/core-lifecycle.md"
     },
     {

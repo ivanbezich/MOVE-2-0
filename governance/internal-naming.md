@@ -16,7 +16,7 @@ Describe the job in plain language. Find siblings in the relevant source, regist
 
 For example, a reviewer comparing completed work against an approved design could be `implementation-reviewer`. A reviewer assessing the design itself could be `architecture-reviewer`. Use `security-reviewer` for evaluating security risk and `research-reviewer` for reviewing evidence. If the request says only “reviewer” and several jobs fit, ask what needs review. These examples do not establish new roles.
 
-Record DEC-06 and fresh-context requirements in metadata for applicable reviews. Preserve an existing identity such as `role-independent-reviewer`. A separate control that checks reviewer independence has a different responsibility. Call it a guard only if it prevents a violation.
+Record Independent Implementation Review (`DEC-06`) and fresh-context requirements in metadata for applicable reviews. Preserve an existing identity such as `role-independent-reviewer`. A separate control that checks reviewer independence has a different responsibility. Call it a guard only if it prevents a violation.
 
 ## Construct the shortest distinguishing slug
 

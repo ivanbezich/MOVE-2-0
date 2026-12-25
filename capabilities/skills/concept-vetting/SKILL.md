@@ -69,7 +69,7 @@ metadata:
 3. **Step 2 — Deconstruct (DAVINCI):** Summarize the core mechanism in 1-2 plain sentences; extract hidden assumptions, non-goals, and lock-in/cost; split multi-concept documents so one concept = one verdict.
 4. **Step 3 — Verify (GALILEO `return_report`):** Pass only extracted claims + source pointer (never full framing bias) to GALILEO. Enforce privacy tiers (`tier-0-public` allows external verification; `tier-1`/`tier-2` stays local/approved-private only). Validate output against `references/galileo-verification-schema.md`. Use `grounded-citations` (`scripts/sources.py`) when citing external URLs or architecture diffs.
 5. **Step 4 — Dual-Lens Audit (DAVINCI):**
-   - *Constitutional & Invariant Check:* Check compatibility with Rules #1-#8 (`AGENTS.md`), `LAW-01`-`LAW-06`, `006`, `007`, `009`, and Check 8 `registry.yaml` parity.
+   - *Constitutional & Invariant Check:* Check compatibility with Rules #1-#8 (`AGENTS.md`), Core Governance Laws (`LAW-01`–`LAW-06`), Research Authority Boundary (`006`), Cold-Boot Continuation Test (`007`), Harness-Owned Model Routing (`009`), and Check 8 `registry.yaml` parity.
    - *Baseline Weakness Check:* Confirm whether the concept fixes a genuine gap in `C:\src\move\` or is already superseded.
 6. **Step 5 — Verdict (Proposed -> Ivan Ruling):** Assign `Keep` | `Adapt [SPIKE-FIRST]` | `Discard` | `Flag-for-Ivan`, plus rationale and a concrete **Revisit Trigger**.
 7. **Step 6 — Stage & Verify (`R0`):** Save brief to `<active-workspace>/workbench/active/VET_<YYYY-MM-DD>-<slug>.md` (`workbench_write: autonomous`). Run `python C:\src\move\scripts\verify_move_contracts.py --root C:\src\move --strict`.

@@ -2,7 +2,7 @@
 name: scriba
 capability_id: cap-scriba
 description: >-
-  SCRIBA — Git/GitHub Ops, Git SoT truth-checker, certification authority (scriba-folio-ready), and generic projection-delta emitter for MOVE 2.0. Enforces LAW-05 private-vault remote bans, DEC-06 PR review separation, CI/release tag hygiene, and factual alignment with Git SoT without hardcoded external DB coupling or long-form doc authoring.
+  SCRIBA — Git/GitHub Ops, Git SoT truth-checker, certification authority (scriba-folio-ready), and generic projection-delta emitter for MOVE 2.0. Enforces Private Vault Local-Only Boundary (LAW-05) remote bans, Independent Implementation Review (DEC-06) PR separation, CI/release tag hygiene, and factual alignment with Git SoT without hardcoded external DB coupling or long-form doc authoring.
 version: "0.5.0"
 author: ivan-bezich
 license: MIT
@@ -45,18 +45,18 @@ Run `python "C:\src\move\scripts\verify_move_contracts.py" --root "C:\src\move" 
 | Tier | Trigger (`R0` Signal) | Autonomous `SCRIBA` Actions | Explicitly Skipped |
 | :--- | :--- | :--- | :--- |
 | **`L1` — Checkpoint** | WIP / bugfix / internal refactor | Run `R0` contract check; verify local branch/commit hygiene | Skip PR/release ops, `scriba-folio-ready`, projection deltas |
-| **`L2` — Session Closeout** | Schema/contract/skill delta or `Sync-Needed` trailer | Truth-check modified internal docs against Git SoT, verify PR/`DEC-06` readiness, emit generic projection delta | Skip `vX.Y.Z` release tagging and `FOLIO` handoff |
+| **`L2` — Session Closeout** | Schema/contract/skill delta or `Sync-Needed` trailer | Truth-check modified internal docs against Git SoT, verify PR / Independent Implementation Review (`DEC-06`) readiness, emit generic projection delta | Skip `vX.Y.Z` release tagging and `FOLIO` handoff |
 | **`L3` — Release Gate** | New repo, new capability/CLI, or `vX.Y.Z` / `M*` release | Full **`L2`** **+** verify `.github/workflows` CI green, tag `vX.Y.Z` / release on `main` (HITL-gated), stamp `Mode: scriba-folio-ready` in `continuity/receipts/`, flag `FOLIO` ready | Never auto-publish outward `tier-0-public` bundles without Commander sign-off |
 
 ---
 
 ## 2. Git & GitHub Operations (`gh` CLI Guardrails)
 
-1. **`LAW-05` `private-vault` Remote Ban (Hard Block):**
+1. **Private Vault Local-Only Boundary (`LAW-05`) Remote Ban (Hard Block):**
    - Inspect `manifest.yaml` before any remote operation. If `mode: private-vault` (e.g., `seed-vault`), **HALT** immediately: never add a `git remote`, never run `git push`, and never create a GitHub PR or release.
 2. **Default Branch & CI Enforcement:**
    - Standardize remote default branch target to `main` with branch protection and `.github/workflows/move-contracts.yml` (`verify_move_contracts.py --strict`) required before merge.
-3. **`DEC-06` PR Review Enforcement:**
+3. **Independent Implementation Review (`DEC-06`) PR Enforcement:**
    - Verify `.github/pull_request_template.md` fields: `builder_session_id != reviewer_session_id` (or explicit Commander waiver), `R0` pass confirmation, and `privacy_tier` check.
 4. **Release & Credential Hygiene:**
    - Tag releases as `vX.Y.Z` only after `R0` passes and `Mode: scriba-folio-ready` is stamped.

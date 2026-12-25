@@ -8,7 +8,13 @@ harness: "antigravity"
 builder_session_id: "antigravity-a3261bff"
 reviewer_session_id: "hermes-hermai-ai-systems-engineer"
 status: "CLOSED"
-harvest_status: "deferred"
+harvest_status: "complete"
+harvest_audit:
+  skill_workflow: "S-050 realigned 20 skills and 10 script shims to plain-language functional slugs; S-053 added the 1-line davinci Routing Stamp and sharpened subsystem-manager for Operations Deck execution (no additional skill edits needed)."
+  prompt_pattern: "Codified 3-Question Routing Stamp in capabilities/skills/davinci/SKILL.md and plain-language terminology in governance/plain-language-glossary.yaml."
+  template_boilerplate: "Added config/schema/work-intent.schema.json, config/schema/governance-policy.schema.json, and config/governance-policy.yaml; extended config/schema/work-item.schema.json with additive track/risk_tier/linked_intent_id/log_ref/hotfix fields."
+  decision_lesson: "Adopt external proposals inside Rule 009 and DEC-06 boundaries; derive Dual-Deck from optional track without bloating MC-TOPIC-01; ensure Python compatibility shims handle both script and package imports (if __package__); sweep blueprints, catalogs, and workspace descriptors after renames; include surrounding indentation in edit_file targets."
+  identity_context: "None in MOVE Common (tier-0-public hygiene verified; zero profile/ mutations)."
 findings_vs_decisions:
   findings:
     - "HermAI (Hermes ai-systems-engineer) issued fresh-context DEC-06 ACCEPT on 417de73; landing conditions and nit resolved in 4284f4d."

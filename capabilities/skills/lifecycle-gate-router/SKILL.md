@@ -86,7 +86,7 @@ Before declaring any tool, connector, or workflow unavailable—or defaulting to
 
 | Trigger Condition | Scope Impact | Required Routing Action | Governance Gate |
 | :--- | :--- | :--- | :--- |
-| **Case 1: Implementation Detail** *(CLI flag, YAML field, env var, or library syntax for a component already named in the signed Gate-2 Blueprint)* | Zero impact on signed Blueprint or Touchlist. | **Horizontal `GALILEO` Lookup:** Invoke `GALILEO` strictly read-only (`006` `return_report` permission only; zero filing/adoption), bounded by `LAW-04` (2 failed attempts → mandatory `HALT`). Resume `FABRICATE` immediately. | None (covered by signed Macro-Gate 2). |
+| **Case 1: Implementation Detail** *(CLI flag, YAML field, env var, or library syntax for a component already named in the signed Gate-2 Blueprint)* | Zero impact on signed Blueprint or Touchlist. | **Horizontal `GALILEO` Lookup:** Invoke `GALILEO` strictly read-only (`006` `return_report` permission only; zero filing/adoption), bounded by Anti-Rework Escalation Rule (`LAW-04`: 2 failed attempts → mandatory `HALT`). Resume `FABRICATE` immediately. | None (covered by signed Macro-Gate 2). |
 | **Case 2: Unresolved Design Choice for Current Project** *(alters stack, boundary, or contract in this project)* | Alters *this* project's Blueprint or Touchlist. | **Step Back to `ORGANIZE`:** `HALT` `FABRICATE` (write no unapproved files), invoke `GALILEO` horizontally for trade-offs, and return to `ORGANIZE` (`COREpulse`) with options. | **Macro-Gate 2** approval required before resuming `RENDER`. |
 | **Case 3: Missing Shared Prerequisite / Cross-Project Infra** *(crosses project boundaries; needs its own Touchlist & rollback boundary)* | Cross-project dependency outside this vertical. | **Spawn New Depth-1 Sibling Vertical:** `HALT` current vertical, transition parent via `mission_control_transition.py --event-type blocked` (`lane: "blocked"`, `gate_status: "HALTED"`, `depends_on: ["<new-vertical-id>"]`, `needs_ivan: true`), queue `<new-vertical-id>` in `backlog` / `S.E.E.D.` (`LAW-03`), and **stop for Commander authorization (`LAW-01`)** before initializing `<new-vertical-id>` at Depth 1 (`CONCEIVE`). | **Macro-Gate 1 & Macro-Gate 2** required on the new vertical; parent resumes only after sibling closes `EVOLVE / done`. |
 
@@ -110,7 +110,7 @@ corestream_state:
   privacy_tier: "tier-0-public | tier-1-personal-private | tier-2-secrets"
   active_agent: "antigravity | chatgpt-plus | hermes | ollama-local | copilot-tier0 | claude-cowork | codex | unassigned"
   artifact_pointer: "<repo-relative path to Promotion Brief, Blueprint, or Diff/PR>"
-  # Optional DEC-06 fresh-context provenance (validated by scriba when both are set):
+  # Optional Independent Implementation Review (DEC-06) fresh-context provenance (validated by scriba when both are set):
   builder_session_id: "<optional COREpump builder session/conversation ID>"
   reviewer_session_id: "<optional COREpurify fresh reviewer session/conversation ID (!= builder_session_id)>"
 ```

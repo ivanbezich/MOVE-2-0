@@ -45,7 +45,7 @@ Runs frictionless upstream ideation across specialized agents so any fuzzy probl
 
 ### Two Operating Modes
 1. **Mode A — Standalone / In-Session (Default):** Triggered whenever thinking through a new idea, flow, process, skill, script, or app live in-session. **No `seed-vault` entry required to start.** Exits either via **Direct Fast-Track** (inline Gate-1 Concept Brief → `COREpulse`) or by parking into S.E.E.D. if paused.
-2. **Mode B — S.E.E.D. Incubator Save-Point (Optional External Vault `<SEED_VAULT_DIR>`):** Optional persistent memory for unscheduled, paused, or `LAW-03` Scope-Protected MOVE ideas (if external `seed-vault` is configured). You can save to `seed-vault` at **any station** (`CLARIFY → raw`, `SHAPE → brainstormed`, `FRAME → concept`, `STABILIZE → ready`). **Roadmap Rule:** `seed-vault` ideas stay **off** `continuity/current-state.yaml` and Notion until explicitly promoted to production at Gate 1 (`seed.py promote`).
+2. **Mode B — S.E.E.D. Incubator Save-Point (Optional External Vault `<SEED_VAULT_DIR>`):** Optional persistent memory for unscheduled, paused, or Scope-Protected (`LAW-03`) MOVE ideas (if external `seed-vault` is configured). You can save to `seed-vault` at **any station** (`CLARIFY → raw`, `SHAPE → brainstormed`, `FRAME → concept`, `STABILIZE → ready`). **Roadmap Rule:** `seed-vault` ideas stay **off** `continuity/current-state.yaml` and Notion until explicitly promoted to production at Gate 1 (`seed.py promote`).
 
 ### Default Agent Roles
 - **Primary Shaping & Critique:** `R4` Frontier Architect (harness-owned) (shaping & 2–3 lens red-team critique)

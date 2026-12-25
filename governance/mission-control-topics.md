@@ -1,6 +1,6 @@
 # Mission Control | Topic capture and confirmation
 
-**MC-TOPIC-01 · Principal-approved rule · 2026-12-13**
+**Mission Control Topic Continuity (`MC-TOPIC-01`) · Principal-approved rule · 2026-12-13**
 
 Mission Control must automatically recognize emerging topics during a conversation and capture them provisionally without interrupting the conversation. At every session closure HARVEST must check for topics missed during the session. DAVINCI must propose provisional topics to the Principal for explicit confirmation before they become persistent topics.
 

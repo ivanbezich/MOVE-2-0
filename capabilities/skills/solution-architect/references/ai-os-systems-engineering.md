@@ -17,4 +17,4 @@ Never hardcode model, provider, or endpoint names in blueprints or work items (`
 
 ## 4. Governance-Tax Pruning (Fast-Track vs. Governed)
 - **`fast-track`:** `<= 5` files, reversible, zero 5 Red Lines → skip `COREpulse`/Gate-2 Blueprint, execute with `R0` verification + `dec06_waiver`.
-- **`governed`:** Architectural, schema, multi-file, or Red-Line work → full Gate-2 Blueprint + 5 Red Lines + independent `DEC-06` review.
+- **`governed`:** Architectural, schema, multi-file, or Red-Line work → full Gate-2 Blueprint + 5 Red Lines + Independent Implementation Review (`DEC-06`).

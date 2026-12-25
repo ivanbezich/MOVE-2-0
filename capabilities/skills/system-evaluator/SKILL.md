@@ -61,7 +61,7 @@ metadata:
 Score each dimension `0–10` (`>= 8` `PASS`, `5–7` `WARN`, `<= 4` `FAIL`) using verified repo evidence (`R0` outputs and inspected files only):
 
 1. **Skill / Role Clarity:** Capability boundaries, `SKILL.md` frontmatter parity with `capabilities/registry.yaml`, non-overlapping ownership.
-2. **Role Handoff & Proportionality Integrity:** Clean `governed` 5-Red-Line flow vs. `fast-track` (`<= 5`-file) governance-tax pruning, `DEC-06` isolation (`dec06_waiver` where waived), and Stage 3.5 Quarantine seals (`continuity/quarantine/*.json`).
+2. **Role Handoff & Proportionality Integrity:** Clean `governed` 5-Red-Line flow vs. `fast-track` (`<= 5`-file) governance-tax pruning, Independent Implementation Review (`DEC-06`) isolation (`dec06_waiver` where waived), and Stage 3.5 Quarantine seals (`continuity/quarantine/*.json`).
 3. **`R0` Governance & Security:** Deterministic contract checks (`verify_move_contracts.py --strict`), secret hygiene, `private-vault` remote bans, and zero `routing.yaml` / `personal-intelligence` drift.
 4. **Onboarding & Docs Readiness:** `README.md`, system manuals, `continuity/current-state.yaml`, and cold-boot discoverability for fresh AI participants.
 5. **External & Adapter Readiness:** Adapter-agnostic schemas (`projection-delta.schema.json`), `scriba`/`folio` certification chain, and CI/PR gates.

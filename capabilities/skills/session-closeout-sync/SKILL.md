@@ -38,20 +38,20 @@ metadata:
 > **Boundary Rule (`DEC-06`):** Fresh-Context Gate Boundary — ingest only the Gate-3 artifact + `corestream_state` (never raw `COREpump` chat transcripts), and execute QA in a fresh reviewer context separate from the `COREpump` builder (unless `dec06_waiver` is recorded for `fast-track` or Commander-waived items).  
 > **Telemetry Anchor (emit at Gate 4 transition only — `DEC-02`):** `[COREpurify | EVOLVE | Gate 4]`
 
-Keeps cross-participant state consistent across harnesses and ensures every production milestone ends with `DEC-06` QA (or `fast-track` waiver), a fast `<2s` `R0` **Stage 3.5 Quarantine Exit-Seal**, and a 4-pillar checkpoint.
+Keeps cross-participant state consistent across harnesses and ensures every production milestone ends with Independent Implementation Review (`DEC-06`) QA (or `fast-track` waiver), a fast `<2s` `R0` **Stage 3.5 Quarantine Exit-Seal**, and a 4-pillar checkpoint.
 
 ---
 
 ## 0. Checkpoint Opportunity Gate (Trigger vs. Skip)
 
-At every session closure (including lightweight closures), run the HARVEST missed-topic check in [MC-TOPIC-01](../../../governance/mission-control-topics.md#closing-check). Report recovered candidates provisionally pending Principal confirmation.
+At every session closure (including lightweight closures), run the HARVEST missed-topic check in [Mission Control Topic Continuity (`MC-TOPIC-01`)](../../../governance/mission-control-topics.md#closing-check). Report recovered candidates provisionally pending Principal confirmation.
 
 **Propose and run closeout whenever any trigger fires:**
 1. **Production Milestone / `OI-*` Transition / Contract Change:** Any repo, script, skill, schema, `AGENTS.md`, `manifest.yaml`, `capabilities/`, `config/`, or `governance/` changed.
 2. **Deterministic Signal (`R0`):** `py -3 -B scripts/verify_move_contracts.py --root . --strict` and `git status --short`.
 3. **Session-Length & Boundary Signals:**
    - **Propose Checkpoint** (stay in session; snapshot/commit first) after a bounded milestone before risky/multi-file edits or subagent fan-outs.
-   - **Propose Close + Handoff** when pivoting topics, accumulating **2+ distinct `OI-*` topics** or heavy context, switching workspace/privacy tier (`LAW-01`/`LAW-06`), or reaching a `DEC-06` builder → fresh-reviewer boundary.
+   - **Propose Close + Handoff** when pivoting topics, accumulating **2+ distinct `OI-*` topics** or heavy context, switching workspace/privacy tier (`LAW-01`/`LAW-06`), or reaching a builder → fresh-reviewer boundary (Independent Implementation Review: `DEC-06`).
 
 **Explicit Skip Rule (Non-Production / Pure Q&A):**
 - Skip full production closeout for pure Q&A or `mode: private-vault` (`seed-vault`) ideation drafts (local `seed.py index/lint/commit/backup` only).
@@ -62,7 +62,7 @@ At every session closure (including lightweight closures), run the HARVEST misse
 ## 1. Pre-Flight & `INSPECT → REFINE` (`COREpurify` Stations 1–2)
 
 1. **Pre-Flight:** Run `py -3 -B scripts/verify_move_contracts.py --root . --strict`, `git status --short`, and read `continuity/current-state.yaml`.
-2. **`DEC-06` Fresh-Context Check:** Confirm `reviewer_session_id != builder_session_id` (or record `dec06_waiver` for `fast-track` / Commander-waived items).
+2. **Fresh-Context Independent Implementation Review (`DEC-06`) Check:** Confirm `reviewer_session_id != builder_session_id` (or record `dec06_waiver` for `fast-track` / Commander-waived items).
 3. **`INSPECT → REFINE`:** Verify acceptance criteria, `0` Tier-2 secrets in `git diff`, `0` Tier-1 content in Tier-0 public targets, and `0` push/Notion exposure of `private-vault` repos. Fix bounded defects or bounce structural failures to `COREpump` / architectural flaws to `COREpulse`. Capture new ideas via `seed.py new` (`LAW-03`).
 4. **Post-Rollout `system-evaluator` Trigger:** Routine/single-component edits require `R0` only. Commission **`system-evaluator`** (`007` + Role-Handoff Dry Run + drift scan) only when adding a capability, altering a schema/contract, or closing a multi-milestone sprint.
 

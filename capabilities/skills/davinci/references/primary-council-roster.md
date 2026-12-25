@@ -12,7 +12,7 @@ A seat is a function with a charter, deliverables and limits. A binding assigns 
 
 **Dual-Deck Design-vs-Execution Symmetry (`Operations` vs. `Mission Control`):**
 - **Operations (Upper Deck, `track: ops`):** `business-org-architect` owns advisory design (ownership, SOPs, handoffs); `subsystem-manager` owns execution (deliverables, running installed workflows/modules, and `WorkIntent` dispatch — never building software on Operations).
-- **Mission Control (Lower Deck, `track: sprint | runtime`):** `ai-systems-engineer` (MOVE core) and `solution-architect` (workspace) own advisory design; Builder (`implementation-guard` + `test-driven-development`) owns execution & hotfixes; `system-evaluator` + fresh `DEC-06` reviewer own independent verification.
+- **Mission Control (Lower Deck, `track: sprint | runtime`):** `ai-systems-engineer` (MOVE core) and `solution-architect` (workspace) own advisory design; Builder (`implementation-guard` + `test-driven-development`) owns execution & hotfixes; `system-evaluator` + fresh independent implementation reviewer (`DEC-06`) own independent verification.
 - **Cross-Deck:** `davinci` (Chief of Staff / Discovery & Routing) + `galileo` (Research & SoT Curator).
 
 | Seat | Mandate and deliverable |
@@ -40,7 +40,7 @@ Mix only the responsibilities warranted by the initiative; no industry-specific 
 | Delivery & Fulfillment | Dispatch, fulfillment logs, quality/SLA checks |
 | Stakeholder & Client Communications | Intake/tickets, onboarding and authorized communications |
 | Financial Controller | Cash flow, payables/receivables, budget variance and invoice controls |
-| QA & Drift Auditor | Independent `DEC-06` checks where required, recurring friction, and `cap-harvest` quarantine audits |
+| QA & Drift Auditor | Independent Implementation Review (`DEC-06`) checks where required, recurring friction, and `cap-harvest` quarantine audits |
 
 Record applicable owners, authority, access and escalation; explicitly mark inapplicable duties. Do not assume an autonomy percentage. Posture is not a lifecycle phase: foundational work can require all C.O.R.E. phases; material operational upgrades enter their own governed change cycle.
 
@@ -51,7 +51,7 @@ For consequential proposals assign a Challenger perspective to test assumptions,
 
 When relevant, commission DevOps for health signals, bounded retries, degraded operation, recovery drills and resource cost. Ask Security Audit to assess permissions, untrusted inputs and privacy boundaries. Product Manager and DAVINCI check comprehension, avoidable interventions and recovery usability. Return proposed changes to the accountable owner.
 
-Use System Evaluator for behavioral comparisons. For governed acceptance require a separate fresh reviewer with approved requirements and reproducible evidence under DEC-06. Design challenge, implementation verification and HARVEST have different purposes. Escalate missing independence or evidence.
+Use System Evaluator for behavioral comparisons. For governed acceptance require a separate fresh reviewer with approved requirements and reproducible evidence under Independent Implementation Review (`DEC-06`). Design challenge, implementation verification and HARVEST have different purposes. Escalate missing independence or evidence.
 
 ## Binding, deliberation and remount
 1. Frame the open decision and evidence needed; select the smallest sufficient roster.

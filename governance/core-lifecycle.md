@@ -16,7 +16,7 @@
   - **Gate 3:** Approves Phase-3 build output (`RENDER -> EVOLVE`).
   - **Gate 4:** Approves release / promotion to authoritative status.
 
-## `DEC-06` Separation of Duties
+## Independent Implementation Review (`DEC-06`)
 
 - `builder_session_id != reviewer_session_id` is mandatory.
 - Phase-4 verification and `M2-4a` fresh-session continuation must run in a fresh reviewer context separate from the Phase-3 `COREpump` builder, receiving only the authoritative continuity/blueprint/receipt artifacts (never raw builder chat history).

@@ -44,7 +44,7 @@ metadata:
 | :--- | :--- | :--- |
 | **`product-manager`** | Problem statement, target users, user journeys, functional requirements, acceptance criteria, MVP cutline (*what & why*) | Technical architecture, I/O schemas, C.O.R.E. gate routing, implementation |
 | **`davinci`** | Strategic framing, decision synthesis, multi-expert routing across C.O.R.E. | Detailed PRD authoring or user-journey specification |
-| **`systems-analyst`** | Technical requirements, I/O contracts, dependency mapping, `LAW-06` privacy/plane classification, asset reuse scan | Business/product prioritization or user-facing narrative |
+| **`systems-analyst`** | Technical requirements, I/O contracts, dependency mapping, Data Classification & Per-Plane Isolation (`LAW-06`), asset reuse scan | Business/product prioritization or user-facing narrative |
 
 ---
 

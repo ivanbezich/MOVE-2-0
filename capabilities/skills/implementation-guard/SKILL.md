@@ -2,7 +2,7 @@
 name: implementation-guard
 capability_id: cap-implementation-guard
 description: >-
-  Executes C.O.R.E. Phase 3 (RENDER / COREpump) on the COREstream engine (canon v1.1.3) for MOVE. Use only after Commander Gate-2 sign-off on an Execution Blueprint to run STAGE -> SCAFFOLD -> FABRICATE (including AI_PROMPTER) -> SMOKE-TEST with blind blueprint adherence, harness-owned R0-R3 tokenomics, max fractal depth 2, Scope Protection, and DEC-06 fresh-context Gate-3 handoff.
+  Executes C.O.R.E. Phase 3 (RENDER / COREpump) on the COREstream engine (canon v1.1.3) for MOVE. Use only after Commander Gate-2 sign-off on an Execution Blueprint to run STAGE -> SCAFFOLD -> FABRICATE (including AI_PROMPTER) -> SMOKE-TEST with blind blueprint adherence, harness-owned R0-R3 tokenomics, max fractal depth 2, Scope Protection, and fresh-context Independent Implementation Review (`DEC-06`) Gate-3 handoff.
 version: "0.2.3"
 author: ivan-bezich
 license: MIT
@@ -120,4 +120,4 @@ corestream_state:
   builder_session_id: "<COREpump builder session/conversation ID>"
 ```
 
-> **`DEC-06` Fresh-Context Handoff Requirement (Mandatory):** Pass **only** this Gate-3 handoff artifact (never raw builder chat history). Phase 4 (`COREpurify` / `session-closeout-sync`) **must** run in a fresh reviewer context separate from the `COREpump` builder to prevent self-certification bias, and remains **blocked** pending explicit Commander Gate-3 sign-off (`LAW-01`).
+> **Fresh-Context Independent Implementation Review (`DEC-06`) Handoff Requirement (Mandatory):** Pass **only** this Gate-3 handoff artifact (never raw builder chat history). Phase 4 (`COREpurify` / `session-closeout-sync`) **must** run in a fresh reviewer context separate from the `COREpump` builder to prevent self-certification bias, and remains **blocked** pending explicit Commander Gate-3 sign-off (`LAW-01`).

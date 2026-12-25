@@ -9,7 +9,7 @@
 
 No recursive delegation outside runtime limits. A normal return is not a new dispatch. Use duplicate protection and task-specific stopping rules; do not invent a universal hop count. If a specialist or authorized route is absent, return the scoped commission and blocker. Research/memory work still routes through GALILEO, not arbitrary replacement researchers.
 
-## G4b package challenge — not blueprint authorship
+## Venture & Delivery Pod Gate (`G4b`) package challenge — not blueprint authorship
 For venture launches, the Solution Architect authors the combined Foundational and Operational package. DAVINCI checks that each topic is covered or a justified exception is explicit:
 1. Logical information domains and naming.
 2. Governance records and accountable owners.
@@ -19,7 +19,7 @@ For venture launches, the Solution Architect authors the combined Foundational a
 6. Dependencies, entry/exit evidence and milestones.
 7. Builder handoff, acceptance checks and operational continuity.
 
-Also challenge outcome fit, non-goals, assumptions, costs, alternatives, reversibility, privacy, access, risk and independent verification. Do not impose a folder tree or fixed document count. G4b is not C.O.R.E. Gate 4 and its emission is not implementation authorization.
+Also challenge outcome fit, non-goals, assumptions, costs, alternatives, reversibility, privacy, access, risk and independent verification. Do not impose a folder tree or fixed document count. The Venture & Delivery Pod Gate (`G4b`) is not C.O.R.E. Gate 4 and its emission is not implementation authorization.
 
 Substantive changes to scope, permissions, cost, risk or acceptance criteria return to Ivan for renewed approval. Pure editorial corrections may preserve existing approval only when they do not change meaning or scope. Keep the approved version identifiable.
 
