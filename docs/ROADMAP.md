@@ -96,7 +96,7 @@ flowchart LR
 - **Reconciled Backlog Covered:**
   - `OI-future-repos` — Provision and bootstrap `opusmorph` and `mariangeles-bezich` sibling repositories under `subsystem-manager`.
   - `OI-pr-ai-bus` — Finalize Personal Holon creation and Soul inheritance rules (`LAW-06`).
-  - `OI-move-infra-layer0` & `OI-devops-capability` — Shared private infrastructure substrate (`LAW-06` ruling) and `cap-devops` deployment/packaging specialist.
+  - `OI-move-infra-layer0` & `OI-devops-capability` — Shared private infrastructure substrate (`LAW-06` ruling) and `cap-deployment-operations` deployment/packaging specialist.
 
 ---
 

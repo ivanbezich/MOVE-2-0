@@ -1,6 +1,6 @@
 ---
-name: devops
-capability_id: cap-devops
+name: deployment-operations
+capability_id: cap-deployment-operations
 description: "Elastic DevOps specialist for app packaging, 1-command local launchers, deploy/auth/tunnel boundaries, and shared-substrate infra runbooks."
 version: "0.1.0"
 author: ivan-bezich
@@ -14,10 +14,10 @@ maturity: active
 compatible_participants: [antigravity, hermes, ivan-bezich]
 metadata:
   hermes:
-    tags: [devops, packaging, launchers, deploy, auth-boundaries, layer0]
+    tags: [deployment-operations, packaging, launchers, deploy, auth-boundaries, layer0]
     related_skills: [scriba, security-audit, subsystem-manager, solution-architect, masked-secret-handoff]
 ---
-# DevOps Specialist (`cap-devops`)
+# DevOps Specialist (`cap-deployment-operations`)
 
 ## Role & Scope
 Execute bounded infrastructure, packaging, local launcher, and deployment-boundary tasks across MOVE Common and provisioned sibling holons without introducing vendor lock-in (`009`) or crossing `LAW-05` / `LAW-06` boundaries.

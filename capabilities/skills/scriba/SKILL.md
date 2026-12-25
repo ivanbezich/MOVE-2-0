@@ -28,7 +28,7 @@ compatible_participants:
 metadata:
   hermes:
     tags: ['scriba', 'git-ops', 'github-ops', 'truth-checker', 'certification', 'projection']
-    related_skills: ['technical-writer', 'folio', 'galileo', 'session-closeout-sync', 'hermes-reconcile-sync']
+    related_skills: ['technical-writer', 'folio', 'galileo', 'session-closeout-sync', 'session-reconcile-sync']
 ---
 
 # `SCRIBA` (`cap-scriba`) — Git/GitHub Ops, Truth-Checker & Certification Authority

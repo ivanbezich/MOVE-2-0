@@ -67,8 +67,8 @@ class TestHolonInheritance(unittest.TestCase):
             "--owner", "ivan-bezich",
             "--parent-workspace", "move-infra",
             "--inherit-capability", "cap-subsystem-manager",
-            "--inherit-capability", "cap-devops",
-            "--inherit-capability", "cap-devops",
+            "--inherit-capability", "cap-deployment-operations",
+            "--inherit-capability", "cap-deployment-operations",
             "--register-descriptor",
         ])
         self.assertEqual(rc, 0)
@@ -76,14 +76,14 @@ class TestHolonInheritance(unittest.TestCase):
         ws = yaml.safe_load((dest / "workspace.yaml").read_text(encoding="utf-8"))
         jsonschema.validate(instance=ws, schema=self.schema)
         self.assertEqual(ws["parent_workspace_id"], "move-infra")
-        self.assertEqual(ws["inherited_capabilities"], ["cap-subsystem-manager", "cap-devops"])
+        self.assertEqual(ws["inherited_capabilities"], ["cap-subsystem-manager", "cap-deployment-operations"])
 
         desc = yaml.safe_load(
             (self.fake_move_root / "workspaces" / "descriptors" / "child-org.yaml").read_text(encoding="utf-8")
         )
         jsonschema.validate(instance=desc, schema=self.schema)
         self.assertEqual(desc["parent_workspace_id"], "move-infra")
-        self.assertEqual(desc["inherited_capabilities"], ["cap-subsystem-manager", "cap-devops"])
+        self.assertEqual(desc["inherited_capabilities"], ["cap-subsystem-manager", "cap-deployment-operations"])
 
     def test_invalid_lineage_flags_fail_closed(self) -> None:
         dest = self.tmp_path / "organizations" / "bad-org"

@@ -22,7 +22,7 @@ compatible_participants:
   - ivan-bech
   - antigravity
 tags: ['ai-bus-refresh', 'ai-bus', 'project', 'projection', 'move']
-related_skills: ['workspace-resource-query', 'hermes-reconcile-sync']
+related_skills: ['workspace-resource-query', 'session-reconcile-sync']
 ---
 
 # MOVE AI Bus On-Demand Refresh

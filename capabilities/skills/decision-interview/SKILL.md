@@ -1,6 +1,6 @@
 ---
-name: grill-me
-capability_id: cap-grill-me
+name: decision-interview
+capability_id: cap-decision-interview
 description: >-
   Use when a consequential decision remains unresolved. Verify first, then interview one question at a time.
 version: "0.1.0"
@@ -24,7 +24,7 @@ compatible_participants:
   - antigravity
   - chatgpt
   - ollama-local
-tags: ['grill-me', 'decision-interview', 'socratic', 'hitl']
+tags: ['decision-interview', 'decision-interview', 'socratic', 'hitl']
 related_skills: ['core-conceive-spark', 'system-naming']
 ---
 
@@ -33,7 +33,7 @@ related_skills: ['core-conceive-spark', 'system-naming']
 **Privacy tier:** Tier 0. The workflow is portable; its inputs are not automatically public. Preserve project isolation, respect native guardrails, and never send private context to public search.
 
 1. **Verify before asking.** Inspect the relevant repository, project files, or live environment within scope. For unresolved public facts, consult reputable sources, preferring official or primary ones. Do not ask the user for answers you can verify yourself. Separate confirmed facts from open questions.
-2. **Ask one consequential question at a time.** Start with the decision that blocks or changes the most downstream work. Explain why it matters and adapt the next question to the answer. Use the harness's native `/grill-me` when available and compatible with these rules; otherwise run this workflow directly.
+2. **Ask one consequential question at a time.** Start with the decision that blocks or changes the most downstream work. Explain why it matters and adapt the next question to the answer. Use the harness's native `/decision-interview` when available and compatible with these rules; otherwise run this workflow directly.
 3. **Give a recommendation, not a quiz.** Where meaningful options exist, number them, put the best first and label it **Recommended**, briefly explain the trade-off, and allow **Other** for a custom answer. Use clickable choices if supported; otherwise use a numbered list. Never treat a recommendation, a skipped question, or silence as a decision.
 4. **Stop when the material choices are clear.** Recap what was agreed and list remaining unknowns or deferred decisions. If a spec is requested, draft it with scope, key decisions, and acceptance criteria. For an interview-only or review-gated request, stop there; do not implement without approval. For an already authorized build, proceed only within that scope once material blockers are resolved.
 

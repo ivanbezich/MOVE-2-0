@@ -1,6 +1,6 @@
 # Resource Drift Detection & Remote Ollama Pinning Runbook
 
-**Owner:** `cap-devops` (execution after approval) · **Sensor:** `scripts/resource_register.py check-drift` (`R0`, 0 tokens) · **Investigator:** `cap-galileo` (`return_report`)
+**Owner:** `cap-deployment-operations` (execution after approval) · **Sensor:** `scripts/resource_register.py check-drift` (`R0`, 0 tokens) · **Investigator:** `cap-galileo` (`return_report`)
 
 ---
 
@@ -19,7 +19,7 @@
      - Emits `cf_524_cold_load_risk` if `load_s > 100s` or HTTP 524 occurs
   3. INVESTIGATOR (cap-galileo, return_report)
      - Runs only when specs drift, quotas change, or a deprecation/retirement is suspected
-  4. MAINTAINER (cap-devops, HITL-gated)
+  4. MAINTAINER (cap-deployment-operations, HITL-gated)
      - Applies approved edits to systemd overrides, consumer configs, or `resource-registry.yaml`
      - Re-runs `check-drift` to verify recovery before closing
 ```

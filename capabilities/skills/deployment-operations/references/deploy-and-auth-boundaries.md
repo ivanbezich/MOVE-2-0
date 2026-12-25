@@ -1,4 +1,4 @@
-# Deploy, Launcher & Auth Boundary Checklist (`cap-devops`)
+# Deploy, Launcher & Auth Boundary Checklist (`cap-deployment-operations`)
 
 ## 1. One-Command Local Launchers
 - Bind local-first services strictly to `127.0.0.1` (loopback only) by default.

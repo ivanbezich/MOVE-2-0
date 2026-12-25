@@ -19,7 +19,7 @@ provenance:
   imported_from: null
 compatible_participants: [codex, hermes, antigravity, ivan-bezich]
 tags: [systems-engineering, design, advisory]
-related_skills: [davinci, solution-architect, systems-analyst, system-evaluator, security-audit, devops]
+related_skills: [davinci, solution-architect, systems-analyst, system-evaluator, security-audit, deployment-operations]
 ---
 
 # AI Systems Engineer

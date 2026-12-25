@@ -1,6 +1,6 @@
 ---
-name: start-session
-capability_id: cap-start-session
+name: session-start
+capability_id: cap-session-start
 description: "Starts a MOVE session: pickup, Sync-Tower, AI Bus intake."
 version: "0.1.0"
 author: ivan-bezich
@@ -22,11 +22,11 @@ provenance:
   imported_from: null
 metadata:
   hermes:
-    tags: [start-session, session-init, mission-control, pickup, sync-tower, ai-bus]
+    tags: [session-start, session-init, mission-control, pickup, sync-tower, ai-bus]
     related_skills: [davinci, galileo, session-closeout-sync, harvest]
 ---
 
-# start-session — MOVE 2.1 Session Initialization Protocol
+# session-start — MOVE 2.1 Session Initialization Protocol
 
 Formalizes the **Resuming Mission Control in MOVE Common** sequence from `AGENTS.md` as a reusable, harness-agnostic skill. Runs once per new session/context window before loading orchestration skills (e.g., `/davinci`).
 

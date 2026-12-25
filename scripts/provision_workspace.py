@@ -164,7 +164,7 @@ def main() -> int:
         "--inherit-capability",
         action="append",
         default=[],
-        help="Optional MOVE Common capability ID inherited by this holon (repeatable, e.g. cap-devops)",
+        help="Optional MOVE Common capability ID inherited by this holon (repeatable, e.g. cap-deployment-operations)",
     )
     parser.add_argument("--dry-run", action="store_true", help="Validate and print plan without writing files")
     args = parser.parse_args()

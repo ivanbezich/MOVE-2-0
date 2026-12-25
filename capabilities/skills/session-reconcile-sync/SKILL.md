@@ -1,6 +1,6 @@
 ---
-name: hermes-reconcile-sync
-capability_id: cap-hermes-reconcile-sync
+name: session-reconcile-sync
+capability_id: cap-session-reconcile-sync
 description: >-
   Use at the start of a Hermes session—or during periodic reconciliation—to pull latest Git state, inspect continuity/current-state.yaml, continuity/receipts/, and C:\src\users\<user>\workbench\, reconcile work done directly in Antigravity or other tools while Hermes was skipped, curate pending inbox proposals with Ivan, and mirror updates to Notion.
 version: "0.2.0"
@@ -24,7 +24,7 @@ compatible_participants:
   - antigravity
   - chatgpt
   - ollama-local
-tags: ['hermes-reconcile-sync', 'reconcile', 'wake-sync', 'stateless']
+tags: ['session-reconcile-sync', 'reconcile', 'wake-sync', 'stateless']
 related_skills: ['session-closeout-sync', 'core-gate-router', 'core-conceive-spark', 'scriba']
 ---
 

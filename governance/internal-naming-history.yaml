@@ -316,3 +316,35 @@ entries:
   status: renamed
   wave: wave-5
   reason: Remove version suffix from config filename
+- former_name: capabilities/skills/hermes-reconcile-sync
+  canonical_name: capabilities/skills/session-reconcile-sync
+  former_capability_id: cap-hermes-reconcile-sync
+  canonical_capability_id: cap-session-reconcile-sync
+  artifact_type: skill
+  status: renamed
+  wave: wave-6
+  reason: Remove harness-specific prefix; use plain-English session-reconcile-sync
+- former_name: capabilities/skills/grill-me
+  canonical_name: capabilities/skills/decision-interview
+  former_capability_id: cap-grill-me
+  canonical_capability_id: cap-decision-interview
+  artifact_type: skill
+  status: renamed
+  wave: wave-6
+  reason: Replace English idiom with plain-English decision-interview
+- former_name: capabilities/skills/start-session
+  canonical_name: capabilities/skills/session-start
+  former_capability_id: cap-start-session
+  canonical_capability_id: cap-session-start
+  artifact_type: skill
+  status: renamed
+  wave: wave-6
+  reason: Align subject-state symmetry with session-closeout-sync
+- former_name: capabilities/skills/devops
+  canonical_name: capabilities/skills/deployment-operations
+  former_capability_id: cap-devops
+  canonical_capability_id: cap-deployment-operations
+  artifact_type: skill
+  status: renamed
+  wave: wave-6
+  reason: Expand abbreviation to plain-English deployment-operations

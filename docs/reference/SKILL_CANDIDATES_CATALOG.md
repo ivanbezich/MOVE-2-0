@@ -24,7 +24,7 @@ The initial 2026-12-15 vetting reports predated the live `C:\src\move\` checkout
 
 | Candidate | 2026-12-15 Status | Live MOVE 2.0 Registry Match | Current Status |
 | :--- | :--- | :--- | :--- |
-| `mattpocock/grill-me` | `ready_to_adopt` (pending repo) | `cap-grill-me` (`capabilities/skills/grill-me/SKILL.md`) | `already_active` |
+| `mattpocock/decision-interview` | `ready_to_adopt` (pending repo) | `cap-decision-interview` (`capabilities/skills/decision-interview/SKILL.md`) | `already_active` |
 | `mattpocock/handoff` | `future` (memory overlap) | `cap-session-handoff` (`capabilities/skills/session-handoff/SKILL.md`) + `scripts/mc_handoff.py` | `discard` (overlap) |
 | `mattpocock/tdd` | `discard` (overlap) | `cap-core-render-tdd` | `discard` (overlap) |
 | `mattpocock/diagnosing-bugs` | `discard` (overlap) | `cap-core-render-debug` | `discard` (overlap) |
@@ -56,7 +56,7 @@ The initial 2026-12-15 vetting reports predated the live `C:\src\move\` checkout
 
 ## 4. Already Active / Discarded
 
-- **Already active (`capabilities/registry.yaml`):** `grill-me` (`cap-grill-me`), `session-handoff` (`cap-session-handoff`)
+- **Already active (`capabilities/registry.yaml`):** `decision-interview` (`cap-decision-interview`), `session-handoff` (`cap-session-handoff`)
 - **Discarded:** `mattpocock/setup-matt-pocock-skills` (staging conflict), `mattpocock/{tdd,code-review,diagnosing-bugs,research,handoff}` (overlap), `obra/superpowers` (`hermes plugins install`, mandatory bootstrap, telemetry), `vercel-labs/skills` (`find-skills`, non-Hermes-native)
 
 ## 5. Promotion Rules

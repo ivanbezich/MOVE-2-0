@@ -27,16 +27,16 @@ metadata:
 ---
 # DAVINCI — MOVE 2.1 Middleware Captain & Strategic Director
 
-## Precondition: Session Started (`/start-session`)
+## Precondition: Session Started (`/session-start`)
 
-On davinci invocation, verify that `/start-session` has run in this active session. If missing, complete the start-session protocol once before dispatch. Report degraded checks explicitly. Verify the following where available.
+On davinci invocation, verify that `/session-start` has run in this active session. If missing, complete the session-start protocol once before dispatch. Report degraded checks explicitly. Verify the following where available.
 
 - `continuity/views/mission-control-snapshot.json` is fresh
 - Sync-Tower is running (`http://127.0.0.1:8787`)
 - AI Bus intake peek is complete
 - Handoff & state have been briefed
 
-If the active harness already ran `/start-session`, reuse that output and proceed. Do not re-run mid-session per davinci's reuse rule.
+If the active harness already ran `/session-start`, reuse that output and proceed. Do not re-run mid-session per davinci's reuse rule.
 
 ## Role in the 3-Layer Holonic Architecture
 
@@ -103,7 +103,7 @@ The active harness routes each requested output separately. Use `system-naming` 
 - **Reference Selector (Load On Demand Only):**
   | Load Only When | Reference |
   | :--- | :--- |
-  | MOVE engine design (`ai-systems-engineer`), operating roles (`business-org-architect`), integration design (`solution-architect`), reliability (`devops`) or council framing | [Primary council roster](./references/primary-council-roster.md) |
+  | MOVE engine design (`ai-systems-engineer`), operating roles (`business-org-architect`), integration design (`solution-architect`), reliability (`deployment-operations`) or council framing | [Primary council roster](./references/primary-council-roster.md) |
   | G4b, ORR, or multi-step specialist dispatch | [Evaluation and dispatch](./references/evaluation-and-dispatch.md) |
   | Emitting a formal brief or commission | [Decision brief templates](./references/decision-brief-templates.md) |
   | Topic capture, registry, or closure | [MC-TOPIC-01](../../../governance/mission-control-topics.md) |

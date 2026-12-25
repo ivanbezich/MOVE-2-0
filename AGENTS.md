@@ -37,4 +37,4 @@
 
 ## Resuming Mission Control in MOVE Common
 
-Run `/start-session` to initialize the session: mission-control pickup, handoff & state brief, Sync-Tower ensure, and AI Bus intake peek. This 4-step protocol is formalized as the `start-session` skill (`cap-start-session`). Reuse output if already run in-session; do not re-run mid-session.
+Run `/session-start` to initialize the session: mission-control pickup, handoff & state brief, Sync-Tower ensure, and AI Bus intake peek. This 4-step protocol is formalized as the `session-start` skill (`cap-session-start`). Reuse output if already run in-session; do not re-run mid-session.
