@@ -1,9 +1,11 @@
 ---
 corestream_state:
   item_id: "M16-dual-deck-session-control"
-  phase: "ORGANIZE"
-  subsystem: "COREpulse"
-  gate_status: "GATE_2_APPROVED"
+  phase: "EVOLVE"
+  subsystem: "COREpurify"
+  gate_status: "CLOSED"
+  builder_session_id: "antigravity-a3261bff"
+  reviewer_session_id: "hermes-hermai-ai-systems-engineer"
   privacy_tier: "tier-0-public"
   active_agent: "antigravity"
   artifact_pointer: "docs/blueprints/BLUEPRINT_M16-dual-deck-session-control.md"
@@ -131,7 +133,7 @@ flowchart LR
 
 ## 6. Station 4 (`VALIDATE`) QA Checklist
 
-- [x] **Canonical State & Path:** Valid `corestream_state` YAML header (`phase: "ORGANIZE"`, `subsystem: "COREpulse"`, `gate_status: "GATE_2_APPROVED"`) saved at `docs/blueprints/BLUEPRINT_M16-dual-deck-session-control.md`.
+- [x] **Canonical State & Path:** Valid `corestream_state` YAML header (`phase: "EVOLVE"`, `subsystem: "COREpurify"`, `gate_status: "CLOSED"`) saved at `docs/blueprints/BLUEPRINT_M16-dual-deck-session-control.md`.
 - [x] **Fresh-Context Isolation (`DEC-06`):** Explicit Phase-3 Builder (`COREpump`) and separate Fresh Phase-4 Reviewer (`COREpurify`) assigned.
 - [x] **Zero Scope Creep:** Every file in the touchlist maps directly to Wave 1 (`M16.1`–`M16.4`); Visualizer UI (`apps/sync-tower/frontend`) and Wave 2 runtime hardening are excluded.
 - [x] **Anti-Recursion & Depth-2 Cap:** Reuses `work-item.schema.json`, `mission_control_transition.py`, `compile_mission_control.py`, and existing roster slugs with zero duplicate skills.
