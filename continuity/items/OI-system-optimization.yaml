@@ -6,7 +6,7 @@ privacy_tier: tier-0-public
 priority: P3-low
 appetite: m
 consequence_of_waiting: low
-title: "MOVE Common system optimization: performance, cold-path, and resource tuning"
+title: 'MOVE Common system optimization: performance, cold-path, and resource tuning'
 lane: backlog
 phase: CONCEIVE
 gate_status: PENDING
@@ -21,12 +21,16 @@ blueprint_ref: null
 receipt_ref: null
 depends_on: []
 settled_framing:
-- Identified as an open concern in S-075 (continuity/pickup.yaml); optimization deferred until continuity stable.
-- Target: MOVE Common runtime scripts, compile_mission_control.py projection, mission_control_transition.py leases/CAS, and apps/sync-tower/ backend services.
-- Scope bounded to local, read-safe tuning first (profiling, cold-path reduction, query/index efficiency); no production behavior change without Gate-2 blueprint.
+- Identified as an open concern in S-075 (continuity/pickup.yaml); optimization deferred
+  until continuity stable.
+- Target: MOVE Common runtime scripts, compile_mission_control.py projection, mission_control_transition.py
+    leases/CAS, and apps/sync-tower/ backend services.
+- Scope bounded to local, read-safe tuning first (profiling, cold-path reduction,
+  query/index efficiency); no production behavior change without Gate-2 blueprint.
 open_questions:
 - Which subsystems show measurable cold-path or latency problems worth optimizing?
-- Should optimization run through the OI-overnight-worker-protocol (local model, .worktrees/overnight-worker branch) to protect daytime quota?
+- Should optimization run through the OI-overnight-worker-protocol (local model, .worktrees/overnight-worker
+  branch) to protect daytime quota?
 - What benchmarks or R0 checks define "improved" before any change is accepted?
 execution_hints:
   strength: standard
@@ -34,6 +38,10 @@ execution_hints:
   scheduling: deferrable
   autonomy: gated_interactive
   required_capabilities:
-    - "shell"
-updated_at: "2026-12-26T19:26:00Z"
+  - shell
+updated_at: '2026-12-26T21:43:00Z'
 version: 2
+impact_scope: system_wide
+accelerates: []
+domain_lead: cap-ai-systems-engineer
+execution_mode: governed

@@ -119,6 +119,11 @@
       "type": "string",
       "minLength": 1
     },
+    "domain_lead": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "description": "Active domain/delivery capability ID responsible for executing or advising this item (e.g. cap-ai-systems-engineer, cap-devops-pod, cap-galileo, cap-solution-architect, cap-business-org-architect). Required on all non-done items."
+    },
     "needs_ivan": {
       "type": "boolean"
     },
@@ -152,8 +157,8 @@
     },
     "execution_mode": {
       "type": ["string", "null"],
-      "enum": ["fast-track", "governed", "hotfix", null],
-      "description": "Governance proportionality lane: fast-track (<=5 files, reversible, 0 Red Lines), hotfix (<=2 non-kernel files, live blocker, zero scope creep), or governed (5 Red Lines + DEC-06)."
+      "enum": ["fast-track", "governed", "collaboration", "hotfix", null],
+      "description": "Governance & intake lane: fast-track (<=5 files, reversible, 0 Red Lines), hotfix (<=2 non-kernel files, live blocker, zero scope creep), governed (Gate-2 blueprint + build + fresh DEC-06 review), or collaboration (mandatory Phase-1 CONCEIVE interview/critique with Principal + Lead before blueprint/edit). Required on all non-done items."
     },
     "track": {
       "type": ["string", "null"],

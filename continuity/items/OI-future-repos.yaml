@@ -1,18 +1,19 @@
-item_id: "OI-future-repos"
-layer: "layer-1"
-workspace_id: "move-common"
-plane: "organization"
-privacy_tier: "tier-0-public"
-priority: "P3-low"
-appetite: "m"
-consequence_of_waiting: "low"
-title: "Provision mariangeles-bezich sibling repository (opusmorph & move-infra provisioned in M12)"
-lane: "backlog"
-phase: "CONCEIVE"
-gate_status: "PENDING"
+item_id: OI-future-repos
+layer: layer-1
+workspace_id: move-common
+plane: organization
+privacy_tier: tier-0-public
+priority: P3-low
+appetite: m
+consequence_of_waiting: low
+title: Provision mariangeles-bezich sibling repository (opusmorph & move-infra provisioned
+  in M12)
+lane: backlog
+phase: CONCEIVE
+gate_status: PENDING
 wip_weight: 0
-accountable_role: "davinci"
-track: "ops"
+accountable_role: davinci
+track: ops
 milestone_id: null
 needs_ivan: true
 builder_session_id: null
@@ -21,11 +22,15 @@ blueprint_ref: null
 receipt_ref: null
 depends_on: []
 execution_hints:
-  strength: "standard"
-  locality: "local_only"
-  scheduling: "interactive"
-  autonomy: "gated_interactive"
+  strength: standard
+  locality: local_only
+  scheduling: interactive
+  autonomy: gated_interactive
   required_capabilities:
-    - "shell"
-updated_at: "2026-12-26T19:26:00Z"
+  - shell
+updated_at: '2026-12-26T21:43:00Z'
 version: 3
+impact_scope: local
+accelerates: []
+domain_lead: cap-business-org-architect
+execution_mode: collaboration

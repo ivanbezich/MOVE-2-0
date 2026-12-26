@@ -394,6 +394,18 @@ def check_continuity_contracts(root: Path, errors: list[str]) -> None:
             except Exception as exc:
                 errors.append(f"[Check 6/MC] Invalid work item {item_yaml}: {exc}")
                 continue
+            if item_data.get("lane") != "done":
+                for req_key in (
+                    "domain_lead",
+                    "execution_mode",
+                    "impact_scope",
+                    "appetite",
+                    "consequence_of_waiting",
+                ):
+                    if not item_data.get(req_key):
+                        errors.append(
+                            f"[Check 6/Intake] {item_yaml}: active (non-done) work item requires non-empty '{req_key}'"
+                        )
             if str(item_data.get("gate_status", "")).upper() == "CLOSED" and not item_data.get("dec06_waiver"):
                 b_id = item_data.get("builder_session_id")
                 r_id = item_data.get("reviewer_session_id")

@@ -39,5 +39,9 @@ open_questions:
 - Which new concepts from the 12 earlier Nov 29 - Dec 9 drafts (e.g., IoT sensor nodes,
   federated aggregator, epistemic memory, elastic roster, WhatsApp UX critique, air-gapped
   branching case study) belong in MOVE 2.0?
-updated_at: '2026-12-26T19:26:00Z'
+updated_at: '2026-12-26T21:43:00Z'
 version: 4
+impact_scope: cluster
+accelerates: []
+domain_lead: cap-galileo
+execution_mode: collaboration
