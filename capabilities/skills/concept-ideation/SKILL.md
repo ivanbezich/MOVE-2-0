@@ -3,7 +3,7 @@ name: concept-ideation
 capability_id: cap-concept-ideation
 description: >-
   Executes C.O.R.E. Phase 1 (CONCEIVE / COREspark) in-session by default for any new idea, fuzzy flow, process, skill, script, or app concept — with optional S.E.E.D. (seed-vault) persistence at any station and direct Gate-1 fast-track to COREpulse when building immediately.
-version: "0.2.2"
+version: "0.2.3"
 author: ivan-bezich
 license: MIT
 platforms: ['windows']
@@ -28,7 +28,7 @@ compatible_participants:
 metadata:
   hermes:
     tags: ['concept-ideation', 'core-spark', 'conceive', 'phase-1', 'seed']
-    related_skills: ['lifecycle-gate-router', 'execution-blueprint-planner', 'decision-interview', 'system-naming']
+    related_skills: ['davinci', 'lifecycle-gate-router', 'execution-blueprint-planner', 'decision-interview', 'system-naming']
 ---
 
 # C.O.R.E. Phase 1 — `CONCEIVE` (`COREspark` Subsystem)
@@ -42,6 +42,8 @@ Runs frictionless upstream ideation across specialized agents so any fuzzy probl
 ---
 
 ## 0. Operating Modes, Default Agents & Guardrails
+
+> **Lead-Routing Pre-Check (`AGENTS.md` Rule 13):** Before running `COREspark` for a new or changed MOVE capability, confirm `davinci` (`capabilities/skills/davinci/SKILL.md`) and the matching Design Lead from its **Design dispatch** table are bound (`cap-ai-systems-engineer` for shared MOVE state/behavior/portability, `cap-business-org-architect` for ownership/handoffs, or `cap-solution-architect` for workspace integration with settled ownership).
 
 ### Two Operating Modes
 1. **Mode A — Standalone / In-Session (Default):** Triggered whenever thinking through a new idea, flow, process, skill, script, or app live in-session. **No `seed-vault` entry required to start.** Exits either via **Direct Fast-Track** (inline Gate-1 Concept Brief → `COREpulse`) or by parking into S.E.E.D. if paused.

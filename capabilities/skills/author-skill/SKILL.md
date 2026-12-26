@@ -3,7 +3,7 @@ name: author-skill
 capability_id: cap-author-skill
 description: >-
   Authors, refactors, and standardizes vendor-free, harness-agnostic skills for MOVE following strict DAG composition (depth <= 2), privacy-tier placement, deterministic workbench file handoffs, registry parity, and R0 contract verification. Use when creating a new native skill or refactoring an existing MOVE skill.
-version: "1.1.0"
+version: "1.1.1"
 author: ivan-bezich
 license: MIT
 platforms: [windows, linux, macos]
@@ -24,7 +24,7 @@ compatible_participants:
   - codex
   - ivan-bezich
 tags: ['author-skill', 'capability-engineering', 'skill-scaffolding', 'dag', 'registry']
-related_skills: ['import-skill', 'harvest', 'concept-ideation', 'execution-blueprint-planner', 'implementation-guard', 'scriba']
+related_skills: ['davinci', 'import-skill', 'harvest', 'concept-ideation', 'execution-blueprint-planner', 'implementation-guard', 'scriba']
 ---
 
 # Author MOVE Skill
@@ -34,6 +34,7 @@ related_skills: ['import-skill', 'harvest', 'concept-ideation', 'execution-bluep
 Invoke when creating a **new native MOVE skill** from scratch, or when refactoring/standardizing an existing skill to match MOVE contracts.
 
 **Boundary vs. Sibling Skills:**
+- **Lead-Routing Pre-Check (`AGENTS.md` Rule 13):** Before authoring or refactoring a shared MOVE capability, bind `davinci` (`capabilities/skills/davinci/SKILL.md`) and the matching Design Lead from its **Design dispatch** table (`cap-ai-systems-engineer`, `cap-business-org-architect`, or `cap-solution-architect`).
 - Use `import-skill` when starting from an **existing external** skill (Cursor, Codex, Antigravity plugin, Hermes, or pasted `SKILL.md`).
 - Use `harvest` when extracting a reusable skill delta from **session learnings**.
 - Apply the [internal naming standard](../../../governance/internal-naming.md) to new or deliberately changed skill identities. Use plain, self-explanatory kebab-case. Keep governance references in metadata.
