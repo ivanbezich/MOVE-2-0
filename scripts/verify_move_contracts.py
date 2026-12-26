@@ -658,16 +658,31 @@ def check_ai_bus_contracts(root: Path, errors: list[str]) -> None:
 
 
 def check_ipc_contracts(root: Path, errors: list[str]) -> None:
-    schema_path = root / "config" / "schema" / "upgrade-request.schema.json"
-    if not schema_path.is_file():
-        errors.append(f"[Check 12/IPC] Missing schema: {schema_path}")
+    for schema_name in ("upgrade-request.schema.json", "acp-task-envelope.schema.json"):
+        schema_path = root / "config" / "schema" / schema_name
+        if not schema_path.is_file():
+            errors.append(f"[Check 12/IPC] Missing schema: {schema_path}")
+            continue
+        try:
+            parsed = json.loads(schema_path.read_text(encoding="utf-8"))
+            if not isinstance(parsed, dict):
+                errors.append(f"[Check 12/IPC] Schema must be a JSON object: {schema_path}")
+                continue
+            if schema_name == "acp-task-envelope.schema.json":
+                jsonschema.Draft202012Validator.check_schema(parsed)
+        except Exception as exc:
+            errors.append(f"[Check 12/IPC] Invalid JSON/schema in {schema_path}: {exc}")
+
+    protocol_doc = root / "governance" / "inter-agent-protocol.md"
+    if not protocol_doc.is_file():
+        errors.append(f"[Check 12/IPC] Missing inter-agent protocol standard: {protocol_doc}")
         return
-    try:
-        parsed = json.loads(schema_path.read_text(encoding="utf-8"))
-        if not isinstance(parsed, dict):
-            errors.append(f"[Check 12/IPC] Schema must be a JSON object: {schema_path}")
-    except Exception as exc:
-        errors.append(f"[Check 12/IPC] Invalid JSON in {schema_path}: {exc}")
+    doc_text = protocol_doc.read_text(encoding="utf-8")
+    if not doc_text.strip():
+        errors.append(f"[Check 12/IPC] Empty inter-agent protocol standard: {protocol_doc}")
+    for forbidden in ("C:\\Users\\", "C:/Users/", "C:\\src\\users\\", "C:/src/users/", "model_pools", "routing_rules.yaml"):
+        if forbidden in doc_text:
+            errors.append(f"[Check 12/IPC] Forbidden token '{forbidden}' in {protocol_doc}")
 
 
 def check_strict_skill_and_quarantine(root: Path, target: list[str]) -> None:

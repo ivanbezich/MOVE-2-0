@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://move.local/config/schema/acp-task-envelope.schema.json",
+  "title": "MOVE 2.1 Inter-Agent ACP Task Envelope & Receipt Schema",
+  "description": "Vendor-free task envelope and typed execution receipt for local synchronous cross-harness runs (ACP v1 stdio + cli_exec fallback). Zero model, provider, or routing keys per Rule 009; secrets referenced by env var name only per Rule 7.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "envelope_id",
+    "source_harness",
+    "target_harness",
+    "transport",
+    "cwd",
+    "privacy_tier",
+    "prompt",
+    "allowed_write_globs"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "envelope_id": {
+      "type": "string",
+      "pattern": "^env-[a-z0-9-]+$",
+      "description": "Unique task envelope identifier."
+    },
+    "source_harness": {
+      "type": "string",
+      "enum": ["antigravity", "hermes", "codex", "sync-tower", "operator"]
+    },
+    "target_harness": {
+      "type": "string",
+      "enum": ["antigravity", "hermes", "codex"]
+    },
+    "transport": {
+      "type": "string",
+      "enum": ["acp_stdio", "cli_exec"]
+    },
+    "cwd": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Absolute or normalized working directory root enforcing LAW-06 containment."
+    },
+    "privacy_tier": {
+      "type": "string",
+      "enum": ["tier-0-public", "tier-1-personal-private", "tier-1-org-private"]
+    },
+    "prompt": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Bounded task prompt. Never raw cross-holon chat history or profile/ Soul."
+    },
+    "allowed_write_globs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Relative glob patterns inside cwd where writes are permitted. Empty array = strictly read-only."
+    },
+    "isolation_profile": {
+      "type": ["string", "null"],
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*$",
+      "description": "Optional isolated worker profile name (e.g., Hermes -p or Codex -p)."
+    },
+    "app_data_dir": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "description": "Optional isolated application data directory (e.g., Antigravity --app-data-dir)."
+    },
+    "timeout_seconds": {
+      "type": "integer",
+      "minimum": 5,
+      "maximum": 600,
+      "default": 120
+    },
+    "headless": {
+      "type": "boolean",
+      "default": true,
+      "description": "When true, step_up permission requests fail closed as deny."
+    },
+    "allowlisted_env_vars": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z0-9_]+$"
+      },
+      "uniqueItems": true,
+      "description": "Environment variable names allowed to pass into the worker process (never literal values)."
+    }
+  },
+  "$defs": {
+    "permission_audit_entry": {
+      "type": "object",
+      "required": ["method", "target", "decision", "rule_id"],
+      "additionalProperties": false,
+      "properties": {
+        "method": { "type": "string", "minLength": 1 },
+        "target": { "type": "string" },
+        "decision": { "type": "string", "enum": ["allow", "step_up", "deny"] },
+        "rule_id": { "type": "string", "minLength": 1 }
+      }
+    },
+    "receipt": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "envelope_id",
+        "transport",
+        "target_harness",
+        "status",
+        "exit_code",
+        "permission_audit",
+        "output_text",
+        "latency_ms",
+        "untrusted_data"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": { "type": "string", "const": "1.0.0" },
+        "envelope_id": { "type": "string", "pattern": "^env-[a-z0-9-]+$" },
+        "transport": { "type": "string", "enum": ["acp_stdio", "cli_exec"] },
+        "target_harness": { "type": "string", "enum": ["antigravity", "hermes", "codex"] },
+        "status": { "type": "string", "enum": ["ok", "denied", "timeout", "error"] },
+        "exit_code": { "type": "integer" },
+        "permission_audit": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/permission_audit_entry" }
+        },
+        "output_text": { "type": "string" },
+        "latency_ms": { "type": "integer", "minimum": 0 },
+        "untrusted_data": { "type": "boolean", "const": true }
+      }
+    }
+  }
+}

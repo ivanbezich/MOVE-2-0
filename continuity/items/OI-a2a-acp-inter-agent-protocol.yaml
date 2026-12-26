@@ -1,0 +1,33 @@
+item_id: OI-a2a-acp-inter-agent-protocol
+layer: layer-1
+workspace_id: move-common
+plane: engine
+privacy_tier: tier-0-public
+priority: P2-medium
+appetite: m
+consequence_of_waiting: low
+title: "Evaluate real A2A / ACP inter-agent protocol vs. local CLI subprocess invocation and MOVE Async AI Bus"
+lane: review
+phase: RENDER
+gate_status: AWAITING_GATE_3
+wip_weight: 0
+accountable_role: davinci
+needs_ivan: true
+execution_mode: governed
+builder_session_id: "91f1be23-ee50-4c39-9575-d3c5f62b4bb3"
+reviewer_session_id: null
+blueprint_ref: "docs/blueprints/BLUEPRINT_OI-a2a-acp-inter-agent-protocol.md"
+receipt_ref: null
+depends_on:
+  - OI-multiharness-protocol
+  - OI-async-ai-bus
+settled_framing:
+  - "S-045 Phase 2.6 Hermes trials used local CLI subprocess invocation (hermes chat --oneshot --format stream-json --source tool), not A2A or ACP."
+  - "Reference prior GALILEO delegation entries (gal-delegation-*, citation-packet pkt-agent-delegation-001) in docs/knowledge/galileo-index.json."
+  - "Rule 009 applies: active harness owns model routing; config/routing.yaml is prohibited in C:/src/move/."
+  - "Gate 1 approved by Ivan on 2026-12-25 (S-060, workbench/active/CONCEPT_OI-a2a-acp-inter-agent-protocol.md): adopt Layered 4-Quadrant Standard — MCP for single-turn offload, ACP v1 (stdio JSON-RPC 2.0) for local sync cross-harness orchestration (native agy acp + hermes acp verified; codex exec fallback), MOVE Async AI Bus for offline/async handoffs, and A2A v1.0 explicitly deferred until remote peers require it."
+open_questions:
+  - "Exact stdlib Python ACP host module boundary, timeout/persistent-stdin framing, and unit-test harness for fail-closed 5-Red-Line permission interception (to be specified in Gate-2 Blueprint)."
+  - "Dedicated Hermes automation profile convention vs. agy --process-per-session --app-data-dir isolation layout (to be specified in Gate-2 Blueprint)."
+updated_at: "2026-12-26T03:36:00Z"
+version: 3
