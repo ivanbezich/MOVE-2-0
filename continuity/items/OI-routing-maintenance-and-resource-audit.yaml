@@ -7,17 +7,17 @@ priority: P2-medium
 appetite: s
 consequence_of_waiting: low
 title: "Author routing-maintenance skill, scheduled/on-demand GALILEO resource audit mode, and model spike-test gate"
-lane: review
-phase: RENDER
-gate_status: GATE_2_APPROVED
+lane: done
+phase: EVOLVE
+gate_status: CLOSED
 wip_weight: 0
 accountable_role: davinci
 needs_ivan: false
 execution_mode: governed
 builder_session_id: "01283140-6542-481e-a457-2dacc3e1ed65"
-reviewer_session_id: null
+reviewer_session_id: "del_0c18acea"
 blueprint_ref: "docs/blueprints/BLUEPRINT_OI-routing-maintenance-and-resource-audit.md"
-receipt_ref: null
+receipt_ref: "continuity/receipts/RECEIPT_OI-routing-maintenance-and-resource-audit.md"
 depends_on:
   - OI-a2a-acp-inter-agent-protocol
 settled_framing:
@@ -26,5 +26,5 @@ settled_framing:
   - "Must preserve Rule 5 (009: zero concrete model/provider names in C:/src/move/), Rule 6 (LAW-06: tier-1-* blocked from non-ZDR free APIs), and HITL approval for routing_proposals.yaml promotions and profile/resource-registry.yaml writes."
   - "2026-12-26 (S-068): Ivan approved Gate 1 per workbench/active/CONCEPT_OI-routing-maintenance-and-resource-audit.md (1 cohesive routing-maintenance skill with 3 modes sync/spike-test/telemetry-digest + cap-galileo resource-audit reference; bi-weekly /schedule + on-demand cadence; spike-test pass criteria <= 5000ms standard / <= 8000ms deep, 100% JSON, zero leaked reasoning tags, LAW-06 tier-1 block; >= 3 run routing_proposals.yaml review; HITL sign-off for profile/ and delegation-scopes.yaml)."
 open_questions: []
-updated_at: "2026-12-26T11:20:00Z"
-version: 4
+updated_at: "2026-12-26T12:29:00Z"
+version: 5

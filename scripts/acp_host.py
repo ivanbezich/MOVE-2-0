@@ -289,9 +289,21 @@ class AcpStdioClient:
             if msg.get("method") == "session/request_permission" and "id" in msg:
                 self._handle_permission_request(msg)
             elif msg.get("method") == "session/update":
-                upd = msg.get("params") or {}
-                text = upd.get("text") or (upd.get("update") or {}).get("content", {}).get("text")
-                if isinstance(text, str):
+                upd = msg.get("params") if isinstance(msg.get("params"), dict) else {}
+                text = upd.get("text")
+                if not isinstance(text, str):
+                    inner = upd.get("update") if isinstance(upd.get("update"), dict) else {}
+                    content = inner.get("content")
+                    if isinstance(content, dict):
+                        text = content.get("text")
+                    elif isinstance(content, list):
+                        parts = [
+                            b.get("text")
+                            for b in content
+                            if isinstance(b, dict) and isinstance(b.get("text"), str)
+                        ]
+                        text = "".join(parts) if parts else None
+                if isinstance(text, str) and text:
                     self._streamed_chunks.append(text)
 
     def initialize(self, timeout: float = 20.0) -> dict[str, Any]:

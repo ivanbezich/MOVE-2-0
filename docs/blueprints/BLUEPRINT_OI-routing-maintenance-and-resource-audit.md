@@ -1,9 +1,11 @@
 ---
 corestream_state:
   item_id: "OI-routing-maintenance-and-resource-audit"
-  phase: "RENDER"
-  subsystem: "COREpump"
-  gate_status: "GATE_2_APPROVED"
+  phase: "EVOLVE"
+  subsystem: "COREpurify"
+  gate_status: "CLOSED"
+  builder_session_id: "01283140-6542-481e-a457-2dacc3e1ed65"
+  reviewer_session_id: "del_0c18acea"
   privacy_tier: "tier-0-public"
   active_agent: "antigravity"
   artifact_pointer: "docs/blueprints/BLUEPRINT_OI-routing-maintenance-and-resource-audit.md"
