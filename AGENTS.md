@@ -53,4 +53,4 @@
 
 ## Resuming Mission Control in MOVE Common
 
-Run `/session-start` to initialize the session: mission-control pickup, handoff & state brief, Sync-Tower ensure, and AI Bus intake peek. This 4-step protocol is formalized as the `session-start` skill (`cap-session-start`). Reuse output if already run in-session; do not re-run mid-session.
+Run `/session-start` to initialize the session: mission-control pickup, handoff & state brief, `scripts/session_banner.py --harness <active-harness>`, Sync-Tower ensure, and AI Bus intake peek. By default the user is talking to the active harness (greet by harness name first); auto-bind `davinci` (and any Design Lead that enters) with a role-entry announcement and compact 1-line speaker/routing reminder (`[Speaking: <harness> · Lead: <role> | Deck: <deck> | Milestone: <MXX>]`). This protocol is formalized as the `session-start` skill (`cap-session-start`). Reuse output if already run in-session; do not re-run mid-session.
