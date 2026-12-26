@@ -1,0 +1,29 @@
+item_id: OI-enforce-rule12-research-gate
+layer: layer-1
+workspace_id: move-common
+plane: engine
+privacy_tier: tier-0-public
+priority: P1-high
+appetite: s
+consequence_of_waiting: moderate
+title: "Enforce Rule 12 Pre-Design Research Gate deterministically in verify_move_contracts.py and execution-blueprint-planner"
+lane: backlog
+phase: CONCEIVE
+gate_status: PENDING
+wip_weight: 0
+accountable_role: ivan-bezich
+needs_ivan: true
+execution_mode: governed
+builder_session_id: null
+reviewer_session_id: null
+blueprint_ref: null
+receipt_ref: null
+depends_on: []
+settled_framing:
+  - "Observed systemic failure mode: markdown-only Rule 12 reminders ('external due diligence before design') are easily bypassed by LLMs under multi-step load (matches industry 'Implicit Policy Bypassing' finding)."
+  - "Fix: shift Rule 12 from prose reminder to a fail-closed R0 deterministic check in verify_move_contracts.py --strict and execution-blueprint-planner Station 4."
+  - "Every governed Gate-2 blueprint must declare research_ref / spike_ref (pointing to a GALILEO/research/spike artifact) or an explicit UNVERIFIED — EXTERNAL RESEARCH SKIPPED stamp."
+open_questions:
+  - "Approve Gate-1 to draft Blueprint for deterministic Rule 12 research-gate enforcement?"
+updated_at: "2026-12-26T06:01:00-06:00"
+version: 1

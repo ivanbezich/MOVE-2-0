@@ -15,7 +15,7 @@ compatible_participants: [antigravity, hermes, ivan-bezich]
 metadata:
   hermes:
     tags: [deployment-operations, packaging, launchers, deploy, auth-boundaries, layer0]
-    related_skills: [scriba, security-audit, subsystem-manager, solution-architect, masked-secret-handoff, ux-ui-engineer]
+    related_skills: [scriba, security-audit, subsystem-manager, solution-architect, masked-secret-handoff, devops-pod, ux-ui-engineer]
 ---
 # DevOps Specialist (`cap-deployment-operations`)
 

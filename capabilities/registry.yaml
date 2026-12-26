@@ -256,3 +256,8 @@ capabilities:
     status: "active"
     path: "capabilities/skills/ux-ui-engineer/SKILL.md"
     privacy_tier: "tier-0-public"
+  - id: "cap-devops-pod"
+    name: "devops-pod"
+    status: "active"
+    path: "capabilities/skills/devops-pod/SKILL.md"
+    privacy_tier: "tier-0-public"

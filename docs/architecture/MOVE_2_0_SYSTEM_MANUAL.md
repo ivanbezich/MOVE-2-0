@@ -85,7 +85,9 @@ C.O.R.E. defines **lifecycle states**; capabilities define **role responsibiliti
 | **`scriba`** | `cap-scriba` | Git/GitHub Ops (`gh` CLI, PRs, `DEC-06` checks, CI, `vX.Y.Z` tags/releases, `LAW-05` `private-vault` ban), Git SoT truth-checking, `scriba-folio-ready` cert, generic projection deltas |
 | **`folio`** | `cap-folio` | Outward `tier-0-public` bundles & DevRel tutorials/quickstarts (consumes `scriba`-certified inputs only; explicit split trigger for `cap-devrel` if public SDKs/APIs launch) |
 | **`system-evaluator`** | `cap-system-evaluator` | Universal system & org readiness evaluator (5-dimension Before/After Scorecard, `007` Cold-Boot Test, bounded Live Role-Handoff Dry Run, target-specific `R0` checks) |
-| **`devops`** | `cap-deployment-operations` | App packaging, 1-command local launchers, deploy/auth/tunnel boundaries, and shared-substrate infra runbooks |
+| **`deployment-operations`** | `cap-deployment-operations` | Post-build app packaging, 1-command local launchers, deploy/auth/tunnel boundaries, and shared-substrate infra runbooks |
+| **`ux-ui-engineer`** | `cap-ux-ui-engineer` | General-purpose UX/UI engineering, W3C DTCG design systems, `PRODUCT.md`/`DESIGN.md` memory, closed-loop visual/a11y QA, and post-build handoff to `deployment-operations` |
+| **`devops-pod`** | `cap-devops-pod` | Builder-phase Software Delivery / DevOps team coordinator unifying UX/UI, Application Build, post-build `deployment-operations`, and Verification/Release |
 
 **Author → Certifier → Publisher Chain:** `technical-writer` authors canonical docs → `scriba` truth-checks against Git SoT and stamps `scriba-folio-ready` → `folio` produces outward `tier-0-public` bundles and DevRel tutorials under `R0` leak checks and a mandatory Human Publish Gate.
 

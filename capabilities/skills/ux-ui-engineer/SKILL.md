@@ -15,7 +15,7 @@ compatible_participants: [antigravity, hermes, codex, ivan-bezich]
 metadata:
   hermes:
     tags: [ux-ui-engineer, ux, ui, design-system, frontend, accessibility, design-md, dtcg]
-    related_skills: [davinci, deployment-operations, product-manager, solution-architect, implementation-guard, harvest, internal-naming, security-audit]
+    related_skills: [davinci, devops-pod, deployment-operations, product-manager, solution-architect, implementation-guard, harvest, internal-naming, security-audit]
 ---
 # UX/UI Engineer (`cap-ux-ui-engineer`)
 

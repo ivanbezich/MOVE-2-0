@@ -1,0 +1,31 @@
+item_id: OI-sync-tower-dual-deck-alignment
+layer: layer-1
+workspace_id: move-common
+plane: engine
+privacy_tier: tier-0-public
+priority: P2-medium
+appetite: m
+consequence_of_waiting: low
+title: "Sync Tower Visualizer UI Dual-Deck alignment: Operations vs Mission Control decks — scope, artifact review, DEC-06 plan"
+lane: backlog
+phase: ORGANIZE
+gate_status: PENDING
+wip_weight: 0
+accountable_role: ivan-bezich
+needs_ivan: true
+execution_mode: governed
+builder_session_id: hermes-S-055
+reviewer_session_id: null
+blueprint_ref: "docs/blueprints/BLUEPRINT_OI-sync-tower-dual-deck-alignment.md"
+receipt_ref: null
+depends_on:
+  - OI-move-ui-module
+settled_framing:
+  - "OI-move-ui-module (cap-ux-ui-engineer) is CLOSED at Gate-4 and ready to execute this Proving Ground #1."
+  - "Align Operations deck (Command Center, pure Kanban) and Mission Control deck (Scrumban, sprint/runtime swimlanes) in apps/sync-tower/ without changing the backend API surface."
+  - "Governed mode: Five Red Lines apply; no git push without Ivan authorization; Gate-2 blueprint before any build; DEC-06 fresh reviewer required at Gate-4."
+  - "Known gap: application-naming.yaml declares only 2 of 8 frontend panels; ScrumbanBoard lacks a DEC-06 dec06_ready card badge."
+open_questions:
+  - "Gate-2 approval: authorize Phase 3 (RENDER) execution of docs/blueprints/BLUEPRINT_OI-sync-tower-dual-deck-alignment.md?"
+updated_at: "2026-12-26T05:55:00-06:00"
+version: 1
