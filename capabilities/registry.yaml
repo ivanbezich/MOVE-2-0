@@ -241,3 +241,8 @@ capabilities:
     status: "active"
     path: "capabilities/skills/notebooklm/SKILL.md"
     privacy_tier: "tier-0-public"
+  - id: "cap-parallel-teamwork"
+    name: "parallel-teamwork"
+    status: "active"
+    path: "capabilities/skills/parallel-teamwork/SKILL.md"
+    privacy_tier: "tier-0-public"
