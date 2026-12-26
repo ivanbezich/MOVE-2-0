@@ -46,6 +46,10 @@
 - Independently owned apps declare `application-naming.yaml` at the app root and validate with `py -3 -B scripts/check_application_naming.py --root . --common --app <path>/application-naming.yaml` (or `naming/check_application_naming.py --root . --app application-naming.yaml` inside provisioned workspaces).
 - Existing pre-Phase-2.5 workspaces can install the `1.0.0` local `naming/` baseline with `py -3 -B C:/src/move/scripts/install_naming_baseline.py --dest <workspace_root>`.
 
+**Lightweight Side-Delegation (`cap-aside`):**
+- When the user prefixes a request with `/aside`, *"on the side"*, or *"by the way"*, invoke `capabilities/skills/aside/SKILL.md` (`cap-aside`) across any harness without requiring DAVINCI to be pre-loaded.
+- Dispatch a minimal (`<=500`-token) atomic side-worker: **Mode A** (`read_only`) for side-questions and governance spot-audits, or **Mode B** (`bounded_write`) for non-overlapping housekeeping captures (such as `workbench/inbox/` notes or `seed.py new`) under the Disjoint-File Collision Guard and the 5 Red Lines.
+
 ## Resuming Mission Control in MOVE Common
 
 Run `/session-start` to initialize the session: mission-control pickup, handoff & state brief, Sync-Tower ensure, and AI Bus intake peek. This 4-step protocol is formalized as the `session-start` skill (`cap-session-start`). Reuse output if already run in-session; do not re-run mid-session.

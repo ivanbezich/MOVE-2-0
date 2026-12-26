@@ -261,3 +261,8 @@ capabilities:
     status: "active"
     path: "capabilities/skills/devops-pod/SKILL.md"
     privacy_tier: "tier-0-public"
+  - id: "cap-aside"
+    name: "aside"
+    status: "active"
+    path: "capabilities/skills/aside/SKILL.md"
+    privacy_tier: "tier-0-public"

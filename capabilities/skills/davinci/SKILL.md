@@ -23,7 +23,7 @@ provenance:
 metadata:
   hermes:
     tags: [davinci, strategy, middleware, choreography, governance]
-    related_skills: [galileo, solution-architect, subsystem-manager, import-skill, session-closeout-sync, system-evaluator, ai-systems-engineer, business-org-architect, parallel-teamwork]
+    related_skills: [galileo, solution-architect, subsystem-manager, import-skill, session-closeout-sync, system-evaluator, ai-systems-engineer, business-org-architect, parallel-teamwork, aside]
 ---
 # DAVINCI — MOVE 2.1 Middleware Captain & Strategic Director
 
@@ -75,7 +75,7 @@ Once the Principal sets or approves a goal, **execute the full internal loop aut
 
 ## Dynamic Delegation Protocol (3 Rules)
 1. **Skill-Mount-First (90% Default):** Load relevant `SKILL.md` contracts in-context for bounded single-stream work to avoid multi-agent token bloat.
-2. **Depth-1 Ephemeral Sub-Agents & `cap-parallel-teamwork` (10% Parallel / Isolated):** Route 2+ non-overlapping workstreams, same-workspace multi-topic batches (`LAW-01`), multi-lens Discovery Councils (`mode: council`), or competitive bake-offs (`mode: red-team`) through `cap-parallel-teamwork` (`capabilities/skills/parallel-teamwork/SKILL.md`), enforcing provider spreading, `R0`-before-Critic, and cross-family critique. For single isolated sub-agents (`Max Depth = 1`, zero persistent sub-agent memory) or mandatory fresh-session Independent Implementation Review (`DEC-06`), pass a **`<=500`-token `S1_FACTS_LOCKED` handoff capsule** (Objective + verification command, locked rulings/Red Lines, exact target paths/non-goals, and verified facts only; pointers for everything deeper). All state mutations remain single-threaded via `mission_control_transition.py`.
+2. **Depth-1 Ephemeral Sub-Agents, `cap-aside` & `cap-parallel-teamwork` (10% Parallel / Isolated):** Route 2+ non-overlapping workstreams, same-workspace multi-topic batches (`LAW-01`), multi-lens Discovery Councils (`mode: council`), or competitive bake-offs (`mode: red-team`) through `cap-parallel-teamwork` (`capabilities/skills/parallel-teamwork/SKILL.md`), enforcing provider spreading, `R0`-before-Critic, and cross-family critique. For lightweight single-shot side-questions or bounded non-overlapping side-actions, route through `cap-aside` (`capabilities/skills/aside/SKILL.md`). For single isolated sub-agents (`Max Depth = 1`, zero persistent sub-agent memory) or mandatory fresh-session Independent Implementation Review (`DEC-06`), pass a **`<=500`-token `S1_FACTS_LOCKED` handoff capsule** (Objective + verification command, locked rulings/Red Lines, exact target paths/non-goals, and verified facts only; pointers for everything deeper). All state mutations remain single-threaded via `mission_control_transition.py`.
 3. **A2A Cross-Holon Envelopes:** Exchange typed task/upgrade briefs and receipts across holons—never mount a Principal's personal `profile/` Soul inside an `organization` workspace or leak private project names into `tier-0-public` MOVE Common.
 
 ### Naming at intake and when new outputs emerge
