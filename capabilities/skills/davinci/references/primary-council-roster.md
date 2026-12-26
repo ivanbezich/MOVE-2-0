@@ -28,7 +28,7 @@ A seat is a function with a charter, deliverables and limits. A binding assigns 
 Name an owner and output for each applicable responsibility. A small task need not appoint three actors. Combine duties only when authority and independent-review requirements allow it. The consultant directory is a starting point, not a ceiling: an unlisted specialist requires the same scope, budget and access checks; ask Ivan before changing a boundary.
 
 ## Optional modality pods
-- **Digital/software:** product/UX, engineering, security/testing for build; reliability and analytics/growth for operations.
+- **Digital/software:** product (`cap-product-manager`), UX/UI (`cap-ux-ui-engineer`), engineering (`cap-solution-architect`, `cap-implementation-guard`), security/testing (`cap-security-audit`, `cap-completion-verifier`) for build; post-build rollout & reliability (`cap-deployment-operations`) and analytics/growth for operations.
 - **Physical/assets:** permitting/title, estimating, sourcing for build; field/vendor coordination and asset maintenance for operations.
 - **Commercial/human service:** organizational/talent and go-to-market design for build; capacity and client-success management for operations.
 Mix only the responsibilities warranted by the initiative; no industry-specific core rewrite.

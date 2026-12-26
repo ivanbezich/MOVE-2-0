@@ -1,0 +1,30 @@
+item_id: OI-move-ui-module
+layer: layer-1
+workspace_id: move-common
+plane: engine
+privacy_tier: tier-0-public
+priority: P2-medium
+appetite: m
+consequence_of_waiting: low
+title: "MOVE UX/UI capability module: general-purpose UX/UI role skill, toolbelt, 2-layer memory, DevOps handoff, and Sync-Tower proving ground"
+lane: done
+phase: EVOLVE
+gate_status: CLOSED
+wip_weight: 0
+accountable_role: ivan-bezich
+needs_ivan: false
+execution_mode: governed
+builder_session_id: "antigravity-fb527b51"
+reviewer_session_id: "2ad3bbfe-ce64-44aa-ba9e-fa12805e1b73"
+blueprint_ref: "docs/blueprints/BLUEPRINT_OI-move-ui-module.md"
+receipt_ref: "continuity/receipts/RECEIPT_OI-move-ui-module.md"
+depends_on: []
+settled_framing:
+  - "Ivan signed off Gate-1 on 2026-12-26 selecting functional capability name ux-ui-engineer (cap-ux-ui-engineer)."
+  - "General-purpose UX/UI role capability inside MOVE's Builder Software Delivery / DevOps team (building apps, sidecars, software), collaborating with Application Engineering and handing off post-build to cap-deployment-operations."
+  - "Hybrid toolbelt (Spike SPIKE_OI-move-ui-module_impeccable-vs-ui-ux-pro-max.md): Python stdlib ui-ux-pro-max (MIT) for R0 pre-code lookup & W3C DTCG tokens + adapted impeccable (Apache-2.0) markdown playbooks (no Rust binary/telemetry) + MOVE chrome-devtools MCP & a11y-debugging."
+  - "2-layer MOVE-compliant memory & learning: per-workspace PRODUCT.md + DESIGN.md + tokens.json (LAW-01/LAW-06 isolated) and tier-0-public shared craft references promoted only via harvest approval (profile_write: approval_required, GALILEO 006)."
+  - "Immediate proving ground #1: execute OI-sync-tower-dual-deck-alignment on apps/sync-tower/."
+open_questions: []
+updated_at: "2026-12-26T05:52:00-06:00"
+version: 1

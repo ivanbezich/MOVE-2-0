@@ -1,0 +1,30 @@
+item_id: OI-builder-devops-pod
+layer: layer-1
+workspace_id: move-common
+plane: engine
+privacy_tier: tier-0-public
+priority: P2-medium
+appetite: s
+consequence_of_waiting: low
+title: "Builder Software Delivery / DevOps pod: unified team charter & orchestration across UX/UI, Build, Deployment Operations, and Verification"
+lane: backlog
+phase: CONCEIVE
+gate_status: PENDING
+wip_weight: 0
+accountable_role: ivan-bezich
+needs_ivan: true
+execution_mode: governed
+builder_session_id: null
+reviewer_session_id: null
+blueprint_ref: null
+receipt_ref: null
+depends_on:
+  - OI-move-ui-module
+settled_framing:
+  - "Builder-phase (C.O.R.E. Phase 3 / RENDER) Software Delivery / DevOps team for building apps, sidecars, and software."
+  - "Unifies four roles without replacing any: UX/UI (OI-move-ui-module), Application Engineering/Build (solution-architect, implementation-guard, test-driven-development), post-build Deployment Operations (cap-deployment-operations), and Verification/Release (completion-verifier, security-audit, scriba, DEC-06)."
+  - "Sequenced after OI-move-ui-module so the UX/UI role ships and proves itself on Sync-Tower first."
+open_questions:
+  - "Implement as a canonical pod charter under davinci/references/ or as a lean coordinator skill?"
+updated_at: "2026-12-26T05:39:00-06:00"
+version: 1

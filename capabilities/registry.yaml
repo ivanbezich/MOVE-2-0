@@ -251,3 +251,8 @@ capabilities:
     status: "active"
     path: "capabilities/skills/routing-maintenance/SKILL.md"
     privacy_tier: "tier-0-public"
+  - id: "cap-ux-ui-engineer"
+    name: "ux-ui-engineer"
+    status: "active"
+    path: "capabilities/skills/ux-ui-engineer/SKILL.md"
+    privacy_tier: "tier-0-public"
