@@ -3,7 +3,7 @@ name: implementation-guard
 capability_id: cap-implementation-guard
 description: >-
   Executes C.O.R.E. Phase 3 (RENDER / COREpump) on the COREstream engine (canon v1.1.3) for MOVE. Use only after Commander Gate-2 sign-off on an Execution Blueprint to run STAGE -> SCAFFOLD -> FABRICATE (including AI_PROMPTER) -> SMOKE-TEST with blind blueprint adherence, harness-owned R0-R3 tokenomics, max fractal depth 2, Scope Protection, and fresh-context Independent Implementation Review (`DEC-06`) Gate-3 handoff.
-version: "0.2.3"
+version: "0.2.4"
 author: ivan-bezich
 license: MIT
 platforms: ['windows']
@@ -28,7 +28,7 @@ compatible_participants:
 metadata:
   hermes:
     tags: ['implementation-guard', 'core-pump', 'render', 'phase-3', 'execution']
-    related_skills: ['execution-blueprint-planner', 'session-closeout-sync', 'git-worktree-isolation', 'test-driven-development', 'systematic-debugging', 'completion-verifier']
+    related_skills: ['execution-blueprint-planner', 'session-closeout-sync', 'git-worktree-isolation', 'test-driven-development', 'systematic-debugging', 'completion-verifier', 'parallel-teamwork']
 ---
 
 # C.O.R.E. Phase 3 — `RENDER` Execution Guard (`COREpump`, Canon `v1.1.3`)
@@ -71,7 +71,7 @@ Enforces disciplined, boring, deterministic production execution of a Gate-2 Exe
 - Create directory skeletons, `AGENTS.md` / `manifest.yaml`, `${VAR_NAME}`-only templates (zero secrets), and `R0` lint/test harnesses matching the blueprint.
 
 ### Station 3 — `FABRICATE` *(Production Builder)*
-- Implement files strictly matching the Gate-2 touchlist in small, verifiable increments (local micro-commits `$0`).
+- Implement files strictly matching the Gate-2 touchlist in small, verifiable increments (local micro-commits `$0`). When the approved Gate-2 blueprint partitions **2+ strictly disjoint file-ownership workstreams**, dispatch them via `cap-parallel-teamwork` (`mode: build`, `capabilities/skills/parallel-teamwork/SKILL.md`) with Lead-only serialized updates for shared control files.
 - Execute with **Active Harness Primary Builder** + `R0` tools / `R1` IDE autocomplete / `R2` local model / `R3` fast Tier-0 failover; escalate to `R4` Frontier only per blueprint or after 2 failed attempts (`LAW-04`).
 
 #### `AI_PROMPTER` Prompt-Worker Module *(Prompt / Skill / Template Artifacts)*

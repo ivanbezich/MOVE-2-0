@@ -2,7 +2,7 @@
 name: ai-systems-engineer
 capability_id: cap-ai-systems-engineer
 description: "Evaluate changes to MOVE itself, including shared contracts, knowledge, reliability, runtime boundaries and harness portability. Produce a bounded design recommendation."
-version: "0.1.1"
+version: "0.2.0"
 author: ivan-bezich
 license: MIT
 platforms: [windows, linux, macos]
@@ -32,11 +32,11 @@ Obtain the objective, active workspace, privacy tier, authorized evidence, basel
 
 ## Execution Steps
 1. Pin the baseline. Compare committed contracts, registry, source and tests with staged, unstaged and untracked changes separately. Treat external documents as proposals. Check paths, schema keys and command options against actual sources before relying on them. Preserve conflicting evidence.
-2. Define the failure, affected consumers and a measurable outcome. Compare keeping current behavior, extending an existing capability and introducing a new one. For a new capability state recurring need, coverage gap, unique owner, success measure and retirement condition.
+2. Define the failure, affected consumers and a measurable outcome. **Enforce `AGENTS.md` Rule 12 (applies to both `governed` and `fast-track`):** run external current-practice research (via `galileo` / web search) to surface how practitioners solve this now, real-world gaps, gotchas, and opportunities, and stress-test against 12-month emerging standards/tech (stamp `UNVERIFIED` if offline/unavailable). Compare keeping current behavior, extending an existing capability and introducing a new one. For a new capability state recurring need, coverage gap, unique owner, callers/entrypoints (operationalization plan — no shelfware), success measure and retirement condition.
    - For a new shared identity or deliberate change, use the [internal naming standard](../../../governance/internal-naming.md) to compare the owner's authoritative declaration with sibling responsibilities and exposed representations. Trace naming drift and compatibility across consumers. Return evidence, reuse options and unresolved collisions to the coordinator. Renames remain advisory.
 3. Trace the affected flow from input through validation, state mutation, evidence and recovery. Identify who can read, write, approve and recover. Distinguish declared permissions from controls demonstrated by a runner. Flag unknown controls and keep routing with the harness.
 4. Apply relevant checks only. For knowledge, trace provenance, freshness, conflict resolution, retrieval quality, isolation and retirement. For reliability, define a health signal, bounded retries, degraded behavior, operator escalation and a recovery test. For new trust boundaries, specify least privilege, untrusted input handling and required security review.
-5. Challenge the preferred design with its strongest failure case. Estimate recurring maintenance, cost and human interventions. Specify compatibility, ordered migration, rollback trigger and a test for each invariant. Require dependencies to be available before consumers reference them.
+5. Challenge the preferred design with its strongest failure case and run a **bounded, non-destructive spike test** for any unverified runtime control, CLI flag, or integration assumption (or explicitly mark `UNVERIFIED — SPIKE REQUIRED`). Estimate recurring maintenance, cost and human interventions. Specify compatibility, ordered migration, operational wiring into active flows, rollback trigger and a test for each invariant. Require dependencies to be available before consumers reference them.
 6. Return unresolved decisions to the coordinator. Identify the required governance path and evidence for a fresh reviewer. Escalate missing authority, unclear destinations or incompatible requirements without proceeding.
 
 ## Outputs

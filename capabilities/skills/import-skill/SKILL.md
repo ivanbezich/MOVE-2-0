@@ -3,7 +3,7 @@ name: import-skill
 capability_id: cap-import-skill
 description: >-
   Import an external skill into MOVE 2.0 by deconstructing it into MOVE SKILL.md + registry schema, recording provenance, checking duplicates, and routing it through concept-ideation / execution-blueprint-planner / implementation-guard for HITL approval.
-version: "0.2.1"
+version: "0.3.0"
 author: ivan-bezich
 license: MIT
 platforms: ['windows']
@@ -49,8 +49,9 @@ Invoke when a reusable skill, prompt, or template exists outside MOVE 2.0 and ne
 2. **NORMALIZE** — Map foreign fields into the MOVE 2.0 `SKILL.md` frontmatter schema (`name`, `capability_id`, `description`, `version`, `author`, `license`, `platforms`, `privacy_tier`, `dependencies`, `tags`, `related_skills`) and the `C:\src\move\capabilities\registry.yaml` entry schema (`id`, `name`, `status`, `path`, `privacy_tier`).
 3. **PROVENANCE** — Record `imported_from` (source path/URL), `source_agent`, `source_tool`, `created_by`, `created_at`, `context`. Set `imported_from: null` only for skills authored natively in MOVE. Preserve the upstream ID and references in the proposal separately from the local slug.
 4. **DUPE CHECK** — Apply the [internal naming standard](../../../governance/internal-naming.md) within authorized declarations in the active workspace only. Compare the proposed local slug, description and job with siblings. Mark inaccessible evidence unverified. Return unresolved conflicts to the caller. Propose reuse or a compatible local mapping with the upstream identity, scope, distinction and compatibility evidence at the existing draft gate. Never silently rename, overwrite or activate an import.
-5. **HITL GATE** — Present the full draft `SKILL.md` and target placement (`tier-0-public` vs. `tier-1-personal-private`) to Ivan. No file is written, no commit happens, until explicit approval.
-6. **HANDOFF** — After approval, return the approved mapping and draft to the active harness for the existing blueprint and implementation workflow. Preserve target placement, public-only registry updates and strict verification in MOVE Common.
+5. **DUE DILIGENCE, SPIKE & SYSTEM INTEGRATION (`AGENTS.md` Rule 12)** — Vet the imported skill against current external practice and 12-month developing standards (gaps, gotchas, opportunities; stamp `UNVERIFIED` if offline), spike-test any unverified runtime controls/assumptions, and specify **who/what/when invokes it** plus which MOVE orchestrators, workflows, or configs must be wired (or explicitly justify `standalone-on-demand`) so the import is operationalized rather than collected as shelfware.
+6. **HITL GATE** — Present the full draft `SKILL.md`, target placement (`tier-0-public` vs. `tier-1-personal-private`), and system-wiring plan to Ivan. No file is written, no commit happens, until explicit approval.
+7. **HANDOFF & OPERATIONAL VERIFY** — After approval, return the approved mapping, draft, and wiring edits to the active harness for implementation, run a bounded operational smoke/spike check, and verify with `verify_move_contracts.py --strict` in MOVE Common.
 
 ## Privacy Tier
 

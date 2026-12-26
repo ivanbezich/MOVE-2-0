@@ -3,7 +3,7 @@ name: author-skill
 capability_id: cap-author-skill
 description: >-
   Authors, refactors, and standardizes vendor-free, harness-agnostic skills for MOVE following strict DAG composition (depth <= 2), privacy-tier placement, deterministic workbench file handoffs, registry parity, and R0 contract verification. Use when creating a new native skill or refactoring an existing MOVE skill.
-version: "1.0.1"
+version: "1.1.0"
 author: ivan-bezich
 license: MIT
 platforms: [windows, linux, macos]
@@ -54,6 +54,9 @@ Invoke when creating a **new native MOVE skill** from scratch, or when refactori
    - Route transient or inter-skill artifacts to the active workspace's `workbench/{inbox,active,outputs}/` directory (e.g., `<active_workspace>/workbench/active/<slug>-<artifact>.json`). Never write `./.tmp/` scratch files inside `C:\src\move\`.
 5. **Human-in-the-Loop (HITL) Gate:**
    - Present the full draft `SKILL.md`, target path, privacy tier, and `registry.yaml` diff (or overwrite diff if refactoring) and wait for explicit user approval before writing any canonical file.
+6. **Due Diligence, Spike & Operationalization — No Shelfware (`AGENTS.md` Rule 12):**
+   - Never treat `write SKILL.md -> register -> lint` as complete. Before authoring, run external current-practice due diligence (gaps, gotchas, opportunities, 12-month trajectory — or stamp `UNVERIFIED` if offline) and spike-test any unverified runtime assumption.
+   - Every new skill must declare **callers, entrypoints, and trigger conditions**, wire into the relevant MOVE orchestrators/flows/configs (or explicitly justify `standalone-on-demand`), and pass a bounded operational smoke/spike check.
 
 ## Inputs
 
@@ -64,7 +67,7 @@ Invoke when creating a **new native MOVE skill** from scratch, or when refactori
 ## Execution Steps
 
 1. **Classify Tier & Archetype:** Lock `privacy_tier`, `domain`, and `Orchestrator` vs. `Atomic` classification. Confirm the slug is plain kebab-case.
-2. **Duplicate & Overlap Check:** Compare the proposed slug and job with sibling declarations in the authorized registry and active workspace. Reuse the existing decision if scope is unchanged. Return unresolved overlap to the caller before drafting. Do not search another workspace.
+2. **Duplicate, Overlap & Due-Diligence Check:** Compare the proposed slug and job with sibling declarations in the authorized registry and active workspace. Reuse the existing decision if scope is unchanged. Run external current-practice research (gaps, gotchas, 12-month trajectory) and spike-test any unverified runtime assumptions (`AGENTS.md` Rule 12). Return unresolved overlap to the caller before drafting. Do not search another workspace.
 3. **Draft `SKILL.md`:** Author a concise, imperative `SKILL.md` containing:
    - Required MOVE frontmatter: `name`, `capability_id` (`cap-<slug>`), `description`, `version`, `author`, `license`, `platforms`, `domain`, `privacy_tier`, `dependencies`, `maturity`, `provenance`, `compatible_participants`, `tags`, `related_skills`, and (for Orchestrators) optional `requires_skills`.
    - Structured body: **When to Use**, **Inputs**, **Execution Steps**, **Outputs**, and **Guardrails**.
@@ -80,7 +83,10 @@ Invoke when creating a **new native MOVE skill** from scratch, or when refactori
          path: "capabilities/skills/<slug>/SKILL.md"
          privacy_tier: "tier-0-public"
      ```
-6. **Verify (`R0`):** For `tier-0-public` skills, run `py -3 -B scripts/verify_move_contracts.py --root . --strict` from `C:\src\move\` (or `python3 -B ...` on Unix) and confirm exit code `0` with zero registry parity, frontmatter, or secret-scan errors.
+6. **System Integration, Operationalization & Verify (`R0`):**
+   - Wire the new skill into its upstream callers/orchestrators (e.g., `davinci`, `implementation-guard`, `lifecycle-gate-router`, or runtime configs) or record an explicit `standalone-on-demand` justification so it does not become shelfware.
+   - Run a bounded non-destructive operational smoke/spike check confirming the skill works in its target flow.
+   - For `tier-0-public` skills, run `py -3 -B scripts/verify_move_contracts.py --root . --strict` from `C:\src\move\` (or `python3 -B ...` on Unix) and confirm exit code `0` with zero registry parity, frontmatter, or secret-scan errors.
 
 ## Outputs
 
