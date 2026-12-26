@@ -7,16 +7,18 @@ priority: "P2-medium"
 appetite: "l"
 consequence_of_waiting: "low"
 title: "MOVE 2.0 Documentation Operating Model: Minimum Gate Floor, Phase-Entry Readiness Pull, Living Docs R0 Staleness Catalog, Per-Project FOLIO Target & Late-Night Production Queue"
-lane: "backlog"
-phase: "CONCEIVE"
-gate_status: "PENDING"
+lane: "done"
+phase: "EVOLVE"
+gate_status: "CLOSED"
 wip_weight: 0
 accountable_role: "davinci"
-needs_ivan: true
-builder_session_id: null
-reviewer_session_id: null
-blueprint_ref: null
-receipt_ref: null
+needs_ivan: false
+builder_session_id: "e29cef56-a70b-4e25-8ef1-87efa46004cc"
+reviewer_session_id: "fdbe14aa-a9e8-48ca-a93a-f0029e5332b7"
+blueprint_ref: "docs/blueprints/BLUEPRINT_OI-documentation-system.md"
+receipt_ref: "continuity/receipts/RECEIPT_OI-documentation-system.md"
+track: "sprint"
+milestone_id: "M10"
 depends_on: []
 related_items:
   - "OI-backlog-intake-and-triage"
@@ -40,5 +42,5 @@ execution_hints:
   autonomy: "gated_interactive"
   required_capabilities:
     - "shell"
-updated_at: "2026-12-13T03:17:00Z"
-version: 1
+updated_at: "2026-12-26T19:26:00Z"
+version: 2

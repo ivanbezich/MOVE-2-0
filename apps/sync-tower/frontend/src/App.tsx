@@ -1,5 +1,5 @@
 /// <reference types="vite/client" />
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Activity,
   Bot,
@@ -12,28 +12,14 @@ import {
   ShieldCheck,
   TerminalSquare,
 } from "lucide-react";
-import { apiClient } from "./api/client";
 import { DraftReviewPanel } from "./components/DraftReviewPanel";
 import { GatesPanel } from "./components/GatesPanel";
 import { LiveSessionsDrawer } from "./components/LiveSessionsDrawer";
 import { OutboxDrawer } from "./components/OutboxDrawer";
 import { ScrumbanBoard } from "./components/ScrumbanBoard";
 import { TransitionModal } from "./components/TransitionModal";
-import type {
-  GroupingMode,
-  HealthResponse,
-  LensMode,
-  LiveSession,
-  MissionControlSnapshot,
-  OutboxDispatchRequest,
-  OutboxMessage,
-  QuarantineResponse,
-  SprintSummary,
-  TargetRole,
-  TransitionRequest,
-  WorkItem,
-  WorkspaceSummary,
-} from "./types/visualizer";
+import { useSyncTowerData } from "./hooks/useSyncTowerData";
+import type { GroupingMode, LensMode, TargetRole, WorkItem } from "./types/visualizer";
 
 const brand = import.meta.env.VITE_BRAND_NAME;
 const signature = import.meta.env.VITE_BRAND_SIGNATURE;
@@ -42,18 +28,28 @@ export default function App() {
   useEffect(() => {
     if (brand) document.title = `Sync-Tower · ${brand}`;
   }, []);
-  const [health, setHealth] = useState<HealthResponse | null>(null);
-  const [workspaces, setWorkspaces] = useState<WorkspaceSummary[]>([]);
-  const [activeWorkspaceId, setActiveWorkspaceId] = useState<string>("move-common");
-  const [snapshot, setSnapshot] = useState<MissionControlSnapshot | null>(null);
-  const [sprints, setSprints] = useState<SprintSummary[]>([]);
-  const [sessions, setSessions] = useState<LiveSession[]>([]);
-  const [outboxMessages, setOutboxMessages] = useState<OutboxMessage[]>([]);
-  const [quarantine, setQuarantine] = useState<QuarantineResponse | null>(null);
+  const {
+    health,
+    workspaces,
+    activeWorkspaceId,
+    activeWorkspace,
+    snapshot,
+    sprints,
+    selectedSprintId,
+    setSelectedSprintId,
+    sessions,
+    outboxMessages,
+    quarantine,
+    sseConnected,
+    error,
+    refreshAll,
+    selectWorkspace,
+    transitionItem: submitTransition,
+    dispatchOutbox,
+  } = useSyncTowerData();
 
   const [lens, setLens] = useState<LensMode>("ops");
   const [groupingMode, setGroupingMode] = useState<GroupingMode>("flat");
-  const [selectedSprintId, setSelectedSprintId] = useState<string>("");
   const [activeTab, setActiveTab] = useState<"board" | "gates" | "drafts">("board");
 
   const [transitionItem, setTransitionItem] = useState<WorkItem | null>(null);
@@ -63,101 +59,11 @@ export default function App() {
   const [sessionsOpen, setSessionsOpen] = useState(false);
   const [subagentsOnly, setSubagentsOnly] = useState(false);
 
-  const [sseConnected, setSseConnected] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const loadSnapshot = useCallback(async (sprintId?: string) => {
-    const snap = await apiClient.getSnapshot(sprintId || undefined);
-    setSnapshot(snap);
-  }, []);
-
-  const loadSessions = useCallback(async () => {
-    const res = await apiClient.listSessions(false);
-    setSessions(res.sessions);
-  }, []);
-
-  const loadOutbox = useCallback(async () => {
-    const res = await apiClient.listOutbox();
-    setOutboxMessages(res.messages);
-  }, []);
-
-  const loadQuarantine = useCallback(async () => {
-    const res = await apiClient.getQuarantine();
-    setQuarantine(res);
-  }, []);
-
-  const refreshAll = useCallback(async () => {
-    try {
-      setError(null);
-      const [h, ws, sp] = await Promise.all([
-        apiClient.getHealth(),
-        apiClient.listWorkspaces(),
-        apiClient.getSprints(),
-        loadSnapshot(selectedSprintId),
-        loadSessions(),
-        loadOutbox(),
-        loadQuarantine(),
-      ]);
-      setHealth(h);
-      setWorkspaces(ws.workspaces);
-      setActiveWorkspaceId(ws.active_workspace_id);
-      setSprints(sp.sprints);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load MOVE 2.1 Sync-Tower data");
-    }
-  }, [loadOutbox, loadQuarantine, loadSessions, loadSnapshot, selectedSprintId]);
-
-  useEffect(() => {
-    void refreshAll();
-  }, [refreshAll]);
-
-  useEffect(() => {
-    const unsubscribe = apiClient.subscribeEvents(
-      {
-        heartbeat: () => setSseConnected(true),
-        snapshot_updated: () => {
-          void loadSnapshot(selectedSprintId);
-        },
-        sessions_updated: () => {
-          void loadSessions();
-        },
-        outbox_updated: () => {
-          void loadOutbox();
-        },
-      },
-      () => setSseConnected(false)
-    );
-    return unsubscribe;
-  }, [activeWorkspaceId, loadOutbox, loadSessions, loadSnapshot, selectedSprintId]);
-
   const handleSelectWorkspace = async (workspaceId: string) => {
-    try {
-      setError(null);
-      setSelectedSprintId("");
-      setTransitionItem(null);
-      setOutboxItemId(null);
-      setOutboxPrompt(null);
-      const res = await apiClient.selectWorkspace(workspaceId);
-      setActiveWorkspaceId(res.active_workspace_id);
-      setSnapshot(res.snapshot);
-      await refreshAll();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to switch workspace");
-    }
-  };
-
-  const handleTransition = async (itemId: string, payload: TransitionRequest) => {
-    const res = await apiClient.transitionItem(itemId, payload);
-    if (selectedSprintId) {
-      await loadSnapshot(selectedSprintId);
-    } else {
-      setSnapshot(res.snapshot);
-    }
-  };
-
-  const handleDispatchOutbox = async (req: OutboxDispatchRequest) => {
-    await apiClient.dispatchOutbox(req);
-    await loadOutbox();
+    setTransitionItem(null);
+    setOutboxItemId(null);
+    setOutboxPrompt(null);
+    await selectWorkspace(workspaceId);
   };
 
   const openLeadOutbox = (itemId: string | null, prefillPrompt?: string) => {
@@ -166,7 +72,6 @@ export default function App() {
     setOutboxOpen(true);
   };
 
-  const activeWorkspace = workspaces.find((w) => w.workspace_id === activeWorkspaceId);
   const defaultLeadRole: TargetRole =
     activeWorkspace?.workspace_type === "project" || activeWorkspace?.workspace_type === "organization"
       ? "SUBSYSTEM_MANAGER"
@@ -432,7 +337,7 @@ export default function App() {
         <TransitionModal
           item={transitionItem}
           onClose={() => setTransitionItem(null)}
-          onSubmit={handleTransition}
+          onSubmit={submitTransition}
         />
       )}
 
@@ -443,7 +348,7 @@ export default function App() {
         initialPrompt={outboxPrompt}
         defaultRole={defaultLeadRole}
         onClose={() => setOutboxOpen(false)}
-        onDispatch={handleDispatchOutbox}
+        onDispatch={dispatchOutbox}
       />
 
       <LiveSessionsDrawer

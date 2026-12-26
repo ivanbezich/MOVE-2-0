@@ -12,6 +12,7 @@ phase: CONCEIVE
 gate_status: PENDING
 wip_weight: 0
 accountable_role: davinci
+track: ops
 needs_ivan: true
 builder_session_id: null
 reviewer_session_id: null
@@ -25,5 +26,5 @@ settled_framing:
 open_questions:
   - "Which remaining folders/files (e.g., free-ai-resource-scout, move-sidecar-viewer, reports, proposal_intake, root JSON/py files) are already captured in C:\\src\\move or C:\\src\\move-archive?"
   - "Confirm disposition of seed-pipeline and seed-vault (no longer listed in non-force directory scan; tracked alongside OI-seed-migration)."
-updated_at: "2026-12-21T05:58:00Z"
-version: 1
+updated_at: "2026-12-26T19:26:00Z"
+version: 2

@@ -1,0 +1,40 @@
+item_id: OI-sync-tower-refactoring
+layer: layer-1
+workspace_id: move-common
+plane: engine
+privacy_tier: tier-0-public
+priority: P2-medium
+appetite: m
+consequence_of_waiting: low
+title: "Sync-Tower refactoring: code quality, component consolidation, and Dual-Deck hardening"
+lane: backlog
+phase: CONCEIVE
+gate_status: PENDING
+wip_weight: 0
+accountable_role: davinci
+track: sprint
+milestone_id: M16
+needs_ivan: true
+builder_session_id: null
+reviewer_session_id: null
+blueprint_ref: null
+receipt_ref: null
+depends_on:
+  - OI-sync-tower-dual-deck-alignment
+settled_framing:
+- Builds on OI-sync-tower-dual-deck-alignment (CLOSED at Gate 4, 619733b); apps/sync-tower/ is built and verified (frontend build, 110/110 engine pytest, 11/11 backend pytest).
+- Note from audit: application-naming.yaml already declares all 6 frontend panels + snapshot_service.py, and ScrumbanBoard.tsx already renders the dec06Ready badge (delivered in 619733b).
+- Refactor targets remaining code quality, component consolidation, backend services (including missing pygments in apps/sync-tower/backend/.venv), and Dual-Deck hardening without changing the backend API surface.
+- Governed mode: Five Red Lines apply; no git push without Ivan authorization; Gate-2 blueprint before any build; DEC-06 fresh reviewer required at Gate-4.
+open_questions:
+- Which frontend panels or backend services benefit most from consolidation without changing the backend API surface?
+- Should refactoring be scoped inside apps/sync-tower/ only, or extend to scripts/session_banner.py and scripts/mc_move.py?
+execution_hints:
+  strength: standard
+  locality: local_only
+  scheduling: interactive
+  autonomy: gated_interactive
+  required_capabilities:
+    - "shell"
+updated_at: "2026-12-26T19:26:00Z"
+version: 2

@@ -12,6 +12,7 @@ phase: "CONCEIVE"
 gate_status: "PENDING"
 wip_weight: 0
 accountable_role: "davinci"
+track: "sprint"
 needs_ivan: true
 builder_session_id: null
 reviewer_session_id: null
@@ -25,5 +26,5 @@ execution_hints:
   autonomy: "report_only"
   required_capabilities:
     - "shell"
-updated_at: "2026-12-12T08:45:00Z"
-version: 1
+updated_at: "2026-12-26T19:26:00Z"
+version: 2

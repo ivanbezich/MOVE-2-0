@@ -12,6 +12,8 @@ phase: CONCEIVE
 gate_status: PENDING
 wip_weight: 0
 accountable_role: davinci
+track: ops
+milestone_id: M15
 needs_ivan: false
 builder_session_id: null
 reviewer_session_id: null
@@ -23,5 +25,5 @@ settled_framing:
   - "The two Gemini Web submissions named 2026-12-13-gemini-web-7-layer-ai-os-concern and its .md variant contain the same concern after formatting is removed."
 open_questions:
   - "If taken up later, examine memory isolation, skill and rule duplication, permission boundaries for routines, and overlap with Mission Control task tracking."
-updated_at: "2026-12-13T23:49:46Z"
-version: 1
+updated_at: "2026-12-26T19:26:00Z"
+version: 2

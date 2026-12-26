@@ -31,10 +31,8 @@ findings_vs_decisions:
     - "Late-Night Document Production Queue / OI-overnight-worker-protocol integration deferred (separate P3 backlog item)."
     - "Red Line 4: outward scriba→folio projection to declared public_facing_platform and any git push to shared remotes require explicit Ivan approval before execution."
   open_items:
-    - "DEC-06 fresh reviewer (reviewer_session_id != builder_session_id) to re-audit receipt and issue ACCEPT before final Gate-4 closure."
     - "Ivan approval required for outward projection (Red Line 4) when public_facing_platform is set and folio runs."
   permitted_next:
-    - "Ivan designates fresh DEC-06 reviewer session to re-audit RECEIPT_OI-documentation-system.md and update reviewer_session_id + remove dec06_waiver."
     - "session-closeout-sync runs scripts/docs_staleness.py --catalog docs/catalog.yaml --root C:/src/move at Stage 3.5 Exit-Seal on each closeout."
     - "Folio outward projection via projection-delta.schema.json + Human Publish Gate (Red Line 4 - Ivan approval)."
 lessons_learned: "Deterministic content hashing with hashlib.sha256 on working-tree bytes is call-stable; report-only staleness checks (exit 0) preserve R0 green while surfacing drift at closeout; capability SKILL.md must stay under 150 lines for strict verify_move_contracts skill budget check."

@@ -38,15 +38,23 @@ Mount one active workspace per session (MOVE Rule 1), refresh pickup state, load
 
 Trigger this skill at the start of every new session or context window on `C:\src\move` (or any MOVE workspace), before loading `/davinci` or any orchestrator skill, and after a checkpoint or handoff when resuming work.
 
-## The 4-step sequence
+## The 5-step sequence (+ Auto-Bind & Greeting Rule)
 
 | Step | Command | Output |
 |------|---------|--------|
 | 1. Compile Mission Control | `py -3 -B scripts/compile_mission_control.py --root . --pickup` | `continuity/views/mission-control-snapshot.json`, current session ID, gate status, open flags |
+| | `py -3 -B scripts/compile_mission_control.py --root . --dashboard --top 5` | Top 5 ranked next topics, active holds, WIP warnings, dependency health (read-only, no writes) |
+| | `py -3 -B scripts/session_banner.py --harness <active-harness>` | On-screen session banner: default speaker, last recorded harness, active/expired leases, two-deck ranked topics, active milestone(s), Rule 13 routing hints, and holds (read-only, no writes) |
 | 2. Load Handoff & State | Read `continuity/pickup.yaml`, active `HANDOFF_S-XXX_*.md`, `continuity/current-state.yaml` | Scope, decisions due, remaining holds, evidence gaps, return point |
 | 3. Ensure Sync-Tower | `py -3 -B scripts/sync_tower.py ensure` | Live link `http://127.0.0.1:8787` (or `http://127.0.0.1:5173` dev mode) |
 | 4. AI Bus Quick Peek | `py -3 -B scripts/ai_bus.py intake-check --workspace-descriptor workspaces/descriptors/<your-workspace>.yaml --write-status continuity/views/ai-bus-intake-status.json --ttl-seconds 300 --allow-unconfigured` *(use an existing descriptor in `workspaces/descriptors/`, e.g. `ivan-bezich.yaml`, `move-infra.yaml`, or `opusmorph.yaml`)* | Single AI Bus status line: pending remote count, local staged count, or `unconfigured` |
 | 5. Active Routing Boot Banner *(optional)* | `py -3 -B scripts/mission_control_router.py --boot-summary --register <workspace>/resources.json` | 5-line 0-token summary of live supply (`local_owned -> always_free -> free -> paid`), coding harnesses, and delegate-first scopes |
+| 6. Identity Greeting, Auto-Bind & Routing Stamp *(mandatory)* | Greet as the active harness first, then bind `cap-davinci` (and Rule 13 Design Lead from `session_banner.py` hints unless `/aside` or Rule 11 `fast-track`). | Default speaker greeting + role-entry announcement + 1-line stamp: `[Speaking: <harness> · Lead: <davinci + design-lead\|none> \| Deck: <deck> \| Speed: <speed> \| Milestone: <MXX\|none>]` |
+
+### Identity & Greeting Rule (Always On)
+- **Default speaker at session init:** By default, the user is talking to the **active harness** (`Antigravity`, `Hermes`, or `Codex`). Always open with a brief greeting naming yourself clearly as the harness.
+- **Role-entry announcement:** Whenever a lead or specialist enters (**DAVINCI**, **AI Systems Engineer**, **Business & Org Architect**, **Solution Architect**, **GALILEO**, etc.), explicitly greet/announce who just stepped in.
+- **Ongoing reminder:** Repeat the compact 1-line `[Speaking: <harness> · Lead: <role> | Deck: <deck> | Milestone: <MXX>]` line whenever a role enters, changes, or pulls a new topic so the user never has to ask who is speaking.
 
 Report local staging separately. For AI Bus errors or missing configuration, report the remote count as unknown. Ignore numeric placeholders when `pending_remote_known` is false or `status` differs from `ok`. Label cached successful counts.
 
@@ -60,4 +68,4 @@ Per davinci's contract: if the active harness already ran this sequence, **reuse
 
 ## Next step
 
-After running, load `/davinci` (or your chosen orchestrator) and state your goal. davinci will execute its internal loop autonomously and halt only at the 5 Red Lines.
+`session-start` greets as the active harness, auto-binds `cap-davinci`, resolves the Rule 13 Design Lead for the active or top-ranked topic, and emits the 1-line speaker/routing stamp. Proceed directly inside `davinci`'s autonomous loop (halting only at the 5 Red Lines) unless the user requested `/aside` or a Rule 11 `fast-track` patch.
