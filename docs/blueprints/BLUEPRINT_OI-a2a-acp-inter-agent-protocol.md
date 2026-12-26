@@ -1,16 +1,18 @@
 ---
 corestream_state:
   item_id: "OI-a2a-acp-inter-agent-protocol"
-  phase: "RENDER"
-  subsystem: "COREpump"
-  gate_status: "AWAITING_GATE_3"
+  phase: "EVOLVE"
+  subsystem: "COREpurify"
+  gate_status: "CLOSED"
   privacy_tier: "tier-0-public"
   active_agent: "antigravity"
   builder_session_id: "91f1be23-ee50-4c39-9575-d3c5f62b4bb3"
+  reviewer_session_id: "b50adad3-b759-47b1-9794-630eb6f0d621"
   artifact_pointer: "docs/blueprints/BLUEPRINT_OI-a2a-acp-inter-agent-protocol.md"
+  receipt_pointer: "continuity/receipts/RECEIPT_OI-a2a-acp-inter-agent-protocol.md"
 ---
 
-`[COREpulse | ORGANIZE | Gate 2 Ready]`
+`[COREpurify | EVOLVE | Gate 4 Closed]`
 
 # Gate-2 Execution Blueprint — MOVE Inter-Agent Protocol Standard & Local ACP v1 Host
 

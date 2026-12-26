@@ -7,17 +7,17 @@ priority: P2-medium
 appetite: m
 consequence_of_waiting: low
 title: "Evaluate real A2A / ACP inter-agent protocol vs. local CLI subprocess invocation and MOVE Async AI Bus"
-lane: review
-phase: RENDER
-gate_status: AWAITING_GATE_3
+lane: done
+phase: EVOLVE
+gate_status: CLOSED
 wip_weight: 0
 accountable_role: davinci
-needs_ivan: true
+needs_ivan: false
 execution_mode: governed
 builder_session_id: "91f1be23-ee50-4c39-9575-d3c5f62b4bb3"
-reviewer_session_id: null
+reviewer_session_id: "b50adad3-b759-47b1-9794-630eb6f0d621"
 blueprint_ref: "docs/blueprints/BLUEPRINT_OI-a2a-acp-inter-agent-protocol.md"
-receipt_ref: null
+receipt_ref: "continuity/receipts/RECEIPT_OI-a2a-acp-inter-agent-protocol.md"
 depends_on:
   - OI-multiharness-protocol
   - OI-async-ai-bus
@@ -29,5 +29,5 @@ settled_framing:
 open_questions:
   - "Exact stdlib Python ACP host module boundary, timeout/persistent-stdin framing, and unit-test harness for fail-closed 5-Red-Line permission interception (to be specified in Gate-2 Blueprint)."
   - "Dedicated Hermes automation profile convention vs. agy --process-per-session --app-data-dir isolation layout (to be specified in Gate-2 Blueprint)."
-updated_at: "2026-12-26T03:36:00Z"
-version: 3
+updated_at: "2026-12-26T03:48:00Z"
+version: 4
