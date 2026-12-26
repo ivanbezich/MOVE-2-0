@@ -1,9 +1,11 @@
 ---
 corestream_state:
   item_id: "OI-compounding-ranker-wave2"
-  phase: "ORGANIZE"
-  subsystem: "COREpulse"
-  gate_status: "AWAITING_GATE_2"
+  phase: "EVOLVE"
+  subsystem: "COREpurify"
+  gate_status: "CLOSED"
+  builder_session_id: "d9e2a3c6-6158-4a13-b6ee-4b692655a7b0"
+  reviewer_session_id: "422feee5-53c7-42e5-888d-f7ba6add49ce"
   privacy_tier: "tier-0-public"
   active_agent: "unassigned"
   research_ref: "workbench/active/parallel-teamwork/run-s077-intake-ranking-routing/result_B_compounding_ranker.md"
