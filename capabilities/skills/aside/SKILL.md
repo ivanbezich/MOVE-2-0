@@ -65,7 +65,7 @@ Invoke whenever the user prefixes a side-request with `/aside`, *"on the side"*,
      - Return a 1-line verified receipt naming the exact file or item created.
 
 4. **Resume Main Thread Cleanly:**
-   - Surface the concise report (Mode A) or 1-line receipt (Mode B) to the user and continue the primary task without importing tangential context.
+   - Surface the concise report (Mode A) or 1-line receipt (Mode B) **with a compact visibility stamp** (`Who/What · Model & Cost Tier · Scope & Mode · Target & Status`) to the user and continue the primary task without importing tangential context.
 
 ## Outputs
 

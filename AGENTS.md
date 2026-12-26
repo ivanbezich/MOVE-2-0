@@ -40,6 +40,7 @@
 - At mission start, run `py -3 -B scripts/mission_control_router.py --boot-summary --register <workspace_resources_json>` when a workspace resource register is available to inspect live supply (`local_owned -> always_free -> free -> paid`).
 - For delegatable scopes (`inline_allowed: false`), offload via the mounted local router MCP / `ollama-local` worker instead of burning paid parent-model credits inline; `tier-1-personal-private` data is strictly barred from non-ZDR free APIs (Rule 6).
 - Harnesses that lack tool/MCP delegation operate under `inline_exemption` and tag outputs `[UNVERIFIED_INLINE]` for `DEC-06` verification.
+- **Delegation Visibility (Mandatory):** Whenever MOVE delegates work (subagents, `cap-parallel-teamwork`, local/remote Ollama, CLI/MCP workers, or `/aside`), surface a compact visibility stamp/table reporting **Who/What** (role, capability, or tool), **Model & Cost Tier** (exact model or `inherited: <model>` + `local_owned | always_free | free | payg_always_free | trial_credit | paid`), **Scope & Mode** (`delegation-scopes.yaml` scope + `parallel | sequential | read_only | bounded_write`), and **Target & Status** (disjoint path/slice + `queued | running | done | failed`).
 - Run `cap-routing-maintenance` (`py -3 -B scripts/routing_maintenance.py {sync-diff,spike-test,telemetry-digest}`) bi-weekly via `/schedule` or on-demand on `404`/`429` telemetry alerts (HITL approval required for `profile/` or `delegation-scopes.yaml` updates).
 
 **Internal Naming Standard (`1.0.0`):**

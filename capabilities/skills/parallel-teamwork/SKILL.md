@@ -68,6 +68,7 @@ Map roles to abstract delegation scopes (`config/delegation-scopes.yaml`); let t
 
 ### 3. Parallel Execution & Completeness Quorum (Workers — Depth 2)
 - Dispatch Workers using the active harness's native primitive, MCP delegation router, or verified inter-agent transport (see `references/harness-adapters.md`; degrade cleanly to serial execution when parallel spawning is unavailable).
+- **Mandatory Visibility Stamp:** On dispatch and completion, report a compact table showing **Who/What** (worker role/capability/tool), **Model & Cost Tier** (exact model or `inherited: <model>` + `local_owned | always_free | free | paid`), **Scope & Mode** (`delegation-scopes.yaml` scope + `parallel | sequential | read_only | bounded_write`), and **Target & Status** (disjoint path/slice + `queued | running | done | failed`).
 - Each Worker writes only to its assigned paths (`build`) or findings artifact (`council` / `red-team`) and emits `<active_workspace>/workbench/active/parallel-teamwork/<run_id>/result_<id>.md` with `status`, `assigned_provider`, `model_family`, changed files, and summary.
 - **Completeness Quorum:** Lead verifies every `task_<id>.md` has a matching `result_<id>.md` with `status: completed` before advancing. If a Worker fails or hits a rate limit, fail over to a *different* eligible provider—never silently drop a task or hallucinate missing results.
 
