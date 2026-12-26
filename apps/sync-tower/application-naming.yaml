@@ -10,6 +10,14 @@ sources:
     path: apps/sync-tower/frontend/src/components/DraftReviewPanel.tsx
   - type: panel
     path: apps/sync-tower/frontend/src/components/GatesPanel.tsx
+  - type: panel
+    path: apps/sync-tower/frontend/src/components/LiveSessionsDrawer.tsx
+  - type: panel
+    path: apps/sync-tower/frontend/src/components/OutboxDrawer.tsx
+  - type: panel
+    path: apps/sync-tower/frontend/src/components/ScrumbanBoard.tsx
+  - type: panel
+    path: apps/sync-tower/frontend/src/components/TransitionModal.tsx
 representations:
   folder: kebab-case
   service: snake_case Python module

@@ -1,6 +1,7 @@
 import {
   AlertTriangle,
   ArrowRightLeft,
+  CheckCircle2,
   Cpu,
   Layers,
   MessageSquarePlus,
@@ -106,6 +107,10 @@ export function ScrumbanBoard({
                 ) : (
                   laneItems.map((item) => {
                     const isLeased = leasedItemIds.has(item.item_id);
+                    const dec06Ready =
+                      Boolean(item.builder_session_id) &&
+                      Boolean(item.reviewer_session_id) &&
+                      item.builder_session_id !== item.reviewer_session_id;
                     return (
                       <div
                         key={item.item_id}
@@ -164,6 +169,23 @@ export function ScrumbanBoard({
                           {item.execution_hints?.strength && (
                             <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-slate-300">
                               {item.execution_hints.strength}
+                            </span>
+                          )}
+                          {dec06Ready && (
+                            <span
+                              title="Independent Implementation Review verified (builder_session_id != reviewer_session_id)"
+                              className="inline-flex items-center gap-1 rounded bg-emerald-500/15 px-1.5 py-0.5 text-emerald-300"
+                            >
+                              <CheckCircle2 className="h-2.5 w-2.5" />
+                              DEC-06 Ready
+                            </span>
+                          )}
+                          {!dec06Ready && lens === "command" && item.lane === "review" && (
+                            <span
+                              title="Awaiting fresh Independent Implementation Reviewer"
+                              className="rounded bg-amber-500/15 px-1.5 py-0.5 text-amber-300"
+                            >
+                              Awaiting DEC-06
                             </span>
                           )}
                           {item.needs_ivan && (

@@ -7,17 +7,17 @@ priority: P2-medium
 appetite: m
 consequence_of_waiting: low
 title: "Sync Tower Visualizer UI Dual-Deck alignment: Operations vs Mission Control decks — scope, artifact review, DEC-06 plan"
-lane: backlog
-phase: ORGANIZE
-gate_status: PENDING
+lane: done
+phase: EVOLVE
+gate_status: CLOSED
 wip_weight: 0
 accountable_role: ivan-bezich
-needs_ivan: true
+needs_ivan: false
 execution_mode: governed
-builder_session_id: hermes-S-055
-reviewer_session_id: null
+builder_session_id: antigravity-f14d119f
+reviewer_session_id: 4867f10c-8123-4479-a68b-c5dcfc49ca21
 blueprint_ref: "docs/blueprints/BLUEPRINT_OI-sync-tower-dual-deck-alignment.md"
-receipt_ref: null
+receipt_ref: "continuity/receipts/RECEIPT_OI-sync-tower-dual-deck-alignment.md"
 depends_on:
   - OI-move-ui-module
 settled_framing:
