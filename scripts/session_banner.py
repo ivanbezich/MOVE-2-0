@@ -294,7 +294,7 @@ def build_banner(
             f"  Focus item:             {focus_item.get('item_id', '?')} "
             f"(plane={focus_item.get('plane') or 'unset'}, track={focus_item.get('track') or 'unset'})"
         )
-        lines.append(f"  Suggested Route (when chosen): {deck} | harness OR {design_lead} OR davinci+{design_lead} | Speed: {speed}")
+        lines.append(f"  Required Route (on task): {deck} | davinci+{design_lead} (read SKILL.md first; bare harness only for /aside or <=2-file typo/doc) | Speed: {speed}")
         lines.append(
             f"  Stamp (emit):           [Speaking: {live_speaker} · Lead: none (route on task) "
             f"| Deck: {deck} | Speed: {speed} | Milestone: {ms}]"
