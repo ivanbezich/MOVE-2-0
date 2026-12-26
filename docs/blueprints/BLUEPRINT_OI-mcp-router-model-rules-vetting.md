@@ -1,11 +1,13 @@
 ---
 corestream_state:
   item_id: "OI-mcp-router-model-rules-vetting"
-  phase: "ORGANIZE"
-  subsystem: "COREpulse"
-  gate_status: "AWAITING_GATE_2"
+  phase: "EVOLVE"
+  subsystem: "COREpurify"
+  gate_status: "CLOSED"
   privacy_tier: "tier-0-public"
   active_agent: "antigravity"
+  builder_session_id: "antigravity-S-057"
+  reviewer_session_id: "antigravity-7ceb997e"
   artifact_pointer: "docs/blueprints/BLUEPRINT_OI-mcp-router-model-rules-vetting.md"
 ---
 
