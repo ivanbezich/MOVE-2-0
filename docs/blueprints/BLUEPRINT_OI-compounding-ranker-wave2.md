@@ -109,7 +109,7 @@ Add inside `properties` (neither field is added to `required`):
 ## Deterministic Verification Commands (`R0` for Phase 3 SMOKE-TEST)
 
 1. `py -3 -B -m unittest scripts.test_mission_control_ranker scripts.test_mission_control_quarantine -v`
-2. `py -3 -B scripts/compile_mission_control.py --dashboard --top 5`
+2. `py -3 -B scripts/compile_mission_control.py --root . --dashboard --top 5`
 3. `py -3 -B scripts/verify_move_contracts.py --root "C:\src\move" --strict`
 
 ## Station 4 QA Checklist (`VALIDATE`)
