@@ -32,9 +32,17 @@ CONSEQUENCE_BONUS: dict[str, int] = {
     "moderate": 2,
     "low": 0,
 }
+IMPACT_SCOPE_BONUS: dict[str, int] = {
+    "local": 0,
+    "cluster": 3,
+    "system_wide": 6,
+}
 
 DEFAULT_PRIORITY = "P2-medium"
 DEFAULT_CONSEQUENCE = "low"
+DEFAULT_IMPACT_SCOPE = "local"
+ACCELERATES_CAP = 16
+COMPOUNDING_CAP = 24
 BAND_LABELS: dict[int, str] = {
     0: "B0-pinned",
     1: "B1-critical",
@@ -87,6 +95,28 @@ def _normalize_appetite(raw: Any) -> str | None:
     if isinstance(raw, str) and raw in APPETITE_BONUS:
         return raw
     return None
+
+
+def _normalize_impact_scope(raw: Any) -> str:
+    if isinstance(raw, str) and raw in IMPACT_SCOPE_BONUS:
+        return raw
+    return DEFAULT_IMPACT_SCOPE
+
+
+def _normalize_accelerates(raw: Any) -> list[str]:
+    if not isinstance(raw, list):
+        return []
+    seen: set[str] = set()
+    result: list[str] = []
+    for entry in raw:
+        if not isinstance(entry, str):
+            continue
+        cleaned = entry.strip()
+        if not cleaned or cleaned in seen:
+            continue
+        seen.add(cleaned)
+        result.append(cleaned)
+    return result
 
 
 def _normalize_pinned_rank(raw: Any) -> int | None:
@@ -170,6 +200,8 @@ def evaluate_pending_ranker(
     dep_graph: dict[str, list[str]] = {}
     rev_graph: dict[str, list[str]] = {iid: [] for iid in all_ids}
     missing_refs: list[dict[str, str]] = []
+    accelerates_warnings: list[dict[str, str]] = []
+    valid_accelerates_by_id: dict[str, list[str]] = {}
 
     for iid in all_ids:
         raw_deps = item_by_id[iid].get("depends_on") or []
@@ -181,9 +213,29 @@ def evaluate_pending_ranker(
                 missing_refs.append({"item_id": iid, "missing_dep": dep_id})
         dep_graph[iid] = deps
 
+        dep_set = set(deps)
+        raw_accel = _normalize_accelerates(item_by_id[iid].get("accelerates"))
+        valid_accel: list[str] = []
+        for tid in raw_accel:
+            if tid in dep_set:
+                continue
+            if tid == iid:
+                accelerates_warnings.append(
+                    {"item_id": iid, "target_id": tid, "issue": "self_loop"}
+                )
+                continue
+            if tid not in item_by_id:
+                accelerates_warnings.append(
+                    {"item_id": iid, "target_id": tid, "issue": "missing_ref"}
+                )
+                continue
+            valid_accel.append(tid)
+        valid_accelerates_by_id[iid] = sorted(valid_accel)
+
     for iid in all_ids:
         rev_graph[iid].sort()
     missing_refs.sort(key=lambda r: (r["item_id"], r["missing_dep"]))
+    accelerates_warnings.sort(key=lambda r: (r["item_id"], r["target_id"], r["issue"]))
 
     cycles, cycle_nodes = _find_cycles(dep_graph)
 
@@ -339,7 +391,20 @@ def evaluate_pending_ranker(
         else:
             due_pts = 0
 
-        leverage_score = downstream_pts + appetite_pts + readiness_pts + consequence_pts + due_pts
+        impact_scope = _normalize_impact_scope(item.get("impact_scope"))
+        valid_accelerates = valid_accelerates_by_id[iid]
+        scope_pts = IMPACT_SCOPE_BONUS[impact_scope]
+        raw_accel_pts = 0
+        for target_id in valid_accelerates:
+            target_item = item_by_id[target_id]
+            if not _is_done(target_item) and not _is_on_hold(target_item):
+                raw_accel_pts += PRIORITY_WEIGHT[_normalize_priority(target_item.get("priority"))] * 2
+        accelerates_pts = min(raw_accel_pts, ACCELERATES_CAP)
+        compounding_pts = min(scope_pts + accelerates_pts, COMPOUNDING_CAP)
+
+        leverage_score = (
+            downstream_pts + appetite_pts + readiness_pts + consequence_pts + due_pts + compounding_pts
+        )
 
         reasons: list[str] = []
         if pinned_rank is not None:
@@ -363,6 +428,10 @@ def evaluate_pending_ranker(
             reasons.append(f"appetite={appetite}")
         if consequence != "low":
             reasons.append(f"consequence={consequence}")
+        if impact_scope != "local":
+            reasons.append(f"scope={impact_scope}")
+        if accelerates_pts > 0:
+            reasons.append(f"accelerates={len(valid_accelerates)} (+{accelerates_pts})")
         lane_reason = f"lane={lane}"
         if gate.startswith("AWAITING_GATE_"):
             lane_reason += f" ({gate})"
@@ -374,6 +443,7 @@ def evaluate_pending_ranker(
             pinned_rank if pinned_rank is not None else 10**9,
             -leverage_score,
             -dinfo["unblocks_transitive"],
+            -compounding_pts,
             updated_at,
             iid,
         )
@@ -393,6 +463,9 @@ def evaluate_pending_ranker(
             "due_inherited_from": dinfo["due_inherited_from"],
             "appetite": appetite,
             "consequence_of_waiting": consequence,
+            "impact_scope": impact_scope,
+            "accelerates": valid_accelerates,
+            "compounding_pts": compounding_pts,
             "unblocks_direct": dinfo["unblocks_direct"],
             "unblocks_transitive": dinfo["unblocks_transitive"],
             "leverage_score": leverage_score,
@@ -524,6 +597,7 @@ def evaluate_pending_ranker(
         "dependency_health": {
             "cycles": cycles,
             "missing_refs": missing_refs,
+            "accelerates_warnings": accelerates_warnings,
         },
     }
 

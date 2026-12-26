@@ -144,6 +144,193 @@ class TestMcRankerCore(unittest.TestCase):
         self.assertIn("OI-crit-downstream", crit_hold_ids)
         self.assertIn("OI-missing-dep", crit_hold_ids)
 
+    def test_compounding_backward_compatible_defaults(self) -> None:
+        items = [
+            _make_item("OI-default", priority="P2-medium", lane="ready"),
+            _make_item("OI-explicit-null", priority="P2-medium", lane="backlog", impact_scope=None, accelerates=None),
+        ]
+        res = mission_control_ranker.evaluate_pending_ranker(items, as_of=self.as_of)
+
+        for entry in res["ranked_queue"]:
+            self.assertEqual(entry["impact_scope"], "local")
+            self.assertEqual(entry["accelerates"], [])
+            self.assertEqual(entry["compounding_pts"], 0)
+            self.assertFalse(any(r.startswith("scope=") for r in entry["reasons"]))
+            self.assertFalse(any(r.startswith("accelerates=") for r in entry["reasons"]))
+        self.assertEqual(res["dependency_health"].get("accelerates_warnings", []), [])
+
+    def test_impact_scope_scoring_and_invalid_fallback(self) -> None:
+        items = [
+            _make_item("OI-scope-local", priority="P2-medium", lane="backlog", impact_scope="local"),
+            _make_item("OI-scope-cluster", priority="P2-medium", lane="backlog", impact_scope="cluster"),
+            _make_item("OI-scope-sys", priority="P2-medium", lane="backlog", impact_scope="system_wide"),
+            _make_item("OI-scope-invalid", priority="P2-medium", lane="backlog", impact_scope="planet_scale"),
+        ]
+        res = mission_control_ranker.evaluate_pending_ranker(items, as_of=self.as_of)
+        by_id = {entry["item_id"]: entry for entry in res["ranked_queue"]}
+
+        self.assertEqual(by_id["OI-scope-local"]["impact_scope"], "local")
+        self.assertEqual(by_id["OI-scope-local"]["compounding_pts"], 0)
+        self.assertEqual(by_id["OI-scope-local"]["leverage_score"], 0)
+        self.assertFalse(any(r.startswith("scope=") for r in by_id["OI-scope-local"]["reasons"]))
+
+        self.assertEqual(by_id["OI-scope-invalid"]["impact_scope"], "local")
+        self.assertEqual(by_id["OI-scope-invalid"]["compounding_pts"], 0)
+        self.assertEqual(by_id["OI-scope-invalid"]["leverage_score"], 0)
+        self.assertFalse(any(r.startswith("scope=") for r in by_id["OI-scope-invalid"]["reasons"]))
+
+        self.assertEqual(by_id["OI-scope-cluster"]["impact_scope"], "cluster")
+        self.assertEqual(by_id["OI-scope-cluster"]["compounding_pts"], 3)
+        self.assertEqual(by_id["OI-scope-cluster"]["leverage_score"], 3)
+        self.assertIn("scope=cluster", by_id["OI-scope-cluster"]["reasons"])
+
+        self.assertEqual(by_id["OI-scope-sys"]["impact_scope"], "system_wide")
+        self.assertEqual(by_id["OI-scope-sys"]["compounding_pts"], 6)
+        self.assertEqual(by_id["OI-scope-sys"]["leverage_score"], 6)
+        self.assertIn("scope=system_wide", by_id["OI-scope-sys"]["reasons"])
+
+    def test_accelerates_one_hop_weighting_ignores_done_held_and_enforces_caps(self) -> None:
+        items = [
+            # 1-hop targets of varying priorities + non-scorable done/held targets + 2-hop grandchild
+            _make_item("OI-t-p0-a", priority="P0-critical", lane="ready"),
+            _make_item("OI-t-p0-b", priority="P0-critical", lane="ready"),
+            _make_item("OI-t-p0-c", priority="P0-critical", lane="ready"),
+            _make_item("OI-t-p2", priority="P2-medium", lane="backlog", accelerates=["OI-t-2hop"]),
+            _make_item("OI-t-2hop", priority="P0-critical", lane="backlog"),
+            _make_item("OI-t-done", priority="P0-critical", lane="done"),
+            _make_item("OI-t-blocked", priority="P0-critical", lane="blocked"),
+            _make_item("OI-t-halted", priority="P0-critical", lane="backlog", gate_status="HALTED"),
+            # 1-hop P2 (+4) while P2 target accelerates a P0 (2-hop must not count)
+            _make_item("OI-one-hop", priority="P3-low", lane="backlog", accelerates=["OI-t-p2"]),
+            # Only done/held targets -> 0 accelerates_pts
+            _make_item(
+                "OI-ignored-targets",
+                priority="P3-low",
+                lane="backlog",
+                accelerates=["OI-t-done", "OI-t-blocked", "OI-t-halted"],
+            ),
+            # 3 * P0-critical = 24 raw, capped at ACCELERATES_CAP = 16
+            _make_item(
+                "OI-accel-capped",
+                priority="P3-low",
+                lane="backlog",
+                impact_scope="local",
+                accelerates=["OI-t-p0-a", "OI-t-p0-b", "OI-t-p0-c"],
+            ),
+            # system_wide (+6) + capped accelerates (16) = 22 <= COMPOUNDING_CAP (24)
+            _make_item(
+                "OI-combo-capped",
+                priority="P3-low",
+                lane="backlog",
+                impact_scope="system_wide",
+                accelerates=["OI-t-p0-a", "OI-t-p0-b", "OI-t-p0-c"],
+            ),
+        ]
+        res = mission_control_ranker.evaluate_pending_ranker(items, as_of=self.as_of)
+        by_id = {entry["item_id"]: entry for entry in res["ranked_queue"]}
+
+        self.assertEqual(by_id["OI-one-hop"]["compounding_pts"], 4)
+        self.assertIn("accelerates=1 (+4)", by_id["OI-one-hop"]["reasons"])
+
+        self.assertEqual(by_id["OI-ignored-targets"]["compounding_pts"], 0)
+        self.assertFalse(any(r.startswith("accelerates=") for r in by_id["OI-ignored-targets"]["reasons"]))
+
+        self.assertEqual(by_id["OI-accel-capped"]["compounding_pts"], 16)
+        self.assertIn("accelerates=3 (+16)", by_id["OI-accel-capped"]["reasons"])
+
+        self.assertEqual(by_id["OI-combo-capped"]["compounding_pts"], 22)
+        self.assertLessEqual(by_id["OI-combo-capped"]["compounding_pts"], 24)
+        self.assertIn("scope=system_wide", by_id["OI-combo-capped"]["reasons"])
+        self.assertIn("accelerates=3 (+16)", by_id["OI-combo-capped"]["reasons"])
+
+    def test_accelerates_dedup_and_non_blocking_warnings(self) -> None:
+        items = [
+            _make_item("OI-done-dep", priority="P0-critical", lane="done"),
+            _make_item("OI-valid-target", priority="P1-high", lane="ready"),
+            _make_item(
+                "OI-actor",
+                priority="P2-medium",
+                lane="ready",
+                depends_on=["OI-done-dep"],
+                accelerates=[
+                    "OI-done-dep",
+                    "OI-actor",
+                    "OI-missing-target",
+                    "OI-valid-target",
+                    "OI-valid-target",
+                ],
+            ),
+        ]
+        res = mission_control_ranker.evaluate_pending_ranker(items, as_of=self.as_of)
+        by_id = {entry["item_id"]: entry for entry in res["ranked_queue"]}
+
+        self.assertIn("OI-actor", by_id)
+        actor = by_id["OI-actor"]
+        self.assertEqual(actor["accelerates"], ["OI-valid-target"])
+        self.assertEqual(actor["compounding_pts"], 6)
+        self.assertIn("accelerates=1 (+6)", actor["reasons"])
+
+        self.assertEqual(res["dependency_health"]["cycles"], [])
+        self.assertEqual(res["dependency_health"]["missing_refs"], [])
+        self.assertEqual(
+            res["dependency_health"]["accelerates_warnings"],
+            [
+                {"item_id": "OI-actor", "target_id": "OI-actor", "issue": "self_loop"},
+                {"item_id": "OI-actor", "target_id": "OI-missing-target", "issue": "missing_ref"},
+            ],
+        )
+
+    def test_compounding_zero_band_inversion(self) -> None:
+        items = [
+            _make_item("OI-med-plain", priority="P2-medium", lane="backlog"),
+            _make_item("OI-crit-a", priority="P0-critical", lane="ready"),
+            _make_item("OI-crit-b", priority="P0-critical", lane="ready"),
+            _make_item("OI-crit-c", priority="P0-critical", lane="ready"),
+            _make_item(
+                "OI-low-compounding",
+                priority="P3-low",
+                lane="ready",
+                appetite="xs",
+                impact_scope="system_wide",
+                accelerates=["OI-crit-a", "OI-crit-b", "OI-crit-c"],
+            ),
+        ]
+        res = mission_control_ranker.evaluate_pending_ranker(items, as_of=self.as_of)
+        ranked_ids = [entry["item_id"] for entry in res["ranked_queue"]]
+
+        self.assertLess(ranked_ids.index("OI-med-plain"), ranked_ids.index("OI-low-compounding"))
+        by_id = {entry["item_id"]: entry for entry in res["ranked_queue"]}
+        self.assertEqual(by_id["OI-med-plain"]["band"], 3)
+        self.assertEqual(by_id["OI-low-compounding"]["band"], 4)
+        self.assertEqual(by_id["OI-low-compounding"]["compounding_pts"], 22)
+
+    def test_compounding_pts_tie_breaker(self) -> None:
+        items = [
+            # Both B3-medium, pinned_rank=None, leverage_score=8, unblocks_transitive=0, same updated_at.
+            # OI-tie-a-low sorts alphabetically before OI-tie-b-high, so only -compounding_pts puts b first.
+            _make_item(
+                "OI-tie-a-low",
+                priority="P2-medium",
+                lane="ready",
+                appetite="m",
+                impact_scope="local",
+            ),
+            _make_item(
+                "OI-tie-b-high",
+                priority="P2-medium",
+                lane="backlog",
+                appetite="m",
+                impact_scope="system_wide",
+            ),
+        ]
+        res = mission_control_ranker.evaluate_pending_ranker(items, as_of=self.as_of)
+        ranked_ids = [entry["item_id"] for entry in res["ranked_queue"]]
+
+        self.assertEqual(ranked_ids, ["OI-tie-b-high", "OI-tie-a-low"])
+        self.assertEqual(res["ranked_queue"][0]["leverage_score"], res["ranked_queue"][1]["leverage_score"])
+        self.assertEqual(res["ranked_queue"][0]["compounding_pts"], 6)
+        self.assertEqual(res["ranked_queue"][1]["compounding_pts"], 0)
+
 
 class TestMissionControlDashboardCLI(unittest.TestCase):
     def setUp(self) -> None:

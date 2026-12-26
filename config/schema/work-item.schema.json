@@ -101,6 +101,20 @@
       "enum": ["low", "moderate", "high", "irreversible", null],
       "description": "Optional MC5 consequence-of-waiting classification."
     },
+    "impact_scope": {
+      "type": ["string", "null"],
+      "enum": ["local", "cluster", "system_wide", null],
+      "description": "Optional compounding reach within priority bands: local (default, +0), cluster (+3), or system_wide (+6)."
+    },
+    "accelerates": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true,
+      "description": "Optional soft 1-hop item IDs sped up by completing this item without blocking them."
+    },
     "accountable_role": {
       "type": "string",
       "minLength": 1
