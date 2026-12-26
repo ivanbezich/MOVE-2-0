@@ -13,3 +13,4 @@ apps/sync-tower/frontend/node_modules/
 apps/sync-tower/frontend/dist/
 apps/sync-tower/frontend/.env.local
 workbench/outputs/*.bundle
+workbench/outputs/diagrams/

@@ -4,9 +4,9 @@ workspace_id: move-common
 plane: engine
 privacy_tier: tier-0-public
 title: Mermaid diagram source-of-truth convention (Gate 1)
-lane: backlog
-phase: ORGANIZE
-gate_status: GATE_1_APPROVED
+lane: done
+phase: EVOLVE
+gate_status: CLOSED
 wip_weight: 0
 priority: P2-medium
 appetite: s
@@ -16,14 +16,14 @@ execution_mode: fast-track
 accountable_role: ai-systems-engineer
 needs_ivan: false
 builder_session_id: "hermes-S-061"
-reviewer_session_id: null
+reviewer_session_id: "01283140-6542-481e-a457-2dacc3e1ed65"
 blueprint_ref: null
-receipt_ref: null
+receipt_ref: "continuity/receipts/RECEIPT_OI-mermaid-sot-convention.md"
 depends_on: []
 sprint_id: null
 milestone_id: null
-updated_at: '2026-12-26T06:10:00Z'
-version: 2
+updated_at: '2026-12-26T11:05:00Z'
+version: 3
 summary: |
   Gate 1 SOT convention for Mermaid diagrams in MOVE 2.1.0: BOTH (status quo).
   Standalone .mmd files are the SOT for cross-cutting/aggregate views not owned
