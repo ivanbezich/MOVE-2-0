@@ -113,6 +113,7 @@ Audit the blueprint with `R0` deterministic repo/schema checks and 6 mandatory Q
 - [ ] **Anti-Recursion & Depth-2 Cap:** Smallest useful artifact; max fractal depth = 2; no duplicate meta-framework or skill overlap.
 - [ ] **Privacy & Secret Safe:** `tier-0-public` or `tier-1-personal-private` only; zero Tier-2 secrets (`${VAR_NAME}` placeholders only); no raw `seed-vault` drafts; Tier-1 excluded from free/logging endpoints.
 - [ ] **Blind-Execution Ready & Fallback Clear:** Phase 3 (`COREpump`) can execute the touchlist and `R0` commands without inventing design decisions; if unviable, **HALT** and loop back to `ANALYZE` (or Phase 1 S.E.E.D. / `COREspark`).
+- [ ] **Rule 12 Pre-Design Research:** Governed blueprints declare `research_ref` / `spike_ref` (or an explicit `UNVERIFIED — EXTERNAL RESEARCH SKIPPED` stamp).
 
 ---
 

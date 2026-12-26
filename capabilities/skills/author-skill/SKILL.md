@@ -97,5 +97,6 @@ Invoke when creating a **new native MOVE skill** from scratch, or when refactori
 ## Guardrails
 
 - Never write secrets, literal Drive IDs, or `.env` values into a `SKILL.md` (`${VAR_NAME}` placeholders only).
+- Place vendored `data/` and `LICENSE*` files inside `references/` (never at skill root) and verify vendored files against Check 5 secret-scan (`sk-*` URL false positives) before `--strict`.
 - Never introduce active `personal-intelligence` references or dependencies in `tier-0-public` skills.
 - Never silently overwrite existing skills, mutate `profile/`, or commit without user approval.

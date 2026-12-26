@@ -13,7 +13,13 @@ reviewer_session_id: "5d0fa9ce-eefe-4498-9a63-d6dcb6af726c"
 reviewer_verdict: "ACCEPT"
 approved_by: "ivan-bezich"
 closed_at: "2026-12-26T06:06:00-06:00"
-harvest_status: "deferred"
+harvest_status: "complete"
+harvest_audit:
+  skill_workflow: "Updated execution-blueprint-planner Station 4 with Rule 12 research_ref/spike_ref check; deterministic R0 gate logged as OI-enforce-rule12-research-gate."
+  prompt_pattern: "4 Agentic DevOps guardrails (Policy-Before-Action, Spec-Grounded CIV, GitOps+Pause Packet, Agent Intent Logs) shipped in cap-devops-pod."
+  template_boilerplate: "Stage Gates A-D and Pause Packet templates shipped in references/stage-handoff-contracts.md."
+  decision_lesson: "Markdown-only Rule 12 reminders get bypassed under load; enforce deterministically in verify_move_contracts.py."
+  identity_context: "No profile/ or identity delta."
 lessons_learned:
   - "Markdown-only Rule 12 research reminders are easily bypassed under multi-step load ('Implicit Policy Bypassing'); enforce fail-closed R0 checks in verify_move_contracts.py --strict (tracked in OI-enforce-rule12-research-gate)."
 findings_vs_decisions:
