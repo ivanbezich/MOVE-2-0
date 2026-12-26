@@ -17,7 +17,7 @@ permissions:
 metadata:
   hermes:
     tags: ['galileo', 'holon', 'research', 'gdrive-index', 'true-seeker', 'citations']
-    related_skills: ['scriba', 'folio', 'davinci', 'technical-writer', 'grounded-citations', 'concept-vetting', 'web-extract', 'notebooklm']
+    related_skills: ['scriba', 'folio', 'davinci', 'technical-writer', 'grounded-citations', 'concept-vetting', 'web-extract', 'notebooklm', 'routing-maintenance']
 ---
 
 # GALILEO — Holon v1 Research, Knowledge Index & Citation Contract
@@ -89,3 +89,4 @@ Guardrails: NotebookLM is **not ZDR** — never upload secrets or unapproved `ti
 - [true-seeker-and-citations.md](references/true-seeker-and-citations.md): Contradiction hunting (`verified | stale | contradicted`), source hierarchy, and `verified_excerpt` requirements.
 - [writer-handoffs.md](references/writer-handoffs.md): Structured `citation-packet` handoffs to `technical-writer`, `folio` (`scriba_cert_required: true`), and `scriba` without autonomous subagent spawning.
 - [deep-research-fanout.md](references/deep-research-fanout.md): Parallel multi-worker deep-research fan-out protocol (`depth <= 2`) coordinating `web-extract` leaf workers, `grounded-citations` task ledgers, and deterministic `workbench/active/` handoffs.
+- [resource-audit.md](references/resource-audit.md): Scheduled/on-demand `006` (`return_report`) live `/models` & quota drift discovery handoff to `routing-maintenance`.

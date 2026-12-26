@@ -246,3 +246,8 @@ capabilities:
     status: "active"
     path: "capabilities/skills/parallel-teamwork/SKILL.md"
     privacy_tier: "tier-0-public"
+  - id: "cap-routing-maintenance"
+    name: "routing-maintenance"
+    status: "active"
+    path: "capabilities/skills/routing-maintenance/SKILL.md"
+    privacy_tier: "tier-0-public"
