@@ -8,8 +8,8 @@ appetite: s
 consequence_of_waiting: low
 title: "Author routing-maintenance skill, scheduled/on-demand GALILEO resource audit mode, and model spike-test gate"
 lane: backlog
-phase: CONCEIVE
-gate_status: PENDING
+phase: ORGANIZE
+gate_status: GATE_1_APPROVED
 wip_weight: 0
 accountable_role: davinci
 needs_ivan: false
@@ -24,10 +24,7 @@ settled_framing:
   - "Follows OI-mcp-router-model-rules-vetting (Gate-4 closed in S-058) and S-059 GALILEO live free-API audit (workbench/active/GALILEO_REPORT_free_llm_apis_2026-12-25.md)."
   - "Follows MOVE update-first rule: evaluate bundling routing-maintenance (sync + spike + telemetry digest) as 1 cohesive skill with modes plus a resource-audit mode/reference inside cap-galileo."
   - "Must preserve Rule 5 (009: zero concrete model/provider names in C:/src/move/), Rule 6 (LAW-06: tier-1-* blocked from non-ZDR free APIs), and HITL approval for routing_proposals.yaml promotions and profile/resource-registry.yaml writes."
-open_questions:
-  - "Should routing-maintenance be 1 skill with 3 modes (sync, spike-test, telemetry-digest) plus an update to cap-galileo for scheduled/on-demand live /models resource discovery?"
-  - "What schedule cadence (e.g., weekly or bi-weekly via /schedule) should trigger GALILEO live free-API & quota drift audits?"
-  - "What exact pass criteria define the model spike test before promoting staged -> active (latency ceiling, JSON validity, </think> cleanliness, and tier-1 privacy block)?"
-  - "Should new task categories staged in routing_proposals.yaml (>=3 validated runs) be reviewed during routing-maintenance runs?"
-updated_at: "2026-12-26T01:17:00Z"
-version: 1
+  - "2026-12-26 (S-068): Ivan approved Gate 1 per workbench/active/CONCEPT_OI-routing-maintenance-and-resource-audit.md (1 cohesive routing-maintenance skill with 3 modes sync/spike-test/telemetry-digest + cap-galileo resource-audit reference; bi-weekly /schedule + on-demand cadence; spike-test pass criteria <= 5000ms standard / <= 8000ms deep, 100% JSON, zero leaked reasoning tags, LAW-06 tier-1 block; >= 3 run routing_proposals.yaml review; HITL sign-off for profile/ and delegation-scopes.yaml)."
+open_questions: []
+updated_at: "2026-12-26T11:09:00Z"
+version: 2
