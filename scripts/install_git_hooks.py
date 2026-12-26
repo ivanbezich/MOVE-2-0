@@ -94,6 +94,20 @@ def check_pre_commit(repo_root: Path) -> tuple[bool, list[str]]:
                         f"[SkillBudget] '{norm}' has {line_count} lines (max 150 for entry SKILL.md)."
                     )
 
+    # Advisory downstream impact sweep (<2s; never blocks pre-commit)
+    gate_script = repo_root / "scripts" / "deployment_gate.py"
+    dep_map = repo_root / "config" / "dependency-map.yaml"
+    if staged_paths and gate_script.is_file() and dep_map.is_file():
+        g_res = subprocess.run(
+            [sys.executable, "-B", str(gate_script), "--root", str(repo_root), "--mode", "pre-commit", "--skip-contracts"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        for line in (g_res.stdout + "\n" + g_res.stderr).splitlines():
+            if "WARN:" in line:
+                print(line, file=sys.stderr)
+
     return len(errors) == 0, errors
 
 
@@ -120,6 +134,24 @@ def check_pre_push(repo_root: Path) -> tuple[bool, list[str]]:
             ):
                 errors.append("[SecretScan] Embedded credential detected in git remote URL.")
                 break
+
+    # Blocking post-build deployment gate & downstream consumer sweep
+    gate_script = repo_root / "scripts" / "deployment_gate.py"
+    dep_map = repo_root / "config" / "dependency-map.yaml"
+    if gate_script.is_file() and dep_map.is_file():
+        g_res = subprocess.run(
+            [sys.executable, "-B", str(gate_script), "--root", str(repo_root), "--mode", "pre-push"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if g_res.returncode != 0:
+            for line in (g_res.stdout + "\n" + g_res.stderr).splitlines():
+                s = line.strip()
+                if s.startswith("FAIL:"):
+                    errors.append(f"[DeploymentGate] {s[5:].strip()}")
+            if not any(e.startswith("[DeploymentGate]") for e in errors):
+                errors.append(f"[DeploymentGate] deployment_gate.py failed (exit {g_res.returncode}).")
 
     return len(errors) == 0, errors
 

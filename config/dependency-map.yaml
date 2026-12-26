@@ -1,0 +1,96 @@
+schema_version: "1.0"
+description: "Declarative producer-to-consumer lineage map for MOVE Common post-build deployment gate and impact sweep."
+
+live_probe:
+  url: "http://127.0.0.1:8787/api/health"
+  timeout_seconds: 3
+  trigger_paths:
+    - "apps/sync-tower/**"
+    - "scripts/sync_tower.py"
+    - "scripts/start_sync_tower.ps1"
+
+# Directories scanned for advisory (non-blocking) unmapped consumer references
+advisory_scan_paths:
+  - "scripts"
+  - "config/schema"
+  - "capabilities/skills"
+  - "apps/sync-tower/backend/app"
+
+edges:
+  - id: "work-item-schema"
+    producer_paths:
+      - "config/schema/work-item.schema.json"
+    keywords:
+      - "domain_lead"
+      - "execution_mode"
+      - "collaboration"
+      - "work-item.schema.json"
+    consumers:
+      - path: "scripts/verify_move_contracts.py"
+        reason: "Intake and work-item contract validation"
+      - path: "scripts/compile_mission_control.py"
+        reason: "Snapshot compilation and schema validation"
+      - path: "scripts/session_banner.py"
+        reason: "Session routing banner reads domain_lead/execution_mode"
+      - path: "scripts/mission_control_handoff.py"
+        reason: "Handoff and quarantine seal execution_mode handling"
+      - path: "config/schema/quarantine-seal.schema.json"
+        reason: "Mirrors execution_mode enum values"
+      - path: "capabilities/skills/harvest/SKILL.md"
+        reason: "Harvest/intake alignment guidance"
+      - path: "apps/sync-tower/backend/app/models.py"
+        reason: "Sync-Tower API response model"
+
+  - id: "mission-control-snapshot-schema"
+    producer_paths:
+      - "config/schema/mission-control-snapshot.schema.json"
+      - "scripts/compile_mission_control.py"
+    keywords:
+      - "mission-control-snapshot.json"
+      - "mission-control-snapshot.schema.json"
+    consumers:
+      - path: "continuity/views/mission-control-snapshot.json"
+        reason: "Compiled snapshot view (check freshness with compile_mission_control.py --verify)"
+      - path: "scripts/session_banner.py"
+        reason: "Reads compiled snapshot for ranked topics"
+      - path: "apps/sync-tower/backend/app/models.py"
+        reason: "Sync-Tower backend snapshot ingestion"
+
+  - id: "delegation-scopes"
+    producer_paths:
+      - "config/delegation-scopes.yaml"
+      - "config/schema/delegation-scopes.schema.json"
+    keywords:
+      - "delegation-scopes.yaml"
+      - "delegation-scopes.schema.json"
+    consumers:
+      - path: "scripts/mission_control_router.py"
+        reason: "Loads abstract delegation scopes"
+      - path: "scripts/verify_move_contracts.py"
+        reason: "Validates Rule 5 / 009 key restrictions"
+
+  - id: "quarantine-seal-schema"
+    producer_paths:
+      - "config/schema/quarantine-seal.schema.json"
+    keywords:
+      - "quarantine-seal.schema.json"
+    consumers:
+      - path: "scripts/mission_control_handoff.py"
+        reason: "Writes Stage 3.5 quarantine exit-seals"
+      - path: "scripts/compile_mission_control.py"
+        reason: "Validates quarantine seals during compilation"
+      - path: "scripts/verify_move_contracts.py"
+        reason: "Strict quarantine seal contract validation"
+
+  - id: "deployment-gate-contract"
+    producer_paths:
+      - "config/dependency-map.yaml"
+      - "scripts/deployment_gate.py"
+    keywords:
+      - "dependency-map.yaml"
+      - "deployment_gate.py"
+    consumers:
+      - path: "scripts/install_git_hooks.py"
+        reason: "Wires pre-commit (advisory) and pre-push (blocking) hooks"
+      - path: "capabilities/skills/devops-pod/references/stage-handoff-contracts.md"
+        reason: "Documents Gate-C deterministic runner"

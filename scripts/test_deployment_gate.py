@@ -1,0 +1,232 @@
+#!/usr/bin/env python3
+"""Unit & regression tests for scripts/deployment_gate.py."""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+import yaml
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO_ROOT / "scripts"))
+
+import deployment_gate as dg  # noqa: E402
+
+
+def _git(cwd: Path, *args: str) -> None:
+    res = subprocess.run(
+        ["git", "-C", str(cwd), *args],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if res.returncode != 0:
+        raise RuntimeError(f"git {' '.join(args)} failed: {res.stderr}")
+
+
+def _init_temp_repo(root: Path) -> None:
+    _git(root, "init")
+    _git(root, "config", "user.email", "test@example.com")
+    _git(root, "config", "user.name", "Test User")
+    (root / "config").mkdir(parents=True, exist_ok=True)
+    (root / "scripts").mkdir(parents=True, exist_ok=True)
+    (root / "apps" / "sync-tower").mkdir(parents=True, exist_ok=True)
+
+    dep_map = {
+        "schema_version": "1.0",
+        "live_probe": {
+            "url": "http://127.0.0.1:8787/api/health",
+            "timeout_seconds": 1,
+            "trigger_paths": ["apps/sync-tower/**"],
+        },
+        "advisory_scan_paths": ["scripts"],
+        "edges": [
+            {
+                "id": "schema-edge",
+                "producer_paths": ["config/producer.yaml"],
+                "keywords": ["special_field"],
+                "consumers": [
+                    {"path": "scripts/consumer.py", "reason": "Reads special_field"},
+                ],
+            }
+        ],
+    }
+    (root / "config" / "dependency-map.yaml").write_text(yaml.safe_dump(dep_map), encoding="utf-8")
+    (root / "config" / "producer.yaml").write_text("special_field: 1\n", encoding="utf-8")
+    (root / "scripts" / "consumer.py").write_text("# reads special_field\n", encoding="utf-8")
+    (root / "scripts" / "unmapped.py").write_text("# also mentions special_field\n", encoding="utf-8")
+    # Minimal passing contract checker stub
+    (root / "scripts" / "verify_move_contracts.py").write_text(
+        "import sys; sys.exit(0)\n", encoding="utf-8"
+    )
+    _git(root, "add", ".")
+    _git(root, "commit", "-m", "initial")
+
+
+class TestDeploymentGate(unittest.TestCase):
+    def test_invalid_manifest_returns_2(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            code, report = dg.run_gate(root, root / "missing.yaml", mode="gate3")
+            self.assertEqual(code, 2)
+            self.assertFalse(report["passed"])
+
+    def test_skip_contracts_forbidden_in_gate3(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            _init_temp_repo(root)
+            code, report = dg.run_gate(
+                root, root / "config/dependency-map.yaml", mode="gate3", skip_contracts=True
+            )
+            self.assertEqual(code, 2)
+            self.assertFalse(report["passed"])
+
+    def test_pre_commit_warns_only_on_missing_consumer(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            _init_temp_repo(root)
+            (root / "config" / "producer.yaml").write_text("special_field: 2\n", encoding="utf-8")
+            _git(root, "add", "config/producer.yaml")
+            code, report = dg.run_gate(
+                root, root / "config/dependency-map.yaml", mode="pre-commit", skip_contracts=True
+            )
+            self.assertEqual(code, 0)
+            self.assertTrue(report["passed"])
+            self.assertTrue(any("scripts/consumer.py" in w for w in report["warnings"]))
+            self.assertTrue(any("scripts/unmapped.py" in w for w in report["warnings"]))
+
+    def test_pre_push_blocks_missing_consumer_and_ack_clears_it(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            _init_temp_repo(root)
+            (root / "config" / "producer.yaml").write_text("special_field: 2\n", encoding="utf-8")
+            _git(root, "add", "config/producer.yaml")
+            _git(root, "commit", "-m", "update producer without consumer")
+
+            code, report = dg.run_gate(
+                root, root / "config/dependency-map.yaml", mode="pre-push", base_ref="HEAD~1", head_ref="HEAD"
+            )
+            self.assertEqual(code, 1)
+            self.assertTrue(any("scripts/consumer.py" in f for f in report["blocking_failures"]))
+
+            # Explicit --ack clears the blocking hit
+            code_ack, report_ack = dg.run_gate(
+                root,
+                root / "config/dependency-map.yaml",
+                mode="pre-push",
+                base_ref="HEAD~1",
+                head_ref="HEAD",
+                acks=["scripts/consumer.py"],
+            )
+            self.assertEqual(code_ack, 0)
+            self.assertTrue(report_ack["passed"])
+            self.assertEqual(len(report_ack["checks"]["impact_sweep"]["acked_consumers"]), 1)
+
+    def test_commit_trailer_ack_clears_missing_consumer(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            _init_temp_repo(root)
+            (root / "config" / "producer.yaml").write_text("special_field: 3\n", encoding="utf-8")
+            _git(root, "add", "config/producer.yaml")
+            _git(root, "commit", "-m", "update producer\n\nAck-Consumer: scripts/consumer.py")
+
+            code, report = dg.run_gate(
+                root, root / "config/dependency-map.yaml", mode="pre-push", base_ref="HEAD~1", head_ref="HEAD"
+            )
+            self.assertEqual(code, 0)
+            self.assertTrue(report["passed"])
+
+    def test_conditional_live_probe_triggers_on_app_path(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            _init_temp_repo(root)
+            (root / "apps" / "sync-tower" / "app.py").write_text("x = 1\n", encoding="utf-8")
+            _git(root, "add", "apps/sync-tower/app.py")
+            _git(root, "commit", "-m", "touch sync tower")
+
+            code_fail, rep_fail = dg.run_gate(
+                root,
+                root / "config/dependency-map.yaml",
+                mode="gate3",
+                base_ref="HEAD~1",
+                head_ref="HEAD",
+                http_probe_fn=lambda url, t: (False, "Connection refused"),
+            )
+            self.assertEqual(code_fail, 1)
+            self.assertEqual(rep_fail["checks"]["live_probe"]["status"], "fail")
+
+            code_ok, rep_ok = dg.run_gate(
+                root,
+                root / "config/dependency-map.yaml",
+                mode="gate3",
+                base_ref="HEAD~1",
+                head_ref="HEAD",
+                http_probe_fn=lambda url, t: (True, "HTTP 200 OK"),
+            )
+            self.assertEqual(code_ok, 0)
+            self.assertEqual(rep_ok["checks"]["live_probe"]["status"], "pass")
+
+    def test_stale_views_fail_without_fix_and_pass_with_fix(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            _init_temp_repo(root)
+            flag_file = root / "compiled.flag"
+            compiler = root / "scripts" / "compile_mission_control.py"
+            compiler.write_text(
+                "import sys\n"
+                "from pathlib import Path\n"
+                f"flag = Path(r'{flag_file}')\n"
+                "if '--verify' in sys.argv:\n"
+                "    sys.exit(0 if flag.exists() else 1)\n"
+                "flag.write_text('ok', encoding='utf-8')\n"
+                "sys.exit(0)\n",
+                encoding="utf-8",
+            )
+            _git(root, "add", "scripts/compile_mission_control.py")
+            _git(root, "commit", "-m", "add stub compiler")
+
+            code_stale, rep_stale = dg.run_gate(
+                root, root / "config/dependency-map.yaml", mode="gate3", base_ref="HEAD~1", head_ref="HEAD"
+            )
+            self.assertEqual(code_stale, 1)
+            self.assertEqual(rep_stale["checks"]["views_freshness"]["status"], "fail")
+
+            code_fixed, rep_fixed = dg.run_gate(
+                root,
+                root / "config/dependency-map.yaml",
+                mode="gate3",
+                base_ref="HEAD~1",
+                head_ref="HEAD",
+                fix_views=True,
+            )
+            self.assertEqual(code_fixed, 0)
+            self.assertEqual(rep_fixed["checks"]["views_freshness"]["status"], "fixed")
+
+    def test_replay_41148c3_catches_missed_consumers_from_8be2c13(self) -> None:
+        """Regression spike: verify gate flags the exact 4 consumers fixed in 8be2c13."""
+        dep_map = REPO_ROOT / "config" / "dependency-map.yaml"
+        code, report = dg.run_gate(
+            REPO_ROOT,
+            dep_map,
+            mode="gate3",
+            base_ref="41148c3~1",
+            head_ref="41148c3",
+            http_probe_fn=lambda url, t: (True, "mocked"),
+        )
+        self.assertEqual(code, 1)
+        missing = {m["consumer"] for m in report["checks"]["impact_sweep"]["missing_consumers"]}
+        for expected in (
+            "scripts/session_banner.py",
+            "scripts/mission_control_handoff.py",
+            "config/schema/quarantine-seal.schema.json",
+            "capabilities/skills/harvest/SKILL.md",
+        ):
+            self.assertIn(expected, missing)
+
+
+if __name__ == "__main__":
+    unittest.main()
