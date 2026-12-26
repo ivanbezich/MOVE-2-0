@@ -1,0 +1,41 @@
+item_id: OI-artifact-inspection-links
+layer: layer-1
+workspace_id: move-common
+plane: engine
+privacy_tier: tier-0-public
+priority: P2-medium
+appetite: s
+consequence_of_waiting: moderate
+title: "Cross-harness clickable artifact links & quick inspection UX (CONCEIVE)"
+lane: backlog
+phase: CONCEIVE
+gate_status: PENDING
+wip_weight: 0
+accountable_role: davinci
+track: sprint
+milestone_id: M16
+needs_ivan: true
+builder_session_id: null
+reviewer_session_id: null
+blueprint_ref: null
+receipt_ref: null
+depends_on: []
+settled_framing:
+- "Returned to Phase 1 (CONCEIVE / backlog) on 2026-12-26 after rushed 1-line fast-track patch 471b878 was reverted in 5c1473c."
+- "Execution lane: FULL COLLABORATION (governed — Ivan + DAVINCI + AI Systems Engineer + DevOps Pod), NOT fast-track."
+- "Problem: Produced/cited artifacts (Markdown docs, blueprints, diagrams, receipts, reports) should be one-click inspectable without asking a lead or browsing the repo."
+- "Cross-harness critique: file:///C:/... works in local IDEs on Windows but breaks or fails in Hermes CLI, web/remote chats, WhatsApp, and Linux/macOS; raw text files != rendered preview."
+open_questions:
+- "Where should clickable artifact links open: harness-adaptive (file:/// in IDE + Sync-Tower URL for rendered previews + relative path in CLI), Sync-Tower always-on, or IDE-only?"
+- "Should diagrams (.mmd), blueprints, and reports get dedicated Sync-Tower deep-links (e.g. ?draft=...)?"
+- "Which harnesses and devices (Antigravity, Hermes, Codex, mobile/WhatsApp) are in MVP scope?"
+- "How should fallback links behave when Sync-Tower is stopped or on a remote endpoint?"
+execution_hints:
+  strength: standard
+  locality: local_only
+  scheduling: interactive
+  autonomy: gated_interactive
+  required_capabilities:
+    - "shell"
+updated_at: "2026-12-26T21:38:00Z"
+version: 1
