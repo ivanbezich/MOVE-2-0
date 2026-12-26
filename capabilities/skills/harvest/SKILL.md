@@ -60,6 +60,7 @@ Activate on-demand, during scheduled/cooldown batch runs, or mid-session wheneve
 4. **Two-Tier Promotion & Proposal-Before-Edit (`006` + `profile_write: approval_required`):**
    - **Auto-Allow (`return_report` / `file_approved_finding`):** Grounded updates to `docs/knowledge/galileo-index.json` (source/citation index) and staging unconfirmed candidate deltas in `workbench/inbox/`.
    - **Mandatory Principal Approval (`adopt_as_authoritative`):** Batch all proposed mutations to `C:\src\move\capabilities\`, `governance/`, or `profile/` into a concise Proposal-Before-Edit table (target file, classification, rationale, exact diff) for explicit Commander approval.
+   - **Work-Item Intake Parity (`[Check 6/Intake]`):** Whenever promoting a harvested candidate into `continuity/items/OI-*.yaml`, populate all 5 required active-item attributes (`domain_lead`, `execution_mode`: `fast-track | governed | collaboration | hotfix`, `impact_scope`: `local | cluster | system_wide`, `appetite`, `consequence_of_waiting`) plus any 1-hop `accelerates` targets so the Task-Arrival Routing Gate and compounding ranker work automatically.
 5. **Apply, Seal, Verify, & Commit:**
    - After approval, apply edits, update the consumed `continuity/quarantine/<session-id>.json` seals to `harvest_status: "harvested"` with `harvested_at` and `harvest_receipt_ref`, register any new skill in `capabilities/registry.yaml`, and run:
      ```powershell

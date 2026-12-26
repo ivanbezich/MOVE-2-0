@@ -72,7 +72,9 @@ def _suggest_routing(item: dict[str, Any]) -> tuple[str, str, str]:
     else:
         deck = "Classify on intake (ops vs sprint|runtime)"
 
-    if track == "ops" or plane == "organization":
+    if item.get("domain_lead"):
+        design_lead = str(item["domain_lead"])
+    elif track == "ops" or plane == "organization":
         design_lead = "cap-business-org-architect"
     elif plane == "engine" and workspace_id == "move-common":
         design_lead = "cap-ai-systems-engineer"
@@ -83,6 +85,8 @@ def _suggest_routing(item: dict[str, Any]) -> tuple[str, str, str]:
 
     if execution_mode == "governed":
         speed = "Governed"
+    elif execution_mode == "collaboration":
+        speed = "Collaboration (interview first)"
     elif execution_mode == "fast-track":
         speed = "Standard/Hotfix"
     else:
@@ -172,6 +176,8 @@ def build_banner(
             merged["milestone_id"] = item.get("milestone_id")
         if merged.get("workspace_id") is None:
             merged["workspace_id"] = item.get("workspace_id")
+        if merged.get("domain_lead") is None:
+            merged["domain_lead"] = item.get("domain_lead")
         if merged.get("execution_mode") is None:
             merged["execution_mode"] = item.get("execution_mode")
         enriched_queue.append(merged)

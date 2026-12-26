@@ -534,7 +534,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--execution-mode",
         default="governed",
-        choices=["fast-track", "governed", "exploratory"],
+        choices=["fast-track", "governed", "collaboration", "exploratory"],
         help="Governance execution mode recorded in the Stage 3.5 quarantine seal",
     )
     parser.add_argument(
