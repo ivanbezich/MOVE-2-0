@@ -28,7 +28,7 @@ compatible_participants:
 metadata:
   hermes:
     tags: ['execution-blueprint-planner', 'core-pulse', 'organize', 'phase-2', 'blueprint']
-    related_skills: ['concept-ideation', 'lifecycle-gate-router', 'implementation-guard', 'systems-analyst', 'solution-architect', 'product-manager']
+    related_skills: ['concept-ideation', 'lifecycle-gate-router', 'implementation-guard', 'systems-analyst', 'solution-architect', 'product-manager', 'devops-pod', 'deployment-operations', 'ux-ui-engineer']
 ---
 
 # C.O.R.E. Phase 2 — `ORGANIZE` Blueprint (`COREpulse`)
@@ -66,7 +66,7 @@ Converts a Gate-1 concept (`PROMOTION_BRIEF_<ID>.md`) or Commander-injected boun
 ### Station 2 — `STRUCTURE` *(Information Architect)*
 - Assign target sibling Git repo (or isolated worktree under `C:\src\`; never nest Git repos; enforce `core.longpaths true` and 1 active IDE/build per worktree).
 - Apply the [internal naming standard](../../../governance/internal-naming.md) only to new durable identities and intentional changes. Check local paths and labels inline. For shared, registered or exposed identities, reuse the design decision unless the role, ownership, siblings or exposure changed. Specify affected consumers, verification and rollback. Return unresolved choices to the coordinator. Routine edits require no naming section or extra gate.
-- Lock **Compute Route & `execution_hints` (`009` & `P-02`):** Tag slices with `strength`, `locality`, `scheduling`, and `autonomy` (never hardcode model/provider names; bar `tier-1-*` from free/logging endpoints).
+- Lock **Compute Route, Delegation Scope & `execution_hints` (`009` & `P-02`):** Tag every slice with an abstract scope from `config/delegation-scopes.yaml` (`compression | triage | drafting | bulk_synthesis | deep_reasoning | coding`), `inline_allowed` status, and `strength`/`locality`/`scheduling`/`autonomy` hints (never hardcode model/provider names; bar `tier-1-*` from free/logging endpoints; mark 2+ disjoint slices for `cap-parallel-teamwork`).
 - Lock **Multi-Agent Fresh-Context Assignments (`DEC-06`):** Assign an explicit **Phase-3 Builder (`COREpump`)** and a separate **Fresh Phase-4 Reviewer (`COREpurify`)** (never the same context).
 - Lock **Secret & Storage Boundaries:** `${VAR_NAME}` placeholders only in Git; zero Tier-2 secrets; `mode: private-vault` repos (`seed-vault`) never pushed/mirrored or copied into `docs/blueprints/`.
 
@@ -93,6 +93,7 @@ corestream_state:
 - **Execution Mode & Hints (`009`):** `governed` (5 Red Lines + `DEC-06`) | `execution_hints` per slice
 - **Fresh Phase-4 Reviewer (`DEC-06`):** `<fresh reviewer session != builder_session_id>`
 - **MVP Cutline (In / Out):** <1-2 bullets each>
+- **Live Callers / Operationalization (No Shelfware):** <orchestrator/entrypoint/CLI wired to invoke this component; for apps/UI/services, specify `cap-devops-pod` / `cap-ux-ui-engineer` / `cap-deployment-operations` handoff and live health check>
 
 ## Exact File Touchlist
 - `[CREATE|EDIT|DELETE]` `<path>` — <1-line responsibility>
@@ -114,6 +115,8 @@ Audit the blueprint with `R0` deterministic repo/schema checks and 6 mandatory Q
 - [ ] **Anti-Recursion & Depth-2 Cap:** Smallest useful artifact; max fractal depth = 2; no duplicate meta-framework or skill overlap.
 - [ ] **Privacy & Secret Safe:** `tier-0-public` or `tier-1-personal-private` only; zero Tier-2 secrets (`${VAR_NAME}` placeholders only); no raw `seed-vault` drafts; Tier-1 excluded from free/logging endpoints.
 - [ ] **Blind-Execution Ready & Fallback Clear:** Phase 3 (`COREpump`) can execute the touchlist and `R0` commands without inventing design decisions; if unviable, **HALT** and loop back to `ANALYZE` (or Phase 1 S.E.E.D. / `COREspark`).
+- [ ] **Delegation Pre-Flight (`config/delegation-scopes.yaml`):** Every slice declares an abstract scope (zero hardcoded model/provider names) and 2+ disjoint slices are marked for parallel/delegated execution.
+- [ ] **Operationalization & Deployment Wiring (No Shelfware):** Blueprint names live callers/entrypoints and, for apps/UI/services, assigns `cap-devops-pod` (`cap-ux-ui-engineer` + `cap-deployment-operations`) post-build packaging, launcher/auth boundaries, and live health probe.
 - [ ] **Rule 12 Pre-Design Research:** Non-legacy governed blueprints declare non-empty `research_ref` or `spike_ref` (or explicit `research_status: "UNVERIFIED — EXTERNAL RESEARCH SKIPPED: <reason>"`) enforced by `verify_move_contracts.py --strict`.
 
 ---

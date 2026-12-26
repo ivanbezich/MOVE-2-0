@@ -28,7 +28,7 @@ compatible_participants:
 metadata:
   hermes:
     tags: ['implementation-guard', 'core-pump', 'render', 'phase-3', 'execution']
-    related_skills: ['execution-blueprint-planner', 'session-closeout-sync', 'git-worktree-isolation', 'test-driven-development', 'systematic-debugging', 'completion-verifier', 'parallel-teamwork']
+    related_skills: ['execution-blueprint-planner', 'session-closeout-sync', 'git-worktree-isolation', 'test-driven-development', 'systematic-debugging', 'completion-verifier', 'parallel-teamwork', 'devops-pod', 'deployment-operations', 'ux-ui-engineer']
 ---
 
 # C.O.R.E. Phase 3 — `RENDER` Execution Guard (`COREpump`, Canon `v1.1.3`)
@@ -65,14 +65,14 @@ Enforces disciplined, boring, deterministic production execution of a Gate-2 Exe
   2. For `fast-track` items: confirm `<= 5` files, reversible scope, and zero 5 Red Lines.
 - Verify target sibling repo or isolated Git worktree (`git config core.longpaths true`; strict 1 active IDE/build per worktree on Windows).
 - Run `python "C:\src\move\scripts\verify_move_contracts.py" --root "C:\src\move" --strict`.
-- Confirm `R0 → R3` (and `R4` escalation) compute route per active harness routing policy (`009` & `P-02`; Privacy Gate first).
+- Run **Delegation Pre-Flight (`config/delegation-scopes.yaml`):** confirm live supply (`local_owned -> always_free -> free -> payg_always_free -> trial_credit -> paid`; Privacy Gate first). Delegate `compression`, `triage`, `drafting`, and `bulk_synthesis` (`inline_allowed: false`) instead of burning paid parent credits inline; only use `[UNVERIFIED_INLINE]` if no delegation tool/supply is reachable.
 
 ### Station 2 — `SCAFFOLD` *(Systems Integrator)*
 - Create directory skeletons, `AGENTS.md` / `manifest.yaml`, `${VAR_NAME}`-only templates (zero secrets), and `R0` lint/test harnesses matching the blueprint.
 
 ### Station 3 — `FABRICATE` *(Production Builder)*
-- Implement files strictly matching the Gate-2 touchlist in small, verifiable increments (local micro-commits `$0`). When the approved Gate-2 blueprint partitions **2+ strictly disjoint file-ownership workstreams**, dispatch them via `cap-parallel-teamwork` (`mode: build`, `capabilities/skills/parallel-teamwork/SKILL.md`) with Lead-only serialized updates for shared control files.
-- Execute with **Active Harness Primary Builder** + `R0` tools / `R1` IDE autocomplete / `R2` local model / `R3` fast Tier-0 failover; escalate to `R4` Frontier only per blueprint or after 2 failed attempts (`LAW-04`).
+- Implement files strictly matching the Gate-2 touchlist in small, verifiable increments (local micro-commits `$0`). When building apps, sidecars, or UI services, coordinate seats via `cap-devops-pod` (`cap-ux-ui-engineer` for frontend/UX/a11y QA prior to deployment handoff). When the approved Gate-2 blueprint partitions **2+ strictly disjoint file-ownership workstreams**, dispatch them via `cap-parallel-teamwork` (`mode: build`, `capabilities/skills/parallel-teamwork/SKILL.md`) with Lead-only serialized updates for shared control files.
+- Execute with **Active Harness Primary Builder** for `coding` and integration; delegate boilerplate/tests/docstrings (`drafting`) and log/diff distillation (`compression`) when live local/free supply is online (`009` / `config/delegation-scopes.yaml`), escalating to `R4` Frontier only per blueprint or after 2 failed attempts (`LAW-04`).
 
 #### `AI_PROMPTER` Prompt-Worker Module *(Prompt / Skill / Template Artifacts)*
 When the Gate-2 touchlist includes a prompt, `SKILL.md`, or template artifact, `COREpump` runs `AI_PROMPTER` strictly as a deterministic compiler over the Gate-2 contract:
@@ -85,6 +85,9 @@ When the Gate-2 touchlist includes a prompt, `SKILL.md`, or template artifact, `
 - Execute every `R0` verification command listed in the Gate-2 blueprint (tests, linters, `seed.py lint`, secret scan).
 - For shared identity changes in MOVE Common, use `--naming-report` once on the existing strict verifier pass when needed. Reuse evidence for identical snapshots and rules. Defaults compare HEAD with the working tree. Use `--naming-target index` for staged evidence or full commit IDs with `--naming-base` and `--naming-target` for history. Never scan another workspace. Skip naming reports for routine edits.
 - Naming findings remain advisory. An incomplete report or unsupported reader is unverified even at exit 0. Preserve strict failures. Refer confirmed duplicates to the owner. Exclude unrelated findings except relevant collision counterparts.
+- **Post-Build Deployment & Operationalization Check (Mandatory — No Shelfware):**
+  - **Apps / sidecars / UI / services:** hand off to `cap-deployment-operations` (packaging, 1-command launcher, deploy/tunnel/auth boundary, live port/health check) before declaring Gate 3 Ready.
+  - **All components (skills, scripts, schemas, rules):** confirm every new or modified component is wired into its live callers/entrypoints and run one fresh end-to-end check proving the caller actually invokes it.
 - Inspect `git diff --stat` to confirm **zero unplanned files** and **zero Tier-2 secrets**.
 
 ---

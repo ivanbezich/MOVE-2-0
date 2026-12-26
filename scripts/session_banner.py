@@ -189,7 +189,7 @@ def build_banner(
     live_speaker = harness.strip() if harness and harness.strip() else "<active harness>"
     lines.append(f"  Default speaker:        {live_speaker} (until a lead enters)")
     lines.append(f"  Last recorded harness:  {last_harness}")
-    lines.append("  Default orchestrator:   cap-davinci (auto-bind unless /aside or fast-track)")
+    lines.append("  Default orchestrator:   none auto-bound at start (route on task: harness | specific lead | cap-davinci)")
     lines.append(f"  Active milestone(s):    {', '.join(active_milestones) if active_milestones else 'none'}")
     lines.append(f"  Current session:        {current}")
     lines.append(f"  Workspace root:         {root}")
@@ -294,9 +294,9 @@ def build_banner(
             f"  Focus item:             {focus_item.get('item_id', '?')} "
             f"(plane={focus_item.get('plane') or 'unset'}, track={focus_item.get('track') or 'unset'})"
         )
-        lines.append(f"  Suggested Deck / Lead:  {deck} | davinci + {design_lead} | Speed: {speed}")
+        lines.append(f"  Suggested Route (when chosen): {deck} | harness OR {design_lead} OR davinci+{design_lead} | Speed: {speed}")
         lines.append(
-            f"  Stamp (emit):           [Speaking: {live_speaker} · Lead: davinci+{design_lead} "
+            f"  Stamp (emit):           [Speaking: {live_speaker} · Lead: none (route on task) "
             f"| Deck: {deck} | Speed: {speed} | Milestone: {ms}]"
         )
     else:

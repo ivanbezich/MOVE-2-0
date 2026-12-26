@@ -28,7 +28,7 @@ compatible_participants:
 metadata:
   hermes:
     tags: ['lifecycle-gate-router', 'core-stream', 'governance', 'gates', 'macro-gates']
-    related_skills: ['concept-ideation', 'execution-blueprint-planner', 'implementation-guard', 'session-closeout-sync']
+    related_skills: ['concept-ideation', 'execution-blueprint-planner', 'implementation-guard', 'session-closeout-sync', 'devops-pod', 'deployment-operations', 'ux-ui-engineer']
 ---
 
 # C.O.R.E. Cross-Phase Gate Router (`COREstream` v1.1.3 — Governance Rules `LAW-01`–`LAW-06`)
@@ -54,7 +54,7 @@ Prevents silent phase-crossing and enforces MOVE 2.1's **Fast-Track vs. Governed
 | :--- | :--- | :--- | :--- | :--- |
 | Thinking through a new idea, fuzzy flow, skill, script, app, or S.E.E.D. spark | **Phase 1: `CONCEIVE`** | `COREspark` *(in-session default; optional S.E.E.D. save-point)* → `concept-ideation` | Harness `R4` Frontier or `R2` local (`seed.py` `R0` if S.E.E.D.) | **Gate 1:** Quantified Concept Brief (inline fast-track to `COREpulse` **or** `seed.py promote` → `PROMOTION_BRIEF_<ID>.md`; or park in `seed-vault` without roadmap impact) |
 | Scoping requirements, schemas, file touchlists, `OI-*` | **Phase 2: `ORGANIZE`** | `COREpulse` → `execution-blueprint-planner` | Harness `R4` Architect; `R0` schema checks | **Gate 2:** Validated Execution Blueprint (`move/docs/blueprints/BLUEPRINT_<ID>-<slug>.md`) signed off by Commander |
-| Writing code, scripts, skills, or configs per blueprint | **Phase 3: `RENDER`** | `COREpump` → `implementation-guard` | Primary Builder (`R3`/`R4` per harness) + `R0–R2` support | **Gate 3:** Built strictly to spec; `R0` lint/tests/secret-scan green; `git diff --stat` |
+| Writing code, scripts, skills, or configs per blueprint | **Phase 3: `RENDER`** | `COREpump` → `implementation-guard` *(+ `devops-pod` / `ux-ui-engineer` / `deployment-operations` for apps, UI, or services)* | Primary Builder (`R3`/`R4` per harness) + `R0–R2` support | **Gate 3:** Built strictly to spec; `R0` lint/tests/secret-scan green; live callers wired & post-build deployment/health check passed (no shelfware); `git diff --stat` |
 | Auditing QA/privacy, committing, pushing, Notion, Harvest | **Phase 4: `EVOLVE`** | `COREpurify` → `session-closeout-sync` | **Fresh** Independent Implementation Reviewer (`DEC-06`, distinct from Builder); `R0` Exit-Seal | **Gate 4:** Fresh QA passed + `R0` Exit-Seal (`mission_control_handoff.py`); async `cap-harvest` |
 
 ---
@@ -67,6 +67,21 @@ Before declaring any tool, connector, or workflow unavailable—or defaulting to
 2. **Inspect active harness tools, plugins, and MCP servers** and read the candidate skill's `SKILL.md` for prerequisites and exact commands.
 3. **Verify live reachability** of any required local endpoint, CLI, or service before reporting readiness.
 4. **Respect Rule #6 privacy tiers:** Never route `tier-1-personal-private` or `tier-2-secrets` workloads through free/logging web UIs or unapproved endpoints just because a connector is available.
+
+---
+
+## 1.6 Per-Phase Delegation Pre-Flight (`009` + `config/delegation-scopes.yaml`)
+
+Before starting any phase, check live supply (`local_owned -> always_free -> free -> payg_always_free -> trial_credit -> paid`; `tier-1-*` barred from free/logging endpoints) and delegate non-inline scopes instead of defaulting to paid parent-model credits:
+
+| C.O.R.E. Phase | Abstract Scopes (`config/delegation-scopes.yaml`) | Inline vs. Delegate Rule |
+| :--- | :--- | :--- |
+| **Phase 1: `CONCEIVE`** | `triage`, `compression`, `bulk_synthesis` | **Delegate first** (`inline_allowed: false`) for framing summaries, inbox triage, and broad scans. |
+| **Phase 2: `ORGANIZE`** | `deep_reasoning`, `drafting`, `bulk_synthesis` | **Delegate research/drafts**; Design Lead integrates trade-offs and locks the Blueprint. |
+| **Phase 3: `RENDER`** | `coding` + `drafting` | `coding` inline allowed on approved harness; **delegate** boilerplate/tests/docstrings (`drafting`) and fan out 2+ disjoint slices via `cap-parallel-teamwork`. |
+| **Phase 4: `EVOLVE`** | `compression` + fresh reviewer | **Delegate** log/diff distillation (`compression`); Independent Implementation Review (`DEC-06`) **always** runs in a separate fresh session. |
+
+If a harness lacks delegation tools or live free/local supply is unreachable, apply `inline_exemption` and tag outputs `[UNVERIFIED_INLINE]` for Independent Implementation Review.
 
 ---
 
