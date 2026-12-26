@@ -131,10 +131,18 @@ def get_changed_files(
 
 
 def extract_commit_acks(
-    root: Path, base_ref: str | None = None, head_ref: str | None = None
+    root: Path,
+    base_ref: str | None = None,
+    head_ref: str | None = None,
+    diff_range: str | None = None,
 ) -> set[str]:
     """Extract 'Ack-Consumer: <path>' trailers from commit messages in the diff range."""
-    rng = f"{base_ref}..{head_ref}" if base_ref and head_ref else "HEAD"
+    if base_ref and head_ref:
+        rng = f"{base_ref}..{head_ref}"
+    elif diff_range and ".." in diff_range:
+        rng = diff_range
+    else:
+        rng = "HEAD"
     cmd = ["log", "--format=%B", rng] if ".." in rng else ["log", "-1", "--format=%B", rng]
     res = _run_git(root, *cmd)
     if res.returncode != 0:
@@ -325,7 +333,7 @@ def run_gate(
 
     acked_paths = {_norm(a) for a in (acks or []) if a.strip()}
     if mode in ("pre-push", "gate3"):
-        acked_paths |= extract_commit_acks(root, base_ref, head_ref)
+        acked_paths |= extract_commit_acks(root, base_ref, head_ref, diff_range=diff_label)
 
     # 1. Manifest downstream consumer impact sweep
     missing, satisfied, acked = analyze_manifest_impact(changed_files, dep_map, acked_paths)

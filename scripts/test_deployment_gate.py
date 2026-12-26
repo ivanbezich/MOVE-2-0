@@ -140,6 +140,41 @@ class TestDeploymentGate(unittest.TestCase):
             self.assertEqual(code, 0)
             self.assertTrue(report["passed"])
 
+    def test_multi_commit_ack_trailer_honored_without_explicit_refs(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            td_path = Path(td)
+            origin = td_path / "origin.git"
+            root = td_path / "work"
+            origin.mkdir()
+            root.mkdir()
+            _git(origin, "init", "--bare")
+            _init_temp_repo(root)
+            _git(root, "remote", "add", "origin", str(origin))
+            branch_res = subprocess.run(
+                ["git", "-C", str(root), "rev-parse", "--abbrev-ref", "HEAD"],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            branch = branch_res.stdout.strip()
+            _git(root, "push", "-u", "origin", branch)
+
+            # Commit 1 touches producer WITH Ack-Consumer trailer
+            (root / "config" / "producer.yaml").write_text("special_field: 4\n", encoding="utf-8")
+            _git(root, "add", "config/producer.yaml")
+            _git(root, "commit", "-m", "update producer\n\nAck-Consumer: scripts/consumer.py")
+
+            # Commit 2 is an unrelated follow-up commit WITHOUT the trailer (becomes HEAD)
+            (root / "NOTES.md").write_text("follow-up\n", encoding="utf-8")
+            _git(root, "add", "NOTES.md")
+            _git(root, "commit", "-m", "add notes")
+
+            code, report = dg.run_gate(root, root / "config/dependency-map.yaml", mode="pre-push")
+            self.assertEqual(code, 0, report["blocking_failures"])
+            self.assertTrue(report["passed"])
+            self.assertEqual(report["diff_range"], f"origin/{branch}..HEAD")
+            self.assertEqual(len(report["checks"]["impact_sweep"]["acked_consumers"]), 1)
+
     def test_conditional_live_probe_triggers_on_app_path(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)

@@ -3,15 +3,22 @@
 
 from __future__ import annotations
 
+import io
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stderr
 from pathlib import Path
+
+import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import install_git_hooks  # noqa: E402
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
 def _git(repo: Path, *args: str) -> None:
@@ -109,6 +116,54 @@ class TestGitHooks(unittest.TestCase):
         self.assertTrue(any("LAW-05" in e for e in errs))
 
         manifest.write_text("mode: public-engine\n", encoding="utf-8")
+        ok2, errs2 = install_git_hooks.check_pre_push(self.repo)
+        self.assertTrue(ok2, errs2)
+
+    def _seed_deployment_gate_fixture(self) -> None:
+        (self.repo / "scripts").mkdir(parents=True, exist_ok=True)
+        (self.repo / "config").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(REPO_ROOT / "scripts" / "deployment_gate.py", self.repo / "scripts" / "deployment_gate.py")
+        (self.repo / "scripts" / "verify_move_contracts.py").write_text(
+            "import sys; sys.exit(0)\n", encoding="utf-8"
+        )
+        dep_map = {
+            "schema_version": "1.0",
+            "edges": [
+                {
+                    "id": "demo-edge",
+                    "producer_paths": ["config/producer.yaml"],
+                    "keywords": ["demo_key"],
+                    "consumers": [{"path": "scripts/consumer.py", "reason": "Reads demo_key"}],
+                }
+            ],
+        }
+        (self.repo / "config" / "dependency-map.yaml").write_text(yaml.safe_dump(dep_map), encoding="utf-8")
+        (self.repo / "config" / "producer.yaml").write_text("demo_key: 1\n", encoding="utf-8")
+        (self.repo / "scripts" / "consumer.py").write_text("# demo_key\n", encoding="utf-8")
+        _git(self.repo, "add", ".")
+        _git(self.repo, "commit", "-m", "seed deployment gate fixture")
+
+    def test_pre_commit_warns_only_for_deployment_gate_impact(self) -> None:
+        self._seed_deployment_gate_fixture()
+        (self.repo / "config" / "producer.yaml").write_text("demo_key: 2\n", encoding="utf-8")
+        _git(self.repo, "add", "config/producer.yaml")
+        stderr_buf = io.StringIO()
+        with redirect_stderr(stderr_buf):
+            ok, errs = install_git_hooks.check_pre_commit(self.repo)
+        self.assertTrue(ok, errs)
+        self.assertIn("WARN:", stderr_buf.getvalue())
+        self.assertIn("scripts/consumer.py", stderr_buf.getvalue())
+
+    def test_pre_push_blocks_unreviewed_deployment_gate_consumer_and_allows_ack(self) -> None:
+        self._seed_deployment_gate_fixture()
+        (self.repo / "config" / "producer.yaml").write_text("demo_key: 2\n", encoding="utf-8")
+        _git(self.repo, "add", "config/producer.yaml")
+        _git(self.repo, "commit", "-m", "change producer without consumer")
+        ok, errs = install_git_hooks.check_pre_push(self.repo)
+        self.assertFalse(ok)
+        self.assertTrue(any("DeploymentGate" in e and "scripts/consumer.py" in e for e in errs), errs)
+
+        _git(self.repo, "commit", "--amend", "-m", "change producer\n\nAck-Consumer: scripts/consumer.py")
         ok2, errs2 = install_git_hooks.check_pre_push(self.repo)
         self.assertTrue(ok2, errs2)
 

@@ -6,41 +6,49 @@ privacy_tier: tier-0-public
 priority: P1-high
 appetite: m
 consequence_of_waiting: high
-title: "Automated post-build deployment gate & upstream/downstream impact sweep"
-lane: backlog
-phase: CONCEIVE
-gate_status: PENDING
+title: Automated post-build deployment gate & upstream/downstream impact sweep
+lane: done
+phase: EVOLVE
+gate_status: CLOSED
 wip_weight: 0
 accountable_role: davinci
 domain_lead: cap-devops-pod
 execution_mode: collaboration
 impact_scope: system_wide
 accelerates:
-  - OI-artifact-inspection-links
-  - OI-sync-tower-refactoring
-  - OI-system-optimization
+- OI-artifact-inspection-links
+- OI-sync-tower-refactoring
+- OI-system-optimization
 track: sprint
 milestone_id: M16
-needs_ivan: true
-builder_session_id: null
-reviewer_session_id: null
-blueprint_ref: null
-receipt_ref: null
+needs_ivan: false
+builder_session_id: S-080
+reviewer_session_id: 8a4dc909-82c8-4e95-80f6-ec0736233763
+blueprint_ref: docs/blueprints/BLUEPRINT_OI-automated-deployment-gate.md
+receipt_ref: continuity/receipts/RECEIPT_OI-automated-deployment-gate.md
 depends_on: []
 settled_framing:
-- "Opened 2026-12-26 after manual downstream catch on 41148c3 exposed drift in session_banner.py, mission_control_handoff.py, quarantine-seal.schema.json, and harvest/SKILL.md."
-- "Research-backed goal: replace prose-only No-Shelfware checklists with one deterministic post-build gate script (contract check + changed-field downstream consumer impact sweep + auto-sync saved views + live HTTP health probe + closed-loop dependency map)."
-- "Execution lane: FULL COLLABORATION (Ivan + DAVINCI + DevOps Pod + AI Systems Engineer) before blueprint or build."
+- Opened 2026-12-26 after manual downstream catch on 41148c3 exposed drift in session_banner.py,
+  mission_control_handoff.py, quarantine-seal.schema.json, and harvest/SKILL.md.
+- 'Research-backed goal: replace prose-only No-Shelfware checklists with one deterministic
+  post-build gate script (contract check + changed-field downstream consumer impact
+  sweep + auto-sync saved views + live HTTP health probe + closed-loop dependency
+  map).'
+- 'Execution lane: FULL COLLABORATION (Ivan + DAVINCI + DevOps Pod + AI Systems Engineer)
+  before blueprint or build.'
 open_questions:
-- "Should the gate block pre-push/Gate-3 automatically on unreviewed downstream consumer hits, or warn + require explicit acknowledgement?"
-- "Where should the lightweight producer->consumer lineage map live (single YAML manifest vs derived AST/grep scan)?"
-- "Should the gate automatically recompile stale continuity/views/ snapshots or fail until compiled?"
+- Should the gate block pre-push/Gate-3 automatically on unreviewed downstream consumer
+  hits, or warn + require explicit acknowledgement?
+- Where should the lightweight producer->consumer lineage map live (single YAML manifest
+  vs derived AST/grep scan)?
+- Should the gate automatically recompile stale continuity/views/ snapshots or fail
+  until compiled?
 execution_hints:
   strength: standard
   locality: local_only
   scheduling: interactive
   autonomy: gated_interactive
   required_capabilities:
-    - "shell"
-updated_at: "2026-12-26T21:50:00Z"
-version: 1
+  - shell
+updated_at: '2026-12-26T22:17:39Z'
+version: 3
