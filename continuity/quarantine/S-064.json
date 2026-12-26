@@ -1,0 +1,28 @@
+{
+  "session_id": "S-064",
+  "workspace_id": "move",
+  "harness": "antigravity",
+  "stream": "default",
+  "start_sha": "89bed6a",
+  "end_sha": "433ba36",
+  "touched_paths": [
+    ".gitignore",
+    "AGENTS.md",
+    "capabilities/registry.yaml",
+    "capabilities/skills/ai-systems-engineer/SKILL.md",
+    "capabilities/skills/author-skill/SKILL.md",
+    "capabilities/skills/davinci/SKILL.md",
+    "capabilities/skills/implementation-guard/SKILL.md",
+    "capabilities/skills/import-skill/SKILL.md",
+    "capabilities/skills/parallel-teamwork/SKILL.md",
+    "capabilities/skills/parallel-teamwork/references/harness-adapters.md",
+    "capabilities/skills/workflow-diagrams/SKILL.md",
+    "continuity/items/OI-governance-plain-language-naming.yaml"
+  ],
+  "execution_mode": "fast-track",
+  "harvest_status": "harvested",
+  "candidate_paths": [],
+  "created_at": "2026-12-26T05:43:27Z",
+  "harvested_at": "2026-12-26T10:36:24Z",
+  "harvest_receipt_ref": "workbench/active/parallel-teamwork/harvest-s066-001/SUMMARY.md"
+}

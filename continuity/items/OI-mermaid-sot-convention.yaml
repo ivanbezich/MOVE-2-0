@@ -1,0 +1,41 @@
+item_id: OI-mermaid-sot-convention
+layer: layer-1
+workspace_id: move-common
+plane: engine
+privacy_tier: tier-0-public
+title: Mermaid diagram source-of-truth convention (Gate 1)
+lane: backlog
+phase: ORGANIZE
+gate_status: GATE_1_APPROVED
+wip_weight: 0
+priority: P2-medium
+appetite: s
+track: sprint
+risk_tier: T1
+execution_mode: fast-track
+accountable_role: ai-systems-engineer
+needs_ivan: false
+builder_session_id: "hermes-S-061"
+reviewer_session_id: null
+blueprint_ref: null
+receipt_ref: null
+depends_on: []
+sprint_id: null
+milestone_id: null
+updated_at: '2026-12-26T06:10:00Z'
+version: 2
+summary: |
+  Gate 1 SOT convention for Mermaid diagrams in MOVE 2.1.0: BOTH (status quo).
+  Standalone .mmd files are the SOT for cross-cutting/aggregate views not owned
+  by a single doc (baseline: continuity/views/roadmap.mmd, 60 lines, program
+  status board of M-stages and OI items). Inline fenced ```mermaid blocks are
+  the SOT for doc-local illustrations adjacent to prose (baseline: 7 blocks
+  across docs/ROADMAP.md x2, MOVE_2_1_HOLONIC_ARCHITECTURE.md x2,
+  CORE_COREstream_Engine_Whitepaper.md x1, BLUEPRINT_M16-dual-deck-session-control.md x2).
+  Rule: never duplicate the same diagram in both forms; standalone .mmd must be
+  wrapped in a fenced block (temp .md) for @sysid/mmdlint v0.5.0 R0 validation
+  since the linter parses .md fenced blocks only and does not parse bare .mmd.
+  Wiring mmdlint into CI/Gate 1.5 is deferred (verify_move_contracts.py has zero
+  mermaid references today; mmdlint not installed locally). Fully reversible:
+  git history preserves all sources; renders under workbench/outputs/diagrams/
+  are gitignored disposable artifacts per workflow-diagrams SKILL.md v0.2.0.

@@ -1,0 +1,22 @@
+{
+  "session_id": "S-063",
+  "workspace_id": "move",
+  "harness": "antigravity",
+  "stream": "default",
+  "start_sha": "d54d471",
+  "end_sha": "89bed6a",
+  "touched_paths": [
+    ".gitignore",
+    "capabilities/skills/workflow-diagrams/SKILL.md",
+    "continuity/items/OI-a2a-acp-inter-agent-protocol.yaml",
+    "continuity/items/OI-governance-plain-language-naming.yaml",
+    "continuity/receipts/RECEIPT_OI-a2a-acp-inter-agent-protocol.md",
+    "docs/blueprints/BLUEPRINT_OI-a2a-acp-inter-agent-protocol.md"
+  ],
+  "execution_mode": "governed",
+  "harvest_status": "harvested",
+  "candidate_paths": [],
+  "created_at": "2026-12-26T03:49:06Z",
+  "harvested_at": "2026-12-26T10:36:24Z",
+  "harvest_receipt_ref": "workbench/active/parallel-teamwork/harvest-s066-001/SUMMARY.md"
+}

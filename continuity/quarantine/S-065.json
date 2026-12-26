@@ -1,0 +1,19 @@
+{
+  "session_id": "S-065",
+  "workspace_id": "move",
+  "harness": "antigravity",
+  "stream": "default",
+  "start_sha": "433ba36",
+  "end_sha": "433ba36",
+  "touched_paths": [
+    ".gitignore",
+    "capabilities/skills/workflow-diagrams/SKILL.md",
+    "continuity/items/OI-governance-plain-language-naming.yaml"
+  ],
+  "execution_mode": "fast-track",
+  "harvest_status": "harvested",
+  "candidate_paths": [],
+  "created_at": "2026-12-26T06:04:49Z",
+  "harvested_at": "2026-12-26T10:36:24Z",
+  "harvest_receipt_ref": "workbench/active/parallel-teamwork/harvest-s066-001/SUMMARY.md"
+}
