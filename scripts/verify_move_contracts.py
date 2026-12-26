@@ -685,6 +685,157 @@ def check_ipc_contracts(root: Path, errors: list[str]) -> None:
             errors.append(f"[Check 12/IPC] Forbidden token '{forbidden}' in {protocol_doc}")
 
 
+LEGACY_BLUEPRINTS_NO_RESEARCH_GATE: frozenset[str] = frozenset(
+    {
+        "BLUEPRINT_M02-agy-core-wiring.md",
+        "BLUEPRINT_M03-remaining-skills.md",
+        "BLUEPRINT_M04-consolidate-and-clean.md",
+        "BLUEPRINT_M05-capability-realignment-and-docs.md",
+        "BLUEPRINT_M06-move-tuneup-and-onboarding.md",
+        "BLUEPRINT_M07-system-evaluator-and-live-eval.md",
+        "BLUEPRINT_M08-mission-control-and-continuity.md",
+        "BLUEPRINT_M10-move-2-1-unification.md",
+        "BLUEPRINT_M11-zero-tax-guardrails-ipc-cockpit.md",
+        "BLUEPRINT_M12-real-holon-dogfooding-and-layer0.md",
+        "BLUEPRINT_M16-dual-deck-session-control.md",
+        "BLUEPRINT_OI-a2a-acp-inter-agent-protocol.md",
+        "BLUEPRINT_OI-ai-bus-lifecycle-dispose-reconcile.md",
+        "BLUEPRINT_OI-async-ai-bus.md",
+        "BLUEPRINT_OI-backlog-intake-and-triage.md",
+        "BLUEPRINT_OI-davinci-holon-and-soul.md",
+        "BLUEPRINT_OI-documentation-system.md",
+        "BLUEPRINT_OI-galileo-holon-gdrive-index.md",
+        "BLUEPRINT_OI-governance-plain-language-naming.md",
+        "BLUEPRINT_OI-internal-naming-phase-1.md",
+        "BLUEPRINT_OI-internal-naming-phase-2-2.md",
+        "BLUEPRINT_OI-internal-naming-phase-2-3.md",
+        "BLUEPRINT_OI-internal-naming-phase-2-4.md",
+        "BLUEPRINT_OI-internal-naming-phase-2-5.md",
+        "BLUEPRINT_OI-internal-naming-phase-2-6-remediation.md",
+        "BLUEPRINT_OI-internal-naming-phase-2-6.md",
+        "BLUEPRINT_OI-internal-naming-phase-2.md",
+        "BLUEPRINT_OI-mcp-router-model-rules-vetting.md",
+        "BLUEPRINT_OI-move-maintenance-visualizer.md",
+        "BLUEPRINT_OI-move-ui-module.md",
+        "BLUEPRINT_OI-participant-onboarding.md",
+        "BLUEPRINT_OI-routing-maintenance-and-resource-audit.md",
+        "BLUEPRINT_OI-seed-migration-seed-onboarding.md",
+        "BLUEPRINT_OI-sync-tower-dual-deck-alignment.md",
+        "BLUEPRINT_OI-topic-handoff-pilot.md",
+    }
+)
+
+RULE12_TRACKED_PREFIXES = (
+    "docs/",
+    "continuity/",
+    "governance/",
+    "capabilities/",
+    "scripts/",
+    "config/",
+    "apps/",
+)
+RULE12_PLACEHOLDER_VALUES = frozenset(
+    {"tbd", "todo", "n/a", "na", "none", "null", "pending", "unknown", "-"}
+)
+RULE12_UNVERIFIED_MARKERS = (
+    "UNVERIFIED — EXTERNAL RESEARCH SKIPPED",
+    "UNVERIFIED - EXTERNAL RESEARCH SKIPPED",
+)
+
+
+def _lookup_blueprint_field(fm: dict[str, Any], cs: dict[str, Any], key: str) -> Any:
+    """Return a frontmatter field, preferring corestream_state over top-level."""
+    if key in cs and cs[key] is not None:
+        return cs[key]
+    return fm.get(key)
+
+
+def check_rule12_research_gate(root: Path, target: list[str]) -> None:
+    """Enforce Rule 12 pre-design research_ref/spike_ref or explicit UNVERIFIED stamp on blueprints."""
+    blueprints_dir = root / "docs" / "blueprints"
+    if not blueprints_dir.is_dir():
+        return
+
+    for bp_path in sorted(blueprints_dir.glob("BLUEPRINT_*.md")):
+        if bp_path.name in LEGACY_BLUEPRINTS_NO_RESEARCH_GATE:
+            continue
+
+        try:
+            fm = parse_frontmatter(bp_path)
+        except Exception as exc:
+            target.append(f"[Strict/Rule12] {bp_path}: failed to parse YAML frontmatter: {exc}")
+            continue
+
+        cs = fm.get("corestream_state", {}) if isinstance(fm.get("corestream_state"), dict) else {}
+
+        valid_ref = False
+        had_specific_error = False
+        for field in ("research_ref", "spike_ref"):
+            raw_val = _lookup_blueprint_field(fm, cs, field)
+            if raw_val is None:
+                continue
+            if not isinstance(raw_val, str):
+                target.append(f"[Strict/Rule12] {bp_path}: {field} must be a non-empty relative path string")
+                had_specific_error = True
+                break
+            stripped = raw_val.strip()
+            if not stripped or stripped.lower() in RULE12_PLACEHOLDER_VALUES:
+                target.append(f"[Strict/Rule12] {bp_path}: {field} cannot be empty or placeholder '{stripped}'")
+                had_specific_error = True
+                break
+            norm = stripped.replace("\\", "/")
+            if re.match(r"^[A-Za-z]:[/\\]", stripped) or norm.startswith("/") or ".." in Path(norm).parts:
+                target.append(
+                    f"[Strict/Rule12] {bp_path}: {field} '{stripped}' must be a repo-relative path without '..'"
+                )
+                had_specific_error = True
+                break
+            if norm.startswith(RULE12_TRACKED_PREFIXES):
+                if not (root / norm).is_file():
+                    target.append(f"[Strict/Rule12] {bp_path}: {field} '{stripped}' does not exist on disk")
+                    had_specific_error = True
+                    break
+            valid_ref = True
+            break
+
+        if valid_ref or had_specific_error:
+            continue
+
+        valid_stamp = False
+        for field in ("research_status", "research_waiver"):
+            raw_val = _lookup_blueprint_field(fm, cs, field)
+            if not isinstance(raw_val, str):
+                continue
+            upper_val = raw_val.upper()
+            matched_marker = next((m for m in RULE12_UNVERIFIED_MARKERS if m in upper_val), None)
+            if not matched_marker:
+                continue
+
+            idx = upper_val.find(matched_marker)
+            inline_reason = raw_val[idx + len(matched_marker) :].strip(" :-\u2014()\t\r\n")
+            fallback_reason = ""
+            for reason_key in ("research_waiver_reason", "unverified_reason"):
+                cand = _lookup_blueprint_field(fm, cs, reason_key)
+                if isinstance(cand, str) and cand.strip():
+                    fallback_reason = cand.strip()
+                    break
+
+            reason = inline_reason or fallback_reason
+            if reason and reason.lower() not in RULE12_PLACEHOLDER_VALUES:
+                valid_stamp = True
+                break
+            target.append(
+                f"[Strict/Rule12] {bp_path}: UNVERIFIED stamp requires a non-empty reason (inline after marker or via research_waiver_reason)"
+            )
+            had_specific_error = True
+            break
+
+        if not valid_stamp and not had_specific_error:
+            target.append(
+                f"[Strict/Rule12] {bp_path}: non-legacy blueprint must declare non-empty research_ref or spike_ref (under corestream_state or top-level), or explicit 'UNVERIFIED — EXTERNAL RESEARCH SKIPPED' stamp with reason"
+            )
+
+
 def check_strict_skill_and_quarantine(root: Path, target: list[str]) -> None:
     """Enforce <150-line SKILL.md budget, clean skill root layout, and quarantine seal schemas."""
     legacy_over_150 = {
@@ -773,6 +924,7 @@ def main() -> int:
     check_ai_bus_contracts(root, errors)
     check_ipc_contracts(root, errors)
     check_strict_skill_and_quarantine(root, errors if args.strict else warnings)
+    check_rule12_research_gate(root, errors if args.strict else warnings)
 
     if args.naming_report:
         try:
