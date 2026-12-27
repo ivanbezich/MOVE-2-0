@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "workspace_id": "move-common",
   "index_privacy_tier": "tier-0-public",
-  "updated_at": "2026-12-25T08:06:50Z",
+  "updated_at": "2026-12-26T12:16:52Z",
   "entries": [
     {
       "entry_id": "gdrive-ref-001",
@@ -214,6 +214,112 @@
         "free-tier",
         "ephemeral",
         "ollama"
+      ]
+    },
+    {
+      "entry_id": "gdrive-intake-davinci-org-bundle-v2",
+      "source_type": "repo_doc",
+      "privacy_tier": "tier-0-public",
+      "status": "stale",
+      "title": "DaVinci & Hermes Agentic Organigram Bundle (Dual-Model Blueprint + Verified Repo Roster)",
+      "accessed_date": "2026-12-14",
+      "verified_excerpt": "5-Division Agentic Organigram mapped onto MOVE/Layer 1 Mastermind + Layer 2 Machinist topology; dual-model routing with hardcoded model names (Gemini, Codex OAuth, OpenRouter, NVIDIA NIM, local Ollama) and legacy /MOVE/ + S0-S5 paths; postal routing to /MOVE/Governance/. Reference only \u2014 superseded by current MOVE governance (Rule 009, Rule 4).",
+      "added_by_permission": "return_report",
+      "repo_path": "C:/src/move/docs/reference/intake-2026-12/DAVINCI_ORG_BUNDLE_v2.md",
+      "conflict_notes": "Hardcoded model names (Gemini, Codex OAuth, OpenRouter, NVIDIA NIM, local Ollama) conflict with Rule 009 (zero concrete model/provider names). Legacy /MOVE/, S0-S5 paths conflict with Rule 4 (zero personal-intelligence dependency / legacy path references). Not an execution grant.",
+      "tags": [
+        "reference",
+        "davinci",
+        "organigram",
+        "rule-009-conflict",
+        "stale"
+      ]
+    },
+    {
+      "entry_id": "gdrive-intake-ai-ops-framework",
+      "source_type": "repo_doc",
+      "privacy_tier": "tier-0-public",
+      "status": "verified",
+      "title": "AI Operations & Framework Discussion Summary",
+      "accessed_date": "2026-12-16",
+      "verified_excerpt": "Dual-track (Technical vs. Operational) 4-phase lifecycle for small teams (1\u201310 people): Macro Strategy, Dual-Track Blueprinting, Implementation & Build, Post-Deployment Completion & Handoff.",
+      "added_by_permission": "return_report",
+      "repo_path": "C:/src/move/docs/reference/intake-2026-12/AI_OPERATIONS_FRAMEWORK_SUMMARY.md",
+      "tags": [
+        "reference",
+        "ai-operations",
+        "lifecycle",
+        "small-team"
+      ]
+    },
+    {
+      "entry_id": "gdrive-intake-ai-os-framework",
+      "source_type": "repo_doc",
+      "privacy_tier": "tier-0-public",
+      "status": "verified",
+      "title": "AI Operating System Framework Summary",
+      "accessed_date": "2026-12-16",
+      "verified_excerpt": "One-paragraph summary: orchestration layer handles deterministic tool invocation and state transitions; coordination layer manages multi-agent consensus, shared memory, and asynchronous event messaging.",
+      "added_by_permission": "return_report",
+      "repo_path": "C:/src/move/docs/reference/intake-2026-12/AI_OS_FRAMEWORK_SUMMARY.md",
+      "tags": [
+        "reference",
+        "ai-os",
+        "orchestration",
+        "coordination"
+      ]
+    },
+    {
+      "entry_id": "gdrive-intake-enterprise-aios-primer",
+      "source_type": "repo_doc",
+      "privacy_tier": "tier-0-public",
+      "status": "verified",
+      "title": "Designing an Enterprise & Operational AI Operating System (AIOS) v1.4",
+      "accessed_date": "2026-12-09",
+      "verified_excerpt": "3-Layer AIOS Reference Architecture (Foundation/Runtime/User Space) citing Karpathy LLM OS, MemGPT virtual context paging, MCP I/O drivers, and AIOS agent kernel scheduling/control/HITL gates.",
+      "added_by_permission": "return_report",
+      "repo_path": "C:/src/move/docs/reference/intake-2026-12/Enterprise-AIOS-Architectural-Primer-v1.4.md",
+      "tags": [
+        "reference",
+        "enterprise-aios",
+        "architecture",
+        "mcp",
+        "memgpt"
+      ]
+    },
+    {
+      "entry_id": "gdrive-intake-master-visual-map-v2",
+      "source_type": "repo_doc",
+      "privacy_tier": "tier-0-public",
+      "status": "verified",
+      "title": "Master Visual Reference Map: Systems, Software & Automation Architecture (v2.0)",
+      "accessed_date": "2026-12-17",
+      "verified_excerpt": "One-page 3-pillar synthesis: Topology (structure/shape/links), Governance (rules/goals/law), Execution (action/runtimes/labor); digital substrate (software) and physical substrate (hardware).",
+      "added_by_permission": "return_report",
+      "repo_path": "C:/src/move/docs/reference/intake-2026-12/master-visual-reference-map-v2.md",
+      "tags": [
+        "reference",
+        "visual-map",
+        "topology",
+        "governance",
+        "execution"
+      ]
+    },
+    {
+      "entry_id": "gdrive-intake-move-federated-mc",
+      "source_type": "repo_doc",
+      "privacy_tier": "tier-0-public",
+      "status": "verified",
+      "title": "Concept Draft Proposal: MOVE Federated Mission Control & Multidimensional Aggregator (v2.3)",
+      "accessed_date": "2026-12-06",
+      "verified_excerpt": "Federated aggregation over plain-text event sourcing: sovereign project repos with read-only telemetry, disposable SQLite/UI lenses, harness & model agnosticism, bidirectional event-emitting control surface.",
+      "added_by_permission": "return_report",
+      "repo_path": "C:/src/move/docs/reference/intake-2026-12/Concept-Draft-Proposal---MOVE-Federated-Mission-Control-Multidimensional-Aggregator-v.md",
+      "tags": [
+        "reference",
+        "federated-mission-control",
+        "aggregation",
+        "event-sourcing"
       ]
     }
   ]

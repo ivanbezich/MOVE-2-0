@@ -11,7 +11,7 @@
 2. **Never Place Private or Secret Data Here:**
    - Do **not** include personal profiles, private client/org data, billing IDs, internal hostnames/IPs, `.env` values, API keys, tokens, or private keys.
    - Any drop containing secrets, executables, or elevated privacy declarations will be quarantined during MOVE intake vetting.
-3. **Zero-Trust Return Boundary:** Everything placed in `03_Inbox/` is treated by MOVE as **untrusted candidate data** until vetted by deterministic `R0` checks and explicitly approved by the workspace Principal.
+3. **Zero-Trust Return Boundary:** Everything placed in `03_Inbox/` is treated by MOVE as **untrusted candidate data** until vetted by deterministic script-tier (`R0`) checks and explicitly approved by the workspace Principal.
 
 ---
 
@@ -46,7 +46,7 @@ If you cannot read Google Drive links directly (common for free-tier web chats),
 | `02_Outbox/` | MOVE → External AI | Immutable task envelopes (`ENV-YYYYMMDD-slug.md`), `_INDEX.md`, and claim sidecars (`<envelope_id>.claim.yaml`). |
 | `03_Inbox/` | External AI → MOVE | Returned envelope deliverables and unsolicited `tier-0-public` contributions with `ai_bus_stamp` metadata. |
 
-> **Pre-Intake Raw Staging (`00_MOVE_Engine/00_Raw_Staging/`):** Rough, unformatted, unstamped drafts belong in `00_MOVE_Engine/00_Raw_Staging/` named `RAW-YYYY-MM-DD-<slug>` — **not** in `03_Inbox/` or either Reference Library. That folder is pre-`R0` (never scanned by `ai_bus.py` or indexed by `cap-galileo`). Only after a draft is sanitized, converted to `.md`, and stamped with `ai_bus_stamp:` should it move to `03_Inbox/` (for `tier-0-public` material) or the separate private intake lane, with the raw original archived in `09_Archive/`.
+> **Pre-Intake Raw Staging (`00_MOVE_Engine/00_Raw_Staging/`):** Rough, unformatted, unstamped drafts belong in `00_MOVE_Engine/00_Raw_Staging/` named `RAW-YYYY-MM-DD-<slug>` — **not** in `03_Inbox/` or either Reference Library. That folder is pre-deterministic script-tier (`R0`) (never scanned by `ai_bus.py` or indexed by `cap-galileo`). Only after a draft is sanitized, converted to `.md`, and stamped with `ai_bus_stamp:` should it move to `03_Inbox/` (for `tier-0-public` material) or the separate private intake lane, with the raw original archived in `09_Archive/`.
 
 ---
 
@@ -131,7 +131,7 @@ If your AI session cannot read Google Drive directly:
 
 1. Your human operator attaches or pastes `AGENTS.md`, relevant `01_Digests/*.md`, and the target `ENV-*.md` envelope.
 2. Produce the complete deliverable as a **single self-contained Markdown output** starting with the `ai_bus_stamp:` YAML frontmatter shown above.
-3. Your operator saves the output to `03_Inbox/` (with filename `YYYY-MM-DD-<producer>-<slug>.md`), where MOVE's `R0` intake pipeline vets and stages it for review.
+3. Your operator saves the output to `03_Inbox/` (with filename `YYYY-MM-DD-<producer>-<slug>.md`), where MOVE's deterministic script-tier (`R0`) intake pipeline vets and stages it for review.
 
 ---
 

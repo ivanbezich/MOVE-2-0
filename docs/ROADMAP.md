@@ -9,7 +9,7 @@ dependencies: "zero personal-intelligence dependency"
 
 > **Canonical Git SoT:** `docs/ROADMAP.md`  
 > **Architecture Baseline:** `docs/architecture/MOVE_2_1_HOLONIC_ARCHITECTURE.md` (`v2.1.0` → `v2.1.1`)  
-> **Guiding Principle:** *Remove friction first, automate guardrails second, scale to real ventures third — zero vendor lock-in (`009`).*
+> **Guiding Principle:** *Remove friction first, automate guardrails second, scale to real ventures third — zero vendor lock-in (Harness-Owned Model Routing (`009`)).*
 
 ---
 
@@ -29,13 +29,13 @@ Governance ceremony scales strictly with **blast radius and reversibility**:
 | :--- | :--- | :--- |
 | **Use For** | Bugfixes, skill/doc refinements, CLI/dashboard/UI polish, test fixes, backlog/state cleanup | New capabilities or holons, schema/IPC changes, cross-repo work, architectural shifts |
 | **Eligibility** | **0 of 5 Red Lines crossed**, localized & reversible (`<= 5` files), no breaking schema or `LAW-*` changes | Anything larger, cross-cutting, irreversible, or approaching a Red Line |
-| **Ceremony Skipped** | No `COREspark`/`COREpulse` blueprint, no separate `DEC-06` reviewer session, no prose `RECEIPT_*.md` | Full 5-Red-Lines autonomous loop + fresh-context `DEC-06` review |
-| **Mandatory Safety Floor** | 1. **5 Red Lines remain hard stops**<br>2. **`R0` checks pass** (`verify_move_contracts.py` + unit tests)<br>3. **`fast-track:` commit + `R0` Session Exit-Seal** (`start_sha..end_sha`) | Gate-2 Blueprint + `R0` suite + fresh `DEC-06` verification + Gate-4 Principal closure (`LAW-01`) |
-| **Auto-Escalation** | Promotes to `governed` immediately if scope exceeds 5 files, breaks a schema, or touches a Red Line | Escalates on 2 consecutive failed fix attempts (`LAW-04`) |
+| **Ceremony Skipped** | No `COREspark`/`COREpulse` blueprint, no separate Independent Implementation Review (`DEC-06`) reviewer session, no prose `RECEIPT_*.md` | Full 5-Red-Lines autonomous loop + fresh-context Independent Implementation Review (`DEC-06`) review |
+| **Mandatory Safety Floor** | 1. **5 Red Lines remain hard stops**<br>2. **deterministic script-tier (`R0`) checks pass** (`verify_move_contracts.py` + unit tests)<br>3. **`fast-track:` commit + deterministic script-tier (`R0`) Session Exit-Seal** (`start_sha..end_sha`) | Gate-2 Blueprint + deterministic script-tier (`R0`) suite + fresh Independent Implementation Review (`DEC-06`) verification + Gate-4 Principal closure (Human Gate Approval Authority (`LAW-01`)) |
+| **Auto-Escalation** | Promotes to `governed` immediately if scope exceeds 5 files, breaks a schema, or touches a Red Line | Escalates on 2 consecutive failed fix attempts (Anti-Rework Escalation Rule (`LAW-04`)) |
 
 ---
 
-## 3. Harness-Agnostic Workload & Quota Orchestration (`009` & `P-02`)
+## 3. Harness-Agnostic Workload & Quota Orchestration (Harness-Owned Model Routing (`009`) & Privacy-First Compute Routing (`P-02`))
 
 MOVE prescribes **zero model names, vendor SDKs, or `config/routing.yaml`**. Instead, every work item and blueprint slice declares vendor-neutral **`execution_hints`** (`config/schema/work-item.schema.json`) so the Principal and active harness (`antigravity`, `hermes`, `codex`, local/tunneled inference, etc.) conserve scarce frontier quota:
 
@@ -43,11 +43,11 @@ MOVE prescribes **zero model names, vendor SDKs, or `config/routing.yaml`**. Ins
 | :--- | :---: | :--- | :--- |
 | **`r0_deterministic`** | ~20% | State transitions, snapshot compilation, contract lints, git hooks, session init/seal | `$0` deterministic Python/CLI scripts (`0` LLM tokens) |
 | **`light`** | ~30% | Doc/catalog syncs, log summarization, boilerplate/test scaffolding, Harvest pre-triage | Local small models, fast/lite cloud tiers, cooldown batch workers |
-| **`standard`** | ~35% | Bounded `FABRICATE` slices executing against an approved Blueprint touchlist & `R0` tests | Mid-tier coding models across any harness or private tunneled GPU |
-| **`deep`** | ~10% | Multi-file synthesis, `GALILEO` contradiction audits, fresh-context `DEC-06` code review | High-context reasoning tier or scheduled offline deep review |
-| **`frontier`** | ~5% | Ambiguous architecture framing, Roadmap/Blueprint design, `LAW-04` 2-strike escalations | Top-tier reasoning model — **never wasted on routine edits** |
+| **`standard`** | ~35% | Bounded `FABRICATE` slices executing against an approved Blueprint touchlist & deterministic script-tier (`R0`) tests | Mid-tier coding models across any harness or private tunneled GPU |
+| **`deep`** | ~10% | Multi-file synthesis, `GALILEO` contradiction audits, fresh-context Independent Implementation Review (`DEC-06`) code review | High-context reasoning tier or scheduled offline deep review |
+| **`frontier`** | ~5% | Ambiguous architecture framing, Roadmap/Blueprint design, Anti-Rework Escalation Rule (`LAW-04`) 2-strike escalations | Top-tier reasoning model — **never wasted on routine edits** |
 
-> **Rule of Thumb:** Spend `frontier` hours *once* to lock a sharp Blueprint with exact file touchlists and `R0` test commands, then execute 80%+ of the slices on `r0_deterministic`, `light`, and `standard` workers across whichever harness has quota.
+> **Rule of Thumb:** Spend `frontier` hours *once* to lock a sharp Blueprint with exact file touchlists and deterministic script-tier (`R0`) test commands, then execute 80%+ of the slices on `r0_deterministic`, `light`, and `standard` workers across whichever harness has quota.
 
 ---
 
@@ -70,7 +70,7 @@ flowchart LR
 
 ### Milestone `M10` — MOVE 2.1 Unification, Fast-Track, Quarantine Exit-Seal & Skill Consolidation *(CLOSED)*
 *Receipt:* `continuity/receipts/RECEIPT_M10-move-2-1-unification.md`
-*Goal:* Eliminate `2.0 vs 2.1` split-brain bureaucracy, drop session closeout to a 2-second `R0` seal, and cut skill bloat (`41 → 37` skills at M10 close; later M12/AI-Bus additions brought `capabilities/registry.yaml` to `41` active capabilities) so every subsequent milestone runs faster and cheaper.
+*Goal:* Eliminate `2.0 vs 2.1` split-brain bureaucracy, drop session closeout to a 2-second deterministic script-tier (`R0`) seal, and cut skill bloat (`41 → 37` skills at M10 close; later M12/AI-Bus additions brought `capabilities/registry.yaml` to `41` active capabilities) so every subsequent milestone runs faster and cheaper.
 - **Blueprint:** `docs/blueprints/BLUEPRINT_M10-move-2-1-unification.md`
 - **Reconciled Backlog Covered:**
   - Closes/syncs `OI-skill-candidates-catalog` (already delivered in `S-006`; refreshes catalog parity).
@@ -80,11 +80,11 @@ flowchart LR
   - Retires 4 duplicate `core-organize-{analyze,structure,plan,validate}` wrappers and upgrades `solution-architect`, `systems-analyst`, `system-evaluator`, `davinci`, and `galileo` to MOVE 2.1.
 - **Exit Criteria:** `verify_move_contracts.py --root . --strict` passes at `v2.1.0`; `SPRINT-M10-unification.yaml` active; `<2s` `mission_control_handoff.py seal` verified by unit tests; registry consolidated to 37 clean skills at M10 close (`41` active post-M12/AI-Bus).
 
-### Milestone `M11` — Zero-Tax `R0` Runtime Guardrails, Cross-Holon IPC & Cockpit Upgrades *(CLOSED)*
+### Milestone `M11` — Zero-Tax deterministic script-tier (`R0`) Runtime Guardrails, Cross-Holon IPC & Cockpit Upgrades *(CLOSED)*
 *Receipt:* `continuity/receipts/RECEIPT_M11-zero-tax-guardrails-ipc-cockpit.md`
 *Goal:* Shift Red Lines 2, 3, and 4 from markdown reminders into `<2s` deterministic local checks, formalize cross-holon upgrade contracts, and wire Milestones + Quarantine into the Visual Cockpit.
 - **Key Deliverables:**
-  1. **Versioned `R0` Git Hooks (`scripts/install_git_hooks.py`):** Opt-in local `pre-commit` / `pre-push` hooks enforcing secret hygiene, `LAW-05` `private-vault` push bans, `profile/` approval tokens, and `<150`-line entry `SKILL.md` budgets.
+  1. **Versioned deterministic script-tier (`R0`) Git Hooks (`scripts/install_git_hooks.py`):** Opt-in local `pre-commit` / `pre-push` hooks enforcing secret hygiene, Private Vault Local-Only Boundary (`LAW-05`) `private-vault` push bans, `profile/` approval tokens, and `<150`-line entry `SKILL.md` budgets.
   2. **Verifier Hardening:** Make `--strict` meaningful in `verify_move_contracts.py` and fix `capabilities/skills/security-audit/references/` directory layout.
   3. **Cross-Holon Versioning & IPC Schema:** Add `engine_version` compatibility check to `config/schema/workspace.schema.json` + `provision_workspace.py`, and add `config/schema/upgrade-request.schema.json` for `subsystem-manager` → `davinci` escalations.
   4. **Visual Cockpit & Launcher Polish (`apps/sync-tower/`):** Add `scripts/start_sync_tower.ps1` 1-command launcher, Milestone (`M10–M12`) progress header, `fast-track` & `execution_hints.strength` badges, and Quarantine `pending_audit` view in `DraftReviewPanel`.
@@ -95,8 +95,8 @@ flowchart LR
 *Goal:* Stop meta-OS iteration in isolation and run real personal, project, and organization holons on MOVE 2.1.
 - **Reconciled Backlog Covered:**
   - `OI-future-repos` — Provision and bootstrap `opusmorph` and `mariangeles-bezich` sibling repositories under `subsystem-manager`.
-  - `OI-pr-ai-bus` — Finalize Personal Holon creation and Soul inheritance rules (`LAW-06`).
-  - `OI-move-infra-layer0` & `OI-devops-capability` — Shared private infrastructure substrate (`LAW-06` ruling) and `cap-deployment-operations` deployment/packaging specialist.
+  - `OI-pr-ai-bus` — Finalize Personal Holon creation and Soul inheritance rules (Data Classification & Per-Plane Isolation (`LAW-06`)).
+  - `OI-move-infra-layer0` & `OI-devops-capability` — Shared private infrastructure substrate (Data Classification & Per-Plane Isolation (`LAW-06`) ruling) and `cap-deployment-operations` deployment/packaging specialist.
 
 ---
 
@@ -111,13 +111,13 @@ flowchart LR
 ```
 
 ### Milestone `M13` — Cross-Harness Nervous System *(Active Sprint: `SPRINT-M13-cross-harness-nervous-system`)*
-*Goal:* Eliminate cross-harness CLI/PATH friction, ship a thin `009`-compliant cross-harness dispatch bridge, and unify demand-vs-supply resource register routing across harnesses.
+*Goal:* Eliminate cross-harness CLI/PATH friction, ship a thin Harness-Owned Model Routing (`009`)-compliant cross-harness dispatch bridge, and unify demand-vs-supply resource register routing across harnesses.
 - **`M13.1` — Cross-Harness CLI Parity & Hygiene (`DONE`, `e6dc20d`):** Added `MOVE_GDRIVE_BIN` override in `scripts/ai_bus.py` so every harness resolves the same verified `gdrive` CLI regardless of `PATH` order.
 - **`M13.1b` — DAVINCI Bugfix & Context Hygiene (`DONE`, `032a19c` / `98c3a1d`, Fast-Track):** Honored `dec06_waiver` on `fast-track` closes in `scripts/mission_control_transition.py`, deduplicated wake-up reads and added a reference-selector table + `<=500`-token `S1_FACTS_LOCKED` handoff capsule in `capabilities/skills/davinci/SKILL.md`.
 - **`M13.2` — Live Cross-Harness Dispatch Bridge (`DONE`, `0752628` — `OI-multiharness-protocol`):** Shipped `scripts/mission_control_dispatch.py` (local-first dispatch bridge + isolated worktrees + `Rule 009` compliant receipt collection).
 - **`M13.3` — Demand-vs-Supply Resource Register & Dynamic Claim Routing (`P1-high`):**
   - *Supply Side (`DONE`, `810a550` / `69baf60`):* Upgraded `config/schema/resource-register.schema.json` and `scripts/resource_register.py` with `capabilities[]`, `quotas{}`, `plan`, `zdr_status`, and `--include-register` overlay.
-  - *`M13.3b` — Deterministic Claim-Time Router (`DONE`, `9dfbe50`):* Added `scripts/mission_control_router.py` (`evaluate_claim_route`) + `mission_control_transition.py route` and `claim --resource-register --strict-route` matching `execution_hints` demand against live supply under `009`, `LAW-01`, and `LAW-06` (`5/5` `test_mission_control_router.py` + `24/24` `test_mission_control.py`).
+  - *`M13.3b` — Deterministic Claim-Time Router (`DONE`, `9dfbe50`):* Added `scripts/mission_control_router.py` (`evaluate_claim_route`) + `mission_control_transition.py route` and `claim --resource-register --strict-route` matching `execution_hints` demand against live supply under Harness-Owned Model Routing (`009`), Human Gate Approval Authority (`LAW-01`), and Data Classification & Per-Plane Isolation (`LAW-06`) (`5/5` `test_mission_control_router.py` + `24/24` `test_mission_control.py`).
   - *`M13.4` — Cloud Hermes Target: Oracle Cloud Free Tier + Oracle Ollama + Cloudflare Tunnel (`P1-high`):* Provision an Always Free ARM64 (Ampere A1) VM in `us-chicago-1` (2 OCPUs / 12 GB) running Linux Hermes, importing the local Hermes data dir (`skills/`, `plugins/`, `cron/`, `memories/`, `state/`, SQLite DBs, `config.yaml`) and pointing at the GitHub-pushed MOVE repo as workspace source of truth. Local Ollama on `127.0.0.1:11434` is primary; `https://oracle.opusmorph.com` is the designated Oracle Cloud fallback per AGENTS.md. Cloudflare Tunnel exposes A2A v1.0 + CLI endpoints inbound without open public ports. Secrets injected as `${VAR_NAME}` placeholders (never in image); idle-reclamation keepalive to avoid 7-day Always Free reclaim. $0 cost — `fast-track` eligible under Rule 11 (≤5 files, zero Red Lines).
 
 ### Milestone `M14` — Living Sensory & Memory Layer
@@ -158,7 +158,7 @@ The [R0 checker](../scripts/docs_staleness_checker.py) hashes working-tree files
 
 ### Milestone `M16` — Dual-Deck Architecture & Universal Session Control
 *Goal:* Eliminate "plane-building while flying" collisions and enforce deterministic, risk-tiered session controls across `Operations` (`track: ops`) and `Mission Control` (`track: sprint | runtime`) without breaking `Rule 009`.
-- **Wave 1 (`BLUEPRINT_M16-dual-deck-session-control.md`):** Backwards-compatible `work-item.schema.json` extensions (`track`, `risk_tier`, `linked_intent_id`, `log_ref`, `hotfix`), `work-intent.schema.json`, `governance-policy.schema.json` + `config/governance-policy.yaml`, deterministic Hotfix `R0` gate & `sprint_id` track guard (`mission_control_transition.py` + `compile_mission_control.py`), and roster/routing-stamp alignment (`davinci`, `subsystem-manager`, `primary-council-roster.md`). *(Sync Tower Visualizer UI `apps/sync-tower/frontend` explicitly untouched; queued as the next topic.)*
+- **Wave 1 (`BLUEPRINT_M16-dual-deck-session-control.md`):** Backwards-compatible `work-item.schema.json` extensions (`track`, `risk_tier`, `linked_intent_id`, `log_ref`, `hotfix`), `work-intent.schema.json`, `governance-policy.schema.json` + `config/governance-policy.yaml`, deterministic Hotfix deterministic script-tier (`R0`) gate & `sprint_id` track guard (`mission_control_transition.py` + `compile_mission_control.py`), and roster/routing-stamp alignment (`davinci`, `subsystem-manager`, `primary-council-roster.md`). *(Sync Tower Visualizer UI `apps/sync-tower/frontend` explicitly untouched; queued as the next topic.)*
 - **Wave 2 *(Sequenced After Wave 1)*:** Runtime control-plane hardening on MOVE-owned runtimes (`mission_control_dispatch.py`, Hermes hooks, MCP/CLI): Hibernate-on-Gate checkpoints, extended Tool-Call Idempotency Ledger, and Island Mode offline policy cache.
 
 #### Re-Evaluated Priority Weights (`M13`–`M15`)

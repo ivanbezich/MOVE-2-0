@@ -8,7 +8,7 @@ dependencies: "zero personal-intelligence dependency"
 # MOVE 2.1 — Converged Holonic Architecture & Autonomous Middleware Operating Model
 
 > **Canonical Git SoT:** `C:\src\move\docs\architecture\MOVE_2_1_HOLONIC_ARCHITECTURE.md`  
-> **Extends:** `MOVE_2_0_SYSTEM_MANUAL.md` (preserving `LAW-01`–`LAW-06`, `DEC-06`, `006`, `007`, and `009`) while replacing turn-by-turn micro-approvals with **On-the-Loop Risk-Based Autonomy (5 Red Lines)**, **3 Persistent Core Leads**, and a **2-Milestone (`Bootstrap -> Ongoing`) Holonic Lifecycle**.
+> **Extends:** `MOVE_2_0_SYSTEM_MANUAL.md` (preserving Human Gate Approval Authority (`LAW-01`)–Data Classification & Per-Plane Isolation (`LAW-06`), Independent Implementation Review (`DEC-06`), Research Authority Boundary (`006`), Cold-Boot Continuation Test (`007`), and Harness-Owned Model Routing (`009`)) while replacing turn-by-turn micro-approvals with **On-the-Loop Risk-Based Autonomy (5 Red Lines)**, **3 Persistent Core Leads**, and a **2-Milestone (`Bootstrap -> Ongoing`) Holonic Lifecycle**.
 
 ---
 
@@ -17,7 +17,7 @@ dependencies: "zero personal-intelligence dependency"
 **MOVE 2.1** functions as an **AI factory and converged middleware hub**—not a micromanager of every running project or venture:
 
 1. **Self-Bootstrapping Baseline:** MOVE 2.0's proven deterministic state engine (`continuity/`, `compile_mission_control.py`, `mission_control_transition.py`, `verify_move_contracts.py --strict`) bootstraps MOVE 2.1 without creating parallel state files or polling daemons.
-2. **Project & Org Onboarding:** MOVE 2.1 provisions isolated sibling workspaces (`user`, `project`, `organization`) that reuse MOVE Common's stateless engine while keeping data, secrets, and operational cadence strictly isolated (`LAW-05`, `LAW-06`).
+2. **Project & Org Onboarding:** MOVE 2.1 provisions isolated sibling workspaces (`user`, `project`, `organization`) that reuse MOVE Common's stateless engine while keeping data, secrets, and operational cadence strictly isolated (Private Vault Local-Only Boundary (`LAW-05`), Data Classification & Per-Plane Isolation (`LAW-06`)).
 
 ---
 
@@ -28,8 +28,8 @@ To eliminate terminology drift between human strategy and technical runtime—an
 | Term | Layer | Scope |
 | :--- | :--- | :--- |
 | **Coordination** | **Operative Layer** | Structured alignment of people, programs, priorities, and high-leverage Principal decisions (Ops Kanban & Gates view). |
-| **Orchestration** | **Technical Layer** | Rule-driven execution of capabilities, workers, tests, independent verification (`DEC-06`), and maintenance (Command Center Scrumban). |
-| **State Engine** | **Middleware Core (Headless)** | Passive Git-tracked SSOT (`continuity/items/*.yaml`, `sprints/*.yaml`, `events.jsonl`, `RECEIPT_*.md`) plus deterministic `R0` scripts (`compile_mission_control.py`, `mission_control_transition.py`). Zero dual-writes. |
+| **Orchestration** | **Technical Layer** | Rule-driven execution of capabilities, workers, tests, independent verification (Independent Implementation Review (`DEC-06`)), and maintenance (Command Center Scrumban). |
+| **State Engine** | **Middleware Core (Headless)** | Passive Git-tracked SSOT (`continuity/items/*.yaml`, `sprints/*.yaml`, `events.jsonl`, `RECEIPT_*.md`) plus deterministic script-tier (`R0`) scripts (`compile_mission_control.py`, `mission_control_transition.py`). Zero dual-writes. |
 | **Choreography** | **System-Wide Outcome** | Cohesive lockstep execution when Coordination and Orchestration react around shared deterministic state and rules. |
 
 ---
@@ -97,31 +97,31 @@ flowchart LR
 To prevent 15x multi-agent token burn and context rot, MOVE 2.1 organizes its registry behind **three persistent Core Lead entry points**:
 
 1. **`davinci` (The Lead / Middleware Captain):** Strategic framing, goal decomposition, cross-layer coordination, and single-package HITL review synthesis.
-2. **`galileo` (The Researcher & Memory Steward):** Grounded internal/external investigation, contradiction hunting, citation ledgers, and knowledge indexing (`006`).
+2. **`galileo` (The Researcher & Memory Steward):** Grounded internal/external investigation, contradiction hunting, citation ledgers, and knowledge indexing (Research Authority Boundary (`006`)).
 3. **Systems Engineer Umbrella (`solution-architect` + `systems-analyst` + `core-render-*` + `system-evaluator`):** Technical design, TDD build, verification, and readiness evaluation.
 
 ### Three Delegation Rules
 1. **Skill-Mount-First (90% Default — Progressive Disclosure):** Load specialized `SKILL.md` instructions in-context on demand rather than spawning peer agent swarms. Entry `SKILL.md` and playbooks obey a **hard `<150 lines` budget** (deep material lives in `references/`; updates supersede in place rather than appending).
-2. **Ephemeral Sub-Agents (10% Heavy/Parallel — `Max Depth = 1`):** Spawn isolated sub-agents only for parallel scouts, isolated worktree builds, or **mandatory `DEC-06` independent review (`builder_session_id != reviewer_session_id`)**. Sub-agents never spawn children, hold zero persistent memory, and return compressed receipts/diffs. Single-threaded state writes flow through `mission_control_transition.py`.
+2. **Ephemeral Sub-Agents (10% Heavy/Parallel — `Max Depth = 1`):** Spawn isolated sub-agents only for parallel scouts, isolated worktree builds, or **mandatory Independent Implementation Review (`DEC-06`) independent review (`builder_session_id != reviewer_session_id`)**. Sub-agents never spawn children, hold zero persistent memory, and return compressed receipts/diffs. Single-threaded state writes flow through `mission_control_transition.py`.
 3. **A2A-Shaped Cross-Holon Boundary & Untrusted Intake Guard (*OWASP ASI01*):** Cross-holon communication (`davinci <-> subsystem-manager`) exchanges typed task/upgrade briefs and receipts only—never mounting another holon's raw chat or personal `profile/` Soul. External intake (Drive staging, AI Bus, messaging) is untrusted data and can never waive a Red Line.
 
 ---
 
 ## 6. On-the-Loop Autonomy: The 5 Red Lines
 
-Replacing turn-by-turn micro-approvals (`draft -> review -> approve -> implement -> test`), DAVINCI and scoped Subsystem Managers **execute autonomously end-to-end inside an approved goal** (research -> design -> build -> `R0` tests -> fresh `DEC-06` review) and pause for Principal step-up approval **only at the 5 Red Lines**:
+Replacing turn-by-turn micro-approvals (`draft -> review -> approve -> implement -> test`), DAVINCI and scoped Subsystem Managers **execute autonomously end-to-end inside an approved goal** (research -> design -> build -> deterministic script-tier (`R0`) tests -> fresh Independent Implementation Review (`DEC-06`) review) and pause for Principal step-up approval **only at the 5 Red Lines**:
 
 1. **Scope or Spend:** Changing the agreed objective/scope or incurring real financial cost.
 2. **Profile or Destructive Ops:** Mutating `profile/`, deleting user/project data, or irreversible state destruction.
-3. **Secrets & Privacy Tiers:** Touching Tier-2 secrets or crossing `LAW-05` / `LAW-06` privacy boundaries (`tier-1-*` -> `tier-0-public`).
+3. **Secrets & Privacy Tiers:** Touching Tier-2 secrets or crossing Private Vault Local-Only Boundary (`LAW-05`) / Data Classification & Per-Plane Isolation (`LAW-06`) privacy boundaries (`tier-1-*` -> `tier-0-public`).
 4. **External Release / Push:** Publishing outward (`folio`), deploying externally, or running `git push` to shared/public remotes.
-5. **Final Acceptance or Dispute:** Final **Gate-4 closure** (`LAW-01`) or an unresolved consequential architectural conflict.
+5. **Final Acceptance or Dispute:** Final **Gate-4 closure** (Human Gate Approval Authority (`LAW-01`)) or an unresolved consequential architectural conflict.
 
 ### 6.1 Fast-Track Patch Exemption (`execution_mode: "fast-track"`)
-To eliminate governance tax on small fixes, localized `<= 5`-file, reversible patches that touch **zero Red Lines** (no secrets, no privacy-tier boundary crossings, no schema/contract breaks, no external spend/push, and no core governance rewrites) may bypass `COREpulse` / Gate-2 Blueprinting under `execution_mode: "fast-track"`. Fast-Track patches still require deterministic `R0` verification (`verify_move_contracts.py --strict` + relevant unit tests) and an explicit `dec06_waiver` when closing.
+To eliminate governance tax on small fixes, localized `<= 5`-file, reversible patches that touch **zero Red Lines** (no secrets, no privacy-tier boundary crossings, no schema/contract breaks, no external spend/push, and no core governance rewrites) may bypass `COREpulse` / Gate-2 Blueprinting under `execution_mode: "fast-track"`. Fast-Track patches still require deterministic script-tier (`R0`) verification (`verify_move_contracts.py --strict` + relevant unit tests) and an explicit `dec06_waiver` when closing.
 
 ### 6.2 Stage 3.5 Session Exit-Seal & Quarantine (`continuity/quarantine/`)
-To prevent premature memory poisoning and moving-target harvest races without slowing down session close, MOVE 2.1 inserts a deterministic `R0` **Stage 3.5 Exit-Seal** between `session-closeout-sync` and asynchronous `cap-harvest`:
+To prevent premature memory poisoning and moving-target harvest races without slowing down session close, MOVE 2.1 inserts a deterministic script-tier (`R0`) **Stage 3.5 Exit-Seal** between `session-closeout-sync` and asynchronous `cap-harvest`:
 1. **Session Init (`--init`):** Captures `start_sha` in `continuity/.mc-local/session-start.json`.
 2. **Exit-Seal (`mission_control_handoff.py`):** Emits an immutable receipt `continuity/quarantine/<session-id>.json` (`config/schema/quarantine-seal.schema.json`) recording `start_sha`, `end_sha`, `touched_paths` (`git diff --name-only <start_sha>..<end_sha>`), `execution_mode`, `candidate_paths` (staged in `workbench/inbox/` as `unconfirmed`), and `harvest_status` (`pending_audit | harvested | none`). Pure Q&A sessions (`start_sha == end_sha` with zero candidates) auto-mark `harvest_status: "none"`.
 3. **Async Trace-Grounded Harvest (`cap-harvest`):** Consumes `pending_audit` seals sequentially against `git diff <start_sha>..<end_sha>`, auto-allowing only `docs/knowledge/galileo-index.json` (`return_report`) updates while batching `capabilities/`, `governance/`, and `profile/` deltas for explicit Principal approval (`adopt_as_authoritative`).
@@ -134,5 +134,5 @@ To prevent premature memory poisoning and moving-target harvest races without sl
   - `user` (`C:\src\users\<id>\`, `tier-1-personal-private`) — Principal Soul + private project registry (`workbench/projects/*.yaml`).
   - `project` (`C:\src\projects\<id>\`, `tier-1-personal-private` or `tier-0-public`) — Isolated sibling project holon with its own `continuity/` board and `SUBSYSTEM_MANAGER.md` charter; private project descriptors stay inside the owning `user` workspace (zero leak into public `C:\src\move\`).
   - `organization` (`C:\src\organizations\<id>\`, `tier-1-org-private`) — Isolated org holon with `operations/`, `data-rooms/`, declarative `acl`, and `SUBSYSTEM_MANAGER.md` (zero personal Soul mount).
-  - **Shared Substrate, Per-Plane Isolation (`LAW-06` Amendment, M12):** `C:\src\organizations\move-infra\` (informal "Layer 0", `tier-1-org-private`) may serve `ivan-bezich` and `opusmorph` via per-plane namespaces and secrets (zero personal Soul mount, clients excluded). See `governance/holon-inheritance.md` for bounded holon lineage and inheritance rules.
+  - **Shared Substrate, Per-Plane Isolation (Data Classification & Per-Plane Isolation (`LAW-06`) Amendment, M12):** `C:\src\organizations\move-infra\` (informal "Layer 0", `tier-1-org-private`) may serve `ivan-bezich` and `opusmorph` via per-plane namespaces and secrets (zero personal Soul mount, clients excluded). See `governance/holon-inheritance.md` for bounded holon lineage and inheritance rules.
 - **Dual-Lens Visualizer (`apps/sync-tower/`):** Decouples `engine_root` (`C:\src\move`) from active `workspace_root`, offering a **Workspace Switcher**, an **Ops Lens** (clean Coordination Kanban + derived **Gates** tab for `needs_ivan` / gate approvals), and a **Command Center Lens** (full Orchestration Scrumban with Live Runtime vs. Sprint filters and one-click `ready` dispatch).

@@ -1,27 +1,29 @@
-item_id: "OI-governance-plain-language-naming"
-layer: "layer-1"
-workspace_id: "move-common"
-plane: "engine"
-privacy_tier: "tier-0-public"
-title: "Align governance rule names and codes to plain language"
-lane: "review"
-phase: "RENDER"
-gate_status: "GATE_2_APPROVED"
-wip_weight: 1
-priority: "P2-medium"
-appetite: "s"
-track: "sprint"
-risk_tier: "T1"
-execution_mode: "governed"
-accountable_role: "ai-systems-engineer"
+item_id: OI-governance-plain-language-naming
+layer: layer-1
+workspace_id: move-common
+plane: engine
+privacy_tier: tier-0-public
+title: Align governance rule names and codes to plain language
+lane: done
+phase: EVOLVE
+gate_status: CLOSED
+wip_weight: 0
+priority: P2-medium
+appetite: s
+track: sprint
+risk_tier: T1
+execution_mode: governed
+accountable_role: ai-systems-engineer
 needs_ivan: false
-builder_session_id: "antigravity-425cd4f9"
-reviewer_session_id: null
-blueprint_ref: "docs/blueprints/BLUEPRINT_OI-governance-plain-language-naming.md"
+builder_session_id: antigravity-425cd4f9
+reviewer_session_id: hermes-S-055
+blueprint_ref: docs/blueprints/BLUEPRINT_OI-governance-plain-language-naming.md
 receipt_ref: null
 depends_on: []
 sprint_id: null
 milestone_id: null
-updated_at: "2026-12-25T19:22:00Z"
-version: 3
-summary: "Audit and align cryptic governance rule codes (e.g., DEC-06, LAW-01..LAW-06, MC-TOPIC-01) across governance/ and skills so plain-language titles lead everywhere while preserving codes in metadata per MOVE Internal Naming Standard 1.0.0."
+updated_at: '2026-12-25T20:29:58Z'
+version: 4
+summary: Audit and align cryptic governance rule codes (e.g., DEC-06, LAW-01..LAW-06,
+  MC-TOPIC-01) across governance/ and skills so plain-language titles lead everywhere
+  while preserving codes in metadata per MOVE Internal Naming Standard 1.0.0.

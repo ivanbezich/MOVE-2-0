@@ -1,5 +1,11 @@
 """Run from MOVE Common with an existing disposable G5 lab as sole argument."""
-import contextlib, io, json, multiprocessing as mp, shutil, sys, tempfile
+import contextlib
+import io
+import json
+import multiprocessing as mp
+import shutil
+import sys
+import tempfile
 from pathlib import Path
 import yaml
 from threading import BrokenBarrierError

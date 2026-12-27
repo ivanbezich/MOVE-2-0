@@ -9,7 +9,6 @@ import unittest
 from pathlib import Path
 
 import jsonschema
-import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS_DIR = ROOT / "scripts"

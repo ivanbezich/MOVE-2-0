@@ -1,12 +1,11 @@
 # Local reading index only. These keys do not register topics or grant authority.
-current: session-s-044
-scope: oracle-moe-pinning-and-resource-check-drift
+current: session-s-084
+scope: harvest-s079-s083-and-phase3-clutter-archive
 decisions_due: &id001 []
-return_point: Review and commit/push the staged MOVE Common changes (resource_register.py,
-  test_resource_register.py, resource-drift-and-pinning.md, galileo-index.json, AGENTS.md)
-  and profile/resource-registry.yaml via scriba if ready, or start a new topic.
-supersedes: Replaces S-036 design pickup. No alias activation, migration, production
-  blocking, external spending, push, unattended edits or profile writes.
+return_point: main @ b2bc06e; continuity/receipts/RECEIPT_HARVEST_S-079_S-083.md and
+  workbench/outputs/archive/phase3-2026-12-26/
+supersedes: S-083 return point; remote push hold and Sync-Tower Gate 2 park remain
+  active
 holds:
 - No unapproved external spending, remote git push without authorization, or unattended
   code-edit daemons.
@@ -66,8 +65,48 @@ sources:
   session-s-042: workbench/outputs/HANDOFF_S-042_internal_naming_phase_2_6_antigravity_cli_effort.md
   session-s-043: workbench/outputs/HANDOFF_S-043_internal_naming_phase_2_6_antigravity_restart_co.md
   session-s-044: workbench/outputs/HANDOFF_S-044_oracle_moe_pinning_and_resource_check_drift.md
-session_count: 44
-latest_session: S-044
+  session-s-045: workbench/outputs/HANDOFF_S-045_internal_naming_phase_2_6_hermes_cli_routing_dia.md
+  session-s-046: workbench/outputs/HANDOFF_S-046_internal_naming_phase_2_6_hermes_repair_a1_retry.md
+  session-s-047: workbench/outputs/HANDOFF_S-047_internal_naming_1_0_0_rollout_committed_and_push.md
+  session-s-048: workbench/outputs/HANDOFF_S-048_oi_native_skill_discovery_closed_and_learn_rules.md
+  session-s-049: workbench/outputs/HANDOFF_S-049_move_whole_system_naming_realignment_sandbox_com.md
+  session-s-050: workbench/outputs/HANDOFF_S-050_move_whole_system_naming_realignment_dec_06_revi.md
+  session-s-051: workbench/outputs/HANDOFF_S-051_wave_9_sibling_workspace_naming_baseline_alignme.md
+  session-s-052: workbench/outputs/HANDOFF_S-052_tier_0_ai_bus_intake_triage_and_disposition.md
+  session-s-053: workbench/outputs/HANDOFF_S-053_m16_wave_1_dual_deck_architecture_universal_sess.md
+  session-s-054: workbench/outputs/HANDOFF_S-054_oi_governance_plain_language_naming_phase_3_comp.md
+  session-s-055: workbench/outputs/HANDOFF_S-055_oi_governance_plain_language_naming_dec_06_indep.md
+  session-s-056: workbench/outputs/HANDOFF_S-056_notebooklm_global_move_skill_resource_update_gal.md
+  session-s-057: workbench/outputs/HANDOFF_S-057_oi_mcp_router_model_rules_vetting_phase_3_comple.md
+  session-s-058: workbench/outputs/HANDOFF_S-058_oi_mcp_router_model_rules_vetting_dec_06_accept_.md
+  session-s-059: workbench/outputs/HANDOFF_S-059_delegation_mcp_mounted_galileo_free_api_audit_ro.md
+  session-s-060: workbench/outputs/HANDOFF_S-060_antigravity_models_synced_move_common_pushed_oi_.md
+  session-s-061: workbench/outputs/HANDOFF_S-061_mermaid_as_sot_workflow_diagrams_extension_cap_w.md
+  session-s-062: workbench/outputs/HANDOFF_S-062_oi_a2a_acp_inter_agent_protocol_gate_2_approved_.md
+  session-s-063: workbench/outputs/HANDOFF_S-063_oi_a2a_acp_inter_agent_protocol_gate_4_dec_06_cl.md
+  session-s-064: workbench/outputs/HANDOFF_S-064_free_api_pool_sync_hermes_free_only_filtering_an.md
+  session-s-065: workbench/outputs/HANDOFF_S-065_parallel_teamwork_live_spikes_mcp_delegation_rou.md
+  session-s-066: workbench/outputs/HANDOFF_S-066_move_common_pushed_oi_mermaid_sot_convention_dec.md
+  session-s-067: workbench/outputs/HANDOFF_S-067_mid_failover_lease_re_check_in_mcp_delegation_ro.md
+  session-s-068: workbench/outputs/HANDOFF_S-068_cap_ux_ui_engineer_and_cap_devops_pod_gate_4_clo.md
+  session-s-069: workbench/outputs/HANDOFF_S-069_sync_tower_dual_deck_alignment_gate_4_closed_at_.md
+  session-s-070: workbench/outputs/HANDOFF_S-070_council_s_068_oi_mermaid_sot_convention_closed_o.md
+  session-s-071: workbench/outputs/HANDOFF_S-071_oi_enforce_rule12_research_gate_gate_4_closed_at.md
+  session-s-072: workbench/outputs/HANDOFF_S-072_oi_aside_skill_cap_aside_gate_4_closed_at_5f2896.md
+  session-s-073: workbench/outputs/HANDOFF_S-073_session_close_devops_ux_skills_evaluation_rule_9.md
+  session-s-074: workbench/outputs/HANDOFF_S-074_lead_routing_governance_rule_13_fast_track_patch.md
+  session-s-075: workbench/outputs/HANDOFF_S-075_continuity_assurance_session_banner_two_deck_das.md
+  session-s-076: workbench/outputs/HANDOFF_S-076_s_075_closeout_continuity_assurance_two_deck_das.md
+  session-s-077: workbench/outputs/HANDOFF_S-077_backlog_reconciliation_session_start_greeting_an.md
+  session-s-078: workbench/outputs/HANDOFF_S-078_harness_first_session_start_deployment_spine_wir.md
+  session-s-079: workbench/outputs/HANDOFF_S-079_wave_2_gate_4_closeout_strict_task_arrival_routi.md
+  session-s-080: workbench/outputs/HANDOFF_S-080_oi_automated_deployment_gate_phase_1_3_build_com.md
+  session-s-081: workbench/outputs/HANDOFF_S-081_oi_automated_deployment_gate_independent_review_.md
+  session-s-082: workbench/outputs/HANDOFF_S-082_locked_zero_waste_system_audit_self_heal_plan_fe.md
+  session-s-083: workbench/outputs/HANDOFF_S-083_zero_waste_system_audit_and_heal.md
+  session-s-084: workbench/outputs/HANDOFF_S-084_harvest_s079_s083_and_phase3_clutter_archive.md
+session_count: 84
+latest_session: S-084
 last_harness: antigravity
 streams:
   oi-gdrive-organize-and-bind:
@@ -115,20 +154,18 @@ streams:
     status: closed
     updated_at: '2026-12-22T05:43:08Z'
   default:
-    current: session-s-044
-    topic: oracle-moe-pinning-and-resource-check-drift
-    scope: oracle-moe-pinning-and-resource-check-drift
+    current: session-s-084
+    topic: harvest-s079-s083-and-phase3-clutter-archive
+    scope: harvest-s079-s083-and-phase3-clutter-archive
     decisions_due: *id001
-    return_point: Review and commit/push the staged MOVE Common changes (resource_register.py,
-      test_resource_register.py, resource-drift-and-pinning.md, galileo-index.json,
-      AGENTS.md) and profile/resource-registry.yaml via scriba if ready, or start
-      a new topic.
-    supersedes: Replaces S-036 design pickup. No alias activation, migration, production
-      blocking, external spending, push, unattended edits or profile writes.
-    latest_session: S-044
+    return_point: main @ b2bc06e; continuity/receipts/RECEIPT_HARVEST_S-079_S-083.md
+      and workbench/outputs/archive/phase3-2026-12-26/
+    supersedes: S-083 return point; remote push hold and Sync-Tower Gate 2 park remain
+      active
+    latest_session: S-084
     last_harness: antigravity
     status: paused
-    updated_at: '2026-12-25T08:19:08Z'
+    updated_at: '2026-12-27T05:30:29Z'
   skill-authoring-and-galileo-research:
     current: session-s-009
     topic: MOVE contract verification extended for top-level related_skills / requires_skills
@@ -158,21 +195,35 @@ streams:
     status: closed
     updated_at: '2026-12-23T21:13:32Z'
   internal-naming:
-    current: session-s-043
-    topic: Internal naming Phase 2.6 Antigravity restart completion (S-043)
-    scope: OI-internal-naming Phase 2.6 Antigravity CLI restart completion (I1, I2,
-      A1); AI Bus S-038 excluded
+    current: session-s-047
+    topic: Internal Naming 1.0.0 rollout committed and pushed to origin/main (S-047)
+    scope: OI-internal-naming 1.0.0 rollout in MOVE Common (AGENTS.md, sync-tower
+      application-naming.yaml, install_naming_baseline.py); trigger-aliases empty;
+      live trials parked; AI Bus S-038 excluded
     decisions_due: []
-    return_point: EVAL_S-043_internal-naming-phase-2-6.json/.md and REVIEW_DEC-06_S-043_internal-naming-phase-2-6.md
-      committed locally on main; alias index empty; Antigravity restart tail (I1,
-      I2, A1) PASS.
-    supersedes: Continues S-042 (9868a20) and S-040 offline baseline (9443b72). AI
-      Bus S-038 remains a separate paused stream. Existing privacy, spending, commit
-      and push holds apply.
-    latest_session: S-043
+    return_point: Internal Naming 1.0.0 rolled out and pushed at 24b9a00 on origin/main;
+      config/trigger-aliases.yaml empty; Phase 2.6 live trials parked.
+    supersedes: Supersedes S-046 (a610b63). AI Bus S-038 remains a separate paused
+      stream. Future push, spending, alias activation, and profile write holds apply.
+    latest_session: S-047
     last_harness: antigravity
     status: paused
-    updated_at: '2026-12-25T08:09:10Z'
+    updated_at: '2026-12-25T09:20:40Z'
+  notebooklm-skill:
+    current: session-s-056
+    topic: NotebookLM Global MOVE Skill, Resource Update & GALILEO RAG Handoff
+    scope: NotebookLM Global MOVE Skill, Resource Update & GALILEO RAG Handoff
+    decisions_due: []
+    return_point: Next session can commit the 4 NotebookLM/GALILEO files in C:\src\move\
+      and 2 resource files in C:\src\users\ivan-bezich\, add pythoncore-3.14-64\Scripts
+      to PATH, or query any of the 15 NotebookLM notebooks.
+    supersedes: Supersedes S-051 pending AI Bus intake triage (now complete). AI Bus
+      S-038 remains a separate paused stream. Future push, spending, alias activation,
+      and profile write holds apply.
+    latest_session: S-056
+    last_harness: antigravity
+    status: closed
+    updated_at: '2026-12-25T21:59:11Z'
 open_items:
 - id: OI-four-pillar-design-core
   priority: P2-medium
