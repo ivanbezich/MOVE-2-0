@@ -1,0 +1,26 @@
+{
+  "session_id": "S-087",
+  "workspace_id": "move",
+  "harness": "antigravity",
+  "stream": "default",
+  "start_sha": "9d9c9bc",
+  "end_sha": "b2592c5",
+  "touched_paths": [
+    "AGENTS.md",
+    "capabilities/skills/parallel-teamwork/SKILL.md",
+    "config/schema/work-item.schema.json",
+    "continuity/items/OI-artifact-inspection-links.yaml",
+    "docs/blueprints/BLUEPRINT_OI-sync-tower-refactoring.md",
+    "scripts/delegation_telemetry.py",
+    "scripts/mc_move.py",
+    "scripts/mission_control_dispatch.py",
+    "scripts/mission_control_handoff.py",
+    "scripts/test_delegation_telemetry.py"
+  ],
+  "execution_mode": "fast-track",
+  "harvest_status": "harvested",
+  "candidate_paths": [],
+  "created_at": "2026-12-27T06:25:07Z",
+  "harvested_at": "2026-12-27T13:08:30Z",
+  "harvest_receipt_ref": "workbench/outputs/HARVEST_S-085_S-089.md"
+}
