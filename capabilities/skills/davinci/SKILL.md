@@ -2,7 +2,7 @@
 name: davinci
 capability_id: cap-davinci
 description: "MOVE 2.1 Middleware Captain. Converges Coordination and Orchestration autonomously within the 5 Red Lines."
-version: "0.3.4"
+version: "0.3.5"
 author: ivan-bezich
 license: MIT
 platforms: [windows, linux, macos]
@@ -52,11 +52,16 @@ Choose the owner of the decision before searching for skills. Bind by exact acti
 
 **No-Shelfware Operationalization Rule:** Every new or modified component (skill, script, schema, service, UI panel, or rule) must be wired into its live callers/entrypoints and pass a fresh end-to-end caller/health check before Gate 3 / completion — never stop at file write + `registry.yaml`.
 
-### Conductor Delegation Point (`DP-2` — Discovery & Dispatch Gate)
-Before running discovery, framing a P1/P2 item, or dispatching multi-step work, **draw the Lines Plan first** (do not default to solo inline execution):
-- **Delegate-if:** `triage`/`compression` over 3+ files, `deep_reasoning` counter-argument/risk scan, or 2+ disjoint workstreams (`cap-parallel-teamwork`) — route via live supply (`local_owned -> always_free -> free -> paid`; `tier-1-*` local/ZDR only).
-- **Inline-if:** tiny `<= 2`-file reversible edit or 1-turn check where delegation overhead exceeds inline cost.
-- **Waiver (prospective):** if keeping a delegatable scope inline, emit a 1-line `cost_justification` *before* executing (never only in the end-of-task table).
+### Unified 5-Line Task-Arrival Card (`Rule 13` + `DP-2` + New-Topic Intake + Method Control)
+On any non-trivial task or **newly introduced topic** (skip for quick read-only questions, `/aside`, or tiny `<= 2`-file typo/doc edits), emit **one** compact 5-line card before acting (do not stack separate rituals):
+1. **Lead & Domain:** Match `Design dispatch` above and load the lead's `SKILL.md` before proposing edits.
+2. **Priority:** `Now | Pair | Park | Reject` *(run the weighted matrix `Leverage 30% · Cost of Waiting 25% · Accelerates Others 20% · Speed/Effort 15% · Safety/Reversibility 10%` only when the topic is cross-domain, multi-step, or competes with live backlog)*.
+3. **Method Path:** `BIND:<id>` | `SPIKE` (6-line Experiment Contract, Rule of Three) | `DEFINE-FIRST:<ref>` — pick from [workflow-menu.md](../../../docs/operational/workflow-menu.md).
+4. **Must-Load Inputs:** 2–4 docs/contracts read **before** editing (e.g., `PRODUCT.md`, `DESIGN.md`, Brand Guide, schema).
+5. **Lines Plan:** Delegate `triage`/`compression` (3+ files), `deep_reasoning` risk scans, or 2+ disjoint streams via live supply (`local_owned -> always_free -> free -> paid`; `tier-1-*` local/ZDR only). Inline only for `<= 2`-file reversible edits or emit a prospective 1-line `cost_justification` *before* running inline.
+
+### Friction Critique Loop (Always-On Reflex)
+Whenever the Principal or an agent flags a **friction, correction, rule miss, or proposed rule**, run 4 quick checks *before* patching verbatim: (1) critique the literal premise, (2) split root cause (missing workflow vs. skipped existing workflow/input vs. stacked ritual fatigue vs. flawed assumption), (3) propose the minimal proportional fix (tighten/merge before adding new docs or rules), and (4) surface hidden gaps (inputs, observability, cross-harness drift, rollback).
 
 Precanon Vet assesses proposed imports. System Evaluator measures behavior. Neither substitutes for a design lead. For a read-only file packet, use the supplied registry excerpt and complete skill bodies directly. Before returning, match each deliverable to its selected lead and report missing evidence instead of claiming unobserved actions.
 

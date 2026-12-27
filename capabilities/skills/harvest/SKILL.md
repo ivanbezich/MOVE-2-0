@@ -2,7 +2,7 @@
 name: harvest
 capability_id: cap-harvest
 description: "Portable MOVE learning harvest (/learn equivalent). Use on milestone or correction triggers: walks 5 Harvest questions, proposes update-first skill/rule/memory deltas under GALILEO 006 and profile_write gates, verifies contracts."
-version: "0.2.2"
+version: "0.2.3"
 author: ivan-bezich
 license: MIT
 platforms: [windows, linux, macos]
@@ -53,7 +53,9 @@ Activate on-demand, during scheduled/cooldown batch runs, or mid-session wheneve
    - **Template / Boilerplate:** Reusable spec, schema, or starter structure?
    - **Decision / Lesson:** Durable strategic choice or failure trap (`continuity/` or `profile/memory/`)?
    - **Identity / Context Delta:** Change in active priorities, public profile, or environment inventory?
-3. **Update-First & Sanitization Check:**
+3. **Friction Critique Loop & Update-First Check:**
+   - For every friction, correction, or proposed rule delta, run the **Friction Critique Loop** before proposing edits: (1) critique the literal premise (don't patch verbatim), (2) split root cause (missing workflow vs. skipped existing input vs. stacked ritual fatigue vs. flawed assumption), (3) propose the minimal proportional fix, and (4) surface hidden gaps.
+   - Check the seal/handoff's 3-line **Method Trace** (`Method / Deviations / Lesson`) so Harvest learns from the *actual* execution path, not just the plan; apply **Rule of Three** before proposing new canonical workflow templates (`SPIKE` -> draft card -> promote on run #3).
    - Prefer **updating an existing active skill/rule** over creating a new one; split into `references/` if a file approaches size/budget limits.
    - When the diff or authorized corrections show repeated naming confusion, synonyms or coverage gaps, apply the [internal naming standard](../../../governance/internal-naming.md). Reconcile evidence with existing topics before proposing one candidate per distinct gap. Route shared terminology through the existing approval step. Never promote vocabulary automatically or add closeout questions.
    - Sanitize `tier-0-public` targets: strip secrets, personal names, or client details (`data-classification.md`).

@@ -8,9 +8,9 @@ appetite: m
 consequence_of_waiting: high
 impact_scope: system_wide
 title: 'Workflow-first governance rule: bind to a defined workflow or define one first — never improvise'
-lane: backlog
-phase: CONCEIVE
-gate_status: PENDING
+lane: done
+phase: EVOLVE
+gate_status: CLOSED
 wip_weight: 0
 accountable_role: davinci
 domain_lead: cap-ai-systems-engineer
@@ -18,10 +18,10 @@ track: sprint
 milestone_id: M16
 execution_mode: governed
 needs_ivan: true
-builder_session_id: null
-reviewer_session_id: null
-blueprint_ref: null
-receipt_ref: null
+builder_session_id: 9d913684-de2d-43f8-8689-85e29daba51b
+reviewer_session_id: 62bed2da-ed3c-45b2-b801-2855254a1f24
+blueprint_ref: docs/blueprints/BLUEPRINT_OI-workflow-first-no-improvisation.md
+receipt_ref: continuity/receipts/RECEIPT_OI-workflow-first-no-improvisation.md
 depends_on: []
 accelerates:
 - OI-sync-tower-refactoring
@@ -40,5 +40,5 @@ execution_hints:
   autonomy: gated_interactive
   required_capabilities:
   - shell
-updated_at: '2026-12-27T13:04:00Z'
-version: 1
+updated_at: '2026-12-27T14:28:10Z'
+version: 2

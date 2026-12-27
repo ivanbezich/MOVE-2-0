@@ -2,7 +2,7 @@
 name: lifecycle-gate-router
 capability_id: cap-lifecycle-gate-router
 description: "COREstream governance router for MOVE. Use when thinking through new ideas/tasks crossing CONCEIVE, ORGANIZE, RENDER, or EVOLVE to enforce Macro-Gates, Depth-2 cap, and privacy rules."
-version: "0.2.5"
+version: "0.2.6"
 author: ivan-bezich
 license: MIT
 platforms: ['windows']
@@ -44,6 +44,7 @@ Prevents silent phase-crossing and enforces MOVE 2.1's **Fast-Track vs. Governed
 
 - **`fast-track` (`<= 5` files, reversible, 0 Red Lines):** Localized fixes touching zero Red Lines (no secrets, no privacy-tier crossings, no schema/contract breaks, no external spend/push, no core governance rewrites) skip `COREpulse` / Gate-2 Blueprinting and execute directly in `COREpump` with `R0` verification + `dec06_waiver`.
 - **`governed` (5 Red Lines + Independent Implementation Review `DEC-06`):** All architectural, schema, multi-file, or Red-Line work runs the 4-phase C.O.R.E. loop autonomously within an approved goal, pausing only at the **5 Red Lines** (Scope/Spend, Profile/Destructive Ops, Secrets/Privacy, External Release/Push, Final Gate-4 Acceptance/Dispute).
+- **New-Topic & Method Entry Gate:** On any newly introduced non-trivial topic mid-session, run `cap-davinci`'s **5-line Task-Arrival Card** (`Lead & Domain · Priority · Method Path · Must-Load Inputs · Lines Plan`) using [docs/operational/workflow-menu.md](../../../docs/operational/workflow-menu.md) (`BIND` / `SPIKE` / `DEFINE-FIRST`).
 
 ---
 
