@@ -6,6 +6,7 @@ import {
   KanbanSquare,
   Layers,
   Map as MapIcon,
+  MessageSquarePlus,
   Radio,
   RefreshCw,
   Search,
@@ -19,10 +20,18 @@ import { ItemDetailDrawer } from "./components/ItemDetailDrawer";
 import { MissionBriefPanel } from "./components/MissionBriefPanel";
 import { MissionControlBoardPanel } from "./components/MissionControlBoardPanel";
 import { OperationsBoardPanel } from "./components/OperationsBoardPanel";
+import { OutboxDrawer } from "./components/OutboxDrawer";
 import { RoadmapSprintsPanel } from "./components/RoadmapSprintsPanel";
 import { SeedPanel } from "./components/SeedPanel";
 import { SessionHistoryPanel } from "./components/SessionHistoryPanel";
-import type { OverviewResponse, ViewId, WorkItem, WorkspaceSummary } from "./types/mvp";
+import type {
+  OutboxDispatchRequest,
+  OutboxStateResponse,
+  OverviewResponse,
+  ViewId,
+  WorkItem,
+  WorkspaceSummary,
+} from "./types/mvp";
 
 const NAV_ITEMS: { id: ViewId; label: string; keyHint: string; icon: typeof Compass }[] = [
   { id: "brief", label: "Mission Brief", keyHint: "1", icon: Compass },
@@ -49,6 +58,15 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedItem, setSelectedItem] = useState<WorkItem | null>(null);
   const [artifactPath, setArtifactPath] = useState<string | null>(initialArtifact);
+  const [outboxOpen, setOutboxOpen] = useState(false);
+  const [outboxState, setOutboxState] = useState<OutboxStateResponse>({
+    participants: [],
+    roles: [],
+    messages: [],
+    receipts: [],
+  });
+  const [outboxInitialItemId, setOutboxInitialItemId] = useState<string | null>(null);
+  const [outboxInitialPrompt, setOutboxInitialPrompt] = useState<string | null>(null);
   const [sseConnected, setSseConnected] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [refreshNonce, setRefreshNonce] = useState(0);
@@ -57,10 +75,15 @@ export default function App() {
 
   const loadAll = useCallback(async () => {
     try {
-      const [ov, ws] = await Promise.all([api.getOverview(), api.getWorkspaces()]);
+      const [ov, ws, ob] = await Promise.all([
+        api.getOverview(),
+        api.getWorkspaces(),
+        api.getOutbox().catch(() => null),
+      ]);
       setOverview(ov);
       setWorkspaces(ws.workspaces);
       setActiveWs(ws.active_workspace_id);
+      if (ob) setOutboxState(ob);
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -102,6 +125,7 @@ export default function App() {
       const inInput = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
       if (e.key === "Escape") {
         setSelectedItem(null);
+        setOutboxOpen(false);
         return;
       }
       if (inInput) return;
@@ -110,6 +134,8 @@ export default function App() {
         searchRef.current?.focus();
       } else if (e.key === "r") {
         handleRefresh();
+      } else if (e.key === "o") {
+        setOutboxOpen((prev) => !prev);
       } else if (e.key >= "1" && e.key <= "8") {
         const idx = Number(e.key) - 1;
         setView(NAV_ITEMS[idx].id);
@@ -133,6 +159,22 @@ export default function App() {
     url.searchParams.set("view", "artifacts");
     url.searchParams.set("path", path);
     window.history.replaceState({}, "", url.toString());
+  }, []);
+
+  const handleDispatchItem = useCallback((item: WorkItem) => {
+    setOutboxInitialItemId(item.item_id);
+    setOutboxInitialPrompt(`Review / advance ${item.item_id}: ${item.title}`);
+    setOutboxOpen(true);
+  }, []);
+
+  const handleDispatchOutbox = useCallback(async (req: OutboxDispatchRequest) => {
+    const res = await api.dispatchOutbox(req);
+    setOutboxState({
+      participants: res.participants,
+      roles: res.roles,
+      messages: res.messages,
+      receipts: res.receipts,
+    });
   }, []);
 
   const handleWorkspaceChange = async (wsId: string) => {
@@ -164,7 +206,7 @@ export default function App() {
               </div>
               <div>
                 <div className="st-heading text-lg leading-tight text-st-fg">Sync-Tower</div>
-                <div className="text-[11px] font-mono text-st-muted-fg">MOVE v2.2 · v1.0.0 · :8787</div>
+                <div className="text-[11px] font-mono text-st-muted-fg">MOVE v2.2 · v1.1.0 · :8787</div>
               </div>
             </div>
             <span
@@ -216,7 +258,7 @@ export default function App() {
             <Radio className={`w-3.5 h-3.5 ${sseConnected ? "text-st-mission" : "text-st-copper-soft"}`} />
             <span>{sseConnected ? "Live Sync Connected" : "Reconnecting…"}</span>
           </div>
-          <div>Keys: 1–8 · / · r · Esc</div>
+          <div>Keys: 1–8 · o · / · r · Esc</div>
         </div>
       </nav>
 
@@ -262,6 +304,19 @@ export default function App() {
                 className="text-xs font-mono bg-st-card border border-st-border rounded-md pl-8 pr-2.5 py-1.5 text-st-fg placeholder:text-st-muted-fg w-44 sm:w-56"
               />
             </div>
+            <button
+              type="button"
+              onClick={() => {
+                setOutboxInitialItemId(null);
+                setOutboxInitialPrompt(null);
+                setOutboxOpen(true);
+              }}
+              aria-label="Open Dispatch Outbox"
+              className="inline-flex items-center gap-1.5 text-xs font-mono px-2.5 py-1.5 rounded-md border border-st-copper/60 bg-st-copper/15 hover:bg-st-copper/25 text-st-copper-soft"
+            >
+              <MessageSquarePlus className="w-3.5 h-3.5" />
+              Dispatch Outbox
+            </button>
             <button
               type="button"
               onClick={handleRefresh}
@@ -348,6 +403,7 @@ export default function App() {
         item={selectedItem}
         onClose={() => setSelectedItem(null)}
         onOpenArtifact={handleOpenArtifact}
+        onDispatchItem={handleDispatchItem}
         onOverviewUpdated={(ov) => {
           setOverview(ov);
           if (selectedItem) {
@@ -355,6 +411,17 @@ export default function App() {
             setSelectedItem(updated);
           }
         }}
+      />
+
+      <OutboxDrawer
+        open={outboxOpen}
+        participants={outboxState.participants}
+        messages={outboxState.messages}
+        receipts={outboxState.receipts}
+        initialItemId={outboxInitialItemId}
+        initialPrompt={outboxInitialPrompt}
+        onClose={() => setOutboxOpen(false)}
+        onDispatch={handleDispatchOutbox}
       />
     </div>
   );

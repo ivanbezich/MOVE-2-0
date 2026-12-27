@@ -17,8 +17,8 @@
 - **Deprecate & Remove Legacy `apps/sync-tower/`:** Verify full test parity + Principal sign-off (Red Line 2), then remove legacy `apps/sync-tower/`.
 - **Note on Legacy Reference:** Preserve a clean pointer to the legacy `OutboxDrawer.tsx` / `outbox_service.py` contract before deleting `apps/sync-tower/` so `v1.1.0` builds cleanly from it.
 
-## `v1.1.0` — "Talk to DAVINCI" (Outbox + Multi-Harness Dispatch)
-- **Origin Feature (legacy `apps/sync-tower/`):** Slide-over **"Dispatch to Lead (Outbox)"** drawer (`OutboxDrawer.tsx` + `outbox_service.py`), also launched from `Dispatch` on any work item card (pre-filling `item_id` + prompt).
+## `v1.1.0` — Dispatch Outbox (Q2/Q3 Multi-Harness Envelopes)
+- **Origin Feature (legacy `apps/sync-tower/`):** Slide-over **"Dispatch to Lead (Outbox)"** drawer (`OutboxDrawer.tsx` + `outbox_service.py`), also launched from `Dispatch` on any work item card (pre-filling `item_id` + prompt). *(Renamed from the misleading "Talk to DAVINCI" label to **Dispatch Outbox** — it queues auditable envelopes rather than opening a live chat.)*
 - **Upgraded v1.1.0 Scope:**
   - Support all active Q2/Q3 participants under `governance/inter-agent-protocol.md` (zero local A2A HTTP ports):
     - **Q2 Peer Harnesses (`scripts/acp_host.py`):** `antigravity`, `hermes` (`acp_stdio`), and `codex` (`cli_exec`). *(Track fix for `hermes acp` `admitted_turn_failed` observed in S-098.)*

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CheckCircle2, FileText, ShieldAlert, X } from "lucide-react";
+import { CheckCircle2, FileText, Send, ShieldAlert, X } from "lucide-react";
 import { api } from "../api/client";
 import { CANONICAL_LANES, type OverviewResponse, type WorkItem } from "../types/mvp";
 
@@ -7,10 +7,17 @@ interface Props {
   item: WorkItem | null;
   onClose: () => void;
   onOpenArtifact: (path: string) => void;
+  onDispatchItem: (item: WorkItem) => void;
   onOverviewUpdated: (overview: OverviewResponse) => void;
 }
 
-export function ItemDetailDrawer({ item, onClose, onOpenArtifact, onOverviewUpdated }: Props) {
+export function ItemDetailDrawer({
+  item,
+  onClose,
+  onOpenArtifact,
+  onDispatchItem,
+  onOverviewUpdated,
+}: Props) {
   const [toLane, setToLane] = useState<string>("");
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -110,37 +117,46 @@ export function ItemDetailDrawer({ item, onClose, onOpenArtifact, onOverviewUpda
             </div>
           </div>
 
-          {/* Linked Artifacts */}
-          {(item.blueprint_ref || item.receipt_ref) && (
-            <div className="flex flex-wrap gap-2">
-              {item.blueprint_ref && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onClose();
-                    onOpenArtifact(item.blueprint_ref!);
-                  }}
-                  className="inline-flex items-center gap-1.5 font-mono px-2.5 py-1.5 rounded-lg border border-st-border bg-st-card hover:border-st-mission text-st-mission"
-                >
-                  <FileText className="w-3.5 h-3.5" />
-                  Open Blueprint
-                </button>
-              )}
-              {item.receipt_ref && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onClose();
-                    onOpenArtifact(item.receipt_ref!);
-                  }}
-                  className="inline-flex items-center gap-1.5 font-mono px-2.5 py-1.5 rounded-lg border border-st-border bg-st-card hover:border-st-success text-st-success"
-                >
-                  <FileText className="w-3.5 h-3.5" />
-                  Open Receipt
-                </button>
-              )}
-            </div>
-          )}
+          {/* Linked Artifacts & Dispatch */}
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onDispatchItem(item);
+              }}
+              className="inline-flex items-center gap-1.5 font-mono px-2.5 py-1.5 rounded-lg border border-st-copper/60 bg-st-copper/15 hover:bg-st-copper/25 text-st-copper-soft"
+            >
+              <Send className="w-3.5 h-3.5" />
+              Dispatch
+            </button>
+            {item.blueprint_ref && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onOpenArtifact(item.blueprint_ref!);
+                }}
+                className="inline-flex items-center gap-1.5 font-mono px-2.5 py-1.5 rounded-lg border border-st-border bg-st-card hover:border-st-mission text-st-mission"
+              >
+                <FileText className="w-3.5 h-3.5" />
+                Open Blueprint
+              </button>
+            )}
+            {item.receipt_ref && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onOpenArtifact(item.receipt_ref!);
+                }}
+                className="inline-flex items-center gap-1.5 font-mono px-2.5 py-1.5 rounded-lg border border-st-border bg-st-card hover:border-st-success text-st-success"
+              >
+                <FileText className="w-3.5 h-3.5" />
+                Open Receipt
+              </button>
+            )}
+          </div>
 
           {/* Settled Framing */}
           {item.settled_framing && item.settled_framing.length > 0 && (

@@ -2,6 +2,9 @@ import type {
   ArtifactDocument,
   ArtifactEntry,
   ContinuityEvent,
+  OutboxDispatchRequest,
+  OutboxMessage,
+  OutboxStateResponse,
   OverviewResponse,
   QuarantineSeal,
   RoadmapResponse,
@@ -35,6 +38,14 @@ export const api = {
   getQuarantine: (limit = 40) =>
     fetchJson<{ seals: QuarantineSeal[] }>(`/api/quarantine?limit=${limit}`),
   getSeedOverlay: () => fetchJson<SeedOverlayResponse>("/api/seed-overlay"),
+  getOutbox: (limit = 50) =>
+    fetchJson<OutboxStateResponse>(`/api/outbox?limit=${limit}`),
+  dispatchOutbox: (payload: OutboxDispatchRequest) =>
+    fetchJson<{ message: OutboxMessage } & OutboxStateResponse>("/api/outbox/dispatch", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }),
   getEvents: (itemId?: string, limit = 80) => {
     const qs = new URLSearchParams({ limit: String(limit) });
     if (itemId) qs.set("item_id", itemId);

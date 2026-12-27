@@ -314,7 +314,7 @@ class AcpStdioClient:
         )
 
     def run_prompt(self, prompt: str, timeout: float = 120.0) -> str:
-        sess = self.request("session/new", {"cwd": self.cwd, "mcpServers": []}, timeout=min(30.0, timeout))
+        sess = self.request("session/new", {"cwd": self.cwd, "mcpServers": []}, timeout=min(60.0, timeout))
         session_id = str(sess.get("sessionId") or sess.get("id") or "")
         try:
             res = self.request(

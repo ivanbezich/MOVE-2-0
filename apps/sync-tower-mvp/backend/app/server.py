@@ -14,6 +14,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 
 from .artifact_service import ArtifactAccessError, ArtifactService
 from .config import MvpSettings, get_anchored_sha
+from .outbox_service import OutboxService
 from .roadmap_service import RoadmapService
 from .seed_overlay import read_seed_overlay
 from .session_service import SessionService
@@ -142,6 +143,11 @@ class SyncTowerMvpHandler(BaseHTTPRequestHandler):
                 self._send_json(read_seed_overlay())
                 return
 
+            if path == "/api/outbox":
+                limit = max(1, min(int(qs.get("limit", ["50"])[0]), 200))
+                self._send_json(OutboxService(cfg).get_outbox_state(limit=limit))
+                return
+
             if path == "/api/events":
                 item_id = qs.get("item_id", [None])[0]
                 limit = max(1, min(int(qs.get("limit", ["80"])[0]), 300))
@@ -203,6 +209,12 @@ class SyncTowerMvpHandler(BaseHTTPRequestHandler):
                 snap_svc.compile_snapshot()
                 active_id = self.server.workspace_svc.active_workspace_id()
                 self._send_json(snap_svc.get_overview(active_id))
+                return
+
+            if path == "/api/outbox/dispatch":
+                msg = OutboxService(cfg).dispatch(body)
+                state = OutboxService(cfg).get_outbox_state(limit=50)
+                self._send_json({"message": msg, **state}, HTTPStatus.CREATED)
                 return
 
             if path.startswith("/api/items/") and path.endswith("/transition"):

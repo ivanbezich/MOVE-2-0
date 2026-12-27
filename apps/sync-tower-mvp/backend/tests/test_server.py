@@ -299,6 +299,73 @@ class SyncTowerMvpBackendTests(unittest.TestCase):
         self.assertEqual(sess["sessions"][0]["handoff_path"], "workbench/outputs/HANDOFF_S-089_test.md")
         self.assertEqual(sess["sessions"][0]["quarantine_status"], "pending_audit")
 
+    def test_outbox_dispatch_and_q3_privacy_guard(self) -> None:
+        # Initial empty state lists all Q2/Q3 participants
+        code, initial = self._get_json("/api/outbox")
+        self.assertEqual(code, 200)
+        ids = {p["id"] for p in initial["participants"]}
+        self.assertEqual(ids, {"antigravity", "hermes", "codex", "gemini-web"})
+        self.assertEqual(len(initial["messages"]), 0)
+
+        # Q2 dispatch (hermes) creates immutable queued envelope with acp_host hint
+        req_q2 = Request(
+            f"{self.base}/api/outbox/dispatch",
+            data=json.dumps(
+                {
+                    "target_harness": "hermes",
+                    "target_role": "Independent Reviewer",
+                    "item_id": "OI-alpha",
+                    "prompt": "Audit Alpha Sprint Item.",
+                }
+            ).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urlopen(req_q2) as resp:
+            self.assertEqual(resp.status, 201)
+            body = json.loads(resp.read().decode("utf-8"))
+        self.assertEqual(body["message"]["quadrant"], "Q2")
+        self.assertIn("scripts/acp_host.py run-envelope", body["message"]["adapter_payload"]["command_hint"])
+        self.assertEqual(len(body["messages"]), 1)
+
+        # Q3 dispatch (gemini-web) rejects non-public privacy_tier
+        req_bad_q3 = Request(
+            f"{self.base}/api/outbox/dispatch",
+            data=json.dumps(
+                {
+                    "target_harness": "gemini-web",
+                    "target_role": "DAVINCI",
+                    "prompt": "Private test",
+                    "privacy_tier": "tier-1-personal-private",
+                }
+            ).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with self.assertRaises(HTTPError) as ctx:
+            urlopen(req_bad_q3)
+        self.assertEqual(ctx.exception.code, 400)
+
+        # Q3 dispatch (gemini-web) succeeds with tier-0-public
+        req_q3 = Request(
+            f"{self.base}/api/outbox/dispatch",
+            data=json.dumps(
+                {
+                    "target_harness": "gemini-web",
+                    "target_role": "DAVINCI",
+                    "prompt": "Critique Outbox contract.",
+                }
+            ).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urlopen(req_q3) as resp:
+            self.assertEqual(resp.status, 201)
+            body_q3 = json.loads(resp.read().decode("utf-8"))
+        self.assertEqual(body_q3["message"]["quadrant"], "Q3")
+        self.assertIn("scripts/ai_bus.py enqueue", body_q3["message"]["adapter_payload"]["command_hint"])
+        self.assertEqual(len(body_q3["messages"]), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

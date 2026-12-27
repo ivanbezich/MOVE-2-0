@@ -252,3 +252,64 @@ export interface SeedOverlayResponse {
   };
   items: SeedOverlayItem[];
 }
+
+export type OutboxRole =
+  | "DAVINCI"
+  | "SUBSYSTEM_MANAGER"
+  | "Builder"
+  | "Independent Reviewer"
+  | "custom";
+
+export interface OutboxParticipant {
+  id: string;
+  label: string;
+  quadrant: "Q2" | "Q3";
+  transport: string;
+  adapter: string;
+}
+
+export interface OutboxMessage {
+  schema_version: string;
+  message_id: string;
+  envelope_id: string;
+  created_at: string;
+  target_harness: string;
+  target_role: OutboxRole;
+  quadrant: "Q2" | "Q3";
+  transport: string;
+  privacy_tier: string;
+  cwd: string;
+  item_id?: string | null;
+  session_id?: string | null;
+  prompt: string;
+  adapter_payload: {
+    adapter: string;
+    command_hint: string;
+  };
+  envelope_path: string;
+  status: string;
+}
+
+export interface OutboxReceipt {
+  id: string;
+  status: string;
+  target: string;
+  file: string;
+  updated_at: string;
+}
+
+export interface OutboxStateResponse {
+  participants: OutboxParticipant[];
+  roles: OutboxRole[];
+  messages: OutboxMessage[];
+  receipts: OutboxReceipt[];
+}
+
+export interface OutboxDispatchRequest {
+  target_harness: string;
+  target_role: OutboxRole;
+  item_id?: string | null;
+  session_id?: string | null;
+  prompt: string;
+  privacy_tier?: string;
+}
