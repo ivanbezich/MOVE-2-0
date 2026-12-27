@@ -40,7 +40,7 @@ class ResolverTests(unittest.TestCase):
 
     def test_real_registry_and_empty_index(self):
         db = r.load_catalog(ROOT)
-        self.assertEqual(len(db.records), 46)
+        self.assertEqual(len(db.records), 52)
         self.assertEqual(r.parse(r.read(ROOT, r.INDEX)), document())
         for item in db.records:
             for ref in (item.qualified, item.source_id, item.slug):

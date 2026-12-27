@@ -123,6 +123,7 @@ class TestGitHooks(unittest.TestCase):
         (self.repo / "scripts").mkdir(parents=True, exist_ok=True)
         (self.repo / "config").mkdir(parents=True, exist_ok=True)
         shutil.copy2(REPO_ROOT / "scripts" / "deployment_gate.py", self.repo / "scripts" / "deployment_gate.py")
+        shutil.copy2(REPO_ROOT / "scripts" / "delegation_telemetry.py", self.repo / "scripts" / "delegation_telemetry.py")
         (self.repo / "scripts" / "verify_move_contracts.py").write_text(
             "import sys; sys.exit(0)\n", encoding="utf-8"
         )

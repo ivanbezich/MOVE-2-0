@@ -78,6 +78,40 @@ class TestLintPlainLanguage(unittest.TestCase):
             self.assertEqual(res["total_findings"], 1)
             self.assertEqual(res["findings"][0]["suggestion"], "Independent Implementation Review")
 
+    def test_deprecated_skip_scoped_to_schema_json_only(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _seed_glossary(root)
+            schema = root / "config" / "schema" / "demo.schema.json"
+            schema.parent.mkdir(parents=True, exist_ok=True)
+            schema.write_text(
+                '{\n  "properties": {\n'
+                '    "dec06_violations": { "type": "array", "deprecated": true },\n'  # plain-language: allow-code
+                '    "bad_prop": { "type": "string", "description": "Violates LAW-01" }\n'  # plain-language: allow-code
+                '  }\n}\n',
+                encoding="utf-8",
+            )
+            non_schema = root / "config" / "other.json"
+            non_schema.write_text(
+                '{"deprecated": true, "note": "Contains LAW-01"}\n',  # plain-language: allow-code
+                encoding="utf-8",
+            )
+            res = lpl.scan_workspace(root, ["config"])
+            self.assertEqual(res["total_findings"], 2)
+            files = sorted(f["file"] for f in res["findings"])
+            self.assertEqual(files, ["config/other.json", "config/schema/demo.schema.json"])
+
+    def test_flags_underscore_suffixed_dec06_token(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _seed_glossary(root)
+            py = root / "scripts" / "sample.py"
+            py.parent.mkdir(parents=True, exist_ok=True)
+            py.write_text('MSG = "DEC_06_VIOLATION: nope"\n', encoding="utf-8")  # plain-language: allow-code
+            res = lpl.scan_workspace(root, ["scripts"])
+            self.assertEqual(res["total_findings"], 1)
+            self.assertEqual(res["findings"][0]["match"], "DEC_06_VIOLATION")  # plain-language: allow-code
+
 
 if __name__ == "__main__":
     unittest.main()

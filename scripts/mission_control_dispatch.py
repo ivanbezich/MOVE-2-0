@@ -280,7 +280,7 @@ def cmd_complete(args: argparse.Namespace) -> int:
     reviewer = args.reviewer
     if reviewer == builder:
         print(
-            f"DEC_06_VIOLATION: reviewer '{reviewer}' equals builder '{builder}' "
+            f"INDEPENDENT_REVIEW_VIOLATION: reviewer '{reviewer}' equals builder '{builder}' "
             f"for task '{args.task_id}'",
             file=sys.stderr,
         )

@@ -57,7 +57,7 @@ def _expand_entry_patterns(code: str, plain_name: str) -> list[tuple[str, re.Pat
     if code.isdigit():
         return [(code, re.compile(rf"(?<![\w./:-]){re.escape(code)}(?![\w./:-])"), plain_name)]
     if code == "DEC-06":  # plain-language: allow-code
-        return [(code, re.compile(r"\bDEC[-_]?06\b|\bdec06(?:Ready|_violations|_waiver|_audit)?\b"), plain_name)]
+        return [(code, re.compile(r"\bDEC[-_]?06(?:_[A-Z0-9_]+)?\b|\bdec06(?:Ready|_violations|_waiver|_audit)?\b"), plain_name)]  # plain-language: allow-code
     if re.fullmatch(r"LAW-\d{2}", code):
         num = code.split("-")[1]
         return [(code, re.compile(rf"\bLAW[-_]?{num}\b"), plain_name)]
@@ -109,6 +109,34 @@ def iter_target_files(root: Path, rel_paths: list[str] | None = None) -> list[Pa
     return files
 
 
+def _deprecated_schema_keys(path: Path, rel: str) -> set[str]:
+    """Return property names explicitly marked deprecated: true in config/schema/*.schema.json."""
+    if not (rel.startswith("config/schema/") and path.name.endswith(".schema.json")):
+        return set()
+    try:
+        data = json.loads(path.read_text(encoding="utf-8", errors="ignore"))
+    except (OSError, json.JSONDecodeError):
+        return set()
+    deprecated: set[str] = set()
+
+    def _walk(node: Any) -> None:
+        if isinstance(node, dict):
+            props = node.get("properties")
+            if isinstance(props, dict):
+                for key, val in props.items():
+                    if isinstance(val, dict) and val.get("deprecated") is True:
+                        deprecated.add(str(key))
+                    _walk(val)
+            for v in node.values():
+                _walk(v)
+        elif isinstance(node, list):
+            for item in node:
+                _walk(item)
+
+    _walk(data)
+    return deprecated
+
+
 def scan_file(path: Path, root: Path, rules: list[tuple[str, re.Pattern[str], str]]) -> list[dict[str, Any]]:
     findings: list[dict[str, Any]] = []
     is_md = path.suffix == ".md"
@@ -119,6 +147,7 @@ def scan_file(path: Path, root: Path, rules: list[tuple[str, re.Pattern[str], st
         return findings
 
     rel = path.relative_to(root).as_posix()
+    deprecated_keys = _deprecated_schema_keys(path, rel)
     for lineno, raw_line in enumerate(lines, start=1):
         if is_md and FENCE_RE.match(raw_line):
             in_fence = not in_fence
@@ -127,7 +156,7 @@ def scan_file(path: Path, root: Path, rules: list[tuple[str, re.Pattern[str], st
             continue
         if ALLOW_MARKER in raw_line:
             continue
-        if path.suffix == ".json" and '"deprecated": true' in raw_line:
+        if deprecated_keys and any(f'"{k}"' in raw_line for k in deprecated_keys):
             continue
         scrubbed = URL_RE.sub("", raw_line)
         if is_md:

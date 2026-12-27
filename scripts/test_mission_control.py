@@ -467,6 +467,45 @@ sys.exit(mission_control_transition.main())
         self.assertEqual(updated["gate_status"], "CLOSED")
         self.assertEqual(updated["review_waiver"], "fast-track <=5 files, 0 Red Lines")
 
+    def test_deprecated_dec06_waiver_cli_alias_warns(self) -> None:  # plain-language: allow-code
+        self._write_item(
+            item_id="M99-fast-track-legacy-cli",
+            lane="review",
+            phase="RENDER",
+            gate_status="AWAITING_GATE_3",
+            execution_mode="fast-track",
+            builder_session_id="builder-sess-001",
+            reviewer_session_id=None,
+        )
+        self.assertEqual(self._claim_item("M99-fast-track-legacy-cli", "builder-sess-001").returncode, 0)
+        res = self._run_transition(
+            "transition",
+            "--root",
+            str(self.tmp),
+            "--item-id",
+            "M99-fast-track-legacy-cli",
+            "--session-id",
+            "builder-sess-001",
+            "--to-lane",
+            "done",
+            "--to-gate-status",
+            "CLOSED",
+            "--expected-version",
+            "1",
+            "--idempotency-key",
+            "k-review-legacy-cli",
+            "--harness",
+            "antigravity",
+            "--dec06-waiver",  # plain-language: allow-code
+            "legacy alias test",
+        )
+        self.assertEqual(res.returncode, 0, msg=res.stderr)
+        self.assertIn("DEPRECATION:", res.stderr)
+        updated = yaml.safe_load(
+            (self.tmp / "continuity" / "items" / "M99-fast-track-legacy-cli.yaml").read_text(encoding="utf-8")
+        )
+        self.assertEqual(updated["review_waiver"], "legacy alias test")
+
     def test_dec06_fast_track_without_waiver_still_rejected(self) -> None:
         self._write_item(
             item_id="M99-fast-track-no-waiver",

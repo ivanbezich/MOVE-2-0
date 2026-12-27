@@ -131,7 +131,7 @@ class TestEnqueueClaimComplete(DispatchTempDirs):
         self.assertEqual(task["stdout"].strip(), "done")
         self.assertEqual(task["exit_code"], 0)
 
-    def test_complete_reviewer_equals_builder_is_dec06_violation(self) -> None:
+    def test_complete_reviewer_equals_builder_is_review_violation(self) -> None:
         enq = run_dispatch(
             ["enqueue", "--source", "hermes", "--target", "antigravity", "--tool", "shell", "--arg", "echo x"]
         )
@@ -140,7 +140,7 @@ class TestEnqueueClaimComplete(DispatchTempDirs):
 
         res = run_dispatch(["complete", "--task-id", task_id, "--reviewer", "antigravity"])
         self.assertNotEqual(res.returncode, 0)
-        self.assertIn("DEC_06_VIOLATION", res.stderr)
+        self.assertIn("INDEPENDENT_REVIEW_VIOLATION", res.stderr)
 
     def test_complete_pending_task_fails(self) -> None:
         enq = run_dispatch(
