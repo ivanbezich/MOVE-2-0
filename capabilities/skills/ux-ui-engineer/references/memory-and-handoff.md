@@ -2,7 +2,7 @@
 
 ---
 
-## 1. Layer A — Per-Workspace UI Memory (`LAW-01` / `LAW-06` Isolated)
+## 1. Layer A — Per-Workspace UI Memory (Human Gate Approval Authority / Data Classification & Per-Plane Isolation Isolated)
 
 Keep these files inside the **owning app or workspace** (never mix private project designs across holons or into `tier-0-public` MOVE Common):
 
@@ -48,7 +48,7 @@ Uses `$schema`, `$value`, and `$type` so both human/agent readers and CSS/Tailwi
 
 ## 3. Post-Build Handoff Contract (`ux-ui-engineer` → `cap-deployment-operations`)
 
-Before handing a built UI to `cap-deployment-operations` for packaging, 1-command launcher creation, or tunnel/auth exposure, verify and emit this `R0` handoff block:
+Before handing a built UI to `cap-deployment-operations` for packaging, 1-command launcher creation, or tunnel/auth exposure, verify and emit this deterministic script handoff block:
 
 | Gate | Requirement |
 | :--- | :--- |

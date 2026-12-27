@@ -32,8 +32,8 @@ metadata:
 
 # Systems Analyst (`cap-systems-analyst`)
 
-> **Role:** Technical decomposition, I/O contracts, dependency mapping, Data Classification & Per-Plane Isolation (`LAW-06`) classification, `execution_hints` sizing, and anti-recursion asset reuse scanning.  
-> **Engine Separation:** Standalone capability callable across C.O.R.E. states (including `COREpulse` Station 1 via `execution-blueprint-planner`, `davinci`, or standalone technical scoping).
+> **Role:** Technical decomposition, I/O contracts, dependency mapping, Data Classification & Per-Plane Isolation classification, `execution_hints` sizing, and anti-recursion asset reuse scanning.  
+> **Engine Separation:** Standalone capability callable across C.O.R.E. states (including Blueprint Planning Station 1 via `execution-blueprint-planner`, `davinci`, or standalone technical scoping).
 
 ---
 
@@ -44,11 +44,11 @@ metadata:
    - Specify **Inputs and Outputs** (schemas, files, APIs, CLI flags, triggers).
    - Map internal and external **Dependencies** (repos, tools, MCPs, scripts).
    - State explicit **Non-Goals** (what is out of scope for MVP).
-2. **Classify Privacy Tier, Target Plane (`LAW-06`) & Proportionality:**
+2. **Classify Privacy Tier, Target Plane & Proportionality:**
    - **Privacy Tier:** `tier-0-public`, `tier-1-personal-private`, `tier-1-org-private`, or `tier-2-secrets`.
    - **Target Plane:** `engine | personal | organization` — **never mix planes**.
-   - **Execution Mode & `execution_hints` (`009`):** Tag `fast-track` (`<= 5` files, reversible, 0 Red Lines) vs. `governed` (5 Red Lines + `DEC-06`), plus `strength`, `locality`, `scheduling`, and `autonomy` without naming models/vendors.
-3. **Anti-Recursion Asset Reuse Scan (`R0`):**
+   - **Execution Mode & `execution_hints`:** Tag `fast-track` (`<= 5` files, reversible, 0 Red Lines) vs. `governed` (5 Red Lines + Independent Implementation Review), plus `strength`, `locality`, `scheduling`, and `autonomy` without naming models/vendors.
+3. **Anti-Recursion Asset Reuse Scan (deterministic script):**
    - Inspect `C:\src\move\capabilities\registry.yaml`, `C:\src\move\scripts\`, and workspace descriptors (`workspace-resource-query`) for existing skills, scripts, or patterns to reuse.
    - Flag overlapping capabilities so downstream architecture (`solution-architect` / `execution-blueprint-planner`) reuses rather than duplicates.
    - For a new durable output or deliberate identity change, apply the [internal naming standard](../../../governance/internal-naming.md) within authorized sources. Compare the job, inputs, outputs and authority with nearby siblings. Return the closest equivalent, scope and any unresolved difference to the caller. Leave permanent naming to design. Skip this step for routine edits.
@@ -72,5 +72,5 @@ metadata:
 
 ## 3. Guardrails
 
-- **Read-Only Analysis:** Run `R0` local search / `R3` read-only inspection only; do not mutate production code during analysis.
+- **Read-Only Analysis:** Run deterministic script local search / mid-tier model read-only inspection only; do not mutate production code during analysis.
 - **Zero `personal-intelligence` & Zero Tier-2 Secrets:** Never reference `personal-intelligence` or hardcode credentials.

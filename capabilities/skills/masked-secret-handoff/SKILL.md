@@ -33,7 +33,7 @@ metadata:
 ## When to use
 
 Use this pattern whenever a password or Tier-2 secret must be entered into a
-PowerShell window on Windows and must never enter the active harness's (`009`)
+PowerShell window on Windows and must never enter the active harness's
 context, tool calls, or logs — for example, setting an environment value in an
 outside-Git local `.env` file (`${MOVE_PERSONAL_ENV_PATH}`). The secret
 boundary is the PowerShell window itself: once text is on that screen, assume

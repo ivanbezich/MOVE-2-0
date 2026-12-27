@@ -30,11 +30,11 @@ requires_skills: [git-worktree-isolation]
 Use whenever a task splits cleanly into **2+ non-overlapping workstreams** or benefits from **multi-perspective independent critique**—inside C.O.R.E. (`CONCEIVE`, `ORGANIZE`, `RENDER`) or standalone.
 
 **Supported Modes:**
-1. **`build` (Parallel Code / Docs / Same-Workspace Multi-Topic Delivery):** Parallel Workers edit strictly disjoint file sets in isolated sibling worktrees (`git-worktree-isolation`), pass `R0` deterministic checks, and are audited by a fresh read-only Critic. Supports running 2+ pending `OI-*` topics concurrently **only within the same active workspace and privacy tier** (`LAW-01`).
-2. **`council` (Discovery / Design / Review Council):** Read-only parallel Workers evaluate distinct lenses (e.g., architecture, security, ops/cost, UX) with zero worktrees required; external lookups route through `galileo` (`006`), and the fresh Critic hunts contradictions, blind spots, and unverified claims.
+1. **`build` (Parallel Code / Docs / Same-Workspace Multi-Topic Delivery):** Parallel Workers edit strictly disjoint file sets in isolated sibling worktrees (`git-worktree-isolation`), pass deterministic script deterministic checks, and are audited by a fresh read-only Critic. Supports running 2+ pending `OI-*` topics concurrently **only within the same active workspace and privacy tier**.
+2. **`council` (Discovery / Design / Review Council):** Read-only parallel Workers evaluate distinct lenses (e.g., architecture, security, ops/cost, UX) with zero worktrees required; external lookups route through `galileo`, and the fresh Critic hunts contradictions, blind spots, and unverified claims.
 3. **`red-team` (Competitive Bake-Off):** Two Workers from **different model families** independently solve the same high-stakes design or architecture problem in read-only mode, and a third cross-family Critic scores both against a rubric to synthesize the strongest hybrid.
 
-**Do NOT use** for single-file edits, tightly coupled refactors touching the same files, or cross-workspace / cross-privacy-tier work (run those in separate sessions per `LAW-01`).
+**Do NOT use** for single-file edits, tightly coupled refactors touching the same files, or cross-workspace / cross-privacy-tier work (run those in separate sessions per Human Gate Approval Authority).
 
 ## Inputs
 
@@ -45,7 +45,7 @@ Use whenever a task splits cleanly into **2+ non-overlapping workstreams** or be
 ## Execution Steps
 
 ### 1. Pre-Flight Gate & Durable Ledger (Lead — Depth 1)
-1. **Privacy Gate (`LAW-06`):** Check `privacy_tier`. If `tier-1-*`, constrain Lead, Workers, and Critic to `local_only`, `remote_private_tunneled`, or approved paid ZDR supply—never external free/logging endpoints.
+1. **Privacy Gate:** Check `privacy_tier`. If `tier-1-*`, constrain Lead, Workers, and Critic to `local_only`, `remote_private_tunneled`, or approved paid ZDR supply—never external free/logging endpoints.
 2. **Disjoint Ownership Check (`build` mode):** Verify zero overlapping `target_files` across parallel Workers. Reserve shared control files (`capabilities/registry.yaml`, `continuity/pickup.yaml`, `continuity/current-state.yaml`, barrel/index files) as **Lead-only serialized updates** after workers finish. If overlap exists, re-partition or run serially.
 3. **Workspace Isolation (`build` mode):** Invoke `capabilities/skills/git-worktree-isolation/SKILL.md` (or harness-native branch/worktree isolation) so worktrees live **outside** the repository tree (zero nested `.git` directories).
 4. **Initialize Durable Run State:** Create `<active_workspace>/workbench/active/parallel-teamwork/<run_id>/run_state.json` recording `run_id`, `trace_id`, `mode`, `privacy_tier`, and each task's `status` (`pending | running | completed | passed | failed | halted`), `attempt`, `assigned_provider`, `model_family`, and `worktree_path`. On resume after a crash or quota hit, skip `passed` tasks and run only `pending`/`failed` ones.
@@ -55,9 +55,9 @@ Use whenever a task splits cleanly into **2+ non-overlapping workstreams** or be
    - FinOps bounds: `max_attempts: 2`, `max_tool_turns` ceiling, `allow_paid_escalation: false` (default).
    - Strict context isolation: include *only* task-specific inputs and acceptance criteria—never forward the full parent chat transcript.
 
-### 2. Team Selection, Provider Spreading & Diversity (Harness-Owned Routing — `009`)
+### 2. Team Selection, Provider Spreading & Diversity (Harness-Owned Routing — Harness-Owned Model Routing)
 Map roles to abstract delegation scopes (`config/delegation-scopes.yaml`); let the active harness or delegation router resolve concrete endpoints without hardcoding models or vendors in MOVE Common:
-- **GALILEO Research Gate (`006` — Non-Negotiable):** Any `council` or `build` stream performing research, source comparison, contradiction hunting, or discovery brief synthesis **must** load and run under `cap-galileo` (`capabilities/skills/galileo/SKILL.md`, default permission `return_report`). **Zero ad-hoc non-GALILEO research subagents.**
+- **GALILEO Research Gate (Research Authority Boundary — Non-Negotiable):** Any `council` or `build` stream performing research, source comparison, contradiction hunting, or discovery brief synthesis **must** load and run under `cap-galileo` (`capabilities/skills/galileo/SKILL.md`, default permission `return_report`). **Zero ad-hoc non-GALILEO research subagents.**
 - **Free-First Net-Cost Rule:** Prefer `local_owned -> always_free -> free` supply via `mcp-delegation-router:delegate_task` for delegatable scopes (`compression`, `triage`, `drafting`, `bulk_synthesis`, `deep_reasoning`) — gather bounded source excerpts first, then delegate synthesis — **unless** delegating would cost more than running in the actual parallel contract (e.g., tiny 1-turn read or multi-turn repo-edit loop). Record a 1-line `cost_justification` whenever a `paid` model executes a non-coding scope.
 - **Lead (Orchestrator, Depth 1):** `deep_reasoning` — plans partitions, enforces gates, integrates verified outputs.
 - **Workers (1..N, Depth 2 Atomic):** `coding` (`build`, tool-verified harness workers only) or `bulk_synthesis` / `triage` (`council` / `red-team`) — execute one bounded contract; **forbidden to spawn subagents or nested C.O.R.E. cycles**.
@@ -73,16 +73,16 @@ Map roles to abstract delegation scopes (`config/delegation-scopes.yaml`); let t
 - Each Worker writes only to its assigned paths (`build`) or findings artifact (`council` / `red-team`) and emits `<active_workspace>/workbench/active/parallel-teamwork/<run_id>/result_<id>.md` with `status`, `assigned_provider`, `model_family`, changed files, and summary.
 - **Completeness Quorum:** Lead verifies every `task_<id>.md` has a matching `result_<id>.md` with `status: completed` before advancing. If a Worker fails or hits a rate limit, fail over to a *different* eligible provider—never silently drop a task or hallucinate missing results.
 
-### 4. Deterministic `R0` Gate Before Independent Critic
-- **`build` mode (Mandatory):** Run deterministic `R0` verification (unit tests, linters, schema validators, `verify_move_contracts.py --strict`) on each Worker's diff **before** invoking the LLM Critic. Failing `R0` checks short-circuit directly to the Fixer loop without wasting Critic tokens.
-- **Fresh Read-Only Critic:** Provide *only* `task_<id>.md`, `R0` command output, and the Worker's diff/result. Critic writes `<active_workspace>/workbench/active/parallel-teamwork/<run_id>/audit_<id>.json` with `{"trace_id": "...", "status": "PASS" | "FAIL", "defects": [...]}`.
+### 4. Deterministic deterministic script Gate Before Independent Critic
+- **`build` mode (Mandatory):** Run deterministic deterministic script verification (unit tests, linters, schema validators, `verify_move_contracts.py --strict`) on each Worker's diff **before** invoking the LLM Critic. Failing deterministic script checks short-circuit directly to the Fixer loop without wasting Critic tokens.
+- **Fresh Read-Only Critic:** Provide *only* `task_<id>.md`, deterministic script command output, and the Worker's diff/result. Critic writes `<active_workspace>/workbench/active/parallel-teamwork/<run_id>/audit_<id>.json` with `{"trace_id": "...", "status": "PASS" | "FAIL", "defects": [...]}`.
 - In `council` / `red-team` mode, Critic also emits a contradiction, blind-spot, and rubric synthesis across all Worker outputs.
 
 ### 5. Bounded Fix Loop, Integration & HITL Gate (Lead)
-- **If `FAIL` and `attempt < 2` (`LAW-04`):** Increment `attempt` in `run_state.json`, spawn one targeted Fixer Worker with the defect list, re-run `R0`, and re-run the fresh Critic.
+- **If `FAIL` and `attempt < 2`:** Increment `attempt` in `run_state.json`, spawn one targeted Fixer Worker with the defect list, re-run deterministic script, and re-run the fresh Critic.
 - **If `FAIL` at `attempt == 2`:** Mark `halted` in `run_state.json` and escalate to Human-in-the-Loop (HITL) with the defect report—never thrash.
-- **If `PASS` (`build`):** Integrate verified worker diffs into the working/feature branch, apply Lead-only serialized updates to any shared control files, clean up temporary worktrees, and run full `R0` verification.
-- **Mandatory Gates:** Intra-milestone Critic `PASS` does **not** replace formal `DEC-06` Independent Implementation Review (distinct reviewer session ID) for `governed` work. Present `<run_id>/SUMMARY.md` for explicit HITL sign-off before merging to `main`, mutating `profile/`, or pushing to any remote.
+- **If `PASS` (`build`):** Integrate verified worker diffs into the working/feature branch, apply Lead-only serialized updates to any shared control files, clean up temporary worktrees, and run full deterministic script verification.
+- **Mandatory Gates:** Intra-milestone Critic `PASS` does **not** replace formal Independent Implementation Review Independent Implementation Review (distinct reviewer session ID) for `governed` work. Present `<run_id>/SUMMARY.md` for explicit HITL sign-off before merging to `main`, mutating `profile/`, or pushing to any remote.
 
 ## Outputs
 
@@ -93,7 +93,7 @@ Map roles to abstract delegation scopes (`config/delegation-scopes.yaml`); let t
 
 - **Zero Shared Writes:** Two parallel Workers never edit the same file in the same batch.
 - **Max Fractal Depth = 2:** Workers and Critics are strictly atomic and never invoke `parallel-teamwork` or spawn child agents.
-- **No Self-Grading:** A Worker never audits its own output; always run `R0` gates before the cross-family Critic.
+- **No Self-Grading:** A Worker never audits its own output; always run deterministic script gates before the cross-family Critic.
 - **Least Privilege & No Secret Leakage:** `council` and Critic agents stay read-only; never inject Tier-2 secrets into task contracts or untrusted worker contexts.
 - **No `./.tmp/` or Nested `.git`:** All artifacts live in `<active_workspace>/workbench/active/`; all worktrees follow `git-worktree-isolation`.
 - **No Silent `profile/` Writes or Remote Pushes:** Human approval required for all 5 Red Lines.

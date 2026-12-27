@@ -1,6 +1,6 @@
 # Resource Drift Detection & Remote Ollama Pinning Runbook
 
-**Owner:** `cap-deployment-operations` (execution after approval) · **Sensor:** `scripts/resource_register.py check-drift` (`R0`, 0 tokens) · **Investigator:** `cap-galileo` (`return_report`)
+**Owner:** `cap-deployment-operations` (execution after approval) · **Sensor:** `scripts/resource_register.py check-drift` (deterministic script, 0 tokens) · **Investigator:** `cap-galileo` (`return_report`)
 
 ---
 
@@ -26,8 +26,8 @@
 
 ---
 
-## 2. Guardrails (`LAW-01`, `LAW-05`, `009`)
-- **Zero routing in `C:\src\move\`:** MOVE Common does not hardcode model routing or provider fallbacks (`009`).
+## 2. Guardrails
+- **Zero routing in `C:\src\move\`:** MOVE Common does not hardcode model routing or provider fallbacks.
 - **Zero secret leaks:** `check-drift` reports boolean env-var presence only and never prints header values, tokens, raw IPs, or OCIDs.
 - **No silent mutations:** `check-drift` is read-only. Changes to `profile/`, systemd units, or harness configs require explicit human approval.
 - **No runaway retries:** On HTTP `524` or unreachable endpoints, report `cold_load_timeout` / `unreachable` and stop.

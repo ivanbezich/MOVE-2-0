@@ -9,7 +9,7 @@ A project is not truly complete until its reusable value has been harvested back
 
 ## 1. Stage 3.5 Quarantine & When to Run a Harvest
 
-- **Synchronous Closeout (`<2s` deterministic script-tier (`R0`) Exit-Seal):** `session-closeout-sync` runs [Mission Control Topic Continuity (`MC-TOPIC-01`) closing check](mission-control-topics.md#closing-check), stages any unconfirmed candidates in `workbench/inbox/`, and emits an immutable quarantine seal (`continuity/quarantine/<session-id>.json` via `mission_control_handoff.py`) capturing `start_sha`, `end_sha`, `touched_paths`, and `harvest_status` (`pending_audit | harvested | none`). Pure Q&A sessions (`start_sha == end_sha`, zero candidates) auto-mark `harvest_status: "none"`.
+- **Synchronous Closeout (`<2s` deterministic script-tier (deterministic script) Exit-Seal):** `session-closeout-sync` runs [Mission Control Topic Continuity closing check](mission-control-topics.md#closing-check), stages any unconfirmed candidates in `workbench/inbox/`, and emits an immutable quarantine seal (`continuity/quarantine/<session-id>.json` via `mission_control_handoff.py`) capturing `start_sha`, `end_sha`, `touched_paths`, and `harvest_status` (`pending_audit | harvested | none`). Pure Q&A sessions (`start_sha == end_sha`, zero candidates) auto-mark `harvest_status: "none"`.
 - **Asynchronous Trace-Grounded Harvest (`cap-harvest`):** Runs on-demand or in cooldown batches (advisory fires in `compile_mission_control.py --dashboard/--pickup` when `pending_audit >= 3`). `cap-harvest` consumes `pending_audit` seals sequentially against `git diff <start_sha>..<end_sha>` so multi-harness sessions never race against a moving `HEAD`.
 
 Run `cap-harvest` whenever `pending_audit` seals accumulate, a major milestone wraps up, a recurring problem is solved twice, or the Commander corrects an agent (`"no"`, `"instead"`, `"never"`).
@@ -28,9 +28,9 @@ Ask (or have Hermes / Antigravity ask):
 
 ---
 
-## 3. Promotion Workflow & GALILEO Research Authority Boundary (`006`) Learning Path
+## 3. Promotion Workflow & GALILEO Research Authority Boundary Learning Path
 
-- **GALILEO Research Authority Boundary (`006`) 3-Permission Boundary (Memory & Findings):**
+- **GALILEO Research Authority Boundary 3-Permission Boundary (Memory & Findings):**
   1. `return_report` — Return evidence-backed findings or candidate lessons in-session without mutating durable memory.
   2. `file_approved_finding` — Stage approved candidates in `workbench/inbox/` (`workbench_write: autonomous`) or a feature branch in `C:\src\move\`.
   3. `adopt_as_authoritative` — Promote into `profile/memory/` or `profile/identity/` **only** after explicit Principal approval (`profile_write: approval_required`). Candidate lessons never silently mutate `profile/`.

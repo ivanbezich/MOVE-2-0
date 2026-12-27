@@ -24,7 +24,7 @@ related_skills: [galileo, davinci, parallel-teamwork]
 
 # Routing Maintenance (`cap-routing-maintenance`)
 
-Keeps workspace `resources.json`, `profile/resource-registry.yaml`, and `routing_proposals.yaml` aligned without violating Rule 5 (`009`), Rule 6 (`LAW-06`), or `profile_write: approval_required`.
+Keeps workspace `resources.json`, `profile/resource-registry.yaml`, and `routing_proposals.yaml` aligned without violating Rule 5, Rule 6, or `profile_write: approval_required`.
 
 ## When to Invoke
 
@@ -49,7 +49,7 @@ Pass criteria:
 1. HTTP `200` within latency ceiling (`<= 5000 ms` standard, `<= 8000 ms` deep/frontier).
 2. `100%` JSON validity when `--expect-json` is set.
 3. Clean output with zero leaked reasoning tags or empty/truncated payload.
-4. Verified `LAW-06` `tier-1-*` privacy block on non-ZDR free endpoints.
+4. Verified Data Classification & Per-Plane Isolation `tier-1-*` privacy block on non-ZDR free endpoints.
 
 ### 3. `telemetry-digest`
 Summarize runtime logs, cooldowns, and HITL-ready scope proposals (`validated_runs >= 3`):
@@ -60,6 +60,6 @@ Present `proposals_ready_for_hitl` to Ivan for explicit sign-off before editing 
 
 ## Guardrails
 
-- **Rule 5 (`009`):** Never embed concrete model or provider names in `C:/src/move/`.
-- **Rule 6 (`LAW-06`):** Only synthetic `tier-0-public` prompts in `spike-test`; never route `tier-1-*` data to non-ZDR free endpoints.
+- **Rule 5:** Never embed concrete model or provider names in `C:/src/move/`.
+- **Rule 6:** Only synthetic `tier-0-public` prompts in `spike-test`; never route `tier-1-*` data to non-ZDR free endpoints.
 - **No Silent Mutations:** `scripts/routing_maintenance.py` is strictly read-only; `allow_paid_escalation: false` during audits.

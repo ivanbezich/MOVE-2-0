@@ -23,7 +23,7 @@ metadata:
 
 ## Purpose
 
-GALILEO (`cap-galileo`) operates as a portable Holon v1 capability (Antigravity + Hermes compatible per `009`) across four bounded roles:
+GALILEO (`cap-galileo`) operates as a portable Holon v1 capability (Antigravity + Hermes compatible per Harness-Owned Model Routing) across four bounded roles:
 1. **Curator:** Maintains non-authoritative knowledge indexes (`docs/knowledge/galileo-index.json` for `tier-0-public`, `workbench/active/galileo-index.json` for sibling workspaces) conforming to `config/schema/knowledge-index.schema.json`.
 2. **Researcher:** Executes bounded, source-backed investigations across explicitly authorized `task_envelope.allowed_sources` (`gdrive_file`, `web_reference`, `repo_doc`).
 3. **True Seeker:** Hunts contradictions across sources, manages `verified | stale | contradicted` status transitions, and records `contradicts[]`, `superseded_by`, and `conflict_notes`.
@@ -34,7 +34,7 @@ GALILEO (`cap-galileo`) operates as a portable Holon v1 capability (Antigravity 
 - GALILEO **never** spawns `technical-writer`, `folio`, or `scriba` autonomously; the orchestrator or Commander dispatches downstream writers.
 - Zero `personal-intelligence` dependency; zero `tier-1-personal-private` entries in `C:\src\move\docs\knowledge\galileo-index.json`; zero literal Drive IDs or secrets in Git (`${VAR_NAME}` placeholders only).
 
-## 3-Permission Boundary (`governance/galileo-charter.md` / `006`)
+## 3-Permission Boundary (`governance/galileo-charter.md` / Research Authority Boundary)
 
 1. **`return_report`** *(default)*:
    - Investigates `task_envelope.allowed_sources`.
@@ -45,7 +45,7 @@ GALILEO (`cap-galileo`) operates as a portable Holon v1 capability (Antigravity 
    - Writes an explicitly Ivan-approved PDF to the designated Google Drive tier folder (`gdrive mutate upload/cp`).
    - Indexes its returned immutable `drive_file_id` and verifies retrieval (`gdrive readonly info <file_id>`).
 3. **`adopt_as_authoritative`**:
-   - Promotes a filed finding into canonical `continuity/` or `governance/` status **only** after explicit Ivan gate sign-off (`LAW-01`).
+   - Promotes a filed finding into canonical `continuity/` or `governance/` status **only** after explicit Ivan gate sign-off.
 
 ## Input Contract (`task_envelope`)
 
@@ -56,7 +56,7 @@ GALILEO (`cap-galileo`) operates as a portable Holon v1 capability (Antigravity 
 1. **`continuation-receipt`:** YAML frontmatter + structured Markdown body (`receipt_id`, `task_id`, `capability_id`, `permission_executed`, `active_workspace`, `harness`, `builder_session_id`, `reviewer_session_id`, `status`, `sources_checked`, `findings_vs_decisions`: `findings`, `approved_decisions`, `open_items`, `permitted_next`).
 2. **`citation-packet`:** Validated against `config/schema/citation-packet.schema.json` (`packet_id`, `task_id`, `target_role`, `privacy_tier`, `status`, `scriba_cert_required`, `citations[]`, `conflicts[]`, `gaps[]`).
 
-## Deterministic `R0` Tooling (`scripts/galileo_index.py`)
+## Deterministic deterministic script Tooling (`scripts/galileo_index.py`)
 
 Use `scripts/galileo_index.py` for all index mutations and packet emissions:
 - `validate --index <path>`
@@ -94,4 +94,4 @@ When investigating **3+ sources**, long extracted files, or a comparison/contrad
 - [true-seeker-and-citations.md](references/true-seeker-and-citations.md): Contradiction hunting (`verified | stale | contradicted`), source hierarchy, and `verified_excerpt` requirements.
 - [writer-handoffs.md](references/writer-handoffs.md): Structured `citation-packet` handoffs to `technical-writer`, `folio` (`scriba_cert_required: true`), and `scriba` without autonomous subagent spawning.
 - [deep-research-fanout.md](references/deep-research-fanout.md): Parallel multi-worker deep-research fan-out protocol (`depth <= 2`) coordinating `web-extract` leaf workers, `grounded-citations` task ledgers, and deterministic `workbench/active/` handoffs.
-- [resource-audit.md](references/resource-audit.md): Scheduled/on-demand `006` (`return_report`) live `/models` & quota drift discovery handoff to `routing-maintenance`.
+- [resource-audit.md](references/resource-audit.md): Scheduled/on-demand Research Authority Boundary (`return_report`) live `/models` & quota drift discovery handoff to `routing-maintenance`.

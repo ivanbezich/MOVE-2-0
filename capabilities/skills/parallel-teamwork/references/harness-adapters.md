@@ -8,7 +8,7 @@ Keep the core `parallel-teamwork` protocol harness-agnostic. Because task contra
 | **Hermes** | `delegate_task` (respect `max_concurrent_children`) | Sibling worktree via `git-worktree-isolation`; distinct provider per lane | Fresh `delegate_task` with read-only instructions on a distinct model family | Run tasks sequentially |
 | **Codex** | Parallel subagent threads / worktree runner | Isolated worktree per worker | Dedicated fresh verification thread | Run tasks sequentially |
 | **MOVE Delegation Router (MCP)** | `delegate_task` (`scope`, `privacy_tier`, `locality`) | Ideal for read-only `council` / synthesis / Critic tasks on `tier-0-public`; `build` file edits stay on tool-verified harness workers | Fresh `delegate_task` (`scope: "deep_reasoning"`) on a different model family | Fall back to local/tunneled or serial execution |
-| **Cross-Harness ACP v1 Peer** | Verified read-only ACP v1 bridge (e.g., Antigravity Lead <-> Hermes Critic) | Policy-checked read-only envelope; never bypass `LAW-06` privacy boundaries | Cross-harness Critic for maximum model-family & context independence | Same-harness fresh Critic |
+| **Cross-Harness ACP v1 Peer** | Verified read-only ACP v1 bridge (e.g., Antigravity Lead <-> Hermes Critic) | Policy-checked read-only envelope; never bypass Data Classification & Per-Plane Isolation privacy boundaries | Cross-harness Critic for maximum model-family & context independence | Same-harness fresh Critic |
 
 ## Concurrency & Provider-Spreading Hygiene
 - **Provider Spreading:** Never schedule multiple concurrent Workers onto the same rate-limited provider or single-concurrency local/remote node (`num_parallel = 1`).

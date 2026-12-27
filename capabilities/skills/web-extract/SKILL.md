@@ -47,7 +47,7 @@ Invoke when you need clean, boilerplate-free Markdown extracted from one or more
 1. **Validate Inputs & Output Path:**
    - Confirm each URL is well-formed (`http://` or `https://`).
    - Confirm `output_path` is inside `<active_workspace>/workbench/{inbox,active,outputs}/` (never inside `C:\src\move\` or `./.tmp/`).
-2. **Run Harness-Agnostic Extraction Ladder (`009`):**
+2. **Run Harness-Agnostic Extraction Ladder:**
    - **Step A (Lightweight Fetch / Markdown Extractor):** Use the active harness's HTTP/Markdown page extractor (e.g., clean HTML-to-Markdown CLI or URL reader) to fetch the page and strip navigation, ads, and chrome.
    - **Step B (JS-Rendered Fallback):** If Step A returns empty content, a client-side shell ("Enable JavaScript"), or truncated SPA markup, retry using the active harness's JS-capable browser/page renderer.
    - **Step C (Access-Gate Hard Stop):** If the target returns a CAPTCHA, "verify you are human" / anti-bot challenge, login wall, paywall, or HTTP `401`/`403`/`451`, **stop immediately**. Record `status: blocked` and the exact reason in the output file—never attempt to solve, wait out, or bypass the gate.

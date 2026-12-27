@@ -127,7 +127,7 @@ Both projections are **one-way: local → Drive only**.
 ## Guardrails
 
 - **Tier boundaries:** MOVE bus is strictly `tier-0-public` — no personal profiles, private client data, billing IDs, `.env` values, API keys, tokens, or private keys. Personal bus is `tier-1-personal-private` — trusted paid/ZDR or local AI participants only; no free cloud endpoints that log or train.
-- **Privacy routing (`009` & `P-02`):** The active harness decides model routing. MOVE prescribes no model, provider, or `config/routing.yaml`.
+- **Privacy routing:** The active harness decides model routing. MOVE prescribes no model, provider, or `config/routing.yaml`.
 - **Blocked on missing transport:** If `gdrive` is not on PATH, the MOVE command exits with code 2 and nothing is uploaded. If Tier-2 secrets are found in `profile/`, the Personal bus aborts and writes zero files.
 - **Tier-2 secret hygiene:** Secrets are never stored in Git or `workspace.yaml`. Use `${VAR_NAME}` placeholders only.
 

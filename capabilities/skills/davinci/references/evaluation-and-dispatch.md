@@ -39,11 +39,11 @@ SCRIBA-CI or another verifier, if actually available, checks declared evidence, 
 Failed verification blocks advancement; preserve the failed version and evidence. Do not automatically roll back unrelated work. Recovery needs explicit authorization or an already approved recovery procedure. Stop unsafe or unauthorized actions regardless of oversight level.
 
 ### `subsystem-manager` Post-Acceptance Oversight & A2A Boundary (MOVE 2.1)
-- **Milestone 1 (`BOOTSTRAP`) vs. Milestone 2 (`ONGOING`):** DAVINCI frames strategy against `docs/ROADMAP.md`, convenes the Council when needed, enforces the **5 Red Lines** (`governed`) vs. **Fast-Track** (`<= 5`-file) proportionality, and tags `009`-compliant `execution_hints`. Post-acceptance operational execution belongs to the workspace's **`subsystem-manager`** (`SUBSYSTEM_MANAGER.md`, or `cap-product-manager`) under an approved mandate.
-- **A2A Cross-Holon Upgrade Requests:** Scoped `subsystem-manager` holons escalate structural changes to DAVINCI via typed upgrade briefs without collapsing gate sovereignty (`LAW-01`) or mixing `tier-1-org-private` / `tier-1-personal-private` workspaces with another holon's `profile/` Soul.
+- **Milestone 1 (`BOOTSTRAP`) vs. Milestone 2 (`ONGOING`):** DAVINCI frames strategy against `docs/ROADMAP.md`, convenes the Council when needed, enforces the **5 Red Lines** (`governed`) vs. **Fast-Track** (`<= 5`-file) proportionality, and tags Harness-Owned Model Routing-compliant `execution_hints`. Post-acceptance operational execution belongs to the workspace's **`subsystem-manager`** (`SUBSYSTEM_MANAGER.md`, or `cap-product-manager`) under an approved mandate.
+- **A2A Cross-Holon Upgrade Requests:** Scoped `subsystem-manager` holons escalate structural changes to DAVINCI via typed upgrade briefs without collapsing gate sovereignty or mixing `tier-1-org-private` / `tier-1-personal-private` workspaces with another holon's `profile/` Soul.
 
-## Deterministic `R0` CLI Invocation Examples
-All `R0` invocations run via the active harness shell tool using verified flags (never self-approving gates without `human-ivan` / valid `--receipt`):
+## Deterministic deterministic script CLI Invocation Examples
+All deterministic script invocations run via the active harness shell tool using verified flags (never self-approving gates without `human-ivan` / valid `--receipt`):
 - **Claim / Transition / Release (`scripts/mission_control_transition.py`):**
   ```powershell
   python scripts/mission_control_transition.py claim --root C:\src\move --item-id OI-example --session-id sess-123 --harness antigravity --actor-role davinci

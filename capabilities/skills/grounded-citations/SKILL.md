@@ -70,7 +70,7 @@ external knowledge indexing and writer `citation-packet` handoffs live in
 
 None beyond Python 3 stdlib (`scripts/sources.py`). Retrieval comes from
 whatever search, fetch, browser, or CLI tools are configured in the active
-harness (`009`).
+harness.
 
 Ledger path resolution (first match wins):
 1. `--ledger <path>`
@@ -173,7 +173,7 @@ synthesise with every claim attributed to the platform it came from:
 | Code | Repository / issue search | implementations, open bugs |
 | Social / developer chatter | Available social search tools | announcements, sentiment |
 
-Use whichever connectors or skills are enabled in the active harness (`009`);
+Use whichever connectors or skills are enabled in the active harness;
 do not fabricate platform coverage when a connector is absent.
 
 Register every URL from every route in the ledger as it arrives. Keep opinion

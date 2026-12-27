@@ -1,10 +1,10 @@
-# GALILEO Resource Audit Reference (`006` `return_report`)
+# GALILEO Resource Audit Reference (Research Authority Boundary `return_report`)
 
 Use this sub-module when `cap-galileo` is invoked on a **bi-weekly `/schedule`** or **on-demand** to audit live free-tier `/models` endpoints, quota limits, and ZDR terms.
 
 ## Bounded Procedure (`return_report` Only)
 
-1. **Scope & Privacy (`LAW-06`):** Operate strictly in `tier-0-public` using synthetic or metadata-only checks (`/models` listings and official pricing/terms docs). Never send `tier-1-*` payloads or Tier-2 secrets.
+1. **Scope & Privacy:** Operate strictly in `tier-0-public` using synthetic or metadata-only checks (`/models` listings and official pricing/terms docs). Never send `tier-1-*` payloads or Tier-2 secrets.
 2. **Discover & Verify:** Inspect authorized endpoints and official documentation for:
    - Deprecated or rotated model slugs (`404` risk).
    - Updated RPM/RPD/TPM limits (`429` risk).

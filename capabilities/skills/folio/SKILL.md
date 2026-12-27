@@ -39,10 +39,10 @@ related_skills: ['scriba', 'technical-writer', 'galileo']
 ## 1. Hard Preconditions (Non-Negotiable)
 
 1. **`SCRIBA`-Certified Inputs Only:** Consume **only** files carrying a verified `SCRIBA` stamp (`Mode: scriba-folio-ready`, `Git SoT: <repo>@<sha>`, `anchored_sha`, or `projection_hash`) or certified milestone receipts in `C:\src\move\continuity\receipts\`. **HALT** on raw, uncertified, or private-vault drafts.
-2. **Resolve Registered Milestone Inputs First (`R0` — Zero Scraping):**
+2. **Resolve Registered Milestone Inputs First (deterministic script — Zero Scraping):**
    Inspect `C:\src\move\continuity\current-state.yaml`, `C:\src\move\continuity\receipts\`, and `C:\src\move\workspaces\` descriptors/manifests instead of scraping workspaces for missing documents.
 3. **Canonical Sources (MOVE 2.0):** Git (`C:\src\move\`), `continuity/` state & receipts, and approved Notion targets. External project docs (Drive, exports) enter only as explicit on-demand staged inputs—never always-on crawlers.
-4. **Compute & Privacy Routing (`009` & `P-02`):** The active harness decides model routing. Never prescribe models, providers, or `config/routing.yaml`; never route `tier-1-personal-private` inputs to AutoClaw or free/logging endpoints.
+4. **Compute & Privacy Routing:** The active harness decides model routing. Never prescribe models, providers, or `config/routing.yaml`; never route `tier-1-personal-private` inputs to AutoClaw or free/logging endpoints.
 5. **GALILEO `citation-packet` Consumption:** Outward public-layer manuals, whitepapers, and tutorials consume GALILEO `citation-packet` bundles (`config/schema/citation-packet.schema.json`, `target_role: "folio"`, `privacy_tier: "tier-0-public"`, `scriba_cert_required: true`) and verified `galileo_index.py` citations alongside `scriba-folio-ready` certification. Never cite `stale` or `contradicted` entries without resolving/disclosing per GALILEO.
 
 ---
@@ -62,9 +62,9 @@ Transform `SCRIBA`'s verified technical facts and release tags into clear, persu
 
 ---
 
-## 3. Mandatory `R0` Leak Gate & Human Publish Gate
+## 3. Mandatory deterministic script Leak Gate & Human Publish Gate
 
-1. **Run `R0` Contract & Tier-0 Leak Check:**
+1. **Run deterministic script Contract & Tier-0 Leak Check:**
    ```powershell
    python "C:\src\move\scripts\verify_move_contracts.py" --root "C:\src\move" --strict
    ```
@@ -75,4 +75,4 @@ Transform `SCRIBA`'s verified technical facts and release tags into clear, persu
 3. **Index Back via `SCRIBA` (`pointer-only`):**
    - Record published `tier-0-public` Notion/external URLs in `external_pointers` (`sync_mode: "pointer-only"`, `privacy_tier: "tier-0-public"`, `anchored_sha`) so `SCRIBA` tracks release staleness at zero LLM token cost.
 4. **Future `auditor-validator` Seam:**
-   - Leave independent third-party audit hooks cleanly decoupled; MOVE 2.0 relies on `verify_move_contracts.py --strict` (`R0`) + standard Gate V&V.
+   - Leave independent third-party audit hooks cleanly decoupled; MOVE 2.0 relies on `verify_move_contracts.py --strict` (deterministic script) + standard Gate V&V.

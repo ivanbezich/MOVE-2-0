@@ -54,7 +54,7 @@ list explicitly instead.
 
 ## Portable persistence
 
-This skill is harness-agnostic (`009`): it works with any retrieval source
+This skill is harness-agnostic: it works with any retrieval source
 (browser, web search/extract, curl, CLIs, local PDFs) and persists the ledger
 to disk (`--ledger`, `$MOVE_CITATION_LEDGER`, `$HERMES_CITATION_LEDGER`, or
 `~/.cache/move-citations/ledger.json`) so multi-turn, multi-file, and

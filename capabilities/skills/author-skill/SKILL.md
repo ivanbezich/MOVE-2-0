@@ -40,13 +40,13 @@ Invoke when creating a **new native MOVE skill** from scratch, or when refactori
 
 ## Mandatory Design Rules
 
-1. **Vendor & Harness Agnostic (`009` / `P-02`):**
+1. **Vendor & Harness Agnostic:**
    - Never hardcode proprietary slash commands, model names, provider routing, or vendor-locked frontmatter blocks.
    - Describe tool capabilities generically (e.g., *"parallel worker delegation"*, *"web page fetcher"*, *"local shell"*) so Antigravity, Hermes, Codex, and future harnesses can all execute the skill.
 2. **Strict DAG Hierarchy (`depth <= 2`):**
    - **Orchestrator Skills** coordinate bounded multi-step flows, may declare top-level `requires_skills:` referencing active MOVE skill slugs and relative repo paths (`capabilities/skills/<slug>/SKILL.md`), and respect the max fractal depth cap of `2`.
    - **Atomic Skills** perform one focused job and **never** invoke other skills or spawn subagents.
-3. **Privacy-Tier Placement (`LAW-06`):**
+3. **Privacy-Tier Placement:**
    - **`tier-0-public`:** Place at `C:\src\move\capabilities\skills\<slug>\SKILL.md` (use the `domain:` frontmatter key for categorization, never nested `skills/<domain>/` folders), set `dependencies: "zero personal-intelligence dependency"`, and register in `C:\src\move\capabilities\registry.yaml`.
    - **`tier-1-personal-private`:** Place at `C:\src\users\<user>\skills\<slug>\SKILL.md` (or stage in `C:\src\users\<user>\workbench\inbox\`). **Never** add to `C:\src\move\capabilities\registry.yaml`.
 4. **Deterministic File Handoffs:**
@@ -83,7 +83,7 @@ Invoke when creating a **new native MOVE skill** from scratch, or when refactori
          path: "capabilities/skills/<slug>/SKILL.md"
          privacy_tier: "tier-0-public"
      ```
-6. **System Integration, Operationalization & Verify (`R0`):**
+6. **System Integration, Operationalization & Verify (deterministic script):**
    - Wire the new skill into its upstream callers/orchestrators (e.g., `davinci`, `implementation-guard`, `lifecycle-gate-router`, or runtime configs) or record an explicit `standalone-on-demand` justification so it does not become shelfware.
    - Run a bounded non-destructive operational smoke/spike check confirming the skill works in its target flow.
    - For `tier-0-public` skills, run `py -3 -B scripts/verify_move_contracts.py --root . --strict` from `C:\src\move\` (or `python3 -B ...` on Unix) and confirm exit code `0` with zero registry parity, frontmatter, or secret-scan errors.

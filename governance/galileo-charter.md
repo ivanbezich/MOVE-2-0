@@ -1,4 +1,4 @@
-# GALILEO Charter (`006`)
+# GALILEO Charter
 
 ## Role Boundary
 

@@ -45,7 +45,7 @@ Use this skill when an agent (`davinci`, `solution-architect`, `execution-bluepr
 - **Capability Registry:** `C:\src\move\capabilities\registry.yaml`
 - **Workspace Resource / Tech-Stack Register:** `<active_workspace>/resources.json` (validated against `C:\src\move\config\schema\resource-register.schema.json`, template at `C:\src\move\workspaces\_template\resources.json`)
 
-## Resource Register CLI (`R0`: `scripts/resource_register.py`)
+## Resource Register CLI (deterministic script: `scripts/resource_register.py`)
 
 Use `scripts/resource_register.py` to query, stage, promote, and validate workspace compute/cloud/SaaS/hardware resources:
 
@@ -63,7 +63,7 @@ Rules:
 - Shared MOVE tech-layer resources (cloud accounts, GitHub, Notion, Linear, shared tunnels/domains) live once in `C:\src\organizations\move-infra\resources.json` (`tier-1-org-private`); personal credential bindings remain owned by `ivan-bezich`. Use repeatable `--include-register` on `query` for explicit read-only overlay (`shared-readonly`; never grants write access or inherits credentials, and never auto-include in external client workspaces or `tier-0-public` queries).
 - Newly surfaced resources are **staged** (`status: staged`) first; promotion to `active` requires explicit human confirmation.
 
-## Query Interface (Python `R0`)
+## Query Interface (Python deterministic script)
 
 ```python
 from pathlib import Path
@@ -97,23 +97,23 @@ def list_capabilities(status="active", privacy_tier=None):
     return results
 ```
 
-## CLI Quick Query (PowerShell `R0`)
+## CLI Quick Query (PowerShell deterministic script)
 
 ```powershell
 python -c "import yaml, pathlib, json; ds=[yaml.safe_load(p.read_text(encoding='utf-8')) for p in sorted(pathlib.Path(r'C:\src\move\workspaces\descriptors').glob('*.yaml'))]; print(json.dumps(ds, indent=2))"
 python -c "import yaml, pathlib, json; r=yaml.safe_load(pathlib.Path(r'C:\src\move\capabilities\registry.yaml').read_text(encoding='utf-8')); print(json.dumps([c for c in r['capabilities'] if c.get('status')=='active'], indent=2))"
 ```
 
-## Privacy & Routing Rules (`009` & `P-02`)
+## Privacy & Routing Rules
 
 - **Tier-0 (public):** Safe to return to any participant.
 - **Tier-1 (personal-private):** Only return to trusted paid/local participants; never merge across workspaces (`one active workspace per session`).
 - **Tier-2 (local-only):** Never return actual secret values. Return only `${VAR_NAME}` placeholders (`secret_env_path`).
-- **Model routing (`009`):** The active harness decides model routing. MOVE 2.0 prescribes no model, provider, or `config/routing.yaml`.
+- **Model routing:** The active harness decides model routing. MOVE 2.0 prescribes no model, provider, or `config/routing.yaml`.
 
 ## Integration with `davinci` & `solution-architect`
 
-When `davinci` or `solution-architect` runs `COREspark`/`COREpulse` for architecture tasks:
+When `davinci` or `solution-architect` runs Ideation/Blueprint Planning for architecture tasks:
 1. Query `C:\src\move\workspaces\descriptors\*.yaml` to confirm target repo, isolation tier, and write rules.
 2. Query `C:\src\move\capabilities\registry.yaml` to reuse existing `active` skills before proposing new ones.
 3. Run `python "C:\src\move\scripts\verify_move_contracts.py" --root "C:\src\move" --strict` after any descriptor or registry change.

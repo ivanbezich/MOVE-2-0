@@ -13,7 +13,7 @@ seat_posture: "<All-AI | Hybrid | All-Human>"
 
 ## Seat Bindings
 
-- **Core Kernel (always):** `davinci` (Strategic Direction), `solution-architect` (Topology), `implementation-guard` (`COREpump` Builder)
+- **Core Kernel (always):** `davinci` (Strategic Direction), `solution-architect` (Topology), `implementation-guard` (Implementation Builder)
 - **Pod 1 Foundational:** Product/UX Designer (`product-manager`), Systems/Software Engineer, Security & QA Tester
 - **Pod 1 Operational:** SRE, Product Analytics
 - **Shared Specialists (as needed):** Legal/Risk/Compliance Auditor, Financial & Unit Economics Analyst, Dynamic Domain SME, `galileo` (Research), `scriba` (Git/Certification)
@@ -21,7 +21,7 @@ seat_posture: "<All-AI | Hybrid | All-Human>"
 ## Autonomy Rules (Pod 1 Defaults)
 
 - **Systems/Software Engineer:** `[AI-AUTO]` within approved Gate-2 blueprint; `[HITL-GATE]` on deployment or production change
-- **Security & QA Tester (`DEC-06` fresh reviewer):** `[AI-ASSIST]`; `[HITL-GATE]` on security sign-off
+- **Security & QA Tester (Independent Implementation Review fresh reviewer):** `[AI-ASSIST]`; `[HITL-GATE]` on security sign-off
 - **SRE:** `[AI-AUTO]` on `operations/` runbooks; `[HITL-GATE]` on infrastructure change
 - **Product Analytics / Product-UX Designer:** `[AI-ASSIST]`
 

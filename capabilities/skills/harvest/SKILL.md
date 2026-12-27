@@ -42,7 +42,7 @@ Activate on-demand, during scheduled/cooldown batch runs, or mid-session wheneve
 
 ## 2. Five-Step Trace-Grounded Harvest Procedure
 
-1. **Consume Quarantine Seals Sequentially (`R0` Anchor):**
+1. **Consume Quarantine Seals Sequentially (deterministic script Anchor):**
    - **`DP-5` Delegation Point (Seal Triage):** When **2+ `pending_audit` seals** or large diffs exist, **delegate** initial diff summarization and candidate-claim extraction (`compression` / `triage`) to reachable `local_owned` supply (`tier-1-*` local/ZDR only); the lead verifies every kept claim against `git diff`. Stay inline only for 1 tiny seal (emit a 1-line `cost_justification` first).
    - Read `continuity/quarantine/*.json` where `harvest_status == "pending_audit"` in chronological order.
    - Ground every candidate claim or `candidate_paths` (`workbench/inbox/`) artifact against the session's immutable diff: `git diff <start_sha>..<end_sha>` (plus `verify_move_contracts.py --strict`). Reject ungrounded/hallucinated claims.
@@ -59,7 +59,7 @@ Activate on-demand, during scheduled/cooldown batch runs, or mid-session wheneve
    - Prefer **updating an existing active skill/rule** over creating a new one; split into `references/` if a file approaches size/budget limits.
    - When the diff or authorized corrections show repeated naming confusion, synonyms or coverage gaps, apply the [internal naming standard](../../../governance/internal-naming.md). Reconcile evidence with existing topics before proposing one candidate per distinct gap. Route shared terminology through the existing approval step. Never promote vocabulary automatically or add closeout questions.
    - Sanitize `tier-0-public` targets: strip secrets, personal names, or client details (`data-classification.md`).
-4. **Two-Tier Promotion & Proposal-Before-Edit (`006` + `profile_write: approval_required`):**
+4. **Two-Tier Promotion & Proposal-Before-Edit (Research Authority Boundary + `profile_write: approval_required`):**
    - **Auto-Allow (`return_report` / `file_approved_finding`):** Grounded updates to `docs/knowledge/galileo-index.json` (source/citation index) and staging unconfirmed candidate deltas in `workbench/inbox/`.
    - **Mandatory Principal Approval (`adopt_as_authoritative`):** Batch all proposed mutations to `C:\src\move\capabilities\`, `governance/`, or `profile/` into a concise Proposal-Before-Edit table (target file, classification, rationale, exact diff) for explicit Commander approval.
    - **Work-Item Intake Parity (`[Check 6/Intake]`):** Whenever promoting a harvested candidate into `continuity/items/OI-*.yaml`, populate all 5 required active-item attributes (`domain_lead`, `execution_mode`: `fast-track | governed | collaboration | hotfix`, `impact_scope`: `local | cluster | system_wide`, `appetite`, `consequence_of_waiting`) plus any 1-hop `accelerates` targets so the Task-Arrival Routing Gate and compounding ranker work automatically.

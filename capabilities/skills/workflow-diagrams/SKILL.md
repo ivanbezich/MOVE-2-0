@@ -68,7 +68,7 @@ Use a zero-cost, local, read-only Mermaid validator with a deterministic non-zer
 
 ## Non-Goals
 
-- **No live multiplayer whiteboard:** Persistent multi-user team whiteboarding is out of scope for MOVE Core (`LAW-06` plane isolation).
+- **No live multiplayer whiteboard:** Persistent multi-user team whiteboarding is out of scope for MOVE Core (Data Classification & Per-Plane Isolation plane isolation).
 - **No hosted Excalidraw+ / cloud MCP:** Avoids external data residency, paid tiers, and credential overhead.
 - **No local Excalidraw MCP server (for now):** Deferred unless a verified interactive co-drawing bottleneck emerges; avoids unnecessary runtime and 2D spatial layout token overhead.
 

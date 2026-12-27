@@ -50,16 +50,16 @@ Invoke whenever the user prefixes a side-request with `/aside`, *"on the side"*,
 1. **Classify Mode & Enforce Gates:**
    - **Mode A (`read_only`):** Side-questions, governance spot-audits, or quick file checks. Strictly zero writes.
    - **Mode B (`bounded_write`):** Non-overlapping housekeeping (e.g., logging to `workbench/inbox/` or `seed.py new`). Enforce the 5 Red Lines (no `profile/` writes, no Tier-2 secrets, no remote push, no external spend, no destructive ops).
-   - **Privacy Gate (`LAW-06`):** If `privacy_tier` is `tier-1-*`, restrict dispatch to local, private-tunneled, or approved ZDR endpoints — never external free/logging APIs.
+   - **Privacy Gate:** If `privacy_tier` is `tier-1-*`, restrict dispatch to local, private-tunneled, or approved ZDR endpoints — never external free/logging APIs.
 
 2. **Build Minimal Side-Contract (`<=500` tokens):**
    - Assemble a compact capsule containing only `mode`, `objective`, `target_pointers`, `forbidden_paths`, `privacy_tier`, and `output_format`.
    - **Never** forward the full parent chat transcript.
 
-3. **Dispatch Atomic Depth-2 Side-Worker (`009`-Compliant):**
+3. **Dispatch Atomic Depth-2 Side-Worker (Harness-Owned Model Routing-Compliant):**
    - Let the active harness map the side-task to an abstract delegation scope (`triage`, `bulk_synthesis`, or `drafting` in `config/delegation-scopes.yaml`).
    - **Mode A:** Dispatch an isolated read-only subagent to inspect `target_pointers` and return a concise, source-grounded report.
-   - **Mode B:** Dispatch a bounded side-worker (or deterministic `R0` CLI) enforcing the **Disjoint-File Collision Guard**:
+   - **Mode B:** Dispatch a bounded side-worker (or deterministic deterministic script CLI) enforcing the **Disjoint-File Collision Guard**:
      - Verify zero overlap with `forbidden_paths` (never edit files in-flight in the main thread).
      - Never run state-resetting Git commands (`git checkout`, `git reset`, `git stash`, `git clean`).
      - Return a 1-line verified receipt naming the exact file or item created.
@@ -77,5 +77,5 @@ Invoke whenever the user prefixes a side-request with `/aside`, *"on the side"*,
 - **Max Fractal Depth = 2 (Atomic):** Side-workers never spawn child subagents or nested C.O.R.E. cycles.
 - **Disjoint-File Collision Guard:** Mode B never touches `forbidden_paths` or in-flight main-thread files.
 - **Zero Destructive Git Ops:** Side-workers never run `git checkout`, `git reset`, `git stash`, or `git push`.
-- **Harness-Owned Routing (`009`):** Zero hardcoded model or provider names.
+- **Harness-Owned Routing:** Zero hardcoded model or provider names.
 - **No `./.tmp/` Scratch Files:** Write transient artifacts only to `<active_workspace>/workbench/{inbox,active,outputs}/`.

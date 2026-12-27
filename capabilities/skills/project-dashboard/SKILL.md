@@ -40,7 +40,7 @@ Quick, **strictly read-only** on-screen dashboard for checking current workspace
 - Asking *"What is the best next topic to work on?"* with full upstream eligibility and downstream unblock evaluation.
 - Reviewing a bootstrapped `project`, `organization`, or `user` workspace (`--root <WORKSPACE_ROOT>`) without modifying any file.
 
-## Deterministic `R0` Command (Zero File Writes)
+## Deterministic deterministic script Command (Zero File Writes)
 
 Run from `C:\src\move` (Windows) or `python3 -B` on Unix/macOS:
 
@@ -70,12 +70,12 @@ py -3 -B scripts/compile_mission_control.py --root "<WORKSPACE_ROOT>" --dashboar
 4. **Within-Band Leverage:** Priority-weighted downstream unblock count → quick-win `appetite` (`xs`/`s` > `xl`) → lane readiness (`ready` > `backlog`, `AWAITING_GATE_*`). Every row prints human-readable `reasons[]`.
 5. **Anti-Starvation Without Fake Deadlines:** Long-idle items surface in **Stale Alerts** (`age_days >= 30`) as prompts to re-prioritize, shrink, or park in S.E.E.D.—never silently promoted across bands.
 
-## Presentation & Harness Portability (`009`)
+## Presentation & Harness Portability
 - **Default across all harnesses** (Antigravity, Hermes, Codex, CLI): Display the Markdown table output directly, highlighting any **Holds & Health Alerts** before the **Next Recommended Topics**.
 - **Optional rich UI:** Harnesses supporting inline visual widgets may render the `--dashboard-format json` payload as a compact card, while preserving every hold, caveat, and `reasons[]` label verbatim.
 
-## Hard Guardrails (`LAW-01`, `LAW-06`, `009`)
+## Hard Guardrails
 - **Strictly Read-Only:** Never edits `continuity/`, `profile/`, or `capabilities/`; never auto-claims leases or approves gates.
-- **One Active Workspace (`LAW-06`):** Query only the active `--root` workspace; never merge private project names into `tier-0-public` outputs.
+- **One Active Workspace:** Query only the active `--root` workspace; never merge private project names into `tier-0-public` outputs.
 - **No Authority Transfer:** A top-ranked item is an advisory recommendation, not an execution grant. Respect all pickup holds and `HALTED` gates.
-- **Model Neutral (`009`):** Zero model/provider routing; deterministic Python `R0` only.
+- **Model Neutral:** Zero model/provider routing; deterministic Python deterministic script only.

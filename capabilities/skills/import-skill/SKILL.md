@@ -71,7 +71,7 @@ Classify before importing:
 
 ## Dependencies
 
-None. Uses only standard file/Git tools available in the active harness and `verify_move_contracts.py --strict` (`R0`).
+None. Uses only standard file/Git tools available in the active harness and `verify_move_contracts.py --strict` (deterministic script).
 
 ## Feedback Loop
 

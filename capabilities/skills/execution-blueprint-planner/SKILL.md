@@ -30,43 +30,43 @@ metadata:
     related_skills: ['concept-ideation', 'lifecycle-gate-router', 'implementation-guard', 'systems-analyst', 'solution-architect', 'product-manager', 'devops-pod', 'deployment-operations', 'ux-ui-engineer']
 ---
 
-# C.O.R.E. Phase 2 — `ORGANIZE` Blueprint (`COREpulse`)
+# C.O.R.E. Phase 2 — `ORGANIZE` Blueprint (Blueprint Planning)
 
 > **Canon SoT:** `C:\src\move\governance\core-lifecycle.md`  
-> **Ontology Lock (`DEC-05`):** `subsystem: "COREpulse"` · `orchestration_engine: "COREstream"` · **Max Fractal Depth = 2** (Macro C.O.R.E. → 4 Micro-stations; micro-stations never spawn sub-C.O.R.E. cycles) · **S.E.E.D. Incubator uses `COREspark`**  
-> **Default Agents:** Active harness Architect (`009`-compliant; `R4` paid ZDR for Tier-1 specs); `R0` deterministic repo/schema checks  
+> **Ontology Lock (`DEC-05`):** `subsystem: "COREpulse"` · `orchestration_engine: "COREstream"` · **Max Fractal Depth = 2** (Macro C.O.R.E. → 4 Micro-stations; micro-stations never spawn sub-C.O.R.E. cycles) · **S.E.E.D. Incubator uses Ideation**  
+> **Default Agents:** Active harness Architect (Harness-Owned Model Routing-compliant; frontier reasoning model paid ZDR for Tier-1 specs); deterministic script deterministic repo/schema checks  
 > **Blueprint Storage Convention:** `C:\src\move\docs\blueprints\BLUEPRINT_<ID>-<slug>.md`  
 > **Telemetry Anchor (emit on entry & Gate 2 only per `DEC-02`):** `[COREpulse | ORGANIZE | Gate 2 Pending]`
 
-Converts a Gate-1 concept (`PROMOTION_BRIEF_<ID>.md`) or Commander-injected bounded task into a **deterministic Execution Blueprint** that leaves zero room for creative drift in Phase 3 (`RENDER` / `COREpump`).
+Converts a Gate-1 concept (`PROMOTION_BRIEF_<ID>.md`) or Commander-injected bounded task into a **deterministic Execution Blueprint** that leaves zero room for creative drift in Phase 3 (`RENDER` / Implementation).
 
 ---
 
 ## 0. Entry Gate & Scope Guardrails
 
 1. **Require Bounded Input & Gate-1 `corestream_state`:** Confirm a Gate-1 `PROMOTION_BRIEF_<ID>.md` OR an explicit Commander-scoped `OI-*` / task exists.
-   - **If coming from S.E.E.D. (`PROMOTION_BRIEF_<ID>.md`):** You **must** read and validate its Gate-1 `corestream_state` YAML header (`item_id`, `privacy_tier`, `gate_status`, `artifact_pointer`) before transitioning into Phase 2 (`ORGANIZE` / `COREpulse`).
-   - If the problem is still ambiguous or unquantified, **HALT** and route back to Phase 1 (**S.E.E.D.** incubator via **`COREspark`**).
-2. **Never Write Production Code Here:** Phase 2 outputs a **validated blueprint only** — do not jump into Phase 3 (`RENDER` / `COREpump`) without explicit Commander **Gate 2** sign-off (`LAW-01`).
-3. **Scope Protection (`LAW-03`):** Any unplanned feature idea discovered while organizing is cut out and logged to the optional external `seed-vault` (if configured):
+   - **If coming from S.E.E.D. (`PROMOTION_BRIEF_<ID>.md`):** You **must** read and validate its Gate-1 `corestream_state` YAML header (`item_id`, `privacy_tier`, `gate_status`, `artifact_pointer`) before transitioning into Phase 2 (`ORGANIZE` / Blueprint Planning).
+   - If the problem is still ambiguous or unquantified, **HALT** and route back to Phase 1 (**S.E.E.D.** incubator via **Ideation**).
+2. **Never Write Production Code Here:** Phase 2 outputs a **validated blueprint only** — do not jump into Phase 3 (`RENDER` / Implementation) without explicit Commander **Gate 2** sign-off.
+3. **Scope Protection:** Any unplanned feature idea discovered while organizing is cut out and logged to the optional external `seed-vault` (if configured):
    ```powershell
    python <SEED_PIPELINE_DIR>/scripts/seed.py --vault <SEED_VAULT_DIR> new "<idea>" --spark sporadic
    ```
 
 ---
 
-## 1. Four-Station Micro-Loop (`COREpulse`)
+## 1. Four-Station Micro-Loop (Blueprint Planning)
 
 ### Station 1 — `ANALYZE` *(Delegates to `systems-analyst`)*
 - Invoke `systems-analyst` (`cap-systems-analyst`) to extract hard requirements, I/O contracts, dependencies, and non-goals.
-- Classify **Privacy Tier** (`tier-0-public`, `tier-1-personal-private`, `tier-1-org-private`, or `tier-2-secrets`) and **Target Plane** (`engine | personal | organization` — never mix planes per `LAW-06`). Blueprints saved to `docs/blueprints/` must be `tier-0-public` or `tier-1-personal-private` only.
-- Run an `R0` asset reuse scan (`capabilities/registry.yaml`, `scripts/`) and downstream consumer sweep for any contract/schema change.
+- Classify **Privacy Tier** (`tier-0-public`, `tier-1-personal-private`, `tier-1-org-private`, or `tier-2-secrets`) and **Target Plane** (`engine | personal | organization` — never mix planes per Data Classification & Per-Plane Isolation). Blueprints saved to `docs/blueprints/` must be `tier-0-public` or `tier-1-personal-private` only.
+- Run an deterministic script asset reuse scan (`capabilities/registry.yaml`, `scripts/`) and downstream consumer sweep for any contract/schema change.
 
 ### Station 2 — `STRUCTURE` *(Information Architect)*
 - Assign target sibling Git repo (or isolated worktree under `C:\src\`; never nest Git repos; enforce `core.longpaths true` and 1 active IDE/build per worktree).
 - Apply the [internal naming standard](../../../governance/internal-naming.md) only to new durable identities and intentional changes. Check local paths and labels inline. For shared, registered or exposed identities, reuse the design decision unless the role, ownership, siblings or exposure changed. Specify affected consumers, verification and rollback. Return unresolved choices to the coordinator. Routine edits require no naming section or extra gate.
-- Lock **Compute Route, Delegation Scope & `execution_hints` (`009` & `P-02`):** Tag every slice with an abstract scope from `config/delegation-scopes.yaml` (`compression | triage | drafting | bulk_synthesis | deep_reasoning | coding`), `inline_allowed` status, and `strength`/`locality`/`scheduling`/`autonomy` hints (never hardcode model/provider names; bar `tier-1-*` from free/logging endpoints; mark 2+ disjoint slices for `cap-parallel-teamwork`).
-- Lock **Multi-Agent Fresh-Context Assignments (`DEC-06`):** Assign an explicit **Phase-3 Builder (`COREpump`)** and a separate **Fresh Phase-4 Reviewer (`COREpurify`)** (never the same context).
+- Lock **Compute Route, Delegation Scope & `execution_hints`:** Tag every slice with an abstract scope from `config/delegation-scopes.yaml` (`compression | triage | drafting | bulk_synthesis | deep_reasoning | coding`), `inline_allowed` status, and `strength`/`locality`/`scheduling`/`autonomy` hints (never hardcode model/provider names; bar `tier-1-*` from free/logging endpoints; mark 2+ disjoint slices for `cap-parallel-teamwork`).
+- Lock **Multi-Agent Fresh-Context Assignments:** Assign an explicit **Phase-3 Builder (Implementation)** and a separate **Fresh Phase-4 Reviewer (Independent Verification)** (never the same context).
 - Lock **Secret & Storage Boundaries:** `${VAR_NAME}` placeholders only in Git; zero Tier-2 secrets; `mode: private-vault` repos (`seed-vault`) never pushed/mirrored or copied into `docs/blueprints/`.
 
 ### Station 3 — `BLUEPRINT` *(Delegates to `solution-architect`)*
@@ -107,13 +107,13 @@ corestream_state:
 ```
 
 ### Station 4 — `VALIDATE` *(Devil's Advocate / QA Lead)*
-Audit the blueprint with `R0` deterministic repo/schema checks and 6 mandatory QA gates before presenting Gate 2:
+Audit the blueprint with deterministic script deterministic repo/schema checks and 6 mandatory QA gates before presenting Gate 2:
 - [ ] **Canonical State & Path:** Valid `corestream_state` YAML header (`phase: "ORGANIZE"`, `subsystem: "COREpulse"`, `gate_status: "AWAITING_GATE_2"`) saved at `docs/blueprints/BLUEPRINT_<ID>-<slug>.md`.
-- [ ] **Fresh-Context Isolation (`DEC-06`):** Explicit Phase-3 Builder (`COREpump`) and separate Fresh Phase-4 Reviewer (`COREpurify`) agents assigned.
+- [ ] **Fresh-Context Isolation:** Explicit Phase-3 Builder (Implementation) and separate Fresh Phase-4 Reviewer (Independent Verification) agents assigned.
 - [ ] **Zero Scope Creep:** Every file in the touchlist maps directly to the MVP cutline.
 - [ ] **Anti-Recursion & Depth-2 Cap:** Smallest useful artifact; max fractal depth = 2; no duplicate meta-framework or skill overlap.
 - [ ] **Privacy & Secret Safe:** `tier-0-public` or `tier-1-personal-private` only; zero Tier-2 secrets (`${VAR_NAME}` placeholders only); no raw `seed-vault` drafts; Tier-1 excluded from free/logging endpoints.
-- [ ] **Blind-Execution Ready & Fallback Clear:** Phase 3 (`COREpump`) can execute the touchlist and `R0` commands without inventing design decisions; if unviable, **HALT** and loop back to `ANALYZE` (or Phase 1 S.E.E.D. / `COREspark`).
+- [ ] **Blind-Execution Ready & Fallback Clear:** Phase 3 (Implementation) can execute the touchlist and deterministic script commands without inventing design decisions; if unviable, **HALT** and loop back to `ANALYZE` (or Phase 1 S.E.E.D. / Ideation).
 - [ ] **Delegation Pre-Flight (`config/delegation-scopes.yaml`):** Every slice declares an abstract scope (zero hardcoded model/provider names) and 2+ disjoint slices are marked for parallel/delegated execution.
 - [ ] **Operationalization & Deployment Wiring (No Shelfware):** Blueprint names live callers/entrypoints and, for apps/UI/services, assigns `cap-devops-pod` (`cap-ux-ui-engineer` + `cap-deployment-operations`) post-build packaging, launcher/auth boundaries, and live health probe.
 - [ ] **Rule 12 Pre-Design Research:** Non-legacy governed blueprints declare non-empty `research_ref` or `spike_ref` (or explicit `research_status: "UNVERIFIED — EXTERNAL RESEARCH SKIPPED: <reason>"`) enforced by `verify_move_contracts.py --strict`.
@@ -122,4 +122,4 @@ Audit the blueprint with `R0` deterministic repo/schema checks and 6 mandatory Q
 
 ## 2. Gate 2 Handoff (Commander Sign-Off Required)
 
-Present the saved `BLUEPRINT_<ID>-<slug>.md` artifact (never raw chat transcripts, per `DEC-06`) with `[COREpulse | ORGANIZE | Gate 2 Ready]` and **stop for Commander authorization** before entering Phase 3 (`RENDER` / `COREpump`). On Gate 4 (`COREpurify`) completion, the blueprint's `corestream_state.gate_status` is updated to `CLOSED`.
+Present the saved `BLUEPRINT_<ID>-<slug>.md` artifact (never raw chat transcripts, per Independent Implementation Review) with `[COREpulse | ORGANIZE | Gate 2 Ready]` and **stop for Commander authorization** before entering Phase 3 (`RENDER` / Implementation). On Gate 4 (Independent Verification) completion, the blueprint's `corestream_state.gate_status` is updated to `CLOSED`.

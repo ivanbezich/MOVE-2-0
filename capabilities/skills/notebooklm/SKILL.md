@@ -62,6 +62,6 @@ Use when reading, listing, summarizing, or querying Google NotebookLM notebooks 
 ## Guardrails
 
 - **Secrets & Auth (`Rule #7`):** Never commit, copy, log, or print anything inside `~/.notebooklm-mcp-cli/` (profiles, cookies, tokens, keyring data).
-- **Privacy Tiers (`LAW-06`):** Individual NotebookLM notebooks may contain `tier-1-personal-private` material. Do not write private notebook contents, IDs, or personal emails into `tier-0-public` repos (`C:\src\move\`) without explicit sanitization and approval.
+- **Privacy Tiers:** Individual NotebookLM notebooks may contain `tier-1-personal-private` material. Do not write private notebook contents, IDs, or personal emails into `tier-0-public` repos (`C:\src\move\`) without explicit sanitization and approval.
 - **No Unapproved Mutations:** Default to read/query commands. Confirm with the human operator before running `notebook delete`, `share`, `export`, or bulk edits.
 - **No Ephemeral Venvs or Nested `.git`:** Keep `notebooklm-mcp-cli` installed in a persistent user tool env or an independent sibling repo under `<SRC_ROOT>` (never nested inside `C:\src\move\`).

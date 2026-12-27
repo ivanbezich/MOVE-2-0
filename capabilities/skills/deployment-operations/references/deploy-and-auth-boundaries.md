@@ -19,6 +19,6 @@
   - **Loopback `Host`-header enforcement:** Local services/bridges that reject non-loopback `Host` headers (`400 Invalid Host header`) require `originRequest: { httpHostHeader: localhost }` on the ingress entry.
   - **Credentials & Windows quirks:** Keep `~/.cloudflared/cert.pem` and `<tunnel-id>.json` out of Git. On Windows, `winget install Cloudflare.cloudflared` places `cloudflared.exe` in `C:\Program Files (x86)\cloudflared\` (often missing from active shell `PATH`), `cloudflared service install` requires an elevated Administrator prompt, and wrapper shells should launch via `exec cloudflared ...` to avoid orphaned background connectors.
 
-## 3. Shared-Substrate Per-Plane Isolation (`LAW-06` Amendment)
+## 3. Shared-Substrate Per-Plane Isolation (Data Classification & Per-Plane Isolation Amendment)
 - `C:\src\organizations\move-infra\` (`tier-1-org-private`) hosts shared infra runbooks and control metadata for `ivan-bezich` and `opusmorph` only (external clients excluded).
 - Keep per-plane env files, cloud accounts, and namespaces strictly separated via `${VAR_NAME}` placeholders (never share a single `.env` or personal `profile/` Soul across planes).

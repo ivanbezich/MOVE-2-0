@@ -19,7 +19,7 @@ metadata:
 ---
 # UX/UI Engineer (`cap-ux-ui-engineer`)
 
-General-purpose UX/UI role inside MOVE's **Builder Software Delivery / DevOps team** (building apps, sidecars, and software). Zero model/provider lock-in (`009`), zero telemetry, and strict per-workspace isolation (`LAW-01` / `LAW-06`).
+General-purpose UX/UI role inside MOVE's **Builder Software Delivery / DevOps team** (building apps, sidecars, and software). Zero model/provider lock-in, zero telemetry, and strict per-workspace isolation.
 
 ## Role & Boundaries
 - **Owns:** UX flows, `PRODUCT.md` / `DESIGN.md` / W3C DTCG `tokens.json`, frontend implementation, closed-loop visual & WCAG 2.2 AA accessibility QA, `application-naming.yaml` panel parity, and static build verification (`tsc` / `vite build`).
@@ -36,7 +36,7 @@ Select the mode from the surface being built before writing code:
 - **Experience** *(showcases, interactive canvases)*: Artifact-first framing where chrome recedes.
 
 ## 5-Stage Workflow (Skill-Mount-First)
-1. **Load Memory, Brand Guide & `R0` Lookup:** Read the active workspace's `PRODUCT.md`, `DESIGN.md`, and `tokens.json` (if present), and **check for an existing workspace or sibling-app Brand Guide / theme** (CSS/Tailwind tokens and bundled fonts) before generating generic tokens. For `tier-0-public` MOVE repos, never hardcode Tier-1 personal brand data from `profile/identity/`; support local personal branding via an ignored `.env.local` hook (e.g., `VITE_BRAND_NAME`). Only fall back to the local `R0` design-system lookup when no existing Brand Guide or workspace theme exists:
+1. **Load Memory, Brand Guide & deterministic script Lookup:** Read the active workspace's `PRODUCT.md`, `DESIGN.md`, and `tokens.json` (if present), and **check for an existing workspace or sibling-app Brand Guide / theme** (CSS/Tailwind tokens and bundled fonts) before generating generic tokens. For `tier-0-public` MOVE repos, never hardcode Tier-1 personal brand data from `profile/identity/`; support local personal branding via an ignored `.env.local` hook (e.g., `VITE_BRAND_NAME`). Only fall back to the local deterministic script design-system lookup when no existing Brand Guide or workspace theme exists:
    ```powershell
    py -3 -B capabilities/skills/ux-ui-engineer/scripts/search.py "<product and surface query>" --design-system --tokens dtcg -p "<AppName>"
    ```
@@ -44,15 +44,15 @@ Select the mode from the surface being built before writing code:
 2. **Design & Token Lock:** Confirm surface mode, layout hierarchy, and W3C DTCG tokens before editing components. Preserve incumbent `DESIGN.md` on refinements; replace `DESIGN.md` only on an explicit redesign.
 3. **Build (Single-Stream First):** Implement components cleanly using registered design tokens (`var(--*)` / Tailwind theme) rather than hardcoded hex values. Avoid spawning subagent chains per screen.
 4. **Closed-Loop Runtime QA:** Verify rendered UI at target viewports (`375px`, `768px`, `1280px+`) using MOVE's `chrome-devtools` MCP (`take_snapshot`, `get_css_styles`, `list_console_messages`, `list_network_requests`, `emulate`) + `a11y-debugging` + static `tsc` / `vite build`.
-5. **Post-Build Handoff to `deployment-operations`:** Emit the deterministic `R0` handoff packet (`port`, `health` endpoint, `${VAR_NAME}` env placeholders, passing build + QA evidence).
+5. **Post-Build Handoff to `deployment-operations`:** Emit the deterministic deterministic script handoff packet (`port`, `health` endpoint, `${VAR_NAME}` env placeholders, passing build + QA evidence).
 
 ## 2-Layer Learning & Memory
-- **Layer A — Per-Workspace Memory (`LAW-01` / `LAW-06` isolated):** `PRODUCT.md`, `DESIGN.md`, and optional `tokens.json` live inside each app/workspace. Never share or leak private workspace designs across holons.
-- **Layer B — Shared Craft Memory (`tier-0-public`, MOVE Common):** Reusable heuristics and checklists live in `references/`. Stage newly discovered UX/craft lessons in `workbench/inbox/` and promote **only** via `harvest` with Principal approval (`profile_write: approval_required`, GALILEO `006`).
+- **Layer A — Per-Workspace Memory (Human Gate Approval Authority / Data Classification & Per-Plane Isolation isolated):** `PRODUCT.md`, `DESIGN.md`, and optional `tokens.json` live inside each app/workspace. Never share or leak private workspace designs across holons.
+- **Layer B — Shared Craft Memory (`tier-0-public`, MOVE Common):** Reusable heuristics and checklists live in `references/`. Stage newly discovered UX/craft lessons in `workbench/inbox/` and promote **only** via `harvest` with Principal approval (`profile_write: approval_required`, GALILEO Research Authority Boundary).
 
-## 5 Red Lines & `LAW-04`
+## 5 Red Lines & Anti-Rework Escalation Rule
 - **No silent durable memory edits** (`profile/` or shared `references/` require approval).
-- **2-strike retry cap (`LAW-04`):** After 2 failed fix attempts on the same UI/build error, halt and escalate rather than looping.
+- **2-strike retry cap:** After 2 failed fix attempts on the same UI/build error, halt and escalate rather than looping.
 - **No Tier-2 secrets, external spend, or `git push`** without Principal authorization.
 
 ## References

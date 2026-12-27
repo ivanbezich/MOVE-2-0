@@ -62,5 +62,5 @@ metadata:
 ## 3. Handoff to `scriba`
 
 After authoring or updating canonical documentation:
-1. Run `python "C:\src\move\scripts\verify_move_contracts.py" --root "C:\src\move" --strict` (`R0`).
+1. Run `python "C:\src\move\scripts\verify_move_contracts.py" --root "C:\src\move" --strict` (deterministic script).
 2. Hand off to **`scriba`** (`cap-scriba`) to truth-check against Git SoT (`git log`, file paths, flags), stamp `scriba-folio-ready` in `continuity/receipts/` if release-ready, and manage any projection deltas.

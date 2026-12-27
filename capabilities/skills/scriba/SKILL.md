@@ -41,31 +41,31 @@ metadata:
 
 Run `python "C:\src\move\scripts\verify_move_contracts.py" --root "C:\src\move" --strict` and `git -C "C:\src\move" status --short` first:
 
-| Tier | Trigger (`R0` Signal) | Autonomous `SCRIBA` Actions | Explicitly Skipped |
+| Tier | Trigger (deterministic script Signal) | Autonomous `SCRIBA` Actions | Explicitly Skipped |
 | :--- | :--- | :--- | :--- |
-| **`L1` — Checkpoint** | WIP / bugfix / internal refactor | Run `R0` contract check; verify local branch/commit hygiene | Skip PR/release ops, `scriba-folio-ready`, projection deltas |
-| **`L2` — Session Closeout** | Schema/contract/skill delta or `Sync-Needed` trailer | Truth-check modified internal docs against Git SoT, verify PR / Independent Implementation Review (`DEC-06`) readiness, emit generic projection delta | Skip `vX.Y.Z` release tagging and `FOLIO` handoff |
+| **`L1` — Checkpoint** | WIP / bugfix / internal refactor | Run deterministic script contract check; verify local branch/commit hygiene | Skip PR/release ops, `scriba-folio-ready`, projection deltas |
+| **`L2` — Session Closeout** | Schema/contract/skill delta or `Sync-Needed` trailer | Truth-check modified internal docs against Git SoT, verify PR / Independent Implementation Review readiness, emit generic projection delta | Skip `vX.Y.Z` release tagging and `FOLIO` handoff |
 | **`L3` — Release Gate** | New repo, new capability/CLI, or `vX.Y.Z` / `M*` release | Full **`L2`** **+** verify `.github/workflows` CI green, tag `vX.Y.Z` / release on `main` (HITL-gated), stamp `Mode: scriba-folio-ready` in `continuity/receipts/`, flag `FOLIO` ready | Never auto-publish outward `tier-0-public` bundles without Commander sign-off |
 
 ---
 
 ## 2. Git & GitHub Operations (`gh` CLI Guardrails)
 
-1. **Private Vault Local-Only Boundary (`LAW-05`) Remote Ban (Hard Block):**
+1. **Private Vault Local-Only Boundary Remote Ban (Hard Block):**
    - Inspect `manifest.yaml` before any remote operation. If `mode: private-vault` (e.g., `seed-vault`), **HALT** immediately: never add a `git remote`, never run `git push`, and never create a GitHub PR or release.
 2. **Default Branch & CI Enforcement:**
    - Standardize remote default branch target to `main` with branch protection and `.github/workflows/move-contracts.yml` (`verify_move_contracts.py --strict`) required before merge.
-3. **Independent Implementation Review (`DEC-06`) PR Enforcement:**
-   - Verify `.github/pull_request_template.md` fields: `builder_session_id != reviewer_session_id` (or explicit Commander waiver), `R0` pass confirmation, and `privacy_tier` check.
+3. **Independent Implementation Review PR Enforcement:**
+   - Verify `.github/pull_request_template.md` fields: `builder_session_id != reviewer_session_id` (or explicit Commander waiver), deterministic script pass confirmation, and `privacy_tier` check.
 4. **Release & Credential Hygiene:**
-   - Tag releases as `vX.Y.Z` only after `R0` passes and `Mode: scriba-folio-ready` is stamped.
+   - Tag releases as `vX.Y.Z` only after deterministic script passes and `Mode: scriba-folio-ready` is stamped.
    - Never embed tokens (`ghp_`, `github_pat_`, `gho_`, `ghs_`, `ghr_`, or embedded-credential GitHub HTTPS URLs) in remotes, scripts, or workflows. Use `gh auth` / `${VAR_NAME}` environment authentication only.
 
 ---
 
 ## 3. Truth-Checking, Certification & Generic Projection Deltas
 
-1. **Truth-Check Against Git SoT (`R0`):**
+1. **Truth-Check Against Git SoT (deterministic script):**
    - Run `python "C:\src\move\scripts\verify_move_contracts.py" --root "C:\src\move" --strict` and `git -C "C:\src\move" log -n 5 --oneline`.
    - Verify file paths, CLI flags, capability IDs (`capabilities/registry.yaml`), and metrics in `technical-writer` docs match actual Git SoT. Never mark `In Sync` unverified.
 2. **Certify for `FOLIO` (`scriba-folio-ready`):**

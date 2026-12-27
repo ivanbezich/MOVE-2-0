@@ -34,8 +34,8 @@ metadata:
 - **Mode A (Single Source):** `ingest <source> against MOVE 2.0` or `vet <source>`
 - **Mode B (Bulk Inventory & Delta-Vet):** `vet directory <dir>` or `audit legacy <dir> against C:\src\move`
 
-**Layer:** `CONCEIVE / ORGANIZE` governance procedure under DAVINCI framing + GALILEO `006` (`return_report`) verification.  
-**Not a holon:** No daemon, background watcher, or auto-promotion. Run on demand and halt for Ivan's HITL ruling (`LAW-01`).
+**Layer:** `CONCEIVE / ORGANIZE` governance procedure under DAVINCI framing + GALILEO Research Authority Boundary (`return_report`) verification.  
+**Not a holon:** No daemon, background watcher, or auto-promotion. Run on demand and halt for Ivan's HITL ruling.
 
 ---
 
@@ -45,9 +45,9 @@ metadata:
 - **Capture != promotion.** Nothing is written to `C:\src\move\` canon, `continuity/`, or `C:\src\users\<user>\profile\` (`profile_write: approval_required`) without explicit Ivan approval.
 - **Zero secret printing (Rule #7).** Never read, print, or commit `.env`, `auth.json`, tokens, keys, or credential payloads.
 - **Privacy tier enforcement (Rule #6).** Never route `tier-1-personal-private` or `tier-2-secrets` sources to free/logging cloud endpoints.
-- **Harness-neutral model routing (`009` / Rule #5).** Prescribe no model, provider, or fallback chain (`config/routing.yaml` is prohibited).
+- **Harness-neutral model routing (Harness-Owned Model Routing / Rule #5).** Prescribe no model, provider, or fallback chain (`config/routing.yaml` is prohibited).
 - **Hard stop.** Halt at `Flag-for-Ivan` or any missing sign-off until Ivan rules.
-- **Deterministic `R0` Verification:** Validate staging/repo state with `python C:\src\move\scripts\verify_move_contracts.py --root C:\src\move --strict`.
+- **Deterministic deterministic script Verification:** Validate staging/repo state with `python C:\src\move\scripts\verify_move_contracts.py --root C:\src\move --strict`.
 
 ---
 
@@ -56,7 +56,7 @@ metadata:
 | Role | Responsibility |
 | :--- | :--- |
 | **DAVINCI (Lead)** | Frames scope, deconstructs mechanisms, executes Dual-Lens Audit, assigns proposed dispositions (`ADOPT / ADAPT / SAVE FOR LATER / REJECT` or Mode A verdicts), and halts for Ivan's ruling. |
-| **GALILEO (`006` `return_report`)** | Executes internal canon check + external verification (air-gapped subagent when available; if executed inline, explicitly label as inline rather than independent review). Tags claims `VERIFIED | CONTESTED | UNVERIFIED`. |
+| **GALILEO (Research Authority Boundary `return_report`)** | Executes internal canon check + external verification (air-gapped subagent when available; if executed inline, explicitly label as inline rather than independent review). Tags claims `VERIFIED | CONTESTED | UNVERIFIED`. |
 | **Ivan (HITL Authority)** | Sole decision-maker on verdicts, target planes (`MOVE Common`, `Personal`, `Harness Local-Only`), `import-skill` promotions, and SCRIBA cleanup actions. |
 | **SCRIBA (`cap-scriba`)** | Executes post-sign-off archive/cleanup or Git SoT truth-checks only after Ivan approves. |
 
@@ -69,19 +69,19 @@ metadata:
 3. **Step 2 — Deconstruct (DAVINCI):** Summarize the core mechanism in 1-2 plain sentences; extract hidden assumptions, non-goals, and lock-in/cost; split multi-concept documents so one concept = one verdict.
 4. **Step 3 — Verify (GALILEO `return_report`):** Pass only extracted claims + source pointer (never full framing bias) to GALILEO. Enforce privacy tiers (`tier-0-public` allows external verification; `tier-1`/`tier-2` stays local/approved-private only). Validate output against `references/galileo-verification-schema.md`. Use `grounded-citations` (`scripts/sources.py`) when citing external URLs or architecture diffs.
 5. **Step 4 — Dual-Lens Audit (DAVINCI):**
-   - *Constitutional & Invariant Check:* Check compatibility with Rules #1-#8 (`AGENTS.md`), Core Governance Laws (`LAW-01`–`LAW-06`), Research Authority Boundary (`006`), Cold-Boot Continuation Test (`007`), Harness-Owned Model Routing (`009`), and Check 8 `registry.yaml` parity.
+   - *Constitutional & Invariant Check:* Check compatibility with Rules #1-#8 (`AGENTS.md`), Core Governance Laws (Human Gate Approval Authority–Data Classification & Per-Plane Isolation), Research Authority Boundary, Cold-Boot Continuation Test, Harness-Owned Model Routing, and Check 8 `registry.yaml` parity.
    - *Baseline Weakness Check:* Confirm whether the concept fixes a genuine gap in `C:\src\move\` or is already superseded.
 6. **Step 5 — Verdict (Proposed -> Ivan Ruling):** Assign `Keep` | `Adapt [SPIKE-FIRST]` | `Discard` | `Flag-for-Ivan`, plus rationale and a concrete **Revisit Trigger**.
-7. **Step 6 — Stage & Verify (`R0`):** Save brief to `<active-workspace>/workbench/active/VET_<YYYY-MM-DD>-<slug>.md` (`workbench_write: autonomous`). Run `python C:\src\move\scripts\verify_move_contracts.py --root C:\src\move --strict`.
+7. **Step 6 — Stage & Verify (deterministic script):** Save brief to `<active-workspace>/workbench/active/VET_<YYYY-MM-DD>-<slug>.md` (`workbench_write: autonomous`). Run `python C:\src\move\scripts\verify_move_contracts.py --root C:\src\move --strict`.
 8. **Step 7 — Exit Gate:** Present the brief to Ivan and halt. Only on Ivan's explicit sign-off does promotion (`import-skill` / `concept-ideation` -> `execution-blueprint-planner`) or SCRIBA file cleanup run.
 
 ---
 
-## Mode B — Deterministic `R0` Bulk Inventory & Delta-Vetting
+## Mode B — Deterministic deterministic script Bulk Inventory & Delta-Vetting
 
 Use when vetting an entire legacy directory, external skill pack, or freeze-week workspace against `C:\src\move\` (as established during the Hermes MOVE harvest audit).
 
-1. **Deterministic `R0` Scan (Zero LLM Token Burn):**
+1. **Deterministic deterministic script Scan (Zero LLM Token Burn):**
    ```powershell
    python C:\src\move\capabilities\skills\concept-vetting\scripts\vet_scan.py `
      --target "<CANDIDATE_DIR>" `
