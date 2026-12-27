@@ -6,19 +6,19 @@ privacy_tier: tier-0-public
 priority: P2-medium
 appetite: s
 consequence_of_waiting: moderate
-title: Cross-harness clickable artifact links & quick inspection UX (CONCEIVE)
-lane: in-progress
-phase: RENDER
-gate_status: GATE_2_APPROVED
-wip_weight: 1
+title: Cross-harness clickable artifact links & quick inspection UX
+lane: done
+phase: EVOLVE
+gate_status: CLOSED
+wip_weight: 0
 accountable_role: davinci
 track: sprint
 milestone_id: M16
 needs_ivan: false
-builder_session_id: "527c0f02-b086-4a82-901d-b3a2e6ffe590"
-reviewer_session_id: null
+builder_session_id: 527c0f02-b086-4a82-901d-b3a2e6ffe590
+reviewer_session_id: 0221a0cc-9509-47f6-a27f-241d6c271b26
 blueprint_ref: docs/blueprints/BLUEPRINT_OI-artifact-inspection-links.md
-receipt_ref: null
+receipt_ref: continuity/receipts/RECEIPT_OI-artifact-inspection-links.md
 depends_on: []
 settled_framing:
 - Returned to Phase 1 (CONCEIVE / backlog) on 2026-12-26 after rushed 1-line fast-track
@@ -30,26 +30,22 @@ settled_framing:
 - 'Cross-harness critique: file:///C:/... works in local IDEs on Windows but breaks
   or fails in Hermes CLI, web/remote chats, WhatsApp, and Linux/macOS; raw text files
   != rendered preview.'
-- 'Q1 locked (2026-12-27): Harness-adaptive links (repo-relative path universal
-  anchor + file:/// in local desktop IDEs + verified Sync-Tower URL for rendered
-  preview when running).'
+- 'Q1 locked (2026-12-27): Harness-adaptive links (repo-relative path universal anchor
+  + file:/// in local desktop IDEs + verified Sync-Tower URL for rendered preview
+  when running).'
 - 'Q2 locked (2026-12-27): Reuse existing Sync-Tower Drafts tab (/?tab=drafts&draft=<rel-path>);
   zero new routes while Sync-Tower Gate 2 stays parked.'
-- 'Q3 locked (2026-12-27): Desktop MVP scope (Antigravity IDE, Hermes CLI, Codex
-  CLI); mobile/WhatsApp deferred until tunnel/auth/privacy design.'
+- 'Q3 locked (2026-12-27): Desktop MVP scope (Antigravity IDE, Hermes CLI, Codex CLI);
+  mobile/WhatsApp deferred until tunnel/auth/privacy design.'
 - 'Q4 locked (2026-12-27): Always emit plain repo-relative path (plus IDE file:///);
   omit http://127.0.0.1:8787 link unless Sync-Tower is verified reachable.'
 - 'ALLOWED_ROOTS ruling approved (2026-12-27): Add docs/architecture, docs/reference,
   and docs/knowledge to Sync-Tower ALLOWED_ROOTS alongside workbench, docs/blueprints,
   and continuity/receipts; keep .env/secrets/non-allowed roots blocked with HTTP 403.'
 - 'Minimal frontend URL hook approved (2026-12-27): Include a 1-slice query-param
-  parser (?tab=drafts&draft=<rel-path> in App.tsx + DraftReviewPanel.tsx) inside
-  OI-artifact-inspection-links WITHOUT unparking Sync-Tower Gate 2 (OI-sync-tower-refactoring).'
-open_questions:
-- 'Empirical spike required: verify clickable link rendering across Antigravity
-  IDE, Hermes CLI, and Codex CLI.'
-- 'Gate-2 sign-off required from Ivan on BLUEPRINT_OI-artifact-inspection-links.md
-  before Phase 3 execution begins.'
+  parser (?tab=drafts&draft=<rel-path> in App.tsx + DraftReviewPanel.tsx) inside OI-artifact-inspection-links
+  WITHOUT unparking Sync-Tower Gate 2 (OI-sync-tower-refactoring).'
+open_questions: []
 execution_hints:
   strength: standard
   locality: local_only
@@ -57,8 +53,8 @@ execution_hints:
   autonomy: gated_interactive
   required_capabilities:
   - shell
-updated_at: '2026-12-27T06:55:00Z'
-version: 1
+updated_at: '2026-12-27T10:05:53Z'
+version: 2
 impact_scope: system_wide
 accelerates:
 - OI-sync-tower-refactoring

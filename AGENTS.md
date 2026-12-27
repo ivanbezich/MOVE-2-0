@@ -29,3 +29,4 @@ Load only when relevant — full text moved verbatim to keep always-on context l
 - **Internal Naming Standard (`1.0.0`):** [docs/operational/internal-naming.md](docs/operational/internal-naming.md)
 - **Lightweight Side-Delegation (`cap-aside` / `/aside`):** [docs/operational/aside.md](docs/operational/aside.md)
 - **Resuming Mission Control (`/session-start`):** [docs/operational/mission-control.md](docs/operational/mission-control.md)
+- **Cross-Harness Clickable Artifact Links (`scripts/artifact_links.py`):** [docs/operational/artifact-links.md](docs/operational/artifact-links.md)

@@ -42,6 +42,11 @@ class DraftService:
         for root_name in ALLOWED_ROOTS:
             allowed_base = (self.move_root / root_name).resolve()
             if candidate == allowed_base or candidate.is_relative_to(allowed_base):
+                if candidate.suffix.lower() not in ALLOWED_SUFFIXES:
+                    raise HTTPException(
+                        status_code=403,
+                        detail="Access denied: file suffix not allowed (permitted: .json, .md, .yaml, .yml)",
+                    )
                 normalized = candidate.relative_to(self.move_root).as_posix()
                 return candidate, normalized
 

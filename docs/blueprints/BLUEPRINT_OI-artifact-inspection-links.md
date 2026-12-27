@@ -1,15 +1,15 @@
 ---
 corestream_state:
   item_id: "OI-artifact-inspection-links"
-  phase: "RENDER"
-  subsystem: "COREpump"
-  gate_status: "GATE_2_APPROVED"
+  phase: "EVOLVE"
+  subsystem: "COREpurify"
+  gate_status: "CLOSED"
   privacy_tier: "tier-0-public"
   active_agent: "antigravity"
   artifact_pointer: "docs/blueprints/BLUEPRINT_OI-artifact-inspection-links.md"
 item_id: OI-artifact-inspection-links
-phase: RENDER
-gate_status: GATE_2_APPROVED
+phase: EVOLVE
+gate_status: CLOSED
 execution_mode: governed
 privacy_tier: tier-0-public
 plane: engine
@@ -18,7 +18,7 @@ milestone_id: M16
 accountable_role: davinci
 domain_lead: cap-ai-systems-engineer
 builder_session_id: "527c0f02-b086-4a82-901d-b3a2e6ffe590"
-reviewer_session_id: null
+reviewer_session_id: "0221a0cc-9509-47f6-a27f-241d6c271b26"
 research_status: "UNVERIFIED — EXTERNAL RESEARCH SKIPPED (internal MOVE cross-harness artifact link UX using existing Sync-Tower Drafts UI; empirical desktop link-rendering spike planned as Phase 3 Slice 4 across Antigravity IDE, Hermes CLI, and Codex CLI)"
 ---
 
@@ -28,8 +28,8 @@ research_status: "UNVERIFIED — EXTERNAL RESEARCH SKIPPED (internal MOVE cross-
 - **Target Repo & Mode:** `C:\src\move` (`public-engine`, `tier-0-public`, zero `personal-intelligence` dependency).
 - **Privacy Tier & Plane:** `tier-0-public` | `engine`.
 - **Execution Mode:** `governed` (5 Red Lines + Independent Implementation Review).
-- **Status:** `GATE_2_APPROVED` — Approved by Principal Ivan on `2026-12-27`; Phase 3 implementation (`RENDER`) in progress.
-- **Fresh Phase-4 Reviewer:** Fresh context required at Phase 4 (`reviewer_session_id != builder_session_id`).
+- **Status:** `CLOSED` — Gate-4 closed locally on `2026-12-27` after fresh-context Independent Implementation Review (`ACCEPT` with 3 bounded remediations; see `continuity/receipts/RECEIPT_OI-artifact-inspection-links.md`).
+- **Fresh Phase-4 Reviewer:** `0221a0cc-9509-47f6-a27f-241d6c271b26` (`reviewer_session_id != builder_session_id`).
 
 ---
 

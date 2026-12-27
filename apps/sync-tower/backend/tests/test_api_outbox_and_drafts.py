@@ -46,6 +46,7 @@ def test_drafts_allowed_roots_and_traversal_blocked(client: TestClient, temp_mov
         "docs/knowledge/KNOW_TEST.json": '{"ok": true}\n',
         "docs/other/BLOCKED.md": "# Blocked subdir\n",
         "docs/reference/ignored.bin": "binary",
+        "workbench/.env": "INNER_SECRET=1\n",
         ".env": "SECRET=1\n",
     }
     for rel, body in new_docs.items():
@@ -64,6 +65,7 @@ def test_drafts_allowed_roots_and_traversal_blocked(client: TestClient, temp_mov
     assert "continuity/receipts/RECEIPT_OI-test-1.md" in paths
     assert "docs/other/BLOCKED.md" not in paths
     assert "docs/reference/ignored.bin" not in paths
+    assert "workbench/.env" not in paths
     assert ".env" not in paths
     assert "profile/secret.md" not in paths
 
@@ -83,15 +85,19 @@ def test_drafts_allowed_roots_and_traversal_blocked(client: TestClient, temp_mov
         d = client.get("/api/drafts/diff", params={"path": allowed})
         assert d.status_code == 200
 
-    # Disallowed / traversal / secret paths -> 403
+    # Disallowed / traversal / secret / non-allowed suffix / absolute paths -> 403
     for forbidden in (
         "profile/secret.md",
         "workbench/../profile/secret.md",
+        "workbench/.env",
         "docs/blueprints/../../.env",
         "docs/other/BLOCKED.md",
+        "docs/reference/ignored.bin",
         ".env",
         "../outside.md",
         "scripts/mission_control_transition.py",
+        str(temp_move_root / "docs/blueprints/BLUEPRINT_OI-test-1.md"),
+        "/etc/passwd",
     ):
         r = client.get("/api/drafts/content", params={"path": forbidden})
         assert r.status_code == 403, f"Expected 403 for {forbidden}, got {r.status_code}"
