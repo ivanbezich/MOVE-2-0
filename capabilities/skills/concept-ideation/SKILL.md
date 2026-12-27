@@ -62,7 +62,7 @@ Runs frictionless upstream ideation across specialized agents so any fuzzy probl
 
 ## 1. Four-Station Micro-Loop (Ideation)
 
-> **Socratic Default (`CLARIFY → SHAPE` `decision-interview` Contract):**
+> **Socratic Default (`CLARIFY → SHAPE` `decision-interview` Contract):** On any interactive Principal concept or module review, stay in **Socratic critique mode** (stress-test assumptions and failure modes first, ask one blocking question at a time) and run GALILEO external research before proposing design forks.
 > 1. **Verify First (`decision-interview` Rule 1):** Inspect repo/environment facts in scope before asking; never ask the Commander for facts verifiable on disk.
 > 2. **One Blocking Question at a Time (`decision-interview` Rules 2–3):** When a consequential downstream decision remains unresolved (outcome, target holon, Shape-Up appetite, privacy tier, or primary trade-off), ask **1 question per turn** with `(Recommended)` first, brief trade-offs, and an `Other` option.
 > 3. **Zero-Unknowns Fast-Forward (`decision-interview` Rule 4):** Once material choices are clear—or when a spark arrives pre-bounded—stop questioning immediately and advance to `FRAME` (zero filler quizzes).
