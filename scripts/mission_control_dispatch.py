@@ -30,10 +30,16 @@ import shlex
 import shutil
 import subprocess
 import sys
+import time
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+
+if __package__:
+    from .delegation_telemetry import record_delegation_event
+else:
+    from delegation_telemetry import record_delegation_event
 
 MOVE_ROOT = Path(__file__).resolve().parent.parent
 _DISPATCH_ENV = os.environ.get("MOVE_DISPATCH_DIR")
@@ -208,6 +214,7 @@ def cmd_complete(args: argparse.Namespace) -> int:
     exit_code = 0
     error = None
     worktree_path = None
+    t0 = time.monotonic()
 
     if task["command"]:
         try:
@@ -230,6 +237,7 @@ def cmd_complete(args: argparse.Namespace) -> int:
             error = str(exc)
             exit_code = -1
 
+    elapsed_ms = int((time.monotonic() - t0) * 1000)
     task["status"] = "failed" if error or exit_code != 0 else "completed"
     task["completed_at"] = utc_iso(utc_now())
     task["worktree"] = str(worktree_path) if worktree_path else None
@@ -238,6 +246,21 @@ def cmd_complete(args: argparse.Namespace) -> int:
     task["exit_code"] = exit_code
     task["error"] = error
     save_task(task)
+
+    record_delegation_event(
+        DISPATCH_DIR,
+        event_id=task["task_id"],
+        scope=task.get("tool") or "dispatch",
+        privacy_tier=task.get("privacy_tier") or "tier-0-public",
+        resource_id=task.get("claimed_by") or task.get("target_harness") or "unknown",
+        ms=elapsed_ms,
+        valid=(task["status"] == "completed"),
+        error=error or (f"exit_code={exit_code}" if exit_code != 0 else None),
+        actor=f"dispatch:{task.get('source_harness') or 'unknown'}->{task.get('claimed_by') or task.get('target_harness') or 'unknown'}",
+        mode="sequential",
+        status="done" if task["status"] == "completed" else "failed",
+        target=task["task_id"],
+    )
 
     # Generate DEC-06 receipt. Builder = claimed_by (the executing harness).
     # Reviewer must differ from builder (DEC-06: builder != fresh reviewer).

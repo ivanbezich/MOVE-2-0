@@ -20,8 +20,10 @@ from typing import Any
 import yaml
 
 if __package__:
+    from .delegation_telemetry import check_delegation_compliance, default_runtime_dir
     from .mission_control_storage import atomic_write_exclusive, replace_bytes, workspace_lock
 else:
+    from delegation_telemetry import check_delegation_compliance, default_runtime_dir
     from mission_control_storage import atomic_write_exclusive, replace_bytes, workspace_lock
 
 HANDOFF_NUM_RE = re.compile(r"^HANDOFF_S-(\d+)(?:_|\.)")
@@ -337,13 +339,17 @@ def create_handoff(
 
         anchored_sha = _git_short_sha(root)
         eff_start_sha = (start_sha or "").strip()
+        session_started_at: str | None = None
         if not eff_start_sha:
             start_file = root / "continuity" / ".mc-local" / "session-start.json"
             if start_file.is_file():
                 try:
                     start_data = json.loads(start_file.read_text(encoding="utf-8"))
-                    if isinstance(start_data, dict) and isinstance(start_data.get("start_sha"), str):
-                        eff_start_sha = start_data["start_sha"].strip()
+                    if isinstance(start_data, dict):
+                        if isinstance(start_data.get("start_sha"), str):
+                            eff_start_sha = start_data["start_sha"].strip()
+                        if isinstance(start_data.get("started_at"), str):
+                            session_started_at = start_data["started_at"].strip() or None
                 except (OSError, ValueError):
                     pass
         if not eff_start_sha:
@@ -469,6 +475,12 @@ def create_handoff(
             yaml_body = yaml.safe_dump(new_index, sort_keys=False, allow_unicode=True)
             replace_bytes(state, pickup_path, (header + yaml_body).encode("utf-8"))
 
+        delegation_compliance = check_delegation_compliance(
+            default_runtime_dir(root),
+            touched_paths=touched_paths,
+            since_ts=session_started_at,
+        )
+
         return {
             "session_count": next_count,
             "session_id": session_id,
@@ -484,6 +496,7 @@ def create_handoff(
             "start_sha": eff_start_sha,
             "end_sha": eff_end_sha,
             "touched_paths": touched_paths,
+            "delegation_compliance": delegation_compliance,
             "created_at": created_at,
             "dry_run": dry_run,
         }
@@ -599,6 +612,9 @@ def main(argv: list[str] | None = None) -> int:
     prefix = "DRY-RUN " if result["dry_run"] else ""
     stream_suffix = f" [stream={result['stream']}]" if result["stream"] != "default" else ""
     print(f"{prefix}HANDOFF {result['session_id']} -> {result['handoff_rel']} (sha={result['anchored_sha']}){stream_suffix}")
+    dc = result.get("delegation_compliance") or {}
+    if dc.get("advisory"):
+        print(f"ADVISORY [delegation_compliance={dc.get('status')}]: {dc['advisory']}")
     return 0
 
 
