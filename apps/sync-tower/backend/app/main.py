@@ -98,9 +98,10 @@ def create_app(settings: VisualizerSettings | None = None) -> FastAPI:
 
     @app.get("/api/workspaces")
     def list_workspaces() -> dict[str, Any]:
+        workspaces = workspace_svc.discover_workspaces()
         return {
-            "active_workspace_id": workspace_svc.active_workspace_id(),
-            "workspaces": workspace_svc.discover_workspaces(),
+            "active_workspace_id": workspace_svc.active_workspace_id(workspaces=workspaces),
+            "workspaces": workspaces,
         }
 
     @app.post("/api/workspaces/select")

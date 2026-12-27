@@ -14,6 +14,13 @@ from app.config import VisualizerSettings
 from app.models import SprintSummary
 
 
+def _file_mtime(path: Path) -> int:
+    try:
+        return path.stat().st_mtime_ns if path.is_file() else 0
+    except OSError:
+        return 0
+
+
 class SnapshotService:
     def __init__(self, settings: VisualizerSettings) -> None:
         self.settings = settings
@@ -21,6 +28,19 @@ class SnapshotService:
     @property
     def snapshot_path(self) -> Path:
         return self.settings.move_root / "continuity" / "views" / "mission-control-snapshot.json"
+
+    def _refresh_if_stale(self) -> None:
+        snapshot = self.snapshot_path
+        move_root = self.settings.move_root
+        snap_mtime = _file_mtime(snapshot)
+        newest = snap_mtime
+        items_dir = move_root / "continuity" / "items"
+        if items_dir.is_dir():
+            for path in items_dir.glob("*.yaml"):
+                newest = max(newest, _file_mtime(path))
+        newest = max(newest, _file_mtime(move_root / "continuity" / "events.jsonl"))
+        if snap_mtime == 0 or newest > snap_mtime:
+            self.compile_snapshot()
 
     def compile_snapshot(self) -> None:
         script = self.settings.resolve_script("compile_mission_control.py")
@@ -34,8 +54,7 @@ class SnapshotService:
             raise RuntimeError(f"compile_mission_control.py failed: {res.stderr.strip() or res.stdout.strip()}")
 
     def get_snapshot(self, sprint_id: str | None = None) -> dict[str, Any]:
-        if not self.snapshot_path.is_file():
-            self.compile_snapshot()
+        self._refresh_if_stale()
 
         data: dict[str, Any] = json.loads(self.snapshot_path.read_text(encoding="utf-8"))
         if sprint_id:

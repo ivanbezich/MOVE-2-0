@@ -25,6 +25,39 @@ def _normalize_harness(val: Any) -> str:
     return s if s in VALID_HARNESSES else "other"
 
 
+def _make_session(
+    *,
+    session_id: str,
+    harness: Any,
+    actor_role: Any,
+    status: str,
+    source: str,
+    last_seen_at: str,
+    is_subagent: bool = False,
+    parent_session_id: Any = None,
+    active_item_id: Any = None,
+    workspace_id: Any = None,
+    lease_expires_at: str | None = None,
+    existing: LiveSession | None = None,
+    default_actor_role: str = "unknown",
+) -> LiveSession:
+    clamped_status = status if status in ("active", "idle", "stale", "closed") else "active"
+    resolved_lease = lease_expires_at if lease_expires_at is not None else (existing.lease_expires_at if existing else None)
+    return LiveSession(
+        session_id=session_id,
+        harness=_normalize_harness(harness),  # type: ignore[arg-type]
+        actor_role=str(actor_role or default_actor_role),
+        status=clamped_status,  # type: ignore[arg-type]
+        is_subagent=bool(is_subagent or parent_session_id is not None),
+        parent_session_id=parent_session_id,
+        active_item_id=active_item_id,
+        workspace_id=workspace_id,
+        source=source,  # type: ignore[arg-type]
+        last_seen_at=last_seen_at,
+        lease_expires_at=resolved_lease,
+    )
+
+
 class SessionService:
     def __init__(self, settings: VisualizerSettings) -> None:
         self.settings = settings
@@ -41,12 +74,12 @@ class SessionService:
                     continue
                 expires_raw = str(data.get("expires_at") or "")
                 is_active = _parse_iso(expires_raw) > now if expires_raw else False
-                merged[sid] = LiveSession(
+                merged[sid] = _make_session(
                     session_id=sid,
-                    harness=_normalize_harness(data.get("harness")),  # type: ignore[arg-type]
-                    actor_role=str(data.get("actor_role") or "unknown"),
+                    harness=data.get("harness"),
+                    actor_role=data.get("actor_role"),
                     status="active" if is_active else "stale",
-                    is_subagent=bool(data.get("is_subagent", False) or data.get("parent_session_id") is not None),
+                    is_subagent=bool(data.get("is_subagent", False)),
                     parent_session_id=data.get("parent_session_id"),
                     active_item_id=data.get("item_id"),
                     workspace_id=data.get("workspace_id"),
@@ -67,23 +100,19 @@ class SessionService:
                 sid = str(data.get("session_id") or path.stem)
                 if not sid:
                     continue
-                parent_id = data.get("parent_session_id")
-                is_sub = bool(data.get("is_subagent", False) or parent_id is not None)
-                status = str(data.get("status") or "active")
-                if status not in ("active", "idle", "stale", "closed"):
-                    status = "active"
-                merged[sid] = LiveSession(
+                merged[sid] = _make_session(
                     session_id=sid,
-                    harness=_normalize_harness(data.get("harness")),  # type: ignore[arg-type]
-                    actor_role=str(data.get("actor_role") or "unknown"),
-                    status=status,  # type: ignore[arg-type]
-                    is_subagent=is_sub,
-                    parent_session_id=parent_id,
+                    harness=data.get("harness"),
+                    actor_role=data.get("actor_role"),
+                    status=str(data.get("status") or "active"),
+                    is_subagent=bool(data.get("is_subagent", False)),
+                    parent_session_id=data.get("parent_session_id"),
                     active_item_id=data.get("active_item_id"),
                     workspace_id=data.get("workspace_id"),
                     source="heartbeat",
                     last_seen_at=str(data.get("last_seen_at") or now.strftime("%Y-%m-%dT%H:%M:%SZ")),
-                    lease_expires_at=merged[sid].lease_expires_at if sid in merged else data.get("lease_expires_at"),
+                    lease_expires_at=None if sid in merged else data.get("lease_expires_at"),
+                    existing=merged.get(sid),
                 )
             except Exception:
                 continue
@@ -99,14 +128,13 @@ class SessionService:
                 sid = str(evt.get("session_id") or "")
                 if not sid or sid in merged:
                     continue
-                parent_id = evt.get("parent_session_id")
-                merged[sid] = LiveSession(
+                merged[sid] = _make_session(
                     session_id=sid,
-                    harness=_normalize_harness(evt.get("harness")),  # type: ignore[arg-type]
-                    actor_role=str(evt.get("actor_role") or "unknown"),
+                    harness=evt.get("harness"),
+                    actor_role=evt.get("actor_role"),
                     status="idle",
-                    is_subagent=bool(evt.get("is_subagent", False) or parent_id is not None),
-                    parent_session_id=parent_id,
+                    is_subagent=bool(evt.get("is_subagent", False)),
+                    parent_session_id=evt.get("parent_session_id"),
                     active_item_id=evt.get("item_id"),
                     workspace_id=evt.get("workspace_id"),
                     source="event",
@@ -138,22 +166,19 @@ class SessionService:
                     sid = str(entry.get("session_id") or "")
                     if not sid:
                         continue
-                    parent_id = entry.get("parent_session_id")
-                    status = str(entry.get("status") or "active")
-                    if status not in ("active", "idle", "stale", "closed"):
-                        status = "active"
-                    merged[sid] = LiveSession(
+                    merged[sid] = _make_session(
                         session_id=sid,
                         harness="antigravity",
-                        actor_role=str(entry.get("actor_role") or "antigravity"),
-                        status=status,  # type: ignore[arg-type]
-                        is_subagent=bool(entry.get("is_subagent", False) or parent_id is not None),
-                        parent_session_id=parent_id,
+                        actor_role=entry.get("actor_role"),
+                        default_actor_role="antigravity",
+                        status=str(entry.get("status") or "active"),
+                        is_subagent=bool(entry.get("is_subagent", False)),
+                        parent_session_id=entry.get("parent_session_id"),
                         active_item_id=entry.get("active_item_id"),
                         workspace_id=entry.get("workspace_id"),
                         source="conversation_service",
                         last_seen_at=str(entry.get("last_seen_at") or now.strftime("%Y-%m-%dT%H:%M:%SZ")),
-                        lease_expires_at=merged[sid].lease_expires_at if sid in merged else None,
+                        existing=merged.get(sid),
                     )
                 except Exception:
                     continue

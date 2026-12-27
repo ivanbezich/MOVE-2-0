@@ -64,6 +64,32 @@ class WorkspaceService:
             lifecycle_milestone=str(milestone) if milestone else None,
         )
 
+    def _register_descriptors(
+        self,
+        desc_dir: Path,
+        register_fn: Any,
+        *,
+        fallback_type: str,
+        fallback_tier: str = "tier-1-personal-private",
+    ) -> None:
+        if not desc_dir.is_dir():
+            return
+        for desc_file in sorted(desc_dir.glob("*.yaml")):
+            data = _safe_yaml(desc_file)
+            ext = data.get("external_repo_path")
+            if isinstance(ext, str) and ext.strip():
+                ext_path = Path(ext)
+                if ext_path.is_dir():
+                    register_fn(
+                        self._entry_from_root(
+                            ext_path,
+                            fallback_id=str(data.get("workspace_id") or desc_file.stem),
+                            fallback_name=str(data.get("display_name") or desc_file.stem),
+                            fallback_type=str(data.get("workspace_type") or fallback_type),
+                            fallback_tier=str(data.get("isolation_tier") or fallback_tier),
+                        )
+                    )
+
     def discover_workspaces(self) -> list[WorkspaceSummary]:
         by_root: dict[Path, WorkspaceSummary] = {}
 
@@ -111,40 +137,24 @@ class WorkspaceService:
         for desc_base in (initial_root / "workspaces" / "descriptors", engine_root / "workspaces" / "descriptors"):
             if initial_root != engine_root and desc_base.is_relative_to(engine_root):
                 continue
-            if desc_base.is_dir():
-                for desc_file in sorted(desc_base.glob("*.yaml")):
-                    data = _safe_yaml(desc_file)
-                    ext = data.get("external_repo_path")
-                    if isinstance(ext, str) and ext.strip():
-                        ext_path = Path(ext)
-                        if ext_path.is_dir():
-                            _register(
-                                self._entry_from_root(
-                                    ext_path,
-                                    fallback_id=str(data.get("workspace_id") or desc_file.stem),
-                                    fallback_name=str(data.get("display_name") or desc_file.stem),
-                                    fallback_type=str(data.get("workspace_type") or "user"),
-                                    fallback_tier=str(data.get("isolation_tier") or "tier-1-personal-private"),
-                                )
-                            )
+            self._register_descriptors(
+                desc_base,
+                _register,
+                fallback_type="user",
+                fallback_tier="tier-1-personal-private",
+            )
 
         for src_root in src_roots:
             # Private project descriptors registered under users/<user>/workbench/projects/*.yaml
             users_dir = src_root / "users"
             if users_dir.is_dir():
-                for desc_file in sorted(users_dir.glob("*/workbench/projects/*.yaml")):
-                    data = _safe_yaml(desc_file)
-                    ext = data.get("external_repo_path")
-                    if isinstance(ext, str) and ext.strip() and Path(ext).is_dir():
-                        _register(
-                            self._entry_from_root(
-                                Path(ext),
-                                fallback_id=str(data.get("workspace_id") or desc_file.stem),
-                                fallback_name=str(data.get("display_name") or desc_file.stem),
-                                fallback_type=str(data.get("workspace_type") or "project"),
-                                fallback_tier=str(data.get("isolation_tier") or "tier-1-personal-private"),
-                            )
-                        )
+                for proj_dir in sorted(users_dir.glob("*/workbench/projects")):
+                    self._register_descriptors(
+                        proj_dir,
+                        _register,
+                        fallback_type="project",
+                        fallback_tier="tier-1-personal-private",
+                    )
 
             # Direct sibling projects/ and organizations/ with workspace.yaml
             for folder_name, default_type, default_tier in (
@@ -166,8 +176,9 @@ class WorkspaceService:
 
         return list(by_root.values())
 
-    def active_workspace_id(self) -> str:
-        for ws in self.discover_workspaces():
+    def active_workspace_id(self, workspaces: list[WorkspaceSummary] | None = None) -> str:
+        items = workspaces if workspaces is not None else self.discover_workspaces()
+        for ws in items:
             if Path(ws.root_path).resolve() == self._active_root:
                 return ws.workspace_id
         return self._active_root.name

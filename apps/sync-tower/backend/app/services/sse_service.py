@@ -51,10 +51,15 @@ class SseService:
             return self._settings_provider()
         return self._fallback_settings
 
-    def _snapshot_sig(self) -> tuple[int, int]:
+    def _items_sig(self) -> tuple[tuple[str, int], ...]:
+        return _dir_fingerprint(
+            self.settings.move_root / "continuity" / "items", "*.yaml"
+        )
+
+    def _snapshot_sig(self) -> tuple[int, int, tuple[tuple[str, int], ...]]:
         snap = self.settings.move_root / "continuity" / "views" / "mission-control-snapshot.json"
         evts = self.settings.move_root / "continuity" / "events.jsonl"
-        return (_file_mtime(snap), _file_mtime(evts))
+        return (_file_mtime(snap), _file_mtime(evts), self._items_sig())
 
     def _sessions_sig(self) -> tuple[tuple[tuple[str, int], ...], tuple[tuple[str, int], ...]]:
         leases = self.settings.move_root / "continuity" / "leases"
