@@ -1,0 +1,90 @@
+@import "@fontsource-variable/cormorant-garamond/index.css";
+@import "@fontsource-variable/inter/index.css";
+@import "@fontsource-variable/jetbrains-mono/index.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --st-bg: #16181A;
+  --st-surface: #1E2022;
+  --st-card: #252525;
+  --st-muted: #2F2D2A;
+  --st-fg: #F4F1EA;
+  --st-stone: #E4DFD5;
+  --st-muted-fg: #BEB9B0;
+  --st-border: #3B3834;
+  --st-border-strong: #57524B;
+  --st-copper: #A85D28;
+  --st-copper-soft: #D4844A;
+  --st-accent-mission: #22D3EE;
+  --st-accent-ops: #D4844A;
+  --st-success: #22D3EE;
+  --st-warning: #E5A05A;
+  --st-danger: #E06C5A;
+  --st-ring: #22D3EE;
+  --st-font-display: "Cormorant Garamond Variable", Georgia, serif;
+  --st-font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --st-font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+body {
+  font-family: var(--st-font-sans);
+  letter-spacing: 0.01em;
+}
+
+.st-heading {
+  font-family: var(--st-font-display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.st-monogram {
+  font-family: var(--st-font-display);
+  font-weight: 600;
+  background: var(--st-copper);
+  color: #F4F1EA;
+}
+
+* {
+  border-color: var(--st-border);
+}
+
+:focus-visible {
+  outline: 2px solid var(--st-ring);
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--st-bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--st-border);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--st-border-strong);
+}
+
+.st-markdown h1 { font-family: var(--st-font-display); font-size: 1.5rem; font-weight: 600; margin: 0.75rem 0 0.5rem; color: var(--st-fg); }
+.st-markdown h2 { font-family: var(--st-font-display); font-size: 1.25rem; font-weight: 600; margin: 1rem 0 0.4rem; color: var(--st-fg); border-bottom: 1px solid var(--st-border); padding-bottom: 0.2rem; }
+.st-markdown h3 { font-size: 0.95rem; font-weight: 600; margin: 0.75rem 0 0.3rem; color: var(--st-stone); }
+.st-markdown p { margin: 0.45rem 0; }
+.st-markdown ul, .st-markdown ol { margin: 0.45rem 0; padding-left: 1.25rem; list-style: revert; }
+.st-markdown li { margin: 0.2rem 0; }
+.st-markdown code { font-family: var(--st-font-mono); font-size: 0.8em; color: var(--st-accent-mission); background: var(--st-card); padding: 0.1rem 0.3rem; border-radius: 4px; }
+.st-markdown pre { background: var(--st-card); border: 1px solid var(--st-border); border-radius: 8px; padding: 0.75rem; overflow-x: auto; margin: 0.6rem 0; }
+.st-markdown pre code { background: transparent; padding: 0; color: var(--st-fg); }
+.st-markdown blockquote { border-left: 3px solid var(--st-copper); padding-left: 0.75rem; color: var(--st-muted-fg); margin: 0.6rem 0; }
+.st-markdown table { width: 100%; border-collapse: collapse; margin: 0.6rem 0; font-size: 0.82rem; }
+.st-markdown th, .st-markdown td { border: 1px solid var(--st-border); padding: 0.35rem 0.55rem; text-align: left; }
+.st-markdown th { background: var(--st-card); color: var(--st-fg); }
+.st-markdown a { color: var(--st-accent-mission); text-decoration: underline; }

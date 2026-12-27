@@ -1,0 +1,254 @@
+export type CanonicalLane =
+  | "backlog"
+  | "ready"
+  | "in-progress"
+  | "review"
+  | "blocked"
+  | "done";
+
+export const CANONICAL_LANES: { id: CanonicalLane; label: string; opsLabel: string }[] = [
+  { id: "backlog", label: "Backlog", opsLabel: "Intake" },
+  { id: "ready", label: "Ready", opsLabel: "Queued" },
+  { id: "in-progress", label: "In Progress", opsLabel: "Active" },
+  { id: "review", label: "Review", opsLabel: "Verification" },
+  { id: "blocked", label: "Blocked", opsLabel: "On Hold" },
+  { id: "done", label: "Done", opsLabel: "Completed" },
+];
+
+export type ViewId =
+  | "brief"
+  | "mission"
+  | "operations"
+  | "roadmap"
+  | "approvals"
+  | "sessions"
+  | "artifacts"
+  | "seed";
+
+export interface WorkspaceSummary {
+  workspace_id: string;
+  display_name: string;
+  workspace_type: string;
+  privacy_tier: string;
+  root_path: string;
+  exists: boolean;
+  has_continuity: boolean;
+}
+
+export interface PickupInfo {
+  current?: string;
+  latest_session?: string;
+  last_harness?: string;
+  scope?: string;
+  return_point?: string;
+  supersedes?: string;
+  decisions_due?: string[];
+  holds?: string[];
+}
+
+export interface WorkItem {
+  item_id: string;
+  title: string;
+  lane: CanonicalLane;
+  phase: string;
+  gate_status: string;
+  priority?: string;
+  effective_priority?: string;
+  track?: string;
+  deck: "ops" | "command";
+  milestone_id?: string | null;
+  accountable_role?: string;
+  domain_lead?: string;
+  execution_mode?: string;
+  needs_ivan: boolean;
+  awaiting_gate: boolean;
+  dec06_ready: boolean;
+  builder_session_id?: string | null;
+  reviewer_session_id?: string | null;
+  blueprint_ref?: string | null;
+  receipt_ref?: string | null;
+  depends_on?: string[];
+  settled_framing?: string[];
+  open_questions?: string[];
+  rank?: number | null;
+  band_label?: string | null;
+  leverage_score?: number | null;
+  rank_reasons?: string[];
+  updated_at?: string;
+  version?: number;
+}
+
+export interface RankedDeckEntry {
+  rank: number;
+  item_id: string;
+  title: string;
+  lane: CanonicalLane;
+  phase: string;
+  gate_status: string;
+  band_label: string;
+  effective_priority: string;
+  leverage_score: number;
+  reasons: string[];
+  track: string;
+  deck: "ops" | "command";
+  needs_ivan: boolean;
+  dec06_ready: boolean;
+}
+
+export interface QuarantineSummary {
+  total_seals?: number;
+  pending_audit_count?: number;
+  pending_sessions?: string[];
+  advisory?: string | null;
+}
+
+export interface OverviewResponse {
+  workspace_id: string;
+  move_root: string;
+  anchored_sha: string;
+  compiled_at: string;
+  projection_hash: string;
+  pickup: PickupInfo;
+  lane_counts: Record<CanonicalLane, number>;
+  wip_limits: Record<string, number>;
+  wip_summary: Record<string, number>;
+  wip_warnings: string[];
+  track_summary: Record<string, number>;
+  active_leases: Array<Record<string, unknown>>;
+  needs_ivan_queue: Array<Record<string, unknown>>;
+  quarantine_summary: QuarantineSummary;
+  health_checks: Array<Record<string, unknown>>;
+  sprints: Array<Record<string, unknown>>;
+  ranked_decks: {
+    mission_control: RankedDeckEntry[];
+    operations: RankedDeckEntry[];
+  };
+  items: WorkItem[];
+}
+
+export interface RoadmapLinkedItem {
+  item_id: string;
+  title: string;
+  lane: CanonicalLane;
+  phase: string;
+  track: string;
+}
+
+export interface RoadmapMilestone {
+  milestone_id: string;
+  title: string;
+  status: "closed" | "active" | "planned";
+  goal: string;
+  highlights: string[];
+  linked_items: RoadmapLinkedItem[];
+  total_items: number;
+  done_items: number;
+}
+
+export interface SprintEntry {
+  sprint_id: string;
+  title: string;
+  milestone_id: string;
+  status: string;
+  goal: string;
+  item_ids: string[];
+  file_path: string;
+}
+
+export interface RoadmapResponse {
+  roadmap_ref: string;
+  milestones: RoadmapMilestone[];
+  sprints: SprintEntry[];
+}
+
+export interface SessionHistoryEntry {
+  session_id: string;
+  topic: string;
+  harness: string;
+  anchored_sha: string;
+  created_at: string;
+  goal: string;
+  handoff_path: string | null;
+  quarantine_status: string;
+  touched_count: number;
+}
+
+export interface SessionHistoryResponse {
+  latest_session: string;
+  total: number;
+  sessions: SessionHistoryEntry[];
+}
+
+export interface QuarantineSeal {
+  session_id: string;
+  status: string;
+  harness: string;
+  stream: string;
+  start_sha: string;
+  end_sha: string;
+  closed_at: string;
+  touched_count: number;
+  touched_paths: string[];
+  summary: string;
+}
+
+export interface ContinuityEvent {
+  event_id?: string;
+  timestamp?: string;
+  item_id?: string;
+  event_type?: string;
+  actor_role?: string;
+  harness?: string;
+  session_id?: string;
+  anchored_sha?: string;
+  new_state?: Record<string, unknown>;
+}
+
+export interface ArtifactEntry {
+  path: string;
+  root: string;
+  name: string;
+  suffix: string;
+  size_bytes: number;
+  modified_ts: number;
+}
+
+export interface ArtifactDocument {
+  path: string;
+  name: string;
+  suffix: string;
+  size_bytes: number;
+  truncated: boolean;
+  content: string;
+}
+
+export interface SeedOverlayItem {
+  id: string;
+  title: string;
+  stage: string;
+  priority: string;
+  spark: string;
+  kind: string;
+  target_holon: string;
+  work_mode: string;
+  horizon: string;
+  roadmap_ref: string;
+  appetite: string;
+  privacy_tier: string;
+  resolution: string;
+  promoted_to: string;
+  updated: string;
+}
+
+export interface SeedOverlayResponse {
+  configured: boolean;
+  vault_mode: string | null;
+  counts: {
+    raw: number;
+    brainstormed: number;
+    concept: number;
+    ready: number;
+    promoted: number;
+  };
+  items: SeedOverlayItem[];
+}

@@ -1,0 +1,47 @@
+format_version: "1.0.0"
+owner: sync-tower-mvp
+purpose: MOVE v2.1 branded, zero-venv alternative local-first Mission Control & Operations visualizer MVP.
+standard_version: "1.0.0"
+vocabulary_version: "1.0.0"
+sources:
+  - type: service
+    path: apps/sync-tower-mvp/backend/app/snapshot_service.py
+  - type: service
+    path: apps/sync-tower-mvp/backend/app/workspace_service.py
+  - type: service
+    path: apps/sync-tower-mvp/backend/app/artifact_service.py
+  - type: service
+    path: apps/sync-tower-mvp/backend/app/transition_service.py
+  - type: service
+    path: apps/sync-tower-mvp/backend/app/roadmap_service.py
+  - type: service
+    path: apps/sync-tower-mvp/backend/app/session_service.py
+  - type: panel
+    path: apps/sync-tower-mvp/frontend/src/components/MissionBriefPanel.tsx
+  - type: panel
+    path: apps/sync-tower-mvp/frontend/src/components/MissionControlBoardPanel.tsx
+  - type: panel
+    path: apps/sync-tower-mvp/frontend/src/components/OperationsBoardPanel.tsx
+  - type: panel
+    path: apps/sync-tower-mvp/frontend/src/components/RoadmapSprintsPanel.tsx
+  - type: panel
+    path: apps/sync-tower-mvp/frontend/src/components/GatesQueuePanel.tsx
+  - type: panel
+    path: apps/sync-tower-mvp/frontend/src/components/SessionHistoryPanel.tsx
+  - type: panel
+    path: apps/sync-tower-mvp/frontend/src/components/ArtifactInspectorPanel.tsx
+  - type: panel
+    path: apps/sync-tower-mvp/frontend/src/components/ItemDetailDrawer.tsx
+representations:
+  folder: kebab-case
+  service: snake_case Python module
+  panel: PascalCase React component
+  sidebar: Localized noun phrase
+extensions:
+  types: {}
+  functions: {}
+coverage:
+  service: declared
+  panel: declared
+shared_refs:
+  - move:skill:internal-naming

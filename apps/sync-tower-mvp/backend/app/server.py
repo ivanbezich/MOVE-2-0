@@ -1,0 +1,309 @@
+"""Loopback-only ThreadingHTTPServer for Sync-Tower MVP (zero external web framework deps)."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import mimetypes
+import time
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any
+from urllib.parse import parse_qs, unquote, urlparse
+
+from .artifact_service import ArtifactAccessError, ArtifactService
+from .config import MvpSettings, get_anchored_sha
+from .roadmap_service import RoadmapService
+from .seed_overlay import read_seed_overlay
+from .session_service import SessionService
+from .snapshot_service import SnapshotService
+from .transition_service import TransitionService
+from .workspace_service import WorkspaceService
+
+_VERSION_FILE = Path(__file__).resolve().parents[2] / "VERSION"
+APP_VERSION = _VERSION_FILE.read_text(encoding="utf-8").strip() if _VERSION_FILE.is_file() else "0.2.0-mvp"
+ALLOWED_CORS_ORIGINS = {
+    "http://127.0.0.1:8787",
+    "http://localhost:8787",
+    "http://127.0.0.1:8788",
+    "http://localhost:8788",
+    "http://127.0.0.1:5174",
+    "http://localhost:5174",
+}
+
+
+class SyncTowerMvpServer(ThreadingHTTPServer):
+    allow_reuse_address = True
+
+    def __init__(self, settings: MvpSettings) -> None:
+        self.workspace_svc = WorkspaceService(settings)
+        super().__init__((settings.host, settings.port), SyncTowerMvpHandler)
+
+
+class SyncTowerMvpHandler(BaseHTTPRequestHandler):
+    server: SyncTowerMvpServer
+
+    def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
+        # Quiet concise logging
+        pass
+
+    def _set_cors(self) -> None:
+        origin = self.headers.get("Origin", "")
+        if origin in ALLOWED_CORS_ORIGINS:
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Vary", "Origin")
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type")
+
+    def _send_json(self, payload: Any, status: int = HTTPStatus.OK) -> None:
+        body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        self.send_response(status)
+        self._set_cors()
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _read_json_body(self) -> dict[str, Any]:
+        length = int(self.headers.get("Content-Length") or "0")
+        if length <= 0:
+            return {}
+        if length > 256 * 1024:
+            raise ValueError("Request body too large.")
+        raw = self.rfile.read(length).decode("utf-8")
+        data = json.loads(raw)
+        if not isinstance(data, dict):
+            raise ValueError("JSON body must be an object.")
+        return data
+
+    def do_OPTIONS(self) -> None:  # noqa: N802
+        self.send_response(HTTPStatus.NO_CONTENT)
+        self._set_cors()
+        self.end_headers()
+
+    def do_GET(self) -> None:  # noqa: N802
+        parsed = urlparse(self.path)
+        path = parsed.path
+        qs = parse_qs(parsed.query)
+        cfg = self.server.workspace_svc.active_settings
+
+        try:
+            if path == "/api/health":
+                ws_list = self.server.workspace_svc.discover_workspaces()
+                self._send_json(
+                    {
+                        "status": "ok",
+                        "app": "sync-tower-mvp",
+                        "version": APP_VERSION,
+                        "port": cfg.port,
+                        "move_root": str(cfg.move_root),
+                        "engine_root": str(cfg.engine_root),
+                        "active_workspace_id": self.server.workspace_svc.active_workspace_id(ws_list),
+                        "anchored_sha": get_anchored_sha(cfg.move_root),
+                    }
+                )
+                return
+
+            if path == "/api/workspaces":
+                ws_list = self.server.workspace_svc.discover_workspaces()
+                self._send_json(
+                    {
+                        "active_workspace_id": self.server.workspace_svc.active_workspace_id(ws_list),
+                        "workspaces": ws_list,
+                    }
+                )
+                return
+
+            if path == "/api/overview":
+                ws_list = self.server.workspace_svc.discover_workspaces()
+                active_id = self.server.workspace_svc.active_workspace_id(ws_list)
+                overview = SnapshotService(cfg).get_overview(active_id)
+                self._send_json(overview)
+                return
+
+            if path == "/api/roadmap":
+                self._send_json(RoadmapService(cfg).get_roadmap())
+                return
+
+            if path == "/api/sessions":
+                limit = max(1, min(int(qs.get("limit", ["100"])[0]), 250))
+                self._send_json(SessionService(cfg).list_sessions(limit=limit))
+                return
+
+            if path == "/api/quarantine":
+                limit = max(1, min(int(qs.get("limit", ["40"])[0]), 200))
+                seals = ArtifactService(cfg).list_quarantine_seals(limit=limit)
+                self._send_json({"seals": seals})
+                return
+
+            if path == "/api/seed-overlay":
+                self._send_json(read_seed_overlay())
+                return
+
+            if path == "/api/events":
+                item_id = qs.get("item_id", [None])[0]
+                limit = max(1, min(int(qs.get("limit", ["80"])[0]), 300))
+                events = ArtifactService(cfg).list_events(item_id=item_id, limit=limit)
+                self._send_json({"events": events})
+                return
+
+            if path == "/api/artifacts/list":
+                root_filter = qs.get("root", [None])[0]
+                limit = max(1, min(int(qs.get("limit", ["200"])[0]), 400))
+                artifacts = ArtifactService(cfg).list_artifacts(root_filter=root_filter, limit=limit)
+                self._send_json({"artifacts": artifacts})
+                return
+
+            if path == "/api/artifacts/read":
+                rel_path = qs.get("path", [""])[0]
+                doc = ArtifactService(cfg).read_artifact(rel_path)
+                self._send_json(doc)
+                return
+
+            if path == "/api/stream":
+                self._handle_sse()
+                return
+
+            if path.startswith("/api/"):
+                self._send_json({"error": f"Unknown API endpoint: {path}"}, HTTPStatus.NOT_FOUND)
+                return
+
+            self._serve_static(path, cfg.frontend_dist)
+        except ArtifactAccessError as exc:
+            self._send_json({"error": str(exc)}, HTTPStatus.FORBIDDEN)
+        except FileNotFoundError as exc:
+            self._send_json({"error": str(exc)}, HTTPStatus.NOT_FOUND)
+        except ValueError as exc:
+            self._send_json({"error": str(exc)}, HTTPStatus.BAD_REQUEST)
+        except Exception as exc:
+            self._send_json({"error": str(exc)}, HTTPStatus.INTERNAL_SERVER_ERROR)
+
+    def do_POST(self) -> None:  # noqa: N802
+        parsed = urlparse(self.path)
+        path = parsed.path
+        cfg = self.server.workspace_svc.active_settings
+
+        try:
+            body = self._read_json_body()
+
+            if path == "/api/workspaces/select":
+                ws_id = str(body.get("workspace_id") or "").strip()
+                if not ws_id:
+                    raise ValueError("workspace_id is required.")
+                selected = self.server.workspace_svc.select_workspace(ws_id)
+                new_cfg = self.server.workspace_svc.active_settings
+                overview = SnapshotService(new_cfg).get_overview(selected["workspace_id"])
+                self._send_json({"workspace": selected, "overview": overview})
+                return
+
+            if path == "/api/snapshot/refresh":
+                snap_svc = SnapshotService(cfg)
+                snap_svc.compile_snapshot()
+                active_id = self.server.workspace_svc.active_workspace_id()
+                self._send_json(snap_svc.get_overview(active_id))
+                return
+
+            if path.startswith("/api/items/") and path.endswith("/transition"):
+                item_id = unquote(path[len("/api/items/") : -len("/transition")]).strip("/")
+                if not item_id:
+                    raise ValueError("item_id is required.")
+                result = TransitionService(cfg).transition_item(item_id, body)
+                snap_svc = SnapshotService(cfg)
+                snap_svc.compile_snapshot()
+                active_id = self.server.workspace_svc.active_workspace_id()
+                self._send_json({"transition": result, "overview": snap_svc.get_overview(active_id)})
+                return
+
+            self._send_json({"error": f"Unknown POST endpoint: {path}"}, HTTPStatus.NOT_FOUND)
+        except KeyError as exc:
+            self._send_json({"error": str(exc)}, HTTPStatus.NOT_FOUND)
+        except ValueError as exc:
+            self._send_json({"error": str(exc)}, HTTPStatus.BAD_REQUEST)
+        except Exception as exc:
+            self._send_json({"error": str(exc)}, HTTPStatus.INTERNAL_SERVER_ERROR)
+
+    def _handle_sse(self) -> None:
+        self.send_response(HTTPStatus.OK)
+        self._set_cors()
+        self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+        self.send_header("Cache-Control", "no-cache")
+        self.send_header("Connection", "keep-alive")
+        self.end_headers()
+
+        last_hash = ""
+        try:
+            for _ in range(120):
+                cfg = self.server.workspace_svc.active_settings
+                snap_path = SnapshotService(cfg).snapshot_path
+                current_hash = ""
+                if snap_path.exists():
+                    try:
+                        current_hash = str(json.loads(snap_path.read_text(encoding="utf-8")).get("projection_hash", ""))
+                    except Exception:
+                        current_hash = ""
+                if current_hash != last_hash:
+                    last_hash = current_hash
+                    payload = json.dumps({"event": "snapshot_changed", "projection_hash": current_hash})
+                    self.wfile.write(f"data: {payload}\n\n".encode("utf-8"))
+                else:
+                    self.wfile.write(b": heartbeat\n\n")
+                self.wfile.flush()
+                time.sleep(3)
+        except (BrokenPipeError, ConnectionResetError, OSError):
+            return
+
+    def _serve_static(self, req_path: str, dist_dir: Path) -> None:
+        if not dist_dir.exists():
+            self._send_json(
+                {"error": "Frontend build not found. Run: npm --prefix apps/sync-tower-mvp/frontend run build"},
+                HTTPStatus.SERVICE_UNAVAILABLE,
+            )
+            return
+
+        rel = req_path.lstrip("/")
+        if not rel or rel.endswith("/"):
+            target = dist_dir / "index.html"
+        else:
+            candidate = (dist_dir / rel).resolve()
+            try:
+                candidate.relative_to(dist_dir.resolve())
+            except ValueError:
+                self._send_json({"error": "Forbidden static path."}, HTTPStatus.FORBIDDEN)
+                return
+            target = candidate if candidate.exists() and candidate.is_file() else (dist_dir / "index.html")
+
+        if not target.exists():
+            self._send_json({"error": "index.html missing in frontend/dist."}, HTTPStatus.NOT_FOUND)
+            return
+
+        content_type, _ = mimetypes.guess_type(str(target))
+        data = target.read_bytes()
+        self.send_response(HTTPStatus.OK)
+        self.send_header("Content-Type", content_type or "application/octet-stream")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Run Sync-Tower MVP loopback server.")
+    parser.add_argument("--move-root", type=Path, default=None, help="Path to active MOVE workspace root")
+    parser.add_argument("--engine-root", type=Path, default=None, help="Path to MOVE engine root")
+    parser.add_argument("--port", type=int, default=None, help="Loopback port (default 8788)")
+    args = parser.parse_args()
+
+    settings = MvpSettings.from_env(move_root=args.move_root, engine_root=args.engine_root, port=args.port)
+    srv = SyncTowerMvpServer(settings)
+    print(f"Sync-Tower MVP listening on http://{settings.host}:{settings.port} (move_root={settings.move_root})", flush=True)
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        srv.server_close()
+
+
+if __name__ == "__main__":
+    main()

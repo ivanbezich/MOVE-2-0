@@ -34,7 +34,7 @@ class SyncTowerTests(unittest.TestCase):
     def setUp(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()
         self.root = Path(self._tmp.name)
-        app = self.root / "apps" / "sync-tower"
+        app = self.root / "apps" / "sync-tower-mvp"
         self.backend = app / "backend"
         self.backend.mkdir(parents=True)
         self.index = app / "frontend" / "dist" / "index.html"

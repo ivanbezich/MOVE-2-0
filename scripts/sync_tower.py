@@ -34,11 +34,11 @@ def _log_path(repo_root: Path) -> Path:
 
 
 def _backend_dir(repo_root: Path) -> Path:
-    return repo_root / "apps" / "sync-tower" / "backend"
+    return repo_root / "apps" / "sync-tower-mvp" / "backend"
 
 
 def _frontend_dir(repo_root: Path) -> Path:
-    return repo_root / "apps" / "sync-tower" / "frontend"
+    return repo_root / "apps" / "sync-tower-mvp" / "frontend"
 
 
 def _frontend_dist_index(repo_root: Path) -> Path:
@@ -86,11 +86,11 @@ def _python_candidates(repo_root: Path) -> list[list[str]]:
 
 
 def resolve_backend_python(repo_root: Path) -> list[str] | None:
-    """Return the first Python command capable of importing fastapi and uvicorn."""
+    """Return the first Python command capable of importing stdlib Sync-Tower app.server."""
     for cmd in _python_candidates(repo_root):
         try:
             proc = subprocess.run(
-                [*cmd, "-B", "-c", "import fastapi, uvicorn"],
+                [*cmd, "-B", "-c", "import app.server"],
                 cwd=str(_backend_dir(repo_root)),
                 env=_build_child_env(repo_root, DEFAULT_PORT),
                 capture_output=True,
@@ -151,8 +151,12 @@ def _build_child_env(repo_root: Path, port: int) -> dict[str, str]:
     env["MOVE_ENGINE_ROOT"] = str(repo_root)
     env["VISUALIZER_HOST"] = DEFAULT_HOST
     env["VISUALIZER_PORT"] = str(port)
-    # Keep dependency paths supplied by the harness. Running -m app.main
-    # from the backend directory already puts the app on sys.path.
+    env["SYNC_TOWER_PORT"] = str(port)
+    env["SYNC_TOWER_MVP_PORT"] = str(port)
+    if "SEED_VAULT" not in env and "SEED_VAULT_PATH" not in env:
+        default_vault = repo_root.parent / "seed-vault"
+        if default_vault.is_dir():
+            env["SEED_VAULT"] = str(default_vault)
     return env
 
 
@@ -184,18 +188,18 @@ def _spawn_detached_backend(
             kwargs["stderr"] = subprocess.STDOUT
             try:
                 kwargs["creationflags"] = base_flags | breakaway_flag
-                proc = subprocess.Popen([*python_cmd, "-B", "-m", "app.main"], **kwargs)
+                proc = subprocess.Popen([*python_cmd, "-B", "-m", "app.server", "--port", str(port)], **kwargs)
             except OSError as exc:
                 if not isinstance(exc, PermissionError) and getattr(exc, "winerror", None) != 5:
                     raise
                 kwargs["creationflags"] = base_flags
-                proc = subprocess.Popen([*python_cmd, "-B", "-m", "app.main"], **kwargs)
+                proc = subprocess.Popen([*python_cmd, "-B", "-m", "app.server", "--port", str(port)], **kwargs)
     else:
         kwargs["start_new_session"] = True
         with open(log_file, "ab") as log_handle:
             kwargs["stdout"] = log_handle
             kwargs["stderr"] = subprocess.STDOUT
-            proc = subprocess.Popen([*python_cmd, "-B", "-m", "app.main"], **kwargs)
+            proc = subprocess.Popen([*python_cmd, "-B", "-m", "app.server", "--port", str(port)], **kwargs)
     return proc
 
 
