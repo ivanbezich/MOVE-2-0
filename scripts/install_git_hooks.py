@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Opt-in local R0 Git Hook installer and <2s pre-commit / pre-push guardrails."""
+"""Opt-in local deterministic Git Hook installer and <2s pre-commit / pre-push guardrails."""
 
 from __future__ import annotations
 
@@ -52,14 +52,14 @@ def _render_shim(hook_mode: str, script_path: Path) -> str:
         "elif command -v python3 >/dev/null 2>&1; then\n"
         f"  exec python3 -B \"{script_posix}\" --root \"$REPO_ROOT\" {hook_mode}\n"
         "else\n"
-        "  echo \"ERROR: Python 3 not found for MOVE R0 git hook.\" >&2\n"
+        "  echo \"ERROR: Python 3 not found for MOVE deterministic git hook.\" >&2\n"
         "  exit 1\n"
         "fi\n"
     )
 
 
 def check_pre_commit(repo_root: Path) -> tuple[bool, list[str]]:
-    """Run <2s R0 pre-commit checks on staged files."""
+    """Run <2s deterministic pre-commit checks on staged files."""
     errors: list[str] = []
     res = _git(repo_root, "diff", "--cached", "--name-only", "--diff-filter=ACM")
     if res.returncode != 0:
@@ -112,18 +112,18 @@ def check_pre_commit(repo_root: Path) -> tuple[bool, list[str]]:
 
 
 def check_pre_push(repo_root: Path) -> tuple[bool, list[str]]:
-    """Run <2s R0 pre-push checks (LAW-05 private-vault ban and remote credential check)."""
+    """Run <2s deterministic pre-push checks (Private Vault Local-Only Boundary ban and remote credential check)."""
     errors: list[str] = []
     manifest_path = repo_root / "manifest.yaml"
     if manifest_path.is_file():
         try:
             manifest = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
         except Exception as exc:
-            errors.append(f"[LAW-05] Failed to parse {manifest_path}: {exc}")
+            errors.append(f"[PrivateVault] Failed to parse {manifest_path}: {exc}")
             manifest = None
         if isinstance(manifest, dict) and manifest.get("mode") == "private-vault":
             errors.append(
-                f"[LAW-05] Push blocked: '{repo_root}' has mode: private-vault and must remain local-only."
+                f"[PrivateVault] Push blocked: '{repo_root}' has mode: private-vault and must remain local-only."
             )
 
     remote_res = _git(repo_root, "remote", "-v")
@@ -211,7 +211,7 @@ def uninstall_hooks(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Install or run MOVE 2.1 local R0 git hooks.")
+    parser = argparse.ArgumentParser(description="Install or run MOVE 2.1 local deterministic git hooks.")
     parser.add_argument(
         "--root",
         default=str(Path(__file__).resolve().parent.parent),
@@ -220,8 +220,8 @@ def main() -> int:
     parser.add_argument("--hooks-dir", default=None, help="Optional override for .git/hooks directory")
     parser.add_argument("--dry-run", action="store_true", help="Print planned actions without writing")
     parser.add_argument("--uninstall", action="store_true", help="Remove MOVE-managed hooks")
-    parser.add_argument("--check-pre-commit", action="store_true", help="Run pre-commit R0 checks")
-    parser.add_argument("--check-pre-push", action="store_true", help="Run pre-push R0 checks")
+    parser.add_argument("--check-pre-commit", action="store_true", help="Run pre-commit deterministic checks")
+    parser.add_argument("--check-pre-push", action="store_true", help="Run pre-push deterministic checks")
     args = parser.parse_args()
 
     repo_root = Path(args.root).resolve()
@@ -230,7 +230,7 @@ def main() -> int:
     if args.check_pre_commit:
         ok, errs = check_pre_commit(repo_root)
         if not ok:
-            print("MOVE R0 PRE-COMMIT BLOCKED:", file=sys.stderr)
+            print("MOVE PRE-COMMIT BLOCKED:", file=sys.stderr)
             for err in errs:
                 print(f"  - {err}", file=sys.stderr)
             return 1
@@ -239,7 +239,7 @@ def main() -> int:
     if args.check_pre_push:
         ok, errs = check_pre_push(repo_root)
         if not ok:
-            print("MOVE R0 PRE-PUSH BLOCKED:", file=sys.stderr)
+            print("MOVE PRE-PUSH BLOCKED:", file=sys.stderr)
             for err in errs:
                 print(f"  - {err}", file=sys.stderr)
             return 1

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic R0 Hybrid Banded DAG Pending Ranker & Dashboard Renderer for MOVE."""
+"""Deterministic Hybrid Banded DAG Pending Ranker & Dashboard Renderer for MOVE."""
 
 from __future__ import annotations
 

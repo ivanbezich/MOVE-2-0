@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic R0 auto-numbered session handoff generator for MOVE.
+"""Deterministic auto-numbered session handoff generator for MOVE.
 
 Creates workbench/outputs/HANDOFF_S-XXX_<slug>.md using the everyday continuity
 protocol, increments session_count in continuity/pickup.yaml while preserving

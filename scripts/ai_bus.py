@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Deterministic R0 CLI for MOVE 2.0 Async AI Bus & Universal Intake Port.
+"""Deterministic CLI for MOVE 2.0 Async AI Bus & Universal Intake Port.
 
 Supports pluggable transport (GDriveTransport via verified `gdrive` CLI flags and
 LocalTransport for local directories / offline runs / unit tests), split
 tier-0-public and tier-1-personal-private lanes bound via ${VAR_NAME} env vars,
 one-way Charter/Digest projection, immutable envelopes with sidecar claims, and
-zero-trust R0 intake vetting into <workspace>/workbench/inbox/ai-bus/.
+zero-trust deterministic intake vetting into <workspace>/workbench/inbox/ai-bus/.
 """
 
 from __future__ import annotations
@@ -468,8 +468,8 @@ def build_core_digest(root: Path) -> str:
         "",
         "## Constitutional Guardrails",
         "- Strictly `tier-0-public` context only; zero private workspace dumps or secrets.",
-        "- Harness-owned model routing (`009` & `P-02`); `config/routing.yaml` prohibited.",
-        "- Zero-trust intake (`LAW-02`): all dropped deliverables require human approval before promotion (`LAW-01`).",
+        "- Harness-owned model routing (Privacy-First Compute Routing); `config/routing.yaml` prohibited.",
+        "- Zero-trust intake (Untrusted External Input Rule): all dropped deliverables require human approval before promotion (Human Gate Approval Authority).",
         "",
         f"## Active Capabilities ({len(caps)})",
     ]
@@ -1505,7 +1505,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_chk.add_argument("--json", action="store_true", help="Emit JSON output")
     p_chk.add_argument("--allow-unconfigured", action="store_true", help="Exit 0 with status=unconfigured if unbound")
 
-    p_ing = sub.add_parser("ingest", help="Read-only fetch, R0 vetting, and local staging of pending drops")
+    p_ing = sub.add_parser("ingest", help="Read-only fetch, deterministic vetting, and local staging of pending drops")
     add_common(p_ing, include_tier1=True)
     p_ing.add_argument("--lane", default="all", choices=["all", "tier0", "tier1"], help="Lane filter")
     p_ing.add_argument("--staging-root", help="Override local staging directory")

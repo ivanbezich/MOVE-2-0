@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic R0 Mission Control compiler for MOVE 2.0 (Layer 1).
+"""Deterministic Mission Control compiler for MOVE 2.0 (Layer 1).
 
 Reads Git SoT (continuity/items/*.yaml, continuity/events.jsonl,
 continuity/current-state.yaml, continuity/receipts/*.md) and active leases
@@ -213,7 +213,7 @@ def _build_snapshot(
 
     wip_summary: dict[str, int] = {lane: 0 for lane in LANES}
     track_summary: dict[str, int] = {"ops": 0, "sprint": 0, "runtime": 0, "unassigned": 0}
-    dec06_violations: list[str] = []
+    review_violations: list[str] = []
     needs_ivan_queue: list[dict[str, Any]] = []
 
     for item in items:
@@ -236,11 +236,12 @@ def _build_snapshot(
                     "accountable_role": item["accountable_role"],
                 }
             )
-        if str(item.get("gate_status", "")).upper() == "CLOSED" and not item.get("dec06_waiver"):
+        has_waiver = bool(item.get("review_waiver") or item.get("dec06_waiver"))  # plain-language: allow-code
+        if str(item.get("gate_status", "")).upper() == "CLOSED" and not has_waiver:
             b_id = item.get("builder_session_id")
             r_id = item.get("reviewer_session_id")
             if not b_id or not r_id or b_id == r_id:
-                dec06_violations.append(str(item.get("item_id")))
+                review_violations.append(str(item.get("item_id")))
 
     wip_warnings: list[dict[str, Any]] = []
     for lane, cap in DEFAULT_WIP_LIMITS.items():
@@ -293,7 +294,8 @@ def _build_snapshot(
         "health_checks": {
             "items_count": len(items),
             "events_count": len(events),
-            "dec06_violations": dec06_violations,
+            "review_violations": review_violations,
+            "dec06_violations": review_violations,  # plain-language: allow-code (deprecated 1-cycle alias)
             "stale_leases": stale_leases,
         },
     }
@@ -476,8 +478,11 @@ def _verify_mission_control(root: Path) -> tuple[bool, list[str]]:
     if fresh_snapshot["pickup"]["ledger_conflicts"]:
         errors.append(f"Ledger mismatch: {fresh_snapshot['pickup']['ledger_conflicts']}")
 
-    if fresh_snapshot["health_checks"]["dec06_violations"]:
-        errors.append(f"DEC-06 violations: {fresh_snapshot['health_checks']['dec06_violations']}")
+    violations = fresh_snapshot["health_checks"].get("review_violations")
+    if violations is None:
+        violations = fresh_snapshot["health_checks"].get("dec06_violations", [])  # plain-language: allow-code
+    if violations:
+        errors.append(f"Independent Implementation Review violations: {violations}")
 
     return len(errors) == 0, errors
 

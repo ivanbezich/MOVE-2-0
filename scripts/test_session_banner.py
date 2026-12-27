@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit tests for scripts/session_banner.py (read-only R0 banner)."""
+"""Unit tests for scripts/session_banner.py (read-only deterministic banner)."""
 from __future__ import annotations
 
 import json
@@ -33,7 +33,7 @@ class SessionBannerTests(unittest.TestCase):
                     "item_id": "OI-active",
                     "session_id": "s-077",
                     "harness": "antigravity",
-                    "actor_role": "COREpump",
+                    "actor_role": "COREpump",  # plain-language: allow-code
                     "expires_at": "2026-12-27T00:00:00Z",
                 }
             ),
@@ -45,7 +45,7 @@ class SessionBannerTests(unittest.TestCase):
                     "item_id": "OI-expired",
                     "session_id": "s-076",
                     "harness": "hermes",
-                    "actor_role": "COREpump",
+                    "actor_role": "COREpump",  # plain-language: allow-code
                     "expires_at": "2026-12-25T00:00:00Z",
                 }
             ),

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://move.local/config/schema/harness-manifest.schema.json",
   "title": "MOVE 2.0 Harness Tool Manifest Schema",
-  "description": "Declarative manifest for a harness's exposed tools. Zero model names, provider names, or routing logic (rule 009). Secrets use ${VAR_NAME} placeholders only (Rules 6 & 7).",
+  "description": "Declarative manifest for a harness's exposed tools. Zero model names, provider names, or routing logic (Harness-Owned Model Routing). Secrets use ${VAR_NAME} placeholders only (Rules 6 & 7).",
   "type": "object",
   "required": [
     "schema_version",

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic R0 workspace provisioner for MOVE 2.0 sibling workspaces."""
+"""Deterministic workspace provisioner for MOVE 2.0 sibling workspaces."""
 
 from __future__ import annotations
 
@@ -286,7 +286,7 @@ def main() -> int:
         and descriptor_dir.resolve().is_relative_to(MOVE_ROOT.resolve())
     ):
         print(
-            "ERROR: LAW-06 privacy guard: refusing to register non-public project descriptor in tier-0-public MOVE Common. "
+            "ERROR: Data Classification & Per-Plane Isolation privacy guard: refusing to register non-public project descriptor in tier-0-public MOVE Common. "
             "Pass --descriptor-dir <USER_WORKSPACE>/workbench/projects instead.",
             file=sys.stderr,
         )

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Deterministic R0 Claim-Time Router for MOVE 2.0 Mission Control (M13.3b).
+"""Deterministic Claim-Time Router for MOVE 2.0 Mission Control (M13.3b).
 
 Matches work-item ``execution_hints`` demand against live ``resource_register``
-supply under ``009`` (zero concrete model/harness names), ``LAW-01`` (explicit
-register path only, no cross-workspace scanning), and ``LAW-06`` (privacy tier
+supply under Harness-Owned Model Routing (zero concrete model/harness names), Human Gate Approval Authority (explicit
+register path only, no cross-workspace scanning), and Data Classification & Per-Plane Isolation (privacy tier
 and ZDR guards).
 """
 
@@ -261,7 +261,7 @@ def evaluate_claim_route(
 
 
 def load_delegation_scopes(path: Path) -> dict[str, Any]:
-    """Load vendor-free abstract delegation scope policy (Rule 5 / 009 compliant)."""
+    """Load vendor-free abstract delegation scope policy (Rule 5 / Harness-Owned Model Routing compliant)."""
     data = yaml.safe_load(path.read_text(encoding="utf-8"))
     if not isinstance(data, dict) or not isinstance(data.get("scopes"), dict):
         raise ValueError(f"Invalid delegation scope policy '{path}': expected mapping with 'scopes'")
@@ -369,7 +369,7 @@ def format_boot_summary(
         )
 
     lines = [
-        "ACTIVE ROUTING CONTRACT (R0 Boot Summary | 0 LLM tokens)",
+        "ACTIVE ROUTING CONTRACT (Boot Summary | 0 LLM tokens)",
         f"- Live Supply ({len(live)} active/trial): local_owned={counts['local_owned']} | always_free={counts['always_free']} | free_api={counts['free']} | paid={counts['paid']}",
         "- Cost Waterfall: local_owned -> always_free -> free -> paid (tier-1-* blocks non-ZDR free APIs)",
         f"- Coding Harnesses: {', '.join(sorted(coding_ids)) if coding_ids else 'none tagged (tag coding_harness in resources.json)'}",

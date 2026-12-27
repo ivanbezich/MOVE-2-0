@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit tests for scripts/docs_staleness_checker.py — deterministic R0 staleness checker.
+"""Unit tests for scripts/docs_staleness_checker.py — deterministic staleness checker.
 
 Uses isolated temp git repos; zero live Drive API calls; zero network.
 """

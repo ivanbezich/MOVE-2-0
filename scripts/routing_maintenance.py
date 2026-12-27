@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only R0 maintenance CLI for MOVE 3-Layer Delegation Routing.
+"""Read-only maintenance CLI for MOVE 3-Layer Delegation Routing.
 
 Subcommands:
   - sync-diff: Compare workspace resources.json vs profile/resource-registry.yaml.
@@ -7,8 +7,8 @@ Subcommands:
   - telemetry-digest: Summarize runtime telemetry, stats, quotas, and routing proposals.
 
 Invariants:
-  - Rule 5 (009): Zero concrete model or provider names in MOVE Common.
-  - Rule 6 (LAW-06): tier-1-* blocked from non-ZDR free endpoints.
+  - Rule 5 (Harness-Owned Model Routing): Zero concrete model or provider names in MOVE Common.
+  - Rule 6 (Data Classification & Per-Plane Isolation): tier-1-* blocked from non-ZDR free endpoints.
   - Rule 2: Strictly read-only; never mutates profile/ or config/delegation-scopes.yaml.
 """
 
@@ -78,7 +78,7 @@ def _is_local_resource(res: dict[str, Any]) -> bool:
 
 
 def is_tier1_blocked(res: dict[str, Any]) -> tuple[bool, str]:
-    """Return (blocked, reason) for tier-1-* payloads under LAW-06."""
+    """Return (blocked, reason) for tier-1-* payloads under Data Classification & Per-Plane Isolation."""
     tags = set(res.get("tags") or [])
     zdr = str(res.get("zdr_status") or "unknown")
     is_local = _is_local_resource(res)
@@ -336,7 +336,7 @@ def compute_telemetry_digest(runtime_dir: Path, *, min_proposal_runs: int = 3) -
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="MOVE R0 Routing Maintenance CLI (read-only)")
+    parser = argparse.ArgumentParser(description="MOVE Routing Maintenance CLI (read-only)")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_sync = sub.add_parser("sync-diff", help="Diff workspace resources.json vs profile/resource-registry.yaml")

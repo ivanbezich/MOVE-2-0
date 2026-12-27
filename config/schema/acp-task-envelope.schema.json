@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://move.local/config/schema/acp-task-envelope.schema.json",
   "title": "MOVE 2.1 Inter-Agent ACP Task Envelope & Receipt Schema",
-  "description": "Vendor-free task envelope and typed execution receipt for local synchronous cross-harness runs (ACP v1 stdio + cli_exec fallback). Zero model, provider, or routing keys per Rule 009; secrets referenced by env var name only per Rule 7.",
+  "description": "Vendor-free task envelope and typed execution receipt for local synchronous cross-harness runs (ACP v1 stdio + cli_exec fallback). Zero model, provider, or routing keys per Harness-Owned Model Routing; secrets referenced by env var name only per Rule 7.",
   "type": "object",
   "required": [
     "schema_version",
@@ -41,7 +41,7 @@
     "cwd": {
       "type": "string",
       "minLength": 1,
-      "description": "Absolute or normalized working directory root enforcing LAW-06 containment."
+      "description": "Absolute or normalized working directory root enforcing Data Classification & Per-Plane Isolation containment."
     },
     "privacy_tier": {
       "type": "string",

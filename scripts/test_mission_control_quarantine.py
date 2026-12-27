@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit tests for Stage 3.5 Quarantine Exit-Seal, dashboard summary, and dec06_waiver."""
+"""Unit tests for Stage 3.5 Quarantine Exit-Seal, dashboard summary, and review_waiver."""
 
 from __future__ import annotations
 
@@ -215,7 +215,7 @@ class TestMcQuarantine(unittest.TestCase):
                 "needs_ivan": False,
                 "builder_session_id": "S-001",
                 "reviewer_session_id": "S-001",
-                "dec06_waiver": "commander-approved",
+                "dec06_waiver": "commander-approved",  # plain-language: allow-code
                 "execution_mode": "fast-track",
                 "blueprint_ref": None,
                 "receipt_ref": None,
@@ -227,7 +227,8 @@ class TestMcQuarantine(unittest.TestCase):
                 yaml.safe_dump(item, sort_keys=False), encoding="utf-8"
             )
             snap = compile_mission_control.build_snapshot(root)
-            self.assertEqual(snap["health_checks"]["dec06_violations"], [])
+            self.assertEqual(snap["health_checks"]["review_violations"], [])
+            self.assertEqual(snap["health_checks"]["dec06_violations"], [])  # plain-language: allow-code
 
     def test_seal_falls_back_to_previous_seal_end_sha_without_init(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

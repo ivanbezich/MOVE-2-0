@@ -75,7 +75,7 @@ class DispatchTempDirs(unittest.TestCase):
 
 
 class TestEnqueueClaimComplete(DispatchTempDirs):
-    """Full enqueue -> claim -> complete lifecycle with DEC-06 receipt."""
+    """Full enqueue -> claim -> complete lifecycle with Independent Implementation Review receipt."""
 
     def test_enqueue_creates_pending_task(self) -> None:
         res = run_dispatch(
@@ -116,7 +116,7 @@ class TestEnqueueClaimComplete(DispatchTempDirs):
         self.assertEqual(res.returncode, 0, res.stderr)
         receipt = json.loads(res.stdout)
 
-        # DEC-06 fields
+        # Independent Implementation Review fields
         self.assertIn("receipt_id", receipt)
         self.assertEqual(receipt["task_id"], task_id)
         self.assertEqual(receipt["builder_harness"], "antigravity")

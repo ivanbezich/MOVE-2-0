@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic R0 Mission Control transition & lease CLI for MOVE 2.0.
+"""Deterministic Mission Control transition & lease CLI for MOVE 2.0.
 
 Subcommands:
   claim      Acquire a short-lived lease for an item (shared across worktrees)
@@ -73,7 +73,7 @@ def evaluate_hotfix_eligibility(
     zero_scope_creep: bool,
     policy: dict[str, Any] | None = None,
 ) -> tuple[bool, list[str]]:
-    """Evaluate the 3 deterministic R0 Hotfix entry criteria."""
+    """Evaluate the 3 deterministic Hotfix entry criteria."""
     gate_cfg = (policy or {}).get("hotfix_gate", {}) if isinstance(policy, dict) else {}
     max_files = int(gate_cfg.get("max_files", 2))
     prefixes = tuple(gate_cfg.get("kernel_path_prefixes") or DEFAULT_KERNEL_PREFIXES)
@@ -517,7 +517,7 @@ def _transition(args: argparse.Namespace, state: Path) -> int:
         )
         return 1
 
-    # 5. LAW-01 gate approval authority check
+    # 5. Human Gate Approval Authority check
     is_gate_approval = args.event_type == "gate_approved" or (
         args.to_gate_status is not None and "APPROVED" in args.to_gate_status
     )
@@ -537,17 +537,24 @@ def _transition(args: argparse.Namespace, state: Path) -> int:
             return 1
         gate_authority = "human-ivan" if args.harness == "human-ivan" else f"receipt:{args.receipt}"
 
-    # 6. DEC-06 self-review check on review -> done or CLOSED
+    # 6. Independent Implementation Review self-review check on review -> done or CLOSED
     is_closing = (
         (item.get("lane") == "review" and args.to_lane == "done")
         or args.to_gate_status == "CLOSED"
         or args.event_type == "closed"
     )
     execution_mode = item.get("execution_mode")
-    waiver = args.dec06_waiver or item.get("dec06_waiver")
-    if args.dec06_waiver and execution_mode != "fast-track":
+    legacy_waiver = getattr(args, "dec06_waiver", None)  # plain-language: allow-code
+    if legacy_waiver:
         print(
-            "DEC_06_WAIVER_REQUIRES_FAST_TRACK: --dec06-waiver is only permitted when execution_mode is 'fast-track'",
+            "DEPRECATION: --dec06-waiver is deprecated; use --review-waiver instead.",  # plain-language: allow-code
+            file=sys.stderr,
+        )
+    cli_waiver = args.review_waiver or legacy_waiver
+    waiver = cli_waiver or item.get("review_waiver") or item.get("dec06_waiver")  # plain-language: allow-code
+    if cli_waiver and execution_mode != "fast-track":
+        print(
+            "REVIEW_WAIVER_REQUIRES_FAST_TRACK: --review-waiver is only permitted when execution_mode is 'fast-track'",
             file=sys.stderr,
         )
         return 1
@@ -560,7 +567,7 @@ def _transition(args: argparse.Namespace, state: Path) -> int:
                 reviewer_id = effective_reviewer
         elif not builder_id or not effective_reviewer or builder_id == effective_reviewer:
             print(
-                f"DEC_06_SELF_REVIEW_FORBIDDEN: builder_session_id ({builder_id}) "
+                f"SELF_REVIEW_FORBIDDEN: builder_session_id ({builder_id}) "
                 f"must differ from reviewer_session_id ({effective_reviewer})",
                 file=sys.stderr,
             )
@@ -587,7 +594,7 @@ def _transition(args: argparse.Namespace, state: Path) -> int:
     if reviewer_id is not None:
         item["reviewer_session_id"] = reviewer_id
     if waiver and execution_mode == "fast-track":
-        item["dec06_waiver"] = waiver
+        item["review_waiver"] = waiver
     if args.receipt:
         if is_closing:
             norm_ref, receipt_err = validate_receipt_ref(root, args.receipt, args.item_id, allow_absolute=True)
@@ -630,7 +637,7 @@ def _transition(args: argparse.Namespace, state: Path) -> int:
         "gate_authority": gate_authority,
     }
     if waiver and execution_mode == "fast-track":
-        event["dec06_waiver"] = waiver
+        event["review_waiver"] = waiver
     jsonschema.validate(instance=event, schema=event_schema)
 
     commit_transition(state, item_path, yaml.safe_dump(item, sort_keys=False, allow_unicode=True).encode(), event)
@@ -653,7 +660,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_claim = subparsers.add_parser("claim", parents=[common], help="Acquire short-lived item lease")
     p_claim.add_argument("--harness", default="antigravity", help="Harness name")
-    p_claim.add_argument("--actor-role", default="COREpump", help="Actor role")
+    p_claim.add_argument("--actor-role", default="COREpump", help="Actor role")  # plain-language: allow-code
     p_claim.add_argument("--ttl", type=int, default=900, help="Lease TTL in seconds (default: 900)")
     p_claim.add_argument("--stream", help="Optional logical stream ID")
     p_claim.add_argument("--branch", help="Optional git branch bound to this lease")
@@ -702,7 +709,7 @@ def build_parser() -> argparse.ArgumentParser:
         choices=["antigravity", "hermes", "human-ivan", "cli", "ci", "other"],
         help="Executing harness",
     )
-    p_trans.add_argument("--actor-role", default="COREpump", help="Actor role")
+    p_trans.add_argument("--actor-role", default="COREpump", help="Actor role")  # plain-language: allow-code
     p_trans.add_argument(
         "--event-type",
         default="transition",
@@ -710,13 +717,17 @@ def build_parser() -> argparse.ArgumentParser:
         help="Event type",
     )
     p_trans.add_argument("--receipt", help="Optional receipt path for gate authority")
-    p_trans.add_argument("--reviewer-session-id", help="Reviewer session ID for DEC-06")
+    p_trans.add_argument("--reviewer-session-id", help="Reviewer session ID for Independent Implementation Review")
     p_trans.add_argument(
-        "--dec06-waiver",
-        help="Explicit DEC-06 waiver reason (permitted only when item execution_mode is 'fast-track')",
+        "--review-waiver",
+        help="Explicit Independent Implementation Review waiver reason (permitted only when item execution_mode is 'fast-track')",
+    )
+    p_trans.add_argument(
+        "--dec06-waiver",  # plain-language: allow-code
+        help="Deprecated 1-cycle alias for --review-waiver",
     )
     p_trans.add_argument("--needs-ivan", choices=["true", "false"], help="Update needs_ivan flag")
-    p_trans.add_argument("--hotfix-file", action="append", default=None, help="Changed file path for hotfix R0 gate")
+    p_trans.add_argument("--hotfix-file", action="append", default=None, help="Changed file path for hotfix gate")
     p_trans.add_argument("--blocking-live-work", action="store_true", help="Confirm hotfix blocks live work")
     p_trans.add_argument("--zero-scope-creep", action="store_true", help="Confirm hotfix introduces zero scope creep")
 

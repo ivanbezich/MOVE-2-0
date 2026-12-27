@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit tests for M12.1 holon inheritance schema fields and LAW-06 org isolation."""
+"""Unit tests for M12.1 holon inheritance schema fields and Data Classification & Per-Plane Isolation org isolation."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ import provision_workspace  # noqa: E402
 
 
 class TestHolonInheritance(unittest.TestCase):
-    """Verify lineage schema fields, CLI flags, and LAW-06 zero-Soul isolation."""
+    """Verify lineage schema fields, CLI flags, and Data Classification & Per-Plane Isolation zero-Soul isolation."""
 
     def setUp(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()

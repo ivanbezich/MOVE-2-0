@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic R0 parallel-session helper for MOVE 2.0 (Layers 2 & 4).
+"""Deterministic parallel-session helper for MOVE 2.0 (Layers 2 & 4).
 
 Subcommands:
   start-worktree  Create an isolated .worktrees/<slug> checkout and optionally claim a lease

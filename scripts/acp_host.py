@@ -7,7 +7,7 @@ Implements Quadrant 2 of governance/inter-agent-protocol.md:
   - Verified worker command & scrubbed-env builder (agy acp, hermes acp, codex exec)
   - CLI subcommands: policy-check, probe, run-envelope
 
-Zero model names, provider names, or routing logic (Rule 009).
+Zero model names, provider names, or routing logic (Rule 5 / Harness-Owned Model Routing).
 Zero personal-intelligence dependencies (Rule 4). Secrets by env name only (Rule 7).
 """
 

@@ -64,7 +64,7 @@ class NamingTests(unittest.TestCase):
         roles = [role(x, x + "-reviewer") for x in ("architecture", "security", "implementation", "research")]
         self.assertFalse(inventory(*roles).findings)
         self.assertEqual(inventory(role("any", "reviewer")).findings[0][0], "N06")
-        for slug in ("role-dec06-reviewer", "law-01-control", "DEC-06", "law01"):
+        for slug in ("role-dec06-reviewer", "law-01-control", "DEC-06", "law01"):  # plain-language: allow-code
             self.assertIn("N03", {f[0] for f in inventory(role("x", slug)).findings})
         self.assertFalse(inventory(role("x", "codec06-reader")).findings)
         self.assertEqual(inventory(role("x", "Bad_Name")).findings[0][0], "N01")
@@ -96,7 +96,7 @@ class NamingTests(unittest.TestCase):
 
     def test_paths(self):
         files = dict.fromkeys(["src/a/History.tsx", "src/b/History.tsx", "scripts/check_name.py",
-                               "tests/__init__.py", "reports/DEC-06.md", "labels/Historial de sesiones",
+                               "tests/__init__.py", "reports/DEC-06.md", "labels/Historial de sesiones",  # plain-language: allow-code
                                "future/object.xyz"])
         self.assertFalse(inventory(files=files).findings)
         files.update(dict.fromkeys(["src/a/history.tsx", "docs/AUX.txt", "docs/end.",
@@ -171,7 +171,7 @@ class HistoryTests(unittest.TestCase):
         for path in (n.SCHEMA, n.VOC):
             self.write(path, (ROOT / path).read_bytes())
         self.write(n.DOC, b"living_system_docs: []")
-        self.skill("legacy-dec06")
+        self.skill("legacy-dec06")  # plain-language: allow-code
         self.base = self.commit()
 
     def run_report(self, code, *args):
@@ -188,7 +188,7 @@ class HistoryTests(unittest.TestCase):
         first = self.run_report(0, "--mode", "preview")
         self.assertEqual(first["findings"][0]["change"], "unchanged")
         self.assertEqual(first["coverage"]["target"]["paths"], first["coverage"]["base"]["paths"] + 1)
-        self.skill("dec06-reviewer")
+        self.skill("dec06-reviewer")  # plain-language: allow-code
         self.git("add", "capabilities")
         self.skill("security-reviewer")
         staged = self.run_report(1, "--target", "index", "--mode", "preview")
@@ -216,7 +216,7 @@ class HistoryTests(unittest.TestCase):
         self.run_report(2)
         self.write(n.REG, b"x" * (n.LIMIT + 1))
         self.run_report(2)
-        self.skill("legacy-dec06")
+        self.skill("legacy-dec06")  # plain-language: allow-code
         oid = self.git("hash-object", "-w", n.REG)
         self.git("update-index", "--add", "--cacheinfo", "120000," + oid + ",alias")
         staged = self.run_report(0, "--target", "index")

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic R0 CLI for GALILEO Knowledge Index & Citation Packets."""
+"""Deterministic CLI for GALILEO Knowledge Index & Citation Packets."""
 
 from __future__ import annotations
 
@@ -366,7 +366,7 @@ def cmd_emit_packet(args: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="GALILEO Knowledge Index R0 CLI")
+    parser = argparse.ArgumentParser(description="GALILEO Knowledge Index CLI")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_val = sub.add_parser("validate", help="Validate a knowledge index JSON file")

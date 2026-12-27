@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cross-platform, vendor-free R0 launcher for MOVE 2.1 Sync-Tower."""
+"""Cross-platform, vendor-free launcher for MOVE 2.1 Sync-Tower."""
 
 from __future__ import annotations
 

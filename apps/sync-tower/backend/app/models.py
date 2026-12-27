@@ -9,7 +9,7 @@ LaneType = Literal["backlog", "ready", "in-progress", "review", "done", "blocked
 PhaseType = Literal["CONCEIVE", "ORGANIZE", "RENDER", "EVOLVE"]
 EventType = Literal["transition", "gate_approved", "blocked", "closed", "note"]
 TargetHarnessType = Literal["antigravity", "hermes", "cli"]
-TargetRoleType = Literal["DAVINCI", "SUBSYSTEM_MANAGER", "COREpump", "COREpurify", "custom"]
+TargetRoleType = Literal["DAVINCI", "SUBSYSTEM_MANAGER", "COREpump", "COREpurify", "custom"]  # plain-language: allow-code
 WorkspaceKindType = Literal["engine", "user", "project", "organization"]
 
 

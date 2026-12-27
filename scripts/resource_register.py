@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic R0 CLI for MOVE 2.0 Workspace Resource & Tech-Stack Registers."""
+"""Deterministic CLI for MOVE 2.0 Workspace Resource & Tech-Stack Registers."""
 
 from __future__ import annotations
 
@@ -723,7 +723,7 @@ def cmd_check_drift(args: argparse.Namespace) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="MOVE 2.0 Workspace Resource & Tech-Stack Register CLI (R0)"
+        description="MOVE 2.0 Workspace Resource & Tech-Stack Register CLI"
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -804,7 +804,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_drift = sub.add_parser(
         "check-drift",
-        help="Read-only R0 staleness, env-presence, and optional live endpoint drift check",
+        help="Read-only staleness, env-presence, and optional live endpoint drift check",
     )
     p_drift.add_argument("--register", required=True)
     p_drift.add_argument("--id", help="Check a single resource_id")

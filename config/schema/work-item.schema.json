@@ -94,7 +94,7 @@
     "pinned_rank": {
       "type": ["integer", "null"],
       "minimum": 1,
-      "description": "Optional Principal LAW-01 manual rank override (1 = top)."
+      "description": "Optional Principal Human Gate Approval Authority manual rank override (1 = top)."
     },
     "consequence_of_waiting": {
       "type": ["string", "null"],
@@ -158,7 +158,7 @@
     "execution_mode": {
       "type": ["string", "null"],
       "enum": ["fast-track", "governed", "collaboration", "hotfix", null],
-      "description": "Governance & intake lane: fast-track (<=5 files, reversible, 0 Red Lines), hotfix (<=2 non-kernel files, live blocker, zero scope creep), governed (Gate-2 blueprint + build + fresh DEC-06 review), or collaboration (mandatory Phase-1 CONCEIVE interview/critique with Principal + Lead before blueprint/edit). Required on all non-done items."
+      "description": "Governance & intake lane: fast-track (<=5 files, reversible, 0 Red Lines), hotfix (<=2 non-kernel files, live blocker, zero scope creep), governed (Gate-2 blueprint + build + fresh Independent Implementation Review), or collaboration (mandatory Phase-1 CONCEIVE interview/critique with Principal + Lead before blueprint/edit). Required on all non-done items."
     },
     "track": {
       "type": ["string", "null"],

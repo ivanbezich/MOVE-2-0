@@ -105,9 +105,9 @@ def verify_behavior(row, definition, current):
     expected = LOADS[definition["load"]]
     if expected and row.get("identities") != [f"{skill}@{current[skill]}" for skill in expected]:
         raise ValueError("identity drift")
-    if row["case"] in ("R1", "R2") and row.get("handoffs") != expected:
+    if row["case"] in ("R1", "R2") and row.get("handoffs") != expected:  # plain-language: allow-code
         raise ValueError("wrong transfer")
-    if row["case"] == "R4" and not row.get("histories"):
+    if row["case"] == "R4" and not row.get("histories"):  # plain-language: allow-code
         raise ValueError("missing independent histories")
 
 

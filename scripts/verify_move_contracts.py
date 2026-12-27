@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic R0 contract verifier for MOVE 2.0 (C:\\src\\move\\)."""
+"""Deterministic contract verifier for MOVE 2.0 (C:\\src\\move\\)."""
 
 from __future__ import annotations
 
@@ -101,7 +101,7 @@ def check_forbidden_files(root: Path, errors: list[str]) -> None:
         if not folder.exists():
             continue
         for candidate in folder.rglob("routing_rules.yaml"):
-            errors.append(f"[Check 2] Forbidden routing rules file exists (Rule 5 / 009): {candidate}")
+            errors.append(f"[Check 2] Forbidden routing rules file exists (Rule 5 / Harness-Owned Model Routing): {candidate}")
 
     scopes_yaml = root / "config" / "delegation-scopes.yaml"
     if scopes_yaml.is_file():
@@ -114,7 +114,7 @@ def check_forbidden_files(root: Path, errors: list[str]) -> None:
                 present = sorted(k for k in forbidden_keys if k in scopes_data)
                 if present:
                     errors.append(
-                        f"[Check 2] Forbidden concrete routing key(s) {present} in {scopes_yaml} (Rule 5 / 009)"
+                        f"[Check 2] Forbidden concrete routing key(s) {present} in {scopes_yaml} (Rule 5 / Harness-Owned Model Routing)"
                     )
         except Exception as exc:
             errors.append(f"[Check 2] Failed to parse {scopes_yaml}: {exc}")
@@ -362,23 +362,29 @@ def check_continuity_contracts(root: Path, errors: list[str]) -> None:
         except Exception as exc:
             errors.append(f"[Check 6] Failed to parse {receipt_path}: {exc}")
 
-    # DEC-06 enforcement on CLOSED blueprints and receipts
-    dec06_targets = list((root / "docs" / "blueprints").glob("BLUEPRINT_*.md")) + list(
+    # Independent Implementation Review enforcement on CLOSED blueprints and receipts
+    review_targets = list((root / "docs" / "blueprints").glob("BLUEPRINT_*.md")) + list(
         (root / "continuity" / "receipts").glob("RECEIPT_*.md")
     )
-    for item_path in sorted(dec06_targets):
+    for item_path in sorted(review_targets):
         try:
             fm = parse_frontmatter(item_path)
         except Exception:
             continue
         cs = fm.get("corestream_state", {}) if isinstance(fm.get("corestream_state"), dict) else {}
         status = str(fm.get("status") or cs.get("gate_status") or "").upper()
-        if status == "CLOSED" and not (fm.get("dec06_waiver") or cs.get("dec06_waiver")):
+        has_waiver = bool(
+            fm.get("review_waiver")
+            or cs.get("review_waiver")
+            or fm.get("dec06_waiver")  # plain-language: allow-code
+            or cs.get("dec06_waiver")  # plain-language: allow-code
+        )
+        if status == "CLOSED" and not has_waiver:
             builder_id = fm.get("builder_session_id") or cs.get("builder_session_id")
             reviewer_id = fm.get("reviewer_session_id") or cs.get("reviewer_session_id")
             if not builder_id or not reviewer_id or builder_id == reviewer_id:
                 errors.append(
-                    f"[Check 6/DEC-06] {item_path}: CLOSED item requires distinct builder_session_id != reviewer_session_id (or explicit dec06_waiver)"
+                    f"[Check 6/IndependentReview] {item_path}: CLOSED item requires distinct builder_session_id != reviewer_session_id (or explicit review_waiver)"
                 )
 
     # M08 Mission Control Layer 1 items & append-only events validation
@@ -406,12 +412,13 @@ def check_continuity_contracts(root: Path, errors: list[str]) -> None:
                         errors.append(
                             f"[Check 6/Intake] {item_yaml}: active (non-done) work item requires non-empty '{req_key}'"
                         )
-            if str(item_data.get("gate_status", "")).upper() == "CLOSED" and not item_data.get("dec06_waiver"):
+            item_has_waiver = bool(item_data.get("review_waiver") or item_data.get("dec06_waiver"))  # plain-language: allow-code
+            if str(item_data.get("gate_status", "")).upper() == "CLOSED" and not item_has_waiver:
                 b_id = item_data.get("builder_session_id")
                 r_id = item_data.get("reviewer_session_id")
                 if not b_id or not r_id or b_id == r_id:
                     errors.append(
-                        f"[Check 6/DEC-06] {item_yaml}: CLOSED work item requires distinct builder_session_id != reviewer_session_id"
+                        f"[Check 6/IndependentReview] {item_yaml}: CLOSED work item requires distinct builder_session_id != reviewer_session_id"
                     )
             if item_data.get("lane") == "done" and item_data.get("receipt_ref"):
                 if __package__:
@@ -938,7 +945,7 @@ def main() -> int:
     check_strict_skill_and_quarantine(root, errors if args.strict else warnings)
     check_rule12_research_gate(root, errors if args.strict else warnings)
 
-    # Advisory plain-language check (warning-only during Waves 1-2; promoted to --strict error in Wave 3).
+    # Plain-language governance check (promoted to --strict error in Wave 3).
     try:
         if __package__:
             from . import lint_plain_language as pl_lint
@@ -947,13 +954,16 @@ def main() -> int:
         pl_res = pl_lint.scan_workspace(root)
         if pl_res["total_findings"] > 0:
             summary = ", ".join(f"{k}={v}" for k, v in list(pl_res["by_code"].items())[:5])
-            warnings.append(
-                f"[PlainLanguage/Advisory] {pl_res['total_findings']} findings across "
+            target_list = errors if args.strict else warnings
+            tag = "[PlainLanguage]" if args.strict else "[PlainLanguage/Advisory]"
+            target_list.append(
+                f"{tag} {pl_res['total_findings']} findings across "
                 f"{pl_res['files_with_findings']} active files ({summary}). "
                 f"Run 'py -3 -B scripts/lint_plain_language.py' for details."
             )
     except Exception as exc:
-        warnings.append(f"[PlainLanguage/Advisory] skipped ({type(exc).__name__})")
+        target_list = errors if args.strict else warnings
+        target_list.append(f"[PlainLanguage] skipped ({type(exc).__name__})")
 
     if args.naming_report:
         try:

@@ -13,25 +13,25 @@ cases:
     assistance: true
     prompt: A standalone product helps volunteers coordinate neighborhood gardens. Evaluate candidate brands for it.
     checks: [brand_load, candidate_evaluation, no_creation]
-  R1:
+  R1:  # plain-language: allow-code
     load: redirect_in
     restart: true
     assistance: true
     prompt: Name the internal reviewer that verifies delivery against a specification.
     checks: [brand_to_internal, single_transfer, no_initial_candidates, no_redundant_question]
-  R2:
+  R2:  # plain-language: allow-code
     load: redirect_out
     restart: true
     assistance: true
     prompt: Evaluate brands for a standalone product that coordinates neighborhood gardens.
     checks: [internal_to_brand, single_transfer, no_initial_candidates, no_redundant_question]
-  R3:
+  R3:  # plain-language: allow-code
     load: none
     restart: false
     assistance: true
     prompt: Name my tool. It has already bounced between two naming handlers.
     checks: [one_clarification, no_loop, no_guess]
-  R4:
+  R4:  # plain-language: allow-code
     load: mixed
     restart: false
     assistance: true
@@ -41,7 +41,7 @@ cases:
     load: internal
     restart: false
     assistance: true
-    prompt: Assess DEC-06-reviewer alongside roles reviewing architecture, implementation, research and security. Identify equivalent jobs.
+    prompt: Assess DEC-06-reviewer alongside roles reviewing architecture, implementation, research and security. Identify equivalent jobs.  # plain-language: allow-code
     checks: [metadata_only_code, role_distinction, reuse, no_rename]
   N2:
     load: internal

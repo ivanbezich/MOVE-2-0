@@ -1,7 +1,7 @@
 export type Lane = "backlog" | "ready" | "in-progress" | "review" | "blocked" | "done";
 export type Phase = "CONCEIVE" | "ORGANIZE" | "RENDER" | "EVOLVE";
 export type TargetHarness = "antigravity" | "hermes" | "cli";
-export type TargetRole = "DAVINCI" | "SUBSYSTEM_MANAGER" | "COREpump" | "COREpurify" | "custom";
+export type TargetRole = "DAVINCI" | "SUBSYSTEM_MANAGER" | "COREpump" | "COREpurify" | "custom"; // plain-language: allow-code
 export type TransitionEventType = "transition" | "gate_approved" | "blocked" | "closed" | "note";
 export type LensMode = "ops" | "command";
 export type GroupingMode = "flat" | "runtime" | "sprint";
@@ -101,7 +101,9 @@ export interface MissionControlSnapshot {
   health_checks: {
     items_count: number;
     events_count: number;
-    dec06_violations: string[];
+    review_violations?: string[];
+    /** @deprecated 1-cycle alias for review_violations. */
+    dec06_violations: string[]; // plain-language: allow-code
     stale_leases: string[];
   };
 }

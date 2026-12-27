@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Structured delegation telemetry emitter & closeout compliance helper (R0).
+"""Structured delegation telemetry emitter & closeout compliance helper.
 
 Appends schema-compatible JSONL records to ``<runtime_dir>/routing_telemetry.jsonl``
 (default ``workbench/active/dispatch/routing_telemetry.jsonl``) and provides a
@@ -12,7 +12,7 @@ Backward compatibility:
 - Adds optional structured delegation visibility fields (``actor``, ``mode``,
   ``cost_tier``, ``target``, ``status``, ``session_id``).
 
-Rule 5 (009): zero concrete model or provider names are hardcoded here.
+Rule 5 (Harness-Owned Model Routing): zero concrete model or provider names are hardcoded here.
 """
 
 from __future__ import annotations
@@ -236,7 +236,7 @@ def check_delegation_compliance(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Structured delegation telemetry emitter & closeout compliance check (R0)."
+        description="Structured delegation telemetry emitter & closeout compliance check."
     )
     sub = parser.add_subparsers(dest="cmd", required=True)
 

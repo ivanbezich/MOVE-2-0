@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""MOVE session context banner — read-only R0 report.
+"""MOVE session context banner — read-only deterministic report.
 
 Prints who is speaking/leading this session, active and expired leases,
 two-deck ranked next topics, routing hints, and active holds.

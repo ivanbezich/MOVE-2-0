@@ -89,7 +89,7 @@ def temp_move_root(tmp_path: Path) -> Path:
                 "phase": "RENDER",
                 "gate_status": "AWAITING_GATE_3",
                 "wip_weight": 1,
-                "accountable_role": "COREpump",
+                "accountable_role": "COREpump",  # plain-language: allow-code
                 "needs_ivan": True,
                 "builder_session_id": "builder-001",
                 "reviewer_session_id": None,
@@ -126,7 +126,7 @@ def temp_move_root(tmp_path: Path) -> Path:
             {
                 "session_id": "subagent-01",
                 "harness": "hermes",
-                "actor_role": "COREpump",
+                "actor_role": "COREpump",  # plain-language: allow-code
                 "status": "active",
                 "is_subagent": True,
                 "parent_session_id": "sess-parent-1",

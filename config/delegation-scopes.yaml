@@ -1,6 +1,6 @@
 schema_version: "1.0"
 privacy_tier: "tier-0-public"
-# Rule 5 (009) & P-02 compliant: abstract capability scopes and cost-tier priority only.
+# Rule 5 (Harness-Owned Model Routing) & Privacy-First Compute Routing compliant: abstract capability scopes and cost-tier priority only.
 # Concrete models, endpoints, API keys, and harnesses live in each workspace's resources.json.
 default_cost_order:
   - local_owned
@@ -23,7 +23,7 @@ capability_exemptions:
     enforce_inline_block: false
     gate_tag: "unverified_inline"
     requires_dec06_audit: true
-    prompt_directive: "Execute in bounded steps and tag output [UNVERIFIED_INLINE] for DEC-06 verification."
+    prompt_directive: "Execute in bounded steps and tag output [UNVERIFIED_INLINE] for Independent Implementation Review."
 
 scopes:
   compression:

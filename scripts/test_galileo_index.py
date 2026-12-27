@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit tests for GALILEO Knowledge Index R0 CLI and schemas (zero live Drive calls)."""
+"""Unit tests for GALILEO Knowledge Index CLI and schemas (zero live Drive calls)."""
 
 from __future__ import annotations
 

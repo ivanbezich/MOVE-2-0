@@ -3,21 +3,21 @@
 
 Implements a local-first task queue so Hermes, Antigravity, Codex, and future
 harnesses can dispatch bounded tasks in isolated execution directories and collect
-verified DEC-06 receipts.
+verified Independent Implementation Review receipts.
 
 Commands:
   enqueue   Add a task to the blackboard queue (source harness dispatches)
   claim     Claim a pending task for execution by a target harness
-  complete  Mark a task complete and generate a DEC-06 receipt
+  complete  Mark a task complete and generate an Independent Implementation Review receipt
   list      List tasks filtered by status
-  receipt   Show the DEC-06 receipt for a task
+  receipt   Show the Independent Implementation Review receipt for a task
   status    Check the status of a task
 
 Rule 009: zero model names, provider names, or routing logic. The active
 harness decides its own model routing; this bridge carries none.
 Rule 4: zero personal-intelligence dependency, path reference, or runtime
 import in C:/src/move. Secrets only as ${VAR_NAME} placeholders.
-DEC-06: builder != fresh reviewer for any transition out of CONCEIVE; the
+Independent Implementation Review: builder != fresh reviewer for any transition out of CONCEIVE; the
 reviewer field on a receipt must differ from the builder harness.
 """
 
@@ -274,8 +274,8 @@ def cmd_complete(args: argparse.Namespace) -> int:
         session_id=task.get("session_id"),
     )
 
-    # Generate DEC-06 receipt. Builder = claimed_by (the executing harness).
-    # Reviewer must differ from builder (DEC-06: builder != fresh reviewer).
+    # Generate Independent Implementation Review receipt. Builder = claimed_by (the executing harness).
+    # Reviewer must differ from builder (builder != fresh reviewer).
     builder = task["claimed_by"] or task["target_harness"]
     reviewer = args.reviewer
     if reviewer == builder:
@@ -400,7 +400,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_clm.set_defaults(func=cmd_claim)
 
     p_cmp = subparsers.add_parser(
-        "complete", help="Mark a task complete and generate a DEC-06 receipt"
+        "complete", help="Mark a task complete and generate an Independent Implementation Review receipt"
     )
     p_cmp.add_argument("--task-id", required=True, help="Task id to complete")
     p_cmp.add_argument(
@@ -412,7 +412,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_lst.add_argument("--status", choices=TASK_STATUSES, help="Filter by status")
     p_lst.set_defaults(func=cmd_list)
 
-    p_rcp = subparsers.add_parser("receipt", help="Show the DEC-06 receipt for a task")
+    p_rcp = subparsers.add_parser("receipt", help="Show the Independent Implementation Review receipt for a task")
     p_rcp.add_argument("--task-id", required=True, help="Task id")
     p_rcp.set_defaults(func=cmd_receipt)
 

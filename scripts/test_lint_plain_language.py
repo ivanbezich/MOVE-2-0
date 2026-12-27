@@ -22,12 +22,12 @@ def _seed_glossary(root: Path) -> None:
     data = {
         "version": "1.0.0",
         "entries": [
-            {"code": "DEC-06", "plain_name": "Independent Implementation Review"},
-            {"code": "LAW-01", "plain_name": "Human Gate Approval Authority"},
-            {"code": "009", "plain_name": "Harness-Owned Model Routing"},
-            {"code": "R0-R4", "plain_name": "Execution Tiers"},
+            {"code": "DEC-06", "plain_name": "Independent Implementation Review"},  # plain-language: allow-code
+            {"code": "LAW-01", "plain_name": "Human Gate Approval Authority"},  # plain-language: allow-code
+            {"code": "009", "plain_name": "Harness-Owned Model Routing"},  # plain-language: allow-code
+            {"code": "R0-R4", "plain_name": "Execution Tiers"},  # plain-language: allow-code
             {"code": "OI-*", "plain_name": "Mission Control Work Item"},
-            {"code": "COREspark / COREpump", "plain_name": "Ideation / Implementation"},
+            {"code": "COREspark / COREpump", "plain_name": "Ideation / Implementation"},  # plain-language: allow-code
         ],
     }
     (gov / "plain-language-glossary.yaml").write_text(yaml.safe_dump(data), encoding="utf-8")
@@ -42,20 +42,20 @@ class TestLintPlainLanguage(unittest.TestCase):
             sample.write_text(
                 "\n".join([
                     "# Rules",
-                    "Require DEC-06 and LAW-01 before closing.",
-                    "Per 009 and R0 checks, keep OI-123 intact.",
-                    "Use COREpump for build.",
+                    "Require DEC-06 and LAW-01 before closing.",  # plain-language: allow-code
+                    "Per 009 and R0 checks, keep OI-123 intact.",  # plain-language: allow-code
+                    "Use COREpump for build.",  # plain-language: allow-code
                     "```",
-                    "DEC-06 inside fence should be skipped",
+                    "DEC-06 inside fence should be skipped",  # plain-language: allow-code
                     "```",
-                    "Inline `DEC-06` in Markdown should be skipped.",
+                    "Inline `DEC-06` in Markdown should be skipped.",  # plain-language: allow-code
                     "Intentional DEC-06 example <!-- plain-language: allow-code -->",
                 ]),
                 encoding="utf-8",
             )
             res = lpl.scan_workspace(root, ["AGENTS.md"])
             matches = [f["match"] for f in res["findings"]]
-            self.assertEqual(matches, ["DEC-06", "LAW-01", "009", "R0", "COREpump"])
+            self.assertEqual(matches, ["DEC-06", "LAW-01", "009", "R0", "COREpump"])  # plain-language: allow-code
 
     def test_skips_venv_and_glossary(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -63,7 +63,7 @@ class TestLintPlainLanguage(unittest.TestCase):
             _seed_glossary(root)
             venv_file = root / "apps" / ".venv" / "lib" / "bad.py"
             venv_file.parent.mkdir(parents=True, exist_ok=True)
-            venv_file.write_text("# DEC-06\n", encoding="utf-8")
+            venv_file.write_text("# DEC-06\n", encoding="utf-8")  # plain-language: allow-code
             res = lpl.scan_workspace(root, ["apps", "governance"])
             self.assertEqual(res["total_findings"], 0)
 
@@ -73,7 +73,7 @@ class TestLintPlainLanguage(unittest.TestCase):
             _seed_glossary(root)
             tsx = root / "apps" / "Board.tsx"
             tsx.parent.mkdir(parents=True, exist_ok=True)
-            tsx.write_text('<span>DEC-06 Ready</span>\n', encoding="utf-8")
+            tsx.write_text('<span>DEC-06 Ready</span>\n', encoding="utf-8")  # plain-language: allow-code
             res = lpl.scan_workspace(root, ["apps"])
             self.assertEqual(res["total_findings"], 1)
             self.assertEqual(res["findings"][0]["suggestion"], "Independent Implementation Review")

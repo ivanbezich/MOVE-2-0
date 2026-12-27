@@ -1,4 +1,4 @@
-"""Unit tests for cap-ux-ui-engineer skill contracts and vendored R0 lookup."""
+"""Unit tests for cap-ux-ui-engineer skill contracts and vendored deterministic lookup."""
 
 from __future__ import annotations
 

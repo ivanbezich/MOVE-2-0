@@ -46,8 +46,8 @@ def _expand_entry_patterns(code: str, plain_name: str) -> list[tuple[str, re.Pat
     if code == "OI-*":
         # Exempt durable work-item traceability IDs per Blueprint.
         return []
-    if code == "R0-R4":
-        return [("R0-R4", re.compile(r"\bR[0-4]\b"), plain_name)]
+    if code == "R0-R4":  # plain-language: allow-code
+        return [("R0-R4", re.compile(r"\bR[0-4]\b"), plain_name)]  # plain-language: allow-code
     if "/" in code:
         parts = [p.strip() for p in code.split("/") if p.strip()]
         out: list[tuple[str, re.Pattern[str], str]] = []
@@ -56,7 +56,7 @@ def _expand_entry_patterns(code: str, plain_name: str) -> list[tuple[str, re.Pat
         return out
     if code.isdigit():
         return [(code, re.compile(rf"(?<![\w./:-]){re.escape(code)}(?![\w./:-])"), plain_name)]
-    if code == "DEC-06":
+    if code == "DEC-06":  # plain-language: allow-code
         return [(code, re.compile(r"\bDEC[-_]?06\b|\bdec06(?:Ready|_violations|_waiver|_audit)?\b"), plain_name)]
     if re.fullmatch(r"LAW-\d{2}", code):
         num = code.split("-")[1]
@@ -126,6 +126,8 @@ def scan_file(path: Path, root: Path, rules: list[tuple[str, re.Pattern[str], st
         if in_fence:
             continue
         if ALLOW_MARKER in raw_line:
+            continue
+        if path.suffix == ".json" and '"deprecated": true' in raw_line:
             continue
         scrubbed = URL_RE.sub("", raw_line)
         if is_md:

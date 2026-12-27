@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Thin R0 harness and tool adapter for MOVE 2.0.
+"""Thin deterministic harness and tool adapter for MOVE 2.0.
 
 Implements the cross-harness tool sync surface for OI-harness-tool-sync
-(Layer 4 under rule 009):
+(Layer 4 under Harness-Owned Model Routing):
 
   discover        read a harness manifest (no side effects)
   register-descriptor  guard-gated manifest registration (receipt only)
@@ -10,7 +10,7 @@ Implements the cross-harness tool sync surface for OI-harness-tool-sync
   invoke-tool     dispatch a tool call to the owning harness (sandboxed shell)
   health-check    local reachability check for a harness
 
-Zero model names, provider names, or routing logic (rule 009). No
+Zero model names, provider names, or routing logic (Harness-Owned Model Routing). No
 config/routing.yaml. Secrets only as ${VAR_NAME} placeholders (Rules 6 & 7).
 """
 
@@ -135,7 +135,7 @@ def cmd_invoke_tool(args: argparse.Namespace) -> int:
         "sandboxed": tool["requires_sandbox"],
     }
 
-    # R0 invoke path: expose a small, safe, deterministic shell echo for the
+    # Deterministic invoke path: expose a small, safe, deterministic shell echo for the
     # declared `shell` tool so the adapter is exercisable without a live
     # harness connection. Real harnesses override this at their own boundary.
     if args.tool == "shell" and tool["requires_sandbox"]:
@@ -189,7 +189,7 @@ def cmd_health_check(args: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="MOVE 2.0 R0 harness and tool adapter.")
+    parser = argparse.ArgumentParser(description="MOVE 2.0 harness and tool adapter.")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     common = argparse.ArgumentParser(add_help=False)

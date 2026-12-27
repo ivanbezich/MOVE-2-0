@@ -185,7 +185,7 @@ class TestProvisionWorkspace(unittest.TestCase):
 
     def test_project_provisioning_stamps_subsystem_manager_and_enforces_law06_private_descriptor(self) -> None:
         dest = self.tmp_path / "projects" / "demo-project"
-        # Attempting to register a tier-1-personal-private project into MOVE Common must fail closed (LAW-06)
+        # Attempting to register a tier-1-personal-private project into MOVE Common must fail closed (Data Classification & Per-Plane Isolation)
         bad_rc = self._run_main([
             "--type", "project",
             "--id", "demo-project",
@@ -197,7 +197,7 @@ class TestProvisionWorkspace(unittest.TestCase):
         self.assertEqual(bad_rc, 2)
         self.assertFalse(dest.exists())
 
-        # Explicitly passing a --descriptor-dir inside MOVE_ROOT must also fail closed (LAW-06)
+        # Explicitly passing a --descriptor-dir inside MOVE_ROOT must also fail closed (Data Classification & Per-Plane Isolation)
         bypass_rc = self._run_main([
             "--type", "project",
             "--id", "demo-project",

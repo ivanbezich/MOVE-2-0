@@ -34,9 +34,9 @@ def observation(case="D1", stage="initial"):
                          digest=hashlib.sha256(excerpt.encode()).hexdigest(),
                          kind="lookup" if case == "I1" else "load")
             row["trace"].append(event)
-    if case in ("R1", "R2"):
+    if case in ("R1", "R2"):  # plain-language: allow-code
         row["handoffs"] = skills
-    if case == "R4":
+    if case == "R4":  # plain-language: allow-code
         row["histories"] = {"product": [kit.BRAND], "component": [kit.INTERNAL]}
     if stage == "restart":
         row.update(replaces=f"{case}-initial", restart_evidence="test replacement")
@@ -73,7 +73,7 @@ class Assurance(unittest.TestCase):
         self.assertEqual(run(document(dict(observation(), trace="text")), "json").returncode, 2)
 
     def test_traces(self):
-        for case in ("D1", "D2", "R1", "R2", "R4", "N1", "N2", "I1"):
+        for case in ("D1", "D2", "R1", "R2", "R4", "N1", "N2", "I1"):  # plain-language: allow-code
             with self.subTest(case=case):
                 row = observation(case)
                 result = kit.evaluate(document(row))
@@ -87,8 +87,8 @@ class Assurance(unittest.TestCase):
             row["trace"][0][key] = "wrong"
             self.reject(row)
         self.reject(dict(observation(), forced=True))
-        self.reject(dict(observation("R1"), handoffs=[kit.INTERNAL, kit.BRAND]))
-        row = observation("R4")
+        self.reject(dict(observation("R1"), handoffs=[kit.INTERNAL, kit.BRAND]))  # plain-language: allow-code
+        row = observation("R4")  # plain-language: allow-code
         del row["histories"]
         self.reject(row)
 
@@ -148,7 +148,7 @@ class Assurance(unittest.TestCase):
             row["trace"][0][key] = value
             row.update(outcome="FAIL", reason="Wrong skill or version")
             self.assertEqual(kit.evaluate(document(row))["verdict"], "BLOCK")
-        row = observation("R1")
+        row = observation("R1")  # plain-language: allow-code
         row["trace"].pop()
         row.update(outcome="FAIL", reason="No transfer")
         self.assertEqual(kit.evaluate(document(row))["verdict"], "BLOCK")

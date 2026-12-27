@@ -73,7 +73,7 @@ class TestMcParallel(unittest.TestCase):
                 "phase": "RENDER",
                 "gate_status": "GATE_2_APPROVED",
                 "wip_weight": 0,
-                "accountable_role": "COREpump",
+                "accountable_role": "COREpump",  # plain-language: allow-code
                 "needs_ivan": False,
                 "builder_session_id": "b1",
                 "reviewer_session_id": None,

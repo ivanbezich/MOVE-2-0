@@ -117,11 +117,12 @@
     },
     "health_checks": {
       "type": "object",
-      "required": ["items_count", "events_count", "dec06_violations", "stale_leases"],
+      "required": ["items_count", "events_count", "stale_leases"],
       "properties": {
         "items_count": { "type": "integer", "minimum": 0 },
         "events_count": { "type": "integer", "minimum": 0 },
-        "dec06_violations": { "type": "array", "items": { "type": "string" } },
+        "review_violations": { "type": "array", "items": { "type": "string" } },
+        "dec06_violations": { "type": "array", "items": { "type": "string" }, "deprecated": true, "description": "Deprecated 1-cycle alias for review_violations." },
         "stale_leases": { "type": "array", "items": { "type": "string" } }
       }
     },

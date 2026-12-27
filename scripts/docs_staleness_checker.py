@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Deterministic R0 staleness checker for the MOVE Documentation Operating Model.
+"""Deterministic staleness checker for the MOVE Documentation Operating Model.
 
 Reads docs/catalog.yaml, compares the current git blob SHA of each entry's
 watched_paths (working-tree content) against last_verified_sha, and emits a JSON
 report.
 
-Report-only: always exits 0. Staleness never blocks R0 — closeout decides action.
+Report-only: always exits 0. Staleness never blocks deterministic checks — closeout decides action.
 """
 from __future__ import annotations
 

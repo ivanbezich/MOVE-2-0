@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unit tests for scripts/harness_adapter.py (R0 harness/tool adapter)."""
+"""Unit tests for scripts/harness_adapter.py (harness/tool adapter)."""
 
 from __future__ import annotations
 

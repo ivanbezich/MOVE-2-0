@@ -23,7 +23,7 @@ SAMPLE_PUBLIC_BRIEF = """# Promotion Brief — SEED-042: Operations Intake Glide
 corestream_state:
   item_id: "SEED-042"
   phase: "ORGANIZE"
-  subsystem: "COREpulse"
+  subsystem: "COREpulse"  # plain-language: allow-code
   gate_status: "AWAITING_GATE_2"
   privacy_tier: "tier-0-public"
   active_agent: "unassigned"

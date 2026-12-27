@@ -67,7 +67,7 @@ edges:
       - path: "scripts/mission_control_router.py"
         reason: "Loads abstract delegation scopes"
       - path: "scripts/verify_move_contracts.py"
-        reason: "Validates Rule 5 / 009 key restrictions"
+        reason: "Validates Rule 5 / Harness-Owned Model Routing key restrictions"
 
   - id: "quarantine-seal-schema"
     producer_paths:

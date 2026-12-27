@@ -447,7 +447,7 @@ class TestMissionControlDashboardCLI(unittest.TestCase):
                     "item_id": "PROJ-01-setup",
                     "session_id": "sess-1",
                     "harness": "antigravity",
-                    "actor_role": "COREpump",
+                    "actor_role": "COREpump",  # plain-language: allow-code
                     "acquired_at": "2026-12-01T10:00:00Z",
                     "expires_at": "2026-12-01T10:05:00Z",
                 }

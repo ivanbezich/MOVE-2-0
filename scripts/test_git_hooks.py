@@ -113,7 +113,7 @@ class TestGitHooks(unittest.TestCase):
         manifest.write_text("mode: private-vault\n", encoding="utf-8")
         ok, errs = install_git_hooks.check_pre_push(self.repo)
         self.assertFalse(ok)
-        self.assertTrue(any("LAW-05" in e for e in errs))
+        self.assertTrue(any("PrivateVault" in e for e in errs))
 
         manifest.write_text("mode: public-engine\n", encoding="utf-8")
         ok2, errs2 = install_git_hooks.check_pre_push(self.repo)
