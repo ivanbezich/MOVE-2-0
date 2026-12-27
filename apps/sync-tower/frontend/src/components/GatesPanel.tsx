@@ -1,4 +1,5 @@
 import { ArrowRightLeft, CheckCircle2, FileText, MessageSquarePlus, ShieldAlert } from "lucide-react";
+import { isGateAwaitingItem, isReviewReady } from "../domain/workItems";
 import type { MissionControlSnapshot, WorkItem } from "../types/visualizer";
 
 interface GatesPanelProps {
@@ -16,15 +17,7 @@ const FIVE_RED_LINES = [
 ];
 
 export function GatesPanel({ snapshot, onOpenTransition, onTalkAboutItem }: GatesPanelProps) {
-  const gateItems = snapshot.items.filter(
-    (item) =>
-      item.lane !== "done" &&
-      (item.needs_ivan ||
-        item.lane === "review" ||
-        item.lane === "blocked" ||
-        item.gate_status.startsWith("AWAITING_") ||
-        item.gate_status === "HALTED")
-  );
+  const gateItems = snapshot.items.filter(isGateAwaitingItem);
 
   return (
     <section className="space-y-4">
@@ -66,10 +59,7 @@ export function GatesPanel({ snapshot, onOpenTransition, onTalkAboutItem }: Gate
       ) : (
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
           {gateItems.map((item) => {
-            const reviewReady =
-              Boolean(item.builder_session_id) &&
-              Boolean(item.reviewer_session_id) &&
-              item.builder_session_id !== item.reviewer_session_id;
+            const reviewReady = isReviewReady(item);
 
             return (
               <div

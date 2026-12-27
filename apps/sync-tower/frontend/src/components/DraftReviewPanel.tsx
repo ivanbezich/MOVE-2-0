@@ -15,10 +15,14 @@ const ALLOWED_ROOTS = [
 ] as const;
 
 interface DraftReviewPanelProps {
+  quarantine?: QuarantineResponse | null;
   initialDraftPath?: string | null;
 }
 
-export function DraftReviewPanel({ initialDraftPath = null }: DraftReviewPanelProps) {
+export function DraftReviewPanel({
+  quarantine = null,
+  initialDraftPath = null,
+}: DraftReviewPanelProps) {
   const [panelMode, setPanelMode] = useState<"drafts" | "quarantine">("drafts");
   const [rootFilter, setRootFilter] = useState<string>("");
   const [drafts, setDrafts] = useState<DraftEntry[]>([]);
@@ -28,25 +32,17 @@ export function DraftReviewPanel({ initialDraftPath = null }: DraftReviewPanelPr
   const [diffText, setDiffText] = useState<string>("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [quarantine, setQuarantine] = useState<QuarantineResponse | null>(null);
-  const [selectedSeal, setSelectedSeal] = useState<QuarantineSeal | null>(null);
+  const [selectedSeal, setSelectedSeal] = useState<QuarantineSeal | null>(
+    quarantine?.seals[0] ?? null
+  );
 
   useEffect(() => {
-    let active = true;
-    apiClient
-      .getQuarantine()
-      .then((res) => {
-        if (!active) return;
-        setQuarantine(res);
-        setSelectedSeal((prev) => prev ?? res.seals[0] ?? null);
-      })
-      .catch(() => {
-        // non-fatal if quarantine directory is absent
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+    setSelectedSeal((prev) => {
+      if (!quarantine || quarantine.seals.length === 0) return null;
+      if (prev && quarantine.seals.some((s) => s.session_id === prev.session_id)) return prev;
+      return quarantine.seals[0] ?? null;
+    });
+  }, [quarantine]);
 
   useEffect(() => {
     let active = true;

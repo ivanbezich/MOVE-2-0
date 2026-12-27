@@ -8,32 +8,14 @@ import {
   Play,
   ShieldAlert,
 } from "lucide-react";
+import { COMMAND_LANES, isReviewReady, OPS_LANES } from "../domain/workItems";
 import type {
   GroupingMode,
-  Lane,
   LensMode,
   MissionControlSnapshot,
   SprintSummary,
   WorkItem,
 } from "../types/visualizer";
-
-const OPS_LANES: { id: Lane; label: string }[] = [
-  { id: "backlog", label: "Backlog" },
-  { id: "ready", label: "Ready" },
-  { id: "in-progress", label: "In Progress" },
-  { id: "review", label: "Review (HITL)" },
-  { id: "blocked", label: "Blocked" },
-  { id: "done", label: "Done" },
-];
-
-const COMMAND_LANES: { id: Lane; label: string }[] = [
-  { id: "backlog", label: "Sprint / Backlog" },
-  { id: "ready", label: "Queued (Ready)" },
-  { id: "in-progress", label: "Running" },
-  { id: "review", label: "Tech & HITL Gate" },
-  { id: "blocked", label: "Halted / Blocked" },
-  { id: "done", label: "Committed (Done)" },
-];
 
 interface ScrumbanBoardProps {
   snapshot: MissionControlSnapshot;
@@ -107,10 +89,7 @@ export function ScrumbanBoard({
                 ) : (
                   laneItems.map((item) => {
                     const isLeased = leasedItemIds.has(item.item_id);
-                    const reviewReady =
-                      Boolean(item.builder_session_id) &&
-                      Boolean(item.reviewer_session_id) &&
-                      item.builder_session_id !== item.reviewer_session_id;
+                    const reviewReady = isReviewReady(item);
                     return (
                       <div
                         key={item.item_id}
@@ -256,7 +235,7 @@ export function ScrumbanBoard({
       }
       return Array.from(groups.entries());
     }
-    if (groupingMode === "runtime") {
+    if (lens === "command" && groupingMode === "runtime") {
       const liveRuntime: WorkItem[] = [];
       const backlogAndDone: WorkItem[] = [];
       for (const item of snapshot.items) {
@@ -293,12 +272,12 @@ export function ScrumbanBoard({
           <label className="flex items-center gap-2 text-xs text-slate-300">
             <span>Swimlanes:</span>
             <select
-              value={groupingMode}
+              value={lens === "ops" && groupingMode === "runtime" ? "flat" : groupingMode}
               onChange={(e) => onChangeGroupingMode(e.target.value as GroupingMode)}
               className="rounded border border-slate-700 bg-slate-950 px-2 py-1 text-xs text-slate-100"
             >
               <option value="flat">Unified Board</option>
-              <option value="runtime">Live Runtime vs. Backlog</option>
+              {lens === "command" && <option value="runtime">Live Runtime vs. Backlog</option>}
               <option value="sprint">Group by Sprint</option>
             </select>
           </label>

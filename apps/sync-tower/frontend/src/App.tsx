@@ -370,7 +370,11 @@ export default function App() {
             <p className="py-12 text-center text-xs text-slate-400">Loading Gates queue...</p>
           )
         ) : activeTab === "drafts" ? (
-          <DraftReviewPanel key={activeWorkspaceId} initialDraftPath={initialDraftPath} />
+          <DraftReviewPanel
+            key={activeWorkspaceId}
+            quarantine={quarantine}
+            initialDraftPath={initialDraftPath}
+          />
         ) : (
           <section className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-800 bg-slate-900/70 p-4">
