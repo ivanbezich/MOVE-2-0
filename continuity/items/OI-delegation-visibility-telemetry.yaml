@@ -1,0 +1,34 @@
+item_id: OI-delegation-visibility-telemetry
+layer: layer-1
+workspace_id: move-common
+plane: engine
+privacy_tier: tier-0-public
+priority: P2-medium
+appetite: s
+consequence_of_waiting: moderate
+title: Structured delegation telemetry & closeout compliance check
+lane: backlog
+phase: CONCEIVE
+gate_status: PENDING
+wip_weight: 0
+accountable_role: davinci
+domain_lead: cap-ai-systems-engineer
+execution_mode: fast-track
+impact_scope: cluster
+accelerates:
+- OI-sync-tower-refactoring
+- OI-system-optimization
+track: sprint
+milestone_id: M16
+needs_ivan: false
+builder_session_id: null
+reviewer_session_id: null
+blueprint_ref: null
+receipt_ref: null
+depends_on: []
+settled_framing:
+- Harvested from S-077/S-078 inbox follow-ups during S-079..S-083 quarantine audit.
+- Inline delegation visibility shipped in S-079 (f136461) and router-first pre-flight in S-083.
+- Remaining gap: emit structured delegation telemetry to routing_telemetry.jsonl and check multi-file delegation compliance at closeout.
+updated_at: '2026-12-27T05:26:00Z'
+version: 1
