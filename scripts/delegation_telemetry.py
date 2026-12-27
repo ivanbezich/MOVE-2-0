@@ -27,6 +27,13 @@ import uuid
 
 DEFAULT_TELEMETRY_FILENAME = "routing_telemetry.jsonl"
 DEFAULT_MIN_TOUCHED_FOR_CHECK = 3
+NON_CODING_DELEGATABLE_SCOPES = frozenset({
+    "compression",
+    "triage",
+    "drafting",
+    "bulk_synthesis",
+    "deep_reasoning",
+})
 
 
 def _utc_iso_now() -> str:
@@ -51,10 +58,13 @@ def _parse_iso_ts(value: str | None) -> datetime | None:
 
 
 def default_runtime_dir(root: Path | None = None) -> Path:
-    env_dir = os.environ.get("MOVE_DISPATCH_DIR")
-    if env_dir:
-        return Path(env_dir)
-    base = root.resolve() if root is not None else Path(__file__).resolve().parent.parent
+    if root is None:
+        env_dir = os.environ.get("MOVE_DISPATCH_DIR")
+        if env_dir:
+            return Path(env_dir)
+        base = Path(__file__).resolve().parent.parent
+    else:
+        base = root.resolve()
     return base / "workbench" / "active" / "dispatch"
 
 
@@ -75,6 +85,7 @@ def record_delegation_event(
     target: str | None = None,
     status: str | None = None,
     session_id: str | None = None,
+    cost_justification: str | None = None,
 ) -> dict[str, Any]:
     """Append one structured delegation telemetry event to routing_telemetry.jsonl."""
     runtime_dir = Path(runtime_dir)
@@ -104,6 +115,8 @@ def record_delegation_event(
         record["status"] = status
     if session_id is not None:
         record["session_id"] = session_id
+    if cost_justification is not None:
+        record["cost_justification"] = cost_justification
 
     line = json.dumps(record, ensure_ascii=False) + "\n"
     with telemetry_path.open("a", encoding="utf-8") as fh:
@@ -176,14 +189,29 @@ def check_delegation_compliance(
     )
     valid_count = sum(1 for ev in events if ev.get("valid") is True)
     failed_count = sum(1 for ev in events if ev.get("valid") is False)
+    unjustified_paid_count = sum(
+        1
+        for ev in events
+        if str(ev.get("cost_tier") or "").lower() == "paid"
+        and str(ev.get("scope") or "").lower() in NON_CODING_DELEGATABLE_SCOPES
+        and not str(ev.get("cost_justification") or "").strip()
+    )
     telemetry_path = Path(runtime_dir) / DEFAULT_TELEMETRY_FILENAME
 
     if count < min_touched_for_check:
         status = "not_required"
         advisory = None
     elif len(events) > 0:
-        status = "compliant"
-        advisory = None
+        if unjustified_paid_count > 0:
+            status = "advisory_paid_unjustified"
+            advisory = (
+                f"{unjustified_paid_count} paid event(s) on non-coding delegatable scope(s) "
+                "lack cost_justification (use free/local supply via delegate_task unless "
+                "delegation overhead exceeds the task, or record cost_justification)."
+            )
+        else:
+            status = "compliant"
+            advisory = None
     else:
         status = "advisory_missing"
         advisory = (
@@ -199,6 +227,7 @@ def check_delegation_compliance(
         "event_count": len(events),
         "valid_count": valid_count,
         "failed_count": failed_count,
+        "unjustified_paid_count": unjustified_paid_count,
         "malformed_lines": malformed,
         "telemetry_path": str(telemetry_path),
         "advisory": advisory,
@@ -228,6 +257,7 @@ def main(argv: list[str] | None = None) -> int:
     p_emit.add_argument("--target", default=None)
     p_emit.add_argument("--status", default=None)
     p_emit.add_argument("--session-id", default=None)
+    p_emit.add_argument("--cost-justification", default=None)
 
     p_check = sub.add_parser("check", help="Check multi-file delegation telemetry compliance (advisory)")
     p_check.add_argument("--runtime-dir", type=Path, default=None)
@@ -257,6 +287,7 @@ def main(argv: list[str] | None = None) -> int:
             target=args.target,
             status=args.status,
             session_id=args.session_id,
+            cost_justification=args.cost_justification,
         )
         print(json.dumps(rec))
         return 0

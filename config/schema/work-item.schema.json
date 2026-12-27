@@ -213,6 +213,33 @@
         }
       }
     },
+    "created_at": {
+      "type": ["string", "null"],
+      "description": "Optional ISO-8601 UTC timestamp when this work item first entered the backlog/tracker."
+    },
+    "provenance": {
+      "type": ["object", "null"],
+      "additionalProperties": true,
+      "description": "Optional origin metadata recording where and how this work item was created.",
+      "properties": {
+        "source": {
+          "type": ["string", "null"],
+          "description": "Origin surface or document (e.g. session-handoff, harvest, ai-bus, user-request, receipt)."
+        },
+        "created_by": {
+          "type": ["string", "null"],
+          "description": "Participant or human ID that authored the item."
+        },
+        "session_id": {
+          "type": ["string", "null"],
+          "description": "Session ID where the item was captured (e.g. S-087)."
+        },
+        "source_ref": {
+          "type": ["string", "null"],
+          "description": "Optional path/URL/receipt/commit pointer to the originating record."
+        }
+      }
+    },
     "updated_at": {
       "type": "string",
       "minLength": 1

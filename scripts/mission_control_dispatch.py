@@ -60,6 +60,16 @@ def utc_iso(dt: datetime) -> str:
     return dt.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def default_runtime_dir(root: Path | None = None) -> Path:
+    """Resolve dispatch runtime dir; honor MOVE_DISPATCH_DIR only when root is omitted."""
+    if root is not None:
+        return root.resolve() / "workbench" / "active" / "dispatch"
+    env_dir = os.environ.get("MOVE_DISPATCH_DIR")
+    if env_dir:
+        return Path(env_dir)
+    return MOVE_ROOT / "workbench" / "active" / "dispatch"
+
+
 def ensure_dirs() -> None:
     DISPATCH_DIR.mkdir(parents=True, exist_ok=True)
     TASKS_DIR.mkdir(parents=True, exist_ok=True)
@@ -260,6 +270,8 @@ def cmd_complete(args: argparse.Namespace) -> int:
         mode="sequential",
         status="done" if task["status"] == "completed" else "failed",
         target=task["task_id"],
+        cost_tier=task.get("cost_tier"),
+        session_id=task.get("session_id"),
     )
 
     # Generate DEC-06 receipt. Builder = claimed_by (the executing harness).

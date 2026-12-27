@@ -340,18 +340,17 @@ def create_handoff(
         anchored_sha = _git_short_sha(root)
         eff_start_sha = (start_sha or "").strip()
         session_started_at: str | None = None
-        if not eff_start_sha:
-            start_file = root / "continuity" / ".mc-local" / "session-start.json"
-            if start_file.is_file():
-                try:
-                    start_data = json.loads(start_file.read_text(encoding="utf-8"))
-                    if isinstance(start_data, dict):
-                        if isinstance(start_data.get("start_sha"), str):
-                            eff_start_sha = start_data["start_sha"].strip()
-                        if isinstance(start_data.get("started_at"), str):
-                            session_started_at = start_data["started_at"].strip() or None
-                except (OSError, ValueError):
-                    pass
+        start_file = root / "continuity" / ".mc-local" / "session-start.json"
+        if start_file.is_file():
+            try:
+                start_data = json.loads(start_file.read_text(encoding="utf-8"))
+                if isinstance(start_data, dict):
+                    if not eff_start_sha and isinstance(start_data.get("start_sha"), str):
+                        eff_start_sha = start_data["start_sha"].strip()
+                    if isinstance(start_data.get("started_at"), str):
+                        session_started_at = start_data["started_at"].strip() or None
+            except (OSError, ValueError):
+                pass
         if not eff_start_sha:
             eff_start_sha = _previous_seal_end_sha(root) or ""
         if not eff_start_sha:
