@@ -3,7 +3,7 @@ name: session-closeout-sync
 capability_id: cap-session-closeout-sync
 description: >-
   Use when checkpoint fires; run closeout pillars and receipt.
-version: "0.4.0"
+version: "0.4.1"
 author: ivan-bezich
 license: MIT
 platforms: ['windows']
@@ -60,6 +60,8 @@ At every session closure (including lightweight closures), run the HARVEST misse
 ---
 
 ## 1. Pre-Flight & `INSPECT → REFINE` (`COREpurify` Stations 1–2)
+
+> **Conductor Delegation Point (`DP-5` — Closeout Distillation):** When `git diff` / test logs exceed ~200 lines or **2+ quarantine seals** are pending, **delegate** `compression` / `triage` digesting to reachable `local_owned` supply (`tier-1-*` local/ZDR only) before summarizing. Stay inline only for clean trees or single tiny commits (emit a 1-line `cost_justification` otherwise).
 
 1. **Pre-Flight:** Run `py -3 -B scripts/verify_move_contracts.py --root . --strict`, `git status --short`, and read `continuity/current-state.yaml`.
 2. **Fresh-Context Independent Implementation Review (`DEC-06`) Check:** Confirm `reviewer_session_id != builder_session_id` (or record `dec06_waiver` for `fast-track` / Commander-waived items).

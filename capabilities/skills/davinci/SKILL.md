@@ -2,7 +2,7 @@
 name: davinci
 capability_id: cap-davinci
 description: "MOVE 2.1 Middleware Captain. Converges Coordination and Orchestration autonomously within the 5 Red Lines."
-version: "0.3.3"
+version: "0.3.4"
 author: ivan-bezich
 license: MIT
 platforms: [windows, linux, macos]
@@ -51,6 +51,12 @@ Choose the owner of the decision before searching for skills. Bind by exact acti
 | App, sidecar, UI, or deployable delivery (post-build) | `cap-devops-pod` (`cap-ux-ui-engineer` + `cap-deployment-operations`) | [DevOps Pod](../devops-pod/SKILL.md) |
 
 **No-Shelfware Operationalization Rule:** Every new or modified component (skill, script, schema, service, UI panel, or rule) must be wired into its live callers/entrypoints and pass a fresh end-to-end caller/health check before Gate 3 / completion — never stop at file write + `registry.yaml`.
+
+### Conductor Delegation Point (`DP-2` — Discovery & Dispatch Gate)
+Before running discovery, framing a P1/P2 item, or dispatching multi-step work, **draw the Lines Plan first** (do not default to solo inline execution):
+- **Delegate-if:** `triage`/`compression` over 3+ files, `deep_reasoning` counter-argument/risk scan, or 2+ disjoint workstreams (`cap-parallel-teamwork`) — route via live supply (`local_owned -> always_free -> free -> paid`; `tier-1-*` local/ZDR only).
+- **Inline-if:** tiny `<= 2`-file reversible edit or 1-turn check where delegation overhead exceeds inline cost.
+- **Waiver (prospective):** if keeping a delegatable scope inline, emit a 1-line `cost_justification` *before* executing (never only in the end-of-task table).
 
 Precanon Vet assesses proposed imports. System Evaluator measures behavior. Neither substitutes for a design lead. For a read-only file packet, use the supplied registry excerpt and complete skill bodies directly. Before returning, match each deliverable to its selected lead and report missing evidence instead of claiming unobserved actions.
 

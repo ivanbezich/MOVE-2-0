@@ -2,7 +2,7 @@
 name: harvest
 capability_id: cap-harvest
 description: "Portable MOVE learning harvest (/learn equivalent). Use on milestone or correction triggers: walks 5 Harvest questions, proposes update-first skill/rule/memory deltas under GALILEO 006 and profile_write gates, verifies contracts."
-version: "0.2.1"
+version: "0.2.2"
 author: ivan-bezich
 license: MIT
 platforms: [windows, linux, macos]
@@ -43,6 +43,7 @@ Activate on-demand, during scheduled/cooldown batch runs, or mid-session wheneve
 ## 2. Five-Step Trace-Grounded Harvest Procedure
 
 1. **Consume Quarantine Seals Sequentially (`R0` Anchor):**
+   - **`DP-5` Delegation Point (Seal Triage):** When **2+ `pending_audit` seals** or large diffs exist, **delegate** initial diff summarization and candidate-claim extraction (`compression` / `triage`) to reachable `local_owned` supply (`tier-1-*` local/ZDR only); the lead verifies every kept claim against `git diff`. Stay inline only for 1 tiny seal (emit a 1-line `cost_justification` first).
    - Read `continuity/quarantine/*.json` where `harvest_status == "pending_audit"` in chronological order.
    - Ground every candidate claim or `candidate_paths` (`workbench/inbox/`) artifact against the session's immutable diff: `git diff <start_sha>..<end_sha>` (plus `verify_move_contracts.py --strict`). Reject ungrounded/hallucinated claims.
    - Classify target layer: MOVE Common (`C:\src\move\`, `tier-0-public`), Principal Soul (`C:\src\users\<user>\`, `tier-1-personal-private`), or Org Workspace (`C:\src\organizations\<org>\`, `tier-1-org-private`).

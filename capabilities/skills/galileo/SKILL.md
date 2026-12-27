@@ -2,7 +2,7 @@
 name: galileo
 capability_id: cap-galileo
 description: "Portable GALILEO Holon v1 for bounded, source-backed research with Google Drive/web indexing, contradiction hunting, and structured writer handoff under 006 3-permission boundary."
-version: "2.1.0"
+version: "2.1.1"
 status: active
 privacy_tier: tier-0-public
 dependencies: "zero personal-intelligence dependency"
@@ -83,6 +83,12 @@ GALILEO may optionally delegate to the atomic `notebooklm` (`cap-notebooklm`, de
 Guardrails: NotebookLM is **not ZDR** — never upload secrets or unapproved `tier-1-personal-private` material, and confirm with the human operator before deleting or sharing notebooks. Keep `galileo-index.json` schema-clean: treat NotebookLM answers as synthesis leads and index the underlying `gdrive_file`, `web_reference`, or `repo_doc` source with `verified_excerpt` (never commit literal notebook IDs or personal account data to `tier-0-public` indexes).
 
 ## Reference Sub-Modules (`references/`)
+
+### Conductor Delegation Point (`DP-3` — Research Synthesis & Compression)
+When investigating **3+ sources**, long extracted files, or a comparison/contradiction matrix:
+- **Delegate-if:** `compression`, `triage`, or `bulk_synthesis` over already-extracted excerpts — route via live supply (`local_owned -> always_free -> free -> paid`; `tier-1-*` local/ZDR only). The parent/GALILEO lead keeps source authority, contradiction checks, and final `citation-packet` assembly.
+- **Inline-if:** a single short page/snippet where delegation overhead exceeds reading it directly.
+- **Waiver (prospective):** emit a 1-line `cost_justification` *before* synthesizing 3+ sources inline.
 
 - [gdrive-knowledge-hosting.md](references/gdrive-knowledge-hosting.md): Workspace-scoped Google Drive folder/tier designation contract, `gdrive readonly` vs `gdrive mutate` boundaries, immutable `drive_file_id`, and `web_reference` indexing rules.
 - [true-seeker-and-citations.md](references/true-seeker-and-citations.md): Contradiction hunting (`verified | stale | contradicted`), source hierarchy, and `verified_excerpt` requirements.

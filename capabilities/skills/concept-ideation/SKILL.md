@@ -2,7 +2,7 @@
 name: concept-ideation
 capability_id: cap-concept-ideation
 description: "Runs C.O.R.E. Phase 1 for new ideas, processes, or concepts in-session, with optional S.E.E.D. persistence and Gate-1 fast-track to COREpulse."
-version: "0.2.3"
+version: "0.2.4"
 author: ivan-bezich
 license: MIT
 platforms: ['windows']
@@ -82,6 +82,7 @@ Runs frictionless upstream ideation across specialized agents so any fuzzy probl
 - Frame Primary vs. Alternative trade-offs, holon fit, risks & mitigations, and privacy tier (matching `templates/concept.md` structure when persisting to `seed-vault`).
 
 ### Station 4 — `STABILIZE` *(Validator — Dynamic 2–3 Lens Committee — S.E.E.D. save-point: `ready`)*
+- **`DP-2` Delegation Point (Pre-Gate-1 Critique):** Before finalizing red-team critique, **delegate** a counter-argument / risk scan (`deep_reasoning` or `triage`) to reachable `local_owned` or `always_free` supply (for `tier-1-*`, local/ZDR only). Stay inline only for trivial `< 1d` sparks and emit a 1-line `cost_justification` first.
 - Run Frontier (`R4`) red-team critique using 2–3 domain-relevant lenses (e.g., *Systems Architect*, *Devil's Advocate*, *Privacy/Security Reviewer*) and record findings.
 - *(If S.E.E.D.-backed)* run deterministic validation:
   ```powershell
