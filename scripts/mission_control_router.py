@@ -371,7 +371,7 @@ def format_boot_summary(
     lines = [
         "ACTIVE ROUTING CONTRACT (R0 Boot Summary | 0 LLM tokens)",
         f"- Live Supply ({len(live)} active/trial): local_owned={counts['local_owned']} | always_free={counts['always_free']} | free_api={counts['free']} | paid={counts['paid']}",
-        f"- Cost Waterfall: local_owned -> always_free -> free -> paid (tier-1-* blocks non-ZDR free APIs)",
+        "- Cost Waterfall: local_owned -> always_free -> free -> paid (tier-1-* blocks non-ZDR free APIs)",
         f"- Coding Harnesses: {', '.join(sorted(coding_ids)) if coding_ids else 'none tagged (tag coding_harness in resources.json)'}",
         f"- Delegate-First Scopes: {', '.join(delegatable) if delegatable else 'compression, triage, drafting, bulk_synthesis, deep_reasoning'}",
     ]

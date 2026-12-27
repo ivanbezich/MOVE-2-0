@@ -17,9 +17,7 @@ MOVE_ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = MOVE_ROOT / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 
-import mission_control_handoff  # noqa: E402
 import mission_control_parallel  # noqa: E402
-import mission_control_pickup  # noqa: E402
 
 
 def _git(cwd: Path, *args: str) -> subprocess.CompletedProcess[str]:

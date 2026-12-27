@@ -1328,10 +1328,10 @@ def cmd_dispose(args: argparse.Namespace) -> int:
     disposition_dest = args.disposition_dest
 
     if new_status in ("approved", "rejected") and disposition_dest:
-        print(f"ERROR: --disposition-dest only valid with --status archived", file=sys.stderr)
+        print("ERROR: --disposition-dest only valid with --status archived", file=sys.stderr)
         return 2
     if new_status == "archived" and not disposition_dest:
-        print(f"ERROR: --disposition-dest required with --status archived", file=sys.stderr)
+        print("ERROR: --disposition-dest required with --status archived", file=sys.stderr)
         return 2
     if disposition_dest and _is_prohibited_target(disposition_dest):
         print(f"ERROR: Disposition destination '{disposition_dest}' is prohibited (profile/, continuity/, governance/)", file=sys.stderr)

@@ -10,7 +10,6 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest import mock
 
 SCRIPTS_DIR = Path(__file__).resolve().parent
 MOVE_ROOT = SCRIPTS_DIR.parent

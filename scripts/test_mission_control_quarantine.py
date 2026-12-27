@@ -22,7 +22,6 @@ import compile_mission_control  # noqa: E402
 import mission_control_handoff  # noqa: E402
 import mission_control_pickup  # noqa: E402
 import mission_control_ranker  # noqa: E402
-import verify_move_contracts  # noqa: E402
 
 
 def _git(root: Path, *args: str) -> str:

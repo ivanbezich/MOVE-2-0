@@ -1,7 +1,6 @@
 """Install the pinned 1.0.0 local naming baseline into an existing MOVE workspace."""
 from __future__ import annotations
 
-import argparse
 import json
 from pathlib import Path
 import sys

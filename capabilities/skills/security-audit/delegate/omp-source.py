@@ -88,7 +88,7 @@ def _matches(parent, path, needle):
                     yield f'{location}:{number}: {line[:1000]}'
 
 
-@tool
+@tool  # noqa: F821
 def audit_source(root: str, op: str, path: str = '', start: int = 1, end: int = 200, needle: str = '') -> str:
     """Read numbered lines, list a directory, or search literal text within an approved root.
 

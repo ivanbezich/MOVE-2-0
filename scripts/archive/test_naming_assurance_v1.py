@@ -5,7 +5,6 @@ import sys
 import unittest
 
 import evaluate_naming_assurance as kit
-from test_application_naming import InheritanceTests
 
 
 def fixture():
