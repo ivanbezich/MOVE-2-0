@@ -1,7 +1,7 @@
 ---
 name: author-skill
 capability_id: cap-author-skill
-description: "Authors, refactors, and standardizes vendor-free, harness-agnostic MOVE skills with strict DAG composition, privacy-tier placement, and R0 verification. Use when creating or refactoring a MOVE skill."
+description: "Authors, refactors, and standardizes vendor-free, harness-agnostic MOVE skills with strict DAG composition, privacy-tier placement, and deterministic script verification. Use when creating or refactoring a MOVE skill."
 version: "1.1.1"
 author: ivan-bezich
 license: MIT

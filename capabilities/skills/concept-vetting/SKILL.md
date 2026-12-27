@@ -2,7 +2,7 @@
 name: concept-vetting
 capability_id: cap-concept-vetting
 description: >-
-  Pre-canon vetting procedure for MOVE 2.0: Mode A single-source deep concept vetting and Mode B deterministic R0 bulk inventory, hash-dedup, and canon delta-vetting prior to any promotion.
+  Pre-canon vetting procedure for MOVE 2.0: Mode A single-source deep concept vetting and Mode B deterministic bulk inventory, hash-dedup, and canon delta-vetting prior to any promotion.
 version: "0.2.0"
 author: "ivan-bezich"
 license: MIT

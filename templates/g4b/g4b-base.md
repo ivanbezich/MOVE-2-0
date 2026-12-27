@@ -1,4 +1,4 @@
-# G4b Base Template — Holistic Execution Blueprint (All Modality Pods)
+# Venture & Delivery Pod Gate Base Template — Holistic Execution Blueprint (All Modality Pods)
 
 > **Contract:** MOVE 2.0 C.O.R.E. Lifecycle (`governance/core-lifecycle.md`, Canon `v1.1.3`) + `davinci` Strategic Direction  
 > **Owner:** `davinci` (Strategy & Framing) + `solution-architect` (Topology) → `implementation-guard` (`COREpump` Builder)  

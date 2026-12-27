@@ -1,7 +1,7 @@
 ---
 name: concept-ideation
 capability_id: cap-concept-ideation
-description: "Runs C.O.R.E. Phase 1 for new ideas, processes, or concepts in-session, with optional S.E.E.D. persistence and Gate-1 fast-track to COREpulse."
+description: "Runs C.O.R.E. Phase 1 for new ideas, processes, or concepts in-session, with optional S.E.E.D. persistence and Gate-1 fast-track to Blueprint Planning."
 version: "0.2.4"
 author: ivan-bezich
 license: MIT

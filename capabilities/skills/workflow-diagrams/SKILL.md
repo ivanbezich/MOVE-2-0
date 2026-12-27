@@ -1,7 +1,7 @@
 ---
 name: workflow-diagrams
 capability_id: cap-workflow-diagrams
-description: "Mermaid diagramming with deterministic R0 validation and optional Excalidraw rendering, using `.mmd` as the sole source of truth."
+description: "Mermaid diagramming with deterministic script validation and optional Excalidraw rendering, using `.mmd` as the sole source of truth."
 version: "0.2.0"
 author: Hermes Agent (upstream); MOVE adaptation prepared by Hermes Agent
 license: MIT
@@ -49,7 +49,7 @@ Use this skill to create or update a workflow map, framework map, decision path,
 
 2. **Author Mermaid only.** Choose a layout: steps for a workflow, roles or lanes for handoffs, grouped components for a framework. Label the title **Current state** or **Proposed**. Label actors, actions, decisions, handoffs, and outcomes. Mark decision branches by their conditions. Show missing information as unknown rather than filling it in. Keep arrows directional and place labels close to their elements. Never author or edit raw `.excalidraw` JSON.
 
-3. **Run R0 validation.** Before committing or rendering, run the local deterministic Mermaid parser check (Gate 1.5). It must exit non-zero on any parse error with line-level output. Do not commit an unparseable `.mmd` file or fenced Mermaid block. Validation is read-only and non-mutating.
+3. **Run deterministic validation.** Before committing or rendering, run the local deterministic Mermaid parser check (Gate 1.5). It must exit non-zero on any parse error with line-level output. Do not commit an unparseable `.mmd` file or fenced Mermaid block. Validation is read-only and non-mutating.
 
 4. **Render downstream (optional).** Convert Mermaid to `.excalidraw` / `.svg` / `.png` using the local-only Excalidraw render layer. Outputs are disposable build artifacts under the gitignored render directory. No packages, accounts, upload helper, or API key are required to generate the file.
 
@@ -57,7 +57,7 @@ Use this skill to create or update a workflow map, framework map, decision path,
 
 6. **Hand off.** Deliver the Mermaid source with its source reference, diagram status, original tool, artifact version, and dependency notes. Keep private artifacts in their authorized workspace; do not upload or sync them. Route a proposed public artifact through existing MOVE publication review and require approval before sharing externally.
 
-## R0 Validation (Gate 1.5)
+## Deterministic Validation (Gate 1.5)
 
 Use a zero-cost, local, read-only Mermaid validator with a deterministic non-zero exit code on parse errors. Candidates to verify in ORGANIZE: headless zero-browser linters (e.g., `mermaid-lint` or `@sysid/mmdlint`) versus Chromium-based rendering validation (`@mermaid-js/mermaid-cli` / `mmdc`). Prefer the zero-browser linter for deterministic CI-friendly gating so Hermes and `agy` cannot commit unparseable `.mmd` files or fenced blocks.
 
@@ -74,4 +74,4 @@ Use a zero-cost, local, read-only Mermaid validator with a deterministic non-zer
 
 ## Attribution
 
-Adapted from Nous Research / Hermes Agent's official Excalidraw skill v1.0.1 (MIT), `official/creative/excalidraw`, by Hermes Agent. The MOVE adaptation adds Mermaid-as-SOT, source traceability, diagram status, R0 validation, governance checks, and local-only generation. It does not include the upstream upload helper. Preserve applicable upstream copyright and MIT notices when redistributing upstream material.
+Adapted from Nous Research / Hermes Agent's official Excalidraw skill v1.0.1 (MIT), `official/creative/excalidraw`, by Hermes Agent. The MOVE adaptation adds Mermaid-as-SOT, source traceability, diagram status, deterministic validation, governance checks, and local-only generation. It does not include the upstream upload helper. Preserve applicable upstream copyright and MIT notices when redistributing upstream material.

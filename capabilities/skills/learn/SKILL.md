@@ -61,15 +61,14 @@ only.
 5. Present a bounded summary to the user with citations and the receipt id.
 
 ## Boundaries
-- Research executes exclusively through GALILEO (006 3-permission
-  boundary). This skill does not search the web itself.
+- Research executes exclusively through GALILEO (Research Authority Boundary, 3-permission model). This skill does not search the web itself.
 - Zero writes to `continuity/`, `governance/`, or `profile/`. Index writes
   go to the active workspace only (`workbench/active/`).
 - `profile_write: approval_required` — nothing here silently becomes
   memory.
 - Zero personal-intelligence dependency.
 
-## R0 Verification
+## Deterministic Verification
 - `python "C:\src\move\scripts\verify_move_contracts.py" --root
   "C:\src\move" --strict` passes.
 - Registry entry `cap-learn` present in

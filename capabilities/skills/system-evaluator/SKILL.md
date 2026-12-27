@@ -1,7 +1,7 @@
 ---
 name: system-evaluator
 capability_id: cap-system-evaluator
-description: "Evaluates MOVE 2.0 or onboarded systems using 5D Scorecard, 007 Test, Live Role-Handoff, and R0/workspace checks."
+description: "Evaluates MOVE 2.0 or onboarded systems using 5D Scorecard, Cold-Boot Continuation Test, Live Role-Handoff, and deterministic script/workspace checks."
 version: "0.2.1"
 author: ivan-bezich
 license: MIT

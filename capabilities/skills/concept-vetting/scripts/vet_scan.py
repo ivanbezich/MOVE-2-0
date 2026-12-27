@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic R0 bulk inventory and delta-vetting scanner for MOVE 2.0.
+"""Deterministic bulk inventory and delta-vetting scanner for MOVE 2.0.
 
 Scans one or more candidate skill/asset directories read-only, excludes Tier-2
 secret files without reading them, SHA-256 deduplicates discovered SKILL.md
@@ -333,7 +333,7 @@ def format_summary(report: dict[str, Any]) -> str:
 
 def format_markdown(report: dict[str, Any]) -> str:
     lines = [
-        "# R0 Bulk Inventory & Delta-Vetting Scan",
+        "# Deterministic Bulk Inventory & Delta-Vetting Scan",
         "",
         f"- **Unique skills:** `{report['unique_skills_count']}`",
         f"- **Constitutional flags:** `{report['constitutional_flag_count']}`",
@@ -355,7 +355,7 @@ def format_markdown(report: dict[str, Any]) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="vet_scan.py",
-        description="Deterministic R0 read-only bulk skill inventory and delta-vetting scanner.",
+        description="Deterministic read-only bulk skill inventory and delta-vetting scanner.",
     )
     parser.add_argument("--target", action="append", required=True, help="Candidate directory to scan (repeatable)")
     parser.add_argument("--canon-root", help="Path to MOVE Common repo root (e.g. C:\\src\\move)")

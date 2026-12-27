@@ -211,7 +211,7 @@ Imports: cloudflare:workers, @cloudflare/workers-types, ExportedHandler, PagesFu
 - Turnstile: the server calls siteverify with the secret and checks `success`, `action`, and `hostname`. A token is valid once.
 - Shared state: an isolate serves many users. A module-level variable or cache with request data leaks to the next request.
 - Cache: `cache.put` keys on the URL. `cf.cacheKey`, `cacheTtl`, and `cacheEverything` share a response with all users.
-- Storage: a KV, R2, or Durable Object name from input needs a tenant prefix from the session. D1 values go through `bind()`.
+- Storage: a KV, R2, or Durable Object name from input needs a tenant prefix from the session. D1 values go through `bind()`. <!-- plain-language: allow-code (Cloudflare R2 storage) -->
 - Other: `fetch()` follows redirects with the same headers. `ctx.waitUntil` work runs after the response. `passThroughOnException()` fails open to the origin.
 
 ## Cloudflare API in CI

@@ -1,7 +1,7 @@
 ---
 name: harvest
 capability_id: cap-harvest
-description: "Portable MOVE learning harvest (/learn equivalent). Use on milestone or correction triggers: walks 5 Harvest questions, proposes update-first skill/rule/memory deltas under GALILEO 006 and profile_write gates, verifies contracts."
+description: "Portable MOVE learning harvest (/learn equivalent). Use on milestone or correction triggers: walks 5 Harvest questions, proposes update-first skill/rule/memory deltas under GALILEO research authority and profile_write gates, verifies contracts."
 version: "0.2.3"
 author: ivan-bezich
 license: MIT

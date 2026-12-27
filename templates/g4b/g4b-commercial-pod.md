@@ -1,4 +1,4 @@
-# G4b Template — Modality Pod 3: Commercial & Human-Service
+# Venture & Delivery Pod Gate Template — Modality Pod 3: Commercial & Human-Service
 
 > **Contract:** `templates/g4b/g4b-base.md` (MOVE 2.0, Canon `v1.1.3`)  
 > **Pod:** Commercial & Human-Service (Pod 3)  

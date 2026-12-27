@@ -1,4 +1,4 @@
-# G4b Template — Modality Pod 1: Digital & Software
+# Venture & Delivery Pod Gate Template — Modality Pod 1: Digital & Software
 
 > **Contract:** `templates/g4b/g4b-base.md` (MOVE 2.0, Canon `v1.1.3`)  
 > **Pod:** Digital & Software (Pod 1)  

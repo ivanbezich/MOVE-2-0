@@ -1,7 +1,7 @@
 ---
 name: galileo
 capability_id: cap-galileo
-description: "Portable GALILEO Holon v1 for bounded, source-backed research with Google Drive/web indexing, contradiction hunting, and structured writer handoff under 006 3-permission boundary."
+description: "Portable GALILEO Holon v1 for bounded, source-backed research with Google Drive/web indexing, contradiction hunting, and structured writer handoff under the Research Authority Boundary (3-permission model)."
 version: "2.1.1"
 status: active
 privacy_tier: tier-0-public

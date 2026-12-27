@@ -33,7 +33,7 @@ Check and ingest incoming asynchronous postal packages from AI participants acro
 ## Modes
 
 1. **Mode 1 — Quick Peek (`intake-check`):** Report local staging separately. Reuse successful remote observations for up to five minutes with `--ttl-seconds 300` and `--write-status`. Label cached counts. If `status` differs from `ok` or `pending_remote_known` is false, report remote count unknown even if numeric placeholders are zero. Never auto-ingest or auto-promote.
-2. **Mode 2 — On-Demand Ingest & Vet (`ingest`):** Read-only Drive fetch + R0 zero-trust vetting into `<workspace>/workbench/inbox/ai-bus/`, followed by a concise human-review summary.
+2. **Mode 2 — On-Demand Ingest & Vet (`ingest`):** Read-only Drive fetch + deterministic zero-trust vetting into `<workspace>/workbench/inbox/ai-bus/`, followed by a concise human-review summary.
 
 ## Action Calls
 
@@ -53,7 +53,7 @@ python3 -B scripts/ai_bus.py intake-check --workspace-descriptor workspaces/desc
 
 Add `--force` to bypass the 5-minute cache for an immediate live Drive check, or `--json` for machine-readable output.
 
-### Mode 2: On-Demand Ingest & R0 Vet
+### Mode 2: On-Demand Ingest & Deterministic Vet
 
 **Ingest both lanes (`all`) or a single lane (`tier0` | `tier1`):**
 
@@ -61,7 +61,7 @@ Add `--force` to bypass the 5-minute cache for an immediate live Drive check, or
 py -3 -B scripts/ai_bus.py ingest --workspace-descriptor workspaces/descriptors/<your-workspace>.yaml --lane all --json
 ```
 
-Use `--dry-run` to preview R0 vetting without writing local staging files.
+Use `--dry-run` to preview deterministic vetting without writing local staging files.
 
 ## Guardrails
 

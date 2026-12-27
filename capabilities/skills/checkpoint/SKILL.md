@@ -43,7 +43,7 @@ A **checkpoint** is a tactical snapshot taken *while work is actively moving for
 | **Session Close** | End the working thread, finalize logs/memory | Conversation buffer, continuity state, receipts | Terminal | `session-closeout-sync` |
 | **Checkpoint** | Mid-run recovery snapshot before risky ops | Filesystem state, Hermes shadow Git store | Reversible (`/rollback`) | This skill |
 | **Baseline** | Verified known-good reference for drift comparison | Clean Git commit, pinned skill state | Reference standard | Human-set milestone |
-| **MOVE Contract Gate** | Deterministic R0 pre-commit contract check | `C:\src\move` and sibling repos before commit/push | Detection only | `python C:\src\move\scripts\verify_move_contracts.py --root "C:\src\move" --strict` |
+| **MOVE Contract Gate** | Deterministic pre-commit contract check | `C:\src\move` and sibling repos before commit/push | Detection only | `python C:\src\move\scripts\verify_move_contracts.py --root "C:\src\move" --strict` |
 
 Key distinction: a checkpoint is **iterative and reversible** — you keep working forward knowing you can rewind. A baseline is a **reference standard** you measure against. Session close is **terminal** — it ends the thread.
 
@@ -86,7 +86,7 @@ Use `/checkpoint create` before:
 - Running migrations or destructive operations
 - Handing a build task to agy swarms or sub-agents
 
-Do **not** use it as a substitute for `session-closeout-sync` (production milestone closeout) or `python C:\src\move\scripts\verify_move_contracts.py --root "C:\src\move" --strict` (R0 contract gate). Checkpoints are mid-run safety nets; closeout is end-of-session certification.
+Do **not** use it as a substitute for `session-closeout-sync` (production milestone closeout) or `python C:\src\move\scripts\verify_move_contracts.py --root "C:\src\move" --strict` (deterministic contract gate). Checkpoints are mid-run safety nets; closeout is end-of-session certification.
 
 ## Pin & verify
 
@@ -94,4 +94,4 @@ After linking, verify in Hermes CLI: `hermes skills list` — confirm `checkpoin
 
 ## Related: `session-closeout-sync`
 
-`checkpoint` is **not** a substitute for `session-closeout-sync`. Use `checkpoint` mid-run to take shadow-Git snapshots before risky edits; use `session-closeout-sync` at session end to run the R0 contract gate (`verify_move_contracts.py --strict`), commit/push with MOVE trailers, update `continuity/current-state.yaml`, and write the Checkpoint Receipt. They complement each other — snapshot during the build, certify at the close.
+`checkpoint` is **not** a substitute for `session-closeout-sync`. Use `checkpoint` mid-run to take shadow-Git snapshots before risky edits; use `session-closeout-sync` at session end to run the deterministic contract gate (`verify_move_contracts.py --strict`), commit/push with MOVE trailers, update `continuity/current-state.yaml`, and write the Checkpoint Receipt. They complement each other — snapshot during the build, certify at the close.

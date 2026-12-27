@@ -1,7 +1,7 @@
 ---
 name: docs-staleness-checker
 capability_id: cap-docs-staleness-checker
-description: Deterministic R0 staleness checker for MOVE Documentation Operating Model (docs/catalog.yaml).
+description: Deterministic staleness checker for MOVE Documentation Operating Model (docs/catalog.yaml).
 version: "0.1.0"
 author: davinci
 license: MIT
@@ -27,9 +27,9 @@ related_skills: ['folio', 'session-closeout-sync']
 
 # docs-staleness-checker — MOVE Documentation Staleness Checker
 
-Deterministic R0 staleness check for `docs/catalog.yaml` (Living System Docs + Role Packs).
+Deterministic staleness check for `docs/catalog.yaml` (Living System Docs + Role Packs).
 Compares current git SHA of each entry's `watched_paths` against `last_verified_sha`.
-Report-only: always exits 0; never blocks R0. Closeout decides action on stale docs.
+Report-only: always exits 0; never blocks verification. Closeout decides action on stale docs.
 
 ## CLI
 
