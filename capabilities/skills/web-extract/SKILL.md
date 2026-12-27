@@ -1,8 +1,7 @@
 ---
 name: web-extract
 capability_id: cap-web-extract
-description: >-
-  Atomic, harness-agnostic web content extractor for MOVE. Turns one or more URLs into clean, boilerplate-free Markdown with source metadata and deterministic workbench file handoffs for downstream research and citation skills. Never bypasses CAPTCHAs, anti-bot challenges, paywalls, or login walls.
+description: "Extracts clean Markdown from URLs with source metadata for research. Use when gathering web content. Never bypasses CAPTCHAs, anti-bot challenges, paywalls, or login walls."
 version: "1.0.0"
 author: ivan-bezich
 license: MIT

@@ -1,8 +1,7 @@
 ---
 name: help-me-understand
 capability_id: cap-help-me-understand
-description: >-
-  Pauses an in-flight task to deliver a jargon-free, user-friendly big-picture snapshot (why we are doing this, where we stand, and what the current choice means, using a simple analogy when helpful) before re-presenting the pending decision. Use when invoked manually or when the user selects "Help me understand" in a decision prompt.
+description: "Pauses a task to give a jargon-free big-picture snapshot (why, where we stand, what the choice decides), then re-presents the decision. Use when invoked manually or when the user selects \"Help me understand\"."
 version: "1.0.0"
 author: ivan-bezich
 license: MIT

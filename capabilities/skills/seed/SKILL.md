@@ -1,8 +1,7 @@
 ---
 name: seed
 capability_id: cap-seed
-description: >-
-  Deterministic S.E.E.D. (Structured Evaluation & Evolution of Drafts) idea-to-concept incubator wrapper for MOVE 2.0. Routes emergent ideas under LAW-03 Scope Protection via external sibling seed-pipeline CLI while keeping seed-vault strictly local-only (LAW-05).
+description: "Deterministic S.E.E.D. is a MOVE 2.0 wrapper for idea-to-concept incubation, routing ideas under LAW-03 via CLI while keeping seed-vault local-only per LAW-05."
 version: "0.1.0"
 author: ivan-bezich
 license: MIT

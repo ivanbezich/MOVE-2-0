@@ -1,12 +1,7 @@
 ---
 name: learn
 capability_id: cap-learn
-description: >-
-  /learn <topic>: learn about a topic by researching it through GALILEO,
-  recording findings to the workspace knowledge index, and handing a bounded
-  summary back to the user. Research execution is delegated to GALILEO;
-  this skill never performs independent research or writes to canonical
-  continuity/governance/profile records.
+description: "/learn <topic>: Research a topic via GALILEO, record findings in workspace knowledge, and provide a summary to the user."
 version: "0.1.0"
 author: ivan-bezich
 license: MIT

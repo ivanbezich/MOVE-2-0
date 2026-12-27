@@ -1,8 +1,7 @@
 ---
 name: system-evaluator
 capability_id: cap-system-evaluator
-description: >-
-  Universal system and workspace evaluator for MOVE 2.0 or any onboarded organization. Executes a 5-dimension Before/After Scorecard, the 007 Cold-Boot Navigation Test, a bounded non-destructive Live Role-Handoff Dry Run, and target-specific R0/workspace checks.
+description: "Evaluates MOVE 2.0 or onboarded systems using 5D Scorecard, 007 Test, Live Role-Handoff, and R0/workspace checks."
 version: "0.2.1"
 author: ivan-bezich
 license: MIT

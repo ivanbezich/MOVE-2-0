@@ -1,8 +1,7 @@
 ---
 name: execution-blueprint-planner
 capability_id: cap-execution-blueprint-planner
-description: >-
-  Executes C.O.R.E. Phase 2 (ORGANIZE / COREpulse) for MOVE under COREstream canon v1.1.3. Use immediately after a S.E.E.D. (COREspark) Gate-1 PROMOTION_BRIEF or bounded OI-* task is approved to run ANALYZE -> STRUCTURE -> BLUEPRINT -> VALIDATE and emit a deterministic Gate-2 Execution Blueprint for blind Phase 3 (RENDER / COREpump) execution.
+description: "Runs C.O.R.E. Phase 2 for MOVE under COREstream v1.1.3 after a S.E.E.D. Gate-1 task is approved, emitting a deterministic Gate-2 Blueprint for Phase 3 execution."
 version: "0.1.1"
 author: ivan-bezich
 license: MIT

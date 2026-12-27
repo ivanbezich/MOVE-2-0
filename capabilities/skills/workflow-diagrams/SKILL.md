@@ -1,11 +1,7 @@
 ---
 name: workflow-diagrams
 capability_id: cap-workflow-diagrams
-description: >-
-  Mermaid-as-source-of-truth diagramming with deterministic local R0 syntax
-  validation and an optional local-only Excalidraw render layer. `.mmd` is the
-  sole source of truth; generated `.excalidraw` / `.svg` / `.png` outputs are
-  disposable build artifacts.
+description: "Mermaid diagramming with deterministic R0 validation and optional Excalidraw rendering, using `.mmd` as the sole source of truth."
 version: "0.2.0"
 author: Hermes Agent (upstream); MOVE adaptation prepared by Hermes Agent
 license: MIT

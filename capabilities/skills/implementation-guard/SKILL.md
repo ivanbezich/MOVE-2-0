@@ -1,8 +1,7 @@
 ---
 name: implementation-guard
 capability_id: cap-implementation-guard
-description: >-
-  Executes C.O.R.E. Phase 3 (RENDER / COREpump) on the COREstream engine (canon v1.1.3) for MOVE. Use only after Commander Gate-2 sign-off on an Execution Blueprint to run STAGE -> SCAFFOLD -> FABRICATE (including AI_PROMPTER) -> SMOKE-TEST with blind blueprint adherence, harness-owned R0-R3 tokenomics, max fractal depth 2, Scope Protection, and fresh-context Independent Implementation Review (`DEC-06`) Gate-3 handoff.
+description: "Runs COREstream engine (canon v1.1.3) C.O.R.E. Phase 3 for MOVE after Commander Gate-2 sign-off, following STAGE -> SCAFFOLD -> FABRICATE -> SMOKE-TEST with blind adherence, R0-R3 tokenomics, max fractal depth 2, Scope Protection, and DEC-06 review."
 version: "0.2.4"
 author: ivan-bezich
 license: MIT

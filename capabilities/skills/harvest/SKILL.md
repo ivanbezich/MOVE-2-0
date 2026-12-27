@@ -1,8 +1,7 @@
 ---
 name: harvest
 capability_id: cap-harvest
-description: >-
-  Portable, vendor-free MOVE learning and capability harvest skill (harness-agnostic /learn equivalent). Detects milestone or correction triggers, walks the 5 Harvest questions, proposes update-first skill/rule/memory deltas under GALILEO 006 and profile_write approval gates, and verifies MOVE contracts.
+description: "Portable MOVE learning harvest (/learn equivalent). Use on milestone or correction triggers: walks 5 Harvest questions, proposes update-first skill/rule/memory deltas under GALILEO 006 and profile_write gates, verifies contracts."
 version: "0.2.1"
 author: ivan-bezich
 license: MIT

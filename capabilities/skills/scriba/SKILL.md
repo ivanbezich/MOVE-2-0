@@ -1,8 +1,7 @@
 ---
 name: scriba
 capability_id: cap-scriba
-description: >-
-  SCRIBA — Git/GitHub Ops, Git SoT truth-checker, certification authority (scriba-folio-ready), and generic projection-delta emitter for MOVE 2.0. Enforces Private Vault Local-Only Boundary (LAW-05) remote bans, Independent Implementation Review (DEC-06) PR separation, CI/release tag hygiene, and factual alignment with Git SoT without hardcoded external DB coupling or long-form doc authoring.
+description: "SCRIBA enforces Git SoT truth, remote bans, PR separation, and CI hygiene for MOVE 2.0 without external DBs or long docs."
 version: "0.5.0"
 author: ivan-bezich
 license: MIT

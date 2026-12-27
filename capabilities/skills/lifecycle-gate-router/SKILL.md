@@ -1,8 +1,7 @@
 ---
 name: lifecycle-gate-router
 capability_id: cap-lifecycle-gate-router
-description: >-
-  Cross-phase C.O.R.E. governance router for the COREstream workflow engine in MOVE. Use at session start or whenever thinking through a new idea, flow, skill, script, or task that crosses between CONCEIVE (COREspark in-session or via S.E.E.D.), ORGANIZE (COREpulse), RENDER (COREpump), and EVOLVE (COREpurify) to enforce Macro-Gates 1-4, Depth-2 cap, Fresh-Context Gate boundaries, HALT rules, Scope Protection (seed.py new), and privacy-tier rules.
+description: "COREstream governance router for MOVE. Use when thinking through new ideas/tasks crossing CONCEIVE, ORGANIZE, RENDER, or EVOLVE to enforce Macro-Gates, Depth-2 cap, and privacy rules."
 version: "0.2.5"
 author: ivan-bezich
 license: MIT

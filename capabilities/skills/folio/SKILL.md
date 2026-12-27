@@ -1,8 +1,7 @@
 ---
 name: folio
 capability_id: cap-folio
-description: >-
-  On-demand public-layer documenter, storyteller, and DevRel publisher (FOLIO). Consumes only SCRIBA-certified/stamped inputs and release tags, removes all private or project-sensitive data, enforces R0 Tier-0 leak checks via verify_move_contracts.py --strict, and stages outward tier-0-public bundles and developer tutorials/quickstarts under a mandatory Human Publish Gate.
+description: "On-demand public-layer documenter and DevRel publisher for FOLIO, using SCRIBA-certified inputs, removing private data, enforcing leak checks, and staging public bundles under Human Publish Gate."
 version: "0.2.0"
 author: ivan-bezich
 license: MIT

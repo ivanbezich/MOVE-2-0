@@ -1,8 +1,7 @@
 ---
 name: concept-ideation
 capability_id: cap-concept-ideation
-description: >-
-  Executes C.O.R.E. Phase 1 (CONCEIVE / COREspark) in-session by default for any new idea, fuzzy flow, process, skill, script, or app concept — with optional S.E.E.D. (seed-vault) persistence at any station and direct Gate-1 fast-track to COREpulse when building immediately.
+description: "Runs C.O.R.E. Phase 1 for new ideas, processes, or concepts in-session, with optional S.E.E.D. persistence and Gate-1 fast-track to COREpulse."
 version: "0.2.3"
 author: ivan-bezich
 license: MIT

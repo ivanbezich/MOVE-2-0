@@ -1,12 +1,7 @@
 ---
 name: security-audit
 capability_id: cap-security-audit
-description: >-
-  Defensive, source-first security auditing and vulnerability review for
-  codebases, APIs, services, CLI tools, libraries, and daemons. Guidance by
-  default; full audit only on explicit request. Orchestrates diff review,
-  unit review, cross-unit hunting, dependency checks, lifecycle review, and
-  structured findings output via companion domain guides.
+description: "Source-first security audit for codebases, APIs, and tools. Guidance by default; full audit on request. Reviews diffs, units, dependencies, and lifecycle with structured findings."
 version: "0.1.0"
 author: "Cloudflare (adapted by ivan-bezich)"
 license: MIT

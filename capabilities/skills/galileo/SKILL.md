@@ -1,8 +1,7 @@
 ---
 name: galileo
 capability_id: cap-galileo
-description: >-
-  Portable GALILEO Holon v1 contract (Curator, Researcher, True Seeker, and Citation Authority) for bounded, source-backed investigations, external Google Drive & web knowledge indexing, contradiction hunting, and structured writer handoff packets under the 006 3-permission boundary.
+description: "Portable GALILEO Holon v1 for bounded, source-backed research with Google Drive/web indexing, contradiction hunting, and structured writer handoff under 006 3-permission boundary."
 version: "2.1.0"
 status: active
 privacy_tier: tier-0-public

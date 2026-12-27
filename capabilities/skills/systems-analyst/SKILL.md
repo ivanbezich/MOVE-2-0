@@ -1,8 +1,7 @@
 ---
 name: systems-analyst
 capability_id: cap-systems-analyst
-description: >-
-  Standalone Systems Analyst capability decoupled from COREpulse. Extracts technical requirements, I/O contracts, dependencies, and explicit non-goals, classifies Privacy Tier & Target Plane (LAW-06), and performs R0 anti-recursion asset reuse scans across MOVE.
+description: "Standalone Systems Analyst analyzes technical requirements, I/O, dependencies, and non-goals, classifies Privacy Tier & Target Plane, and scans for R0 anti-recursion reuse in MOVE."
 version: "0.1.1"
 author: ivan-bezich
 license: MIT

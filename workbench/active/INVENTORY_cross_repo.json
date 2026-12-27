@@ -1,0 +1,173 @@
+{
+  "schema_version": "1.0.0",
+  "plan_id": "PLAN-zero-waste-system-audit-and-heal",
+  "captured_at": "2026-12-26",
+  "anchored_sha": "75bbf2f",
+  "audit_branch": "audit/system-realign-2026-12",
+  "feature_freeze": true,
+  "baseline_score": {
+    "skill_role_clarity": 8,
+    "role_handoff_proportionality": 6,
+    "r0_governance_security": 7,
+    "onboarding_docs_readiness": 5,
+    "external_adapter_readiness": 8,
+    "total": 34,
+    "max_total": 50,
+    "verdict": "WARN"
+  },
+  "repos": [
+    {
+      "path": "C:\\src\\move",
+      "privacy_tier": "tier-0-public",
+      "allowed_compute": ["deterministic", "local-ollama", "oracle-arm64", "free-api-pool", "hermes"],
+      "is_git": true,
+      "branch": "main",
+      "audit_branch_created": "audit/system-realign-2026-12",
+      "head_sha": "75bbf2f",
+      "modified": 14,
+      "untracked": 104,
+      "ahead": 17,
+      "behind": 0,
+      "py_scripts_count": 69,
+      "ruff_exit": 1,
+      "ruff_issues_total": 43,
+      "ruff_critical": [
+        "capabilities/skills/security-audit/delegate/omp-source.py:91:2 F821 undefined name `tool`",
+        "workbench/active/oi_governance_plain_language_test_draft.py:1:1 E902 invalid UTF-8"
+      ],
+      "prunable_stale_worktrees": [
+        { "path": "C:/src/move/workbench/active/dispatch/worktrees/task-2897c89a9121", "head": "9d39496a06f7cc7976efdcea3cc3696abd75cc5b" },
+        { "path": "C:/src/move/workbench/active/dispatch/worktrees/task-28a32ea20d7d", "head": "9d39496a06f7cc7976efdcea3cc3696abd75cc5b" },
+        { "path": "C:/src/move/workbench/active/dispatch/worktrees/task-411f715b8ad4", "head": "9d39496a06f7cc7976efdcea3cc3696abd75cc5b" },
+        { "path": "C:/src/move/workbench/active/dispatch/worktrees/task-63c291f88fff", "head": "9d39496a06f7cc7976efdcea3cc3696abd75cc5b" }
+      ]
+    },
+    {
+      "path": "C:\\src\\mcp-delegation-router",
+      "privacy_tier": "tier-0-public",
+      "allowed_compute": ["deterministic", "local-ollama", "oracle-arm64", "free-api-pool", "hermes"],
+      "is_git": true,
+      "branch": "master",
+      "head_sha": "03532b2",
+      "modified": 0,
+      "untracked": 0,
+      "upstream": null,
+      "ruff_exit": 1,
+      "ruff_issues_total": 2
+    },
+    {
+      "path": "C:\\src\\seed-pipeline",
+      "privacy_tier": "tier-0-public",
+      "allowed_compute": ["deterministic", "local-ollama", "oracle-arm64", "free-api-pool", "hermes"],
+      "is_git": true,
+      "branch": "main",
+      "head_sha": "8983af6",
+      "modified": 0,
+      "untracked": 0,
+      "upstream": null,
+      "ruff_exit": 0,
+      "ruff_issues_total": 0
+    },
+    {
+      "path": "C:\\src\\organizations\\move-infra",
+      "privacy_tier": "tier-1-org-private",
+      "allowed_compute": ["deterministic", "local-ollama"],
+      "is_git": true,
+      "branch": "main",
+      "head_sha": "0379e65",
+      "modified": 0,
+      "untracked": 0,
+      "upstream": null
+    },
+    {
+      "path": "C:\\src\\organizations\\opusmorph",
+      "privacy_tier": "tier-1-org-private",
+      "allowed_compute": ["deterministic", "local-ollama"],
+      "is_git": true,
+      "branch": "main",
+      "head_sha": "76186bf",
+      "modified": 0,
+      "untracked": 0,
+      "upstream": null
+    },
+    {
+      "path": "C:\\src\\users\\ivan-bezich",
+      "privacy_tier": "tier-1-personal-private",
+      "allowed_compute": ["deterministic", "local-ollama"],
+      "is_git": true,
+      "branch": "master",
+      "head_sha": "a1a5e55",
+      "modified": 1,
+      "untracked": 29,
+      "upstream": null,
+      "py_files_count": 5
+    },
+    {
+      "path": "C:\\src\\seed-vault",
+      "privacy_tier": "private-vault",
+      "allowed_compute": ["deterministic", "local-ollama"],
+      "is_git": true,
+      "branch": "main",
+      "head_sha": "0544b47",
+      "modified": 2,
+      "untracked": 1,
+      "upstream": null,
+      "py_files_count": 0
+    },
+    {
+      "path": "C:\\src\\move-archive",
+      "privacy_tier": "archive-read-only",
+      "allowed_compute": ["skip"],
+      "is_git": false
+    }
+  ],
+  "token_tax": {
+    "core_files": {
+      "AGENTS.md": { "bytes": 14629, "chars": 14532, "lines": 57, "est_tokens_c4": 3633 },
+      "README.md": { "bytes": 6175, "chars": 6129, "lines": 71, "est_tokens_c4": 1532 },
+      "capabilities/registry.yaml": { "bytes": 9394, "chars": 9126, "lines": 268, "est_tokens_c4": 2282 },
+      "config/delegation-scopes.yaml": { "bytes": 2719, "chars": 2719, "lines": 70, "est_tokens_c4": 680 },
+      "continuity/current-state.yaml": { "bytes": 31284, "chars": 31105, "lines": 176, "est_tokens_c4": 7776 },
+      "continuity/pickup.yaml": { "bytes": 16056, "chars": 16052, "lines": 242, "est_tokens_c4": 4013 },
+      "continuity/views/mission-control-snapshot.json": { "bytes": 113107, "chars": 113107, "lines": 2365, "est_tokens_c4": 28277 }
+    },
+    "skills": {
+      "count": 52,
+      "parity_mismatch": [],
+      "total_chars": 330094,
+      "est_tokens_total_bodies": 82524,
+      "total_frontmatter_desc_chars": 12283,
+      "est_tokens_frontmatter_desc": 3071,
+      "descriptions_over_250_chars_count": 25
+    },
+    "plugins": {
+      "count": 23,
+      "rule_files_count": 7,
+      "rule_chars_total": 26063,
+      "est_tokens_plugin_rules": 6515
+    },
+    "mcp_schema_surface": {
+      "servers": 27,
+      "tools": 398,
+      "bytes": 1032542,
+      "est_tokens_c4": 258136
+    }
+  },
+  "r0_checks": {
+    "verify_move_contracts_strict_exit": 0,
+    "compile_mission_control_verify_exit": 1,
+    "compile_mission_control_ledger_mismatches": [
+      "OI-documentation-system",
+      "OI-future-repos",
+      "OI-gdrive-concept-intake-audit",
+      "OI-legacy-porting",
+      "OI-overnight-worker-protocol",
+      "OI-pr-ai-bus"
+    ],
+    "test_holon_lifecycle_smoke_exit": 0,
+    "quarantine_seals_total": 72,
+    "quarantine_seals_pending": ["S-079", "S-080", "S-081", "S-082"],
+    "receipts_total": 59,
+    "cold_boot_007_verdict": "WARN"
+  }
+}

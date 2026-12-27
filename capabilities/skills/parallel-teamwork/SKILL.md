@@ -1,8 +1,7 @@
 ---
 name: parallel-teamwork
 capability_id: cap-parallel-teamwork
-description: >-
-  Harness-agnostic multi-agent orchestration (Lead -> Parallel Workers -> R0 Gate -> Independent Cross-Family Critic -> HITL Gate) for parallel builds, multi-lens Discovery Councils, competitive red-team bake-offs, and same-workspace multi-topic batches across Antigravity, Hermes, and Codex.
+description: "Multi-agent orchestration for parallel builds, multi-lens councils, red-team challenges, and multi-topic batches across Antigravity, Hermes, and Codex."
 version: "0.1.0"
 author: ivan-bezich
 license: MIT

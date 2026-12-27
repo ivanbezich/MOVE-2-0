@@ -1,8 +1,7 @@
 ---
 name: session-reconcile-sync
 capability_id: cap-session-reconcile-sync
-description: >-
-  Use at the start of a Hermes session—or during periodic reconciliation—to pull latest Git state, inspect continuity/current-state.yaml, continuity/receipts/, and C:\src\users\<user>\workbench\, reconcile work done directly in Antigravity or other tools while Hermes was skipped, curate pending inbox proposals with Ivan, and mirror updates to Notion.
+description: "Use at start or during reconciliation to sync Git, inspect continuity files, check workbench, reconcile skipped work, curate inbox with Ivan, and update Notion."
 version: "0.2.0"
 author: hermes-agent
 license: MIT

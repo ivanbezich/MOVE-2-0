@@ -1,8 +1,7 @@
 ---
 name: routing-maintenance
 capability_id: cap-routing-maintenance
-description: >-
-  Read-only routing maintenance across MOVE's 3-Layer Hub: diff workspace registers vs profile registries (sync), run synthetic tier-0-public endpoint readiness probes (spike-test), and summarize runtime telemetry/proposals for HITL review (telemetry-digest).
+description: "Perform read-only routing maintenance across MOVE's 3-Layer Hub by syncing workspace registers with profile registries, running spike-test probes on tier-0-public endpoints, and summarizing telemetry/proposals for HITL review."
 version: "0.1.0"
 author: ivan-bezich
 license: MIT

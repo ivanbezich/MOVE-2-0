@@ -1,8 +1,7 @@
 ---
 name: product-manager
 capability_id: cap-product-manager
-description: >-
-  On-demand Product Manager capability for ventures, products, and multi-feature builds. Authors PRDs, user journeys, functional specifications, and acceptance criteria (what & why), maintaining clear boundaries vs. davinci (strategy/orchestration) and systems-analyst (technical requirements & I/O contracts).
+description: "On-demand Product Manager for ventures, products, and multi-feature builds. Authors PRDs, user journeys, specs, and acceptance criteria, focusing on what & why, with clear boundaries vs. strategy and technical teams."
 version: "0.1.0"
 author: ivan-bezich
 license: MIT

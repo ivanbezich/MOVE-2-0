@@ -1,0 +1,205 @@
+{
+ "author-skill": {
+  "old_len": 315,
+  "old": "Authors, refactors, and standardizes vendor-free, harness-agnostic skills for MOVE following strict DAG composition (depth <= 2), privacy-tier placement, deterministic workbench file handoffs, registry parity, and R0 contract verification. Use when creating a new native skill or refactoring an existing MOVE skill.",
+  "new": "Authors, refactors, and standardizes vendor-free, harness-agnostic MOVE skills with strict DAG composition, privacy-tier placement, and R0 verification. Use when creating or refactoring a MOVE skill.",
+  "new_len": 199,
+  "model": "qwen3:8b",
+  "ok": true
+ },
+ "concept-ideation": {
+  "old_len": 273,
+  "old": "Executes C.O.R.E. Phase 1 (CONCEIVE / COREspark) in-session by default for any new idea, fuzzy flow, process, skill, script, or app concept \u2014 with optional S.E.E.D. (seed-vault) persistence at any station and direct Gate-1 fast-track to COREpulse when building immediately.",
+  "new": "Runs C.O.R.E. Phase 1 for new ideas, processes, or concepts in-session, with optional S.E.E.D. persistence and Gate-1 fast-track to COREpulse.",
+  "new_len": 142,
+  "model": "qwen3:8b",
+  "ok": true
+ },
+ "execution-blueprint-planner": {
+  "old_len": 343,
+  "old": "Executes C.O.R.E. Phase 2 (ORGANIZE / COREpulse) for MOVE under COREstream canon v1.1.3. Use immediately after a S.E.E.D. (COREspark) Gate-1 PROMOTION_BRIEF or bounded OI-* task is approved to run ANALYZE -> STRUCTURE -> BLUEPRINT -> VALIDATE and emit a deterministic Gate-2 Execution Blueprint for blind Phase 3 (RENDER / COREpump) execution.",
+  "new": "Runs C.O.R.E. Phase 2 for MOVE under COREstream v1.1.3 after a S.E.E.D. Gate-1 task is approved, emitting a deterministic Gate-2 Blueprint for Phase 3 execution.",
+  "new_len": 161,
+  "model": "qwen3:8b",
+  "ok": true
+ },
+ "folio": {
+  "old_len": 373,
+  "old": "On-demand public-layer documenter, storyteller, and DevRel publisher (FOLIO). Consumes only SCRIBA-certified/stamped inputs and release tags, removes all private or project-sensitive data, enforces R0 Tier-0 leak checks via verify_move_contracts.py --strict, and stages outward tier-0-public bundles and developer tutorials/quickstarts under a mandatory Human Publish Gate.",
+  "new": "On-demand public-layer documenter and DevRel publisher for FOLIO, using SCRIBA-certified inputs, removing private data, enforcing leak checks, and staging public bundles under Human Publish Gate.",
+  "new_len": 195,
+  "model": "qwen3:8b",
+  "ok": true
+ },
+ "galileo": {
+  "old_len": 282,
+  "old": "Portable GALILEO Holon v1 contract (Curator, Researcher, True Seeker, and Citation Authority) for bounded, source-backed investigations, external Google Drive & web knowledge indexing, contradiction hunting, and structured writer handoff packets under the 006 3-permission boundary.",
+  "new": "Portable GALILEO Holon v1 for bounded, source-backed research with Google Drive/web indexing, contradiction hunting, and structured writer handoff under 006 3-permission boundary.",
+  "new_len": 179,
+  "model": "qwen3:8b",
+  "ok": true
+ },
+ "harvest": {
+  "old_len": 303,
+  "old": "Portable, vendor-free MOVE learning and capability harvest skill (harness-agnostic /learn equivalent). Detects milestone or correction triggers, walks the 5 Harvest questions, proposes update-first skill/rule/memory deltas under GALILEO 006 and profile_write approval gates, and verifies MOVE contracts.",
+  "new": "Portable MOVE learning harvest (/learn equivalent). Use on milestone or correction triggers: walks 5 Harvest questions, proposes update-first skill/rule/memory deltas under GALILEO 006 and profile_write gates, verifies contracts.",
+  "new_len": 161,
+  "model": "qwen3:8b",
+  "ok": true,
+  "manual_fix": true
+ },
+ "help-me-understand": {
+  "old_len": 334,
+  "old": "Pauses an in-flight task to deliver a jargon-free, user-friendly big-picture snapshot (why we are doing this, where we stand, and what the current choice means, using a simple analogy when helpful) before re-presenting the pending decision. Use when invoked manually or when the user selects \"Help me understand\" in a decision prompt.",
+  "new": "Pauses a task to give a jargon-free big-picture snapshot (why, where we stand, what the choice decides), then re-presents the decision. Use when invoked manually or when the user selects \"Help me understand\".",
+  "new_len": 230,
+  "model": "qwen3:8b",
+  "ok": true,
+  "manual_fix": true
+ },
+ "implementation-guard": {
+  "old_len": 420,
+  "old": "Executes C.O.R.E. Phase 3 (RENDER / COREpump) on the COREstream engine (canon v1.1.3) for MOVE. Use only after Commander Gate-2 sign-off on an Execution Blueprint to run STAGE -> SCAFFOLD -> FABRICATE (including AI_PROMPTER) -> SMOKE-TEST with blind blueprint adherence, harness-owned R0-R3 tokenomics, max fractal depth 2, Scope Protection, and fresh-context Independent Implementation Review (`DEC-06`) Gate-3 handoff.",
+  "new": "Runs COREstream engine (canon v1.1.3) C.O.R.E. Phase 3 for MOVE after Commander Gate-2 sign-off, following STAGE -> SCAFFOLD -> FABRICATE -> SMOKE-TEST with blind adherence, R0-R3 tokenomics, max fractal depth 2, Scope Protection, and DEC-06 review.",
+  "new_len": 249,
+  "model": "qwen3:8b",
+  "ok": true
+ },
+ "import-skill": {
+  "old_len": 252,
+  "old": "Import an external skill into MOVE 2.0 by deconstructing it into MOVE SKILL.md + registry schema, recording provenance, checking duplicates, and routing it through concept-ideation / execution-blueprint-planner / implementation-guard for HITL approval.",
+  "new": "Import external skill into MOVE 2.0 by deconstructing it into MOVE SKILL.md and registry schema, checking duplicates, and routing for HITL approval.",
+  "new_len": 148,
+  "model": "qwen3:8b",
+  "ok": true
+ },
+ "learn": {
+  "old_len": 324,
+  "old": "/learn <topic>: learn about a topic by researching it through GALILEO, recording findings to the workspace knowledge index, and handing a bounded summary back to the user. Research execution is delegated to GALILEO; this skill never performs independent research or writes to canonical continuity/governance/profile records.",
+  "new": "/learn <topic>: Research a topic via GALILEO, record findings in workspace knowledge, and provide a summary to the user.",
+  "new_len": 120,
+  "model": "qwen3:8b",
+  "ok": true
+ },
+ "lifecycle-gate-router": {
+  "old_len": 448,
+  "old": "Cross-phase C.O.R.E. governance router for the COREstream workflow engine in MOVE. Use at session start or whenever thinking through a new idea, flow, skill, script, or task that crosses between CONCEIVE (COREspark in-session or via S.E.E.D.), ORGANIZE (COREpulse), RENDER (COREpump), and EVOLVE (COREpurify) to enforce Macro-Gates 1-4, Depth-2 cap, Fresh-Context Gate boundaries, HALT rules, Scope Protection (seed.py new), and privacy-tier rules.",
+  "new": "COREstream governance router for MOVE. Use when thinking through new ideas/tasks crossing CONCEIVE, ORGANIZE, RENDER, or EVOLVE to enforce Macro-Gates, Depth-2 cap, and privacy rules.",
+  "new_len": 183,
+  "model": "gemma4:e4b",
+  "ok": true
+ },
+ "notebooklm": {
+  "old_len": 255,
+  "old": "Vendor-free MOVE wrapper for reading, querying, and managing Google NotebookLM notebooks via the external notebooklm-mcp-cli tool (nlm CLI and notebooklm-mcp server). Only loads references/setup.md for one-time install/clone/MCP setup when nlm is missing.",
+  "new": "Vendor-free MOVE wrapper for managing Google NotebookLM notebooks via nlm CLI and MCP server, loading setup.md only once for install/clone/setup when nlm is missing.",
+  "new_len": 165,
+  "model": "qwen3:8b",
+  "ok": true
+ },
+ "parallel-teamwork": {
+  "old_len": 290,
+  "old": "Harness-agnostic multi-agent orchestration (Lead -> Parallel Workers -> R0 Gate -> Independent Cross-Family Critic -> HITL Gate) for parallel builds, multi-lens Discovery Councils, competitive red-team bake-offs, and same-workspace multi-topic batches across Antigravity, Hermes, and Codex.",
+  "new": "Multi-agent orchestration for parallel builds, multi-lens councils, red-team challenges, and multi-topic batches across Antigravity, Hermes, and Codex.",
+  "new_len": 151,
+  "model": "qwen3:8b",
+  "ok": true
+ },
+ "product-manager": {
+  "old_len": 308,
+  "old": "On-demand Product Manager capability for ventures, products, and multi-feature builds. Authors PRDs, user journeys, functional specifications, and acceptance criteria (what & why), maintaining clear boundaries vs. davinci (strategy/orchestration) and systems-analyst (technical requirements & I/O contracts).",
+  "new": "On-demand Product Manager for ventures, products, and multi-feature builds. Authors PRDs, user journeys, specs, and acceptance criteria, focusing on what & why, with clear boundaries vs. strategy and technical teams.",
+  "new_len": 216,
+  "model": "qwen3:8b",
+  "ok": true
+ },
+ "project-dashboard": {
+  "old_len": 297,
+  "old": "Quick read-only on-screen in-session project dashboard for MOVE Common and bootstrapped project workspaces. Surfaces current status, active holds, WIP warnings, closure evidence caveats, upstream/downstream dependency health, and top dependency-ranked next topics without mutating workspace state.",
+  "new": "Quick read-only dashboard for MOVE projects showing status, holds, WIP warnings, closure caveats, dependency health, and top next topics.",
+  "new_len": 137,
+  "model": "qwen3:8b",
+  "ok": true
+ },
+ "routing-maintenance": {
+  "old_len": 257,
+  "old": "Read-only routing maintenance across MOVE's 3-Layer Hub: diff workspace registers vs profile registries (sync), run synthetic tier-0-public endpoint readiness probes (spike-test), and summarize runtime telemetry/proposals for HITL review (telemetry-digest).",
+  "new": "Perform read-only routing maintenance across MOVE's 3-Layer Hub by syncing workspace registers with profile registries, running spike-test probes on tier-0-public endpoints, and summarizing telemetry/proposals for HITL review.",
+  "new_len": 226,
+  "model": "qwen3:8b",
+  "ok": true
+ },
+ "scriba": {
+  "old_len": 393,
+  "old": "SCRIBA \u2014 Git/GitHub Ops, Git SoT truth-checker, certification authority (scriba-folio-ready), and generic projection-delta emitter for MOVE 2.0. Enforces Private Vault Local-Only Boundary (LAW-05) remote bans, Independent Implementation Review (DEC-06) PR separation, CI/release tag hygiene, and factual alignment with Git SoT without hardcoded external DB coupling or long-form doc authoring.",
+  "new": "SCRIBA enforces Git SoT truth, remote bans, PR separation, and CI hygiene for MOVE 2.0 without external DBs or long docs.",
+  "new_len": 121,
+  "model": "qwen3:8b",
+  "ok": true
+ },
+ "security-audit": {
+  "old_len": 346,
+  "old": "Defensive, source-first security auditing and vulnerability review for codebases, APIs, services, CLI tools, libraries, and daemons. Guidance by default; full audit only on explicit request. Orchestrates diff review, unit review, cross-unit hunting, dependency checks, lifecycle review, and structured findings output via companion domain guides.",
+  "new": "Source-first security audit for codebases, APIs, and tools. Guidance by default; full audit on request. Reviews diffs, units, dependencies, and lifecycle with structured findings.",
+  "new_len": 179,
+  "model": "qwen3:8b",
+  "ok": true
+ },
+ "seed": {
+  "old_len": 262,
+  "old": "Deterministic S.E.E.D. (Structured Evaluation & Evolution of Drafts) idea-to-concept incubator wrapper for MOVE 2.0. Routes emergent ideas under LAW-03 Scope Protection via external sibling seed-pipeline CLI while keeping seed-vault strictly local-only (LAW-05).",
+  "new": "Deterministic S.E.E.D. is a MOVE 2.0 wrapper for idea-to-concept incubation, routing ideas under LAW-03 via CLI while keeping seed-vault local-only per LAW-05.",
+  "new_len": 159,
+  "model": "qwen3:8b",
+  "ok": true
+ },
+ "session-reconcile-sync": {
+  "old_len": 350,
+  "old": "Use at the start of a Hermes session\u2014or during periodic reconciliation\u2014to pull latest Git state, inspect continuity/current-state.yaml, continuity/receipts/, and C:\\src\\users\\<user>\\workbench\\, reconcile work done directly in Antigravity or other tools while Hermes was skipped, curate pending inbox proposals with Ivan, and mirror updates to Notion.",
+  "new": "Use at start or during reconciliation to sync Git, inspect continuity files, check workbench, reconcile skipped work, curate inbox with Ivan, and update Notion.",
+  "new_len": 160,
+  "model": "qwen3:8b",
+  "ok": true
+ },
+ "system-evaluator": {
+  "old_len": 260,
+  "old": "Universal system and workspace evaluator for MOVE 2.0 or any onboarded organization. Executes a 5-dimension Before/After Scorecard, the 007 Cold-Boot Navigation Test, a bounded non-destructive Live Role-Handoff Dry Run, and target-specific R0/workspace checks.",
+  "new": "Evaluates MOVE 2.0 or onboarded systems using 5D Scorecard, 007 Test, Live Role-Handoff, and R0/workspace checks.",
+  "new_len": 113,
+  "model": "qwen3:8b",
+  "ok": true
+ },
+ "system-naming": {
+  "old_len": 790,
+  "old": "For functional internal names, use internal-naming. For branded identities, follow this skill. Use after brainstorming or conceiving a new system, subsystem, holon, product, standalone tool, or major artifact to generate and evaluate cohesive, commercially marketable dual-layer names (ideally 4-6 letters, flexible up to 7+, including nouns, historical, or mythological names paired with a clean acronym/backronym or intentional typographic wordplay, in the style of MOVE, DAVINCI, SAGE, CORE, AXIS, ORBIS, and DomAIn AdvAIsory). Stops strictly at the user's final name selection\u2014no skill drafting or code generation. Do NOT use to name agent skills, internal utility scripts, or routine config files, which must stay plain, self-explanatory kebab-case for routing accuracy and tokenomics.",
+  "new": "Generate cohesive, marketable dual-layer names for new systems, products, or artifacts using branded names and clean acronyms or wordplay. Use after brainstorming, stop at final selection.",
+  "new_len": 188,
+  "model": "qwen3:8b",
+  "ok": true
+ },
+ "systems-analyst": {
+  "old_len": 260,
+  "old": "Standalone Systems Analyst capability decoupled from COREpulse. Extracts technical requirements, I/O contracts, dependencies, and explicit non-goals, classifies Privacy Tier & Target Plane (LAW-06), and performs R0 anti-recursion asset reuse scans across MOVE.",
+  "new": "Standalone Systems Analyst analyzes technical requirements, I/O, dependencies, and non-goals, classifies Privacy Tier & Target Plane, and scans for R0 anti-recursion reuse in MOVE.",
+  "new_len": 180,
+  "model": "qwen3:8b",
+  "ok": true
+ },
+ "web-extract": {
+  "old_len": 297,
+  "old": "Atomic, harness-agnostic web content extractor for MOVE. Turns one or more URLs into clean, boilerplate-free Markdown with source metadata and deterministic workbench file handoffs for downstream research and citation skills. Never bypasses CAPTCHAs, anti-bot challenges, paywalls, or login walls.",
+  "new": "Extracts clean Markdown from URLs with source metadata for research. Use when gathering web content. Never bypasses CAPTCHAs, anti-bot challenges, paywalls, or login walls.",
+  "new_len": 149,
+  "model": "qwen3:8b",
+  "ok": true,
+  "manual_fix": true
+ },
+ "workflow-diagrams": {
+  "old_len": 254,
+  "old": "Mermaid-as-source-of-truth diagramming with deterministic local R0 syntax validation and an optional local-only Excalidraw render layer. `.mmd` is the sole source of truth; generated `.excalidraw` / `.svg` / `.png` outputs are disposable build artifacts.",
+  "new": "Mermaid diagramming with deterministic R0 validation and optional Excalidraw rendering, using `.mmd` as the sole source of truth.",
+  "new_len": 129,
+  "model": "qwen3:8b",
+  "ok": true
+ }
+}

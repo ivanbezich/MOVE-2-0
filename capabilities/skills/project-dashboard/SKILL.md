@@ -1,8 +1,7 @@
 ---
 name: project-dashboard
 capability_id: cap-project-dashboard
-description: >-
-  Quick read-only on-screen in-session project dashboard for MOVE Common and bootstrapped project workspaces. Surfaces current status, active holds, WIP warnings, closure evidence caveats, upstream/downstream dependency health, and top dependency-ranked next topics without mutating workspace state.
+description: "Quick read-only dashboard for MOVE projects showing status, holds, WIP warnings, closure caveats, dependency health, and top next topics."
 version: "0.1.0"
 author: ivan-bezich
 license: MIT

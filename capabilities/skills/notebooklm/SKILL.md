@@ -1,8 +1,7 @@
 ---
 name: notebooklm
 capability_id: cap-notebooklm
-description: >-
-  Vendor-free MOVE wrapper for reading, querying, and managing Google NotebookLM notebooks via the external notebooklm-mcp-cli tool (nlm CLI and notebooklm-mcp server). Only loads references/setup.md for one-time install/clone/MCP setup when nlm is missing.
+description: "Vendor-free MOVE wrapper for managing Google NotebookLM notebooks via nlm CLI and MCP server, loading setup.md only once for install/clone/setup when nlm is missing."
 version: "1.0.0"
 author: ivan-bezich
 license: MIT

@@ -1,8 +1,7 @@
 ---
 name: import-skill
 capability_id: cap-import-skill
-description: >-
-  Import an external skill into MOVE 2.0 by deconstructing it into MOVE SKILL.md + registry schema, recording provenance, checking duplicates, and routing it through concept-ideation / execution-blueprint-planner / implementation-guard for HITL approval.
+description: "Import external skill into MOVE 2.0 by deconstructing it into MOVE SKILL.md and registry schema, checking duplicates, and routing for HITL approval."
 version: "0.3.0"
 author: ivan-bezich
 license: MIT

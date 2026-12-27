@@ -1,9 +1,7 @@
 ---
 name: system-naming
 capability_id: cap-system-naming
-description: >-
-  For functional internal names, use internal-naming. For branded identities, follow this skill.
-  Use after brainstorming or conceiving a new system, subsystem, holon, product, standalone tool, or major artifact to generate and evaluate cohesive, commercially marketable dual-layer names (ideally 4-6 letters, flexible up to 7+, including nouns, historical, or mythological names paired with a clean acronym/backronym or intentional typographic wordplay, in the style of MOVE, DAVINCI, SAGE, CORE, AXIS, ORBIS, and DomAIn AdvAIsory). Stops strictly at the user's final name selection—no skill drafting or code generation. Do NOT use to name agent skills, internal utility scripts, or routine config files, which must stay plain, self-explanatory kebab-case for routing accuracy and tokenomics.
+description: "Generate cohesive, marketable dual-layer names for new systems, products, or artifacts using branded names and clean acronyms or wordplay. Use after brainstorming, stop at final selection."
 version: "0.1.0"
 author: ivan-bezich
 license: MIT
