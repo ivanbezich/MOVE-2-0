@@ -7,9 +7,9 @@ priority: P2-medium
 appetite: s
 consequence_of_waiting: moderate
 title: Structured delegation telemetry & closeout compliance check
-lane: review
-phase: RENDER
-gate_status: PENDING
+lane: done
+phase: EVOLVE
+gate_status: CLOSED
 wip_weight: 0
 accountable_role: davinci
 domain_lead: cap-ai-systems-engineer
@@ -21,15 +21,20 @@ accelerates:
 track: sprint
 milestone_id: M16
 needs_ivan: false
-builder_session_id: "antigravity-S-085"
-reviewer_session_id: null
+builder_session_id: antigravity-S-085
+reviewer_session_id: 557d8f37-6426-4757-98c4-d7ef45f7f469
 blueprint_ref: null
-receipt_ref: null
+receipt_ref: continuity/receipts/RECEIPT_OI-delegation-visibility-telemetry.md
 depends_on: []
 settled_framing:
 - Harvested from S-077/S-078 inbox follow-ups during S-079..S-083 quarantine audit.
-- Inline delegation visibility shipped in S-079 (f136461) and router-first pre-flight in S-083.
-- Remaining gap: emit structured delegation telemetry to routing_telemetry.jsonl and check multi-file delegation compliance at closeout.
-- Fast-track build completed in S-085 (4 files): scripts/delegation_telemetry.py, live wiring in mission_control_dispatch.py and mission_control_handoff.py, and scripts/test_delegation_telemetry.py (28 tests OK, strict contract verify passed). Ready for fresh-session review or fast-track closure receipt.
-updated_at: '2026-12-27T05:44:34Z'
-version: 2
+- Inline delegation visibility shipped in S-079 (f136461) and router-first pre-flight
+  in S-083.
+- Remaining gap: emit structured delegation telemetry to routing_telemetry.jsonl and
+    check multi-file delegation compliance at closeout.
+- Fast-track build completed in S-085 (4 files): scripts/delegation_telemetry.py,
+    live wiring in mission_control_dispatch.py and mission_control_handoff.py, and
+    scripts/test_delegation_telemetry.py (28 tests OK, strict contract verify passed).
+    Ready for fresh-session review or fast-track closure receipt.
+updated_at: '2026-12-27T06:04:09Z'
+version: 3
