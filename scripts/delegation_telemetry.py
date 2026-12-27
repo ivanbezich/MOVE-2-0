@@ -267,6 +267,11 @@ def main(argv: list[str] | None = None) -> int:
     p_check.add_argument("--session-id", default=None)
     p_check.add_argument("--min-touched", type=int, default=DEFAULT_MIN_TOUCHED_FOR_CHECK)
     p_check.add_argument("--json", action="store_true")
+    p_check.add_argument(
+        "--strict",
+        action="store_true",
+        help="Exit non-zero (1) on advisory_missing or advisory_paid_unjustified.",
+    )
 
     args = parser.parse_args(argv)
     rt = args.runtime_dir or default_runtime_dir()
@@ -310,6 +315,8 @@ def main(argv: list[str] | None = None) -> int:
         )
         if result["advisory"]:
             print(f"ADVISORY: {result['advisory']}")
+    if args.strict and result["status"] in ("advisory_missing", "advisory_paid_unjustified"):
+        return 1
     return 0
 
 

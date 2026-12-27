@@ -367,6 +367,27 @@ class TestDelegationTelemetry(unittest.TestCase):
             self.assertEqual(res2["status"], "compliant")
             self.assertEqual(res2["unjustified_paid_count"], 0)
 
+    def test_check_cli_strict_exits_nonzero_on_unjustified_paid(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            rt = Path(td)
+            delegation_telemetry.record_delegation_event(
+                rt,
+                scope="triage",
+                privacy_tier="tier-0-public",
+                resource_id="paid-inline",
+                ms=50,
+                valid=True,
+                cost_tier="paid",
+            )
+            rc_advisory = delegation_telemetry.main(
+                ["check", "--runtime-dir", str(rt), "--touched-count", "3"]
+            )
+            rc_strict = delegation_telemetry.main(
+                ["check", "--runtime-dir", str(rt), "--touched-count", "3", "--strict"]
+            )
+            self.assertEqual(rc_advisory, 0)
+            self.assertEqual(rc_strict, 1)
+
 
 if __name__ == "__main__":
     unittest.main()
