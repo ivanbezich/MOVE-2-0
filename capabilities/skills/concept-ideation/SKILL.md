@@ -112,5 +112,6 @@ Runs frictionless upstream ideation across specialized agents so any fuzzy probl
   - **Promote to production (Commander Sign-Off Required):**
     ```powershell
     python <SEED_PIPELINE_DIR>/scripts/seed.py --vault <SEED_VAULT_DIR> promote SEED-XXX --to <target>
+    py -3 -B scripts/seed_to_move_item.py --brief "<SEED_VAULT_DIR>/briefs/PROMOTION_BRIEF_SEED-XXX.md" --item-id OI-<slug> --dry-run
     ```
-    Emit `[COREspark | CONCEIVE | Gate 1 Cleared]` with `briefs/PROMOTION_BRIEF_SEED-XXX.md` for `execution-blueprint-planner`.
+    Emit `[COREspark | CONCEIVE | Gate 1 Cleared]` with `briefs/PROMOTION_BRIEF_SEED-XXX.md` (Phase 1 + lightweight Phase 2A shaping complete; code-level Phase 2B blueprint stays in MOVE) for `execution-blueprint-planner`.

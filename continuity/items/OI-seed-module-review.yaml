@@ -1,0 +1,44 @@
+item_id: OI-seed-module-review
+layer: layer-1
+workspace_id: move-common
+plane: engine
+privacy_tier: tier-0-public
+priority: P2-medium
+appetite: s
+consequence_of_waiting: low
+impact_scope: cluster
+title: 'SEED module review'
+lane: done
+phase: EVOLVE
+gate_status: CLOSED
+wip_weight: 0
+accountable_role: davinci
+domain_lead: cap-ai-systems-engineer
+track: sprint
+milestone_id: M16
+execution_mode: governed
+needs_ivan: false
+builder_session_id: '243a1233-717b-4ff5-a63f-62c2a669a459'
+reviewer_session_id: 'f1518065-8df5-4041-9f80-815b3dfa6249'
+blueprint_ref: docs/blueprints/BLUEPRINT_OI-seed-module-review.md
+receipt_ref: continuity/receipts/RECEIPT_OI-seed-module-review.md
+depends_on: []
+settled_framing:
+- 'Keep seed-pipeline (tier-0-public) as a 100% standalone Git-native Markdown + Python stdlib CLI with optional portable fields (work_mode: project|continuous, horizon, roadmap_ref, appetite) and zero MOVE runtime dependency.'
+- 'Keep 2-second raw capture; S.E.E.D. owns full Phase 1 (CONCEIVE) + lightweight Phase 2A (appetite, boundaries, roadmap/glidepath fit) while code-level Phase-2B blueprints stay in MOVE at execution time.'
+- 'Add a Default-Safe MOVE Intake Router at MOVE intake boundaries (cap-davinci, cap-seed, concept-ideation) that auto-routes rough/off-sprint sparks to S.E.E.D. (raw) with a 1-line reversible receipt, and routes concrete workspace work through the 5-Line Task-Arrival Card.'
+- 'Add a thin MOVE adapter (scripts/seed_to_move_item.py) for promote -> OI-* draft YAML handoff and a read-only Sync-Tower local overlay (GET /api/seed-overlay, frontmatter metadata only, mtime cache-busted, zero public Git writes) rendered as a dedicated S.E.E.D. submenu (sibling to Roadmap/Sprint) with Copy Promote Prompt (promote strictly from MOVE session) plus optional muted Roadmap candidate badge.'
+open_questions: []
+execution_hints:
+  strength: standard
+  locality: local_only
+  scheduling: interactive
+  autonomy: gated_interactive
+  required_capabilities:
+  - shell
+created_at: '2026-12-27T13:29:00Z'
+provenance:
+  source: user-request
+  created_by: ivan
+updated_at: '2026-12-27T13:29:00Z'
+version: 1

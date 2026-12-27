@@ -220,4 +220,35 @@ export interface QuarantineResponse {
   seals: QuarantineSeal[];
 }
 
+export interface SeedOverlayItem {
+  id: string;
+  title: string;
+  stage: "raw" | "brainstormed" | "concept" | "ready" | "closed" | string;
+  priority: "high" | "medium" | "low" | string;
+  spark: string;
+  kind: string;
+  target_holon: string;
+  work_mode: "project" | "continuous" | string;
+  horizon: string;
+  roadmap_ref: string;
+  appetite: string;
+  privacy_tier: string;
+  resolution: string;
+  promoted_to: string;
+  updated: string;
+}
+
+export interface SeedOverlayResponse {
+  configured: boolean;
+  vault_mode: string | null;
+  counts: {
+    raw: number;
+    brainstormed: number;
+    concept: number;
+    ready: number;
+    promoted: number;
+  };
+  items: SeedOverlayItem[];
+}
+
 export type SseEventName = "snapshot_updated" | "sessions_updated" | "outbox_updated" | "heartbeat";

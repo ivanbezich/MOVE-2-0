@@ -13,6 +13,7 @@ from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.config import VisualizerSettings
+from app.seed_overlay import read_seed_overlay
 from app.models import (
     DraftContentResponse,
     DraftDiffResponse,
@@ -157,6 +158,10 @@ def create_app(settings: VisualizerSettings | None = None) -> FastAPI:
     def list_quarantine() -> QuarantineResponse:
         _, _, _, _, draft_svc, *_ = _services()
         return draft_svc.list_quarantine()
+
+    @app.get("/api/seed-overlay")
+    def get_seed_overlay() -> dict[str, Any]:
+        return read_seed_overlay()
 
     @app.get("/api/sessions")
     def list_sessions(subagents_only: bool = Query(default=False)) -> dict[str, list[LiveSession]]:

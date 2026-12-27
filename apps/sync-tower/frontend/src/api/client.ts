@@ -8,6 +8,7 @@ import type {
   OutboxDispatchRequest,
   OutboxMessage,
   QuarantineResponse,
+  SeedOverlayResponse,
   SprintSummary,
   SseEventName,
   TransitionRequest,
@@ -82,6 +83,9 @@ export const apiClient = {
 
   getQuarantine: (): Promise<QuarantineResponse> =>
     requestJson<QuarantineResponse>("/api/quarantine"),
+
+  getSeedOverlay: (): Promise<SeedOverlayResponse> =>
+    requestJson<SeedOverlayResponse>("/api/seed-overlay"),
 
   listSessions: (subagentsOnly = false): Promise<{ sessions: LiveSession[] }> =>
     requestJson<{ sessions: LiveSession[] }>(`/api/sessions?subagents_only=${subagentsOnly ? "true" : "false"}`),

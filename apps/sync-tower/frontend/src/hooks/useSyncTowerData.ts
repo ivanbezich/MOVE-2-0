@@ -7,6 +7,7 @@ import type {
   OutboxDispatchRequest,
   OutboxMessage,
   QuarantineResponse,
+  SeedOverlayResponse,
   SprintSummary,
   TransitionRequest,
   WorkspaceSummary,
@@ -24,6 +25,7 @@ export interface SyncTowerDataState {
   sessions: LiveSession[];
   outboxMessages: OutboxMessage[];
   quarantine: QuarantineResponse | null;
+  seedOverlay: SeedOverlayResponse | null;
   sseConnected: boolean;
   error: string | null;
   refreshAll: () => Promise<void>;
@@ -46,6 +48,7 @@ export function useSyncTowerData(): SyncTowerDataState {
   const [sessions, setSessions] = useState<LiveSession[]>([]);
   const [outboxMessages, setOutboxMessages] = useState<OutboxMessage[]>([]);
   const [quarantine, setQuarantine] = useState<QuarantineResponse | null>(null);
+  const [seedOverlay, setSeedOverlay] = useState<SeedOverlayResponse | null>(null);
   const [sseConnected, setSseConnected] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -69,6 +72,15 @@ export function useSyncTowerData(): SyncTowerDataState {
     setQuarantine(res);
   }, []);
 
+  const loadSeedOverlay = useCallback(async () => {
+    try {
+      const res = await apiClient.getSeedOverlay();
+      setSeedOverlay(res);
+    } catch {
+      setSeedOverlay(null);
+    }
+  }, []);
+
   const refreshAll = useCallback(async () => {
     try {
       setError(null);
@@ -80,6 +92,7 @@ export function useSyncTowerData(): SyncTowerDataState {
         loadSessions(),
         loadOutbox(),
         loadQuarantine(),
+        loadSeedOverlay(),
       ]);
       setHealth(h);
       setWorkspaces(ws.workspaces);
@@ -88,7 +101,7 @@ export function useSyncTowerData(): SyncTowerDataState {
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load MOVE 2.1 Sync-Tower data");
     }
-  }, [loadOutbox, loadQuarantine, loadSessions, loadSnapshot, selectedSprintId]);
+  }, [loadOutbox, loadQuarantine, loadSeedOverlay, loadSessions, loadSnapshot, selectedSprintId]);
 
   useEffect(() => {
     void refreshAll();
@@ -163,6 +176,7 @@ export function useSyncTowerData(): SyncTowerDataState {
     sessions,
     outboxMessages,
     quarantine,
+    seedOverlay,
     sseConnected,
     error,
     refreshAll,

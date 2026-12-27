@@ -59,6 +59,7 @@ On any non-trivial task or **newly introduced topic** (skip for quick read-only 
 3. **Method Path:** `BIND:<id>` | `SPIKE` (6-line Experiment Contract, Rule of Three) | `DEFINE-FIRST:<ref>` — pick from [workflow-menu.md](../../../docs/operational/workflow-menu.md).
 4. **Must-Load Inputs:** 2–4 docs/contracts read **before** editing (e.g., `PRODUCT.md`, `DESIGN.md`, Brand Guide, schema).
 5. **Lines Plan:** Delegate `triage`/`compression` (3+ files), `deep_reasoning` risk scans, or 2+ disjoint streams via live supply (`local_owned -> always_free -> free -> paid`; `tier-1-*` local/ZDR only). Inline only for `<= 2`-file reversible edits or emit a prospective 1-line `cost_justification` *before* running inline.
+- **Default-Safe Intake Router (`cap-seed`):** Unshaped, cross-project, or off-sprint sparks auto-park into S.E.E.D. (`raw`) with a 1-line reversible receipt (`Parked in SEED-XXX · reply to re-route`); concrete workspace work routes through the 5-Line Card above.
 
 ### Friction Critique Loop (Always-On Reflex)
 Whenever the Principal or an agent flags a **friction, correction, rule miss, or proposed rule**, run 4 quick checks *before* patching verbatim: (1) critique the literal premise, (2) split root cause (missing workflow vs. skipped existing workflow/input vs. stacked ritual fatigue vs. flawed assumption), (3) propose the minimal proportional fix (tighten/merge before adding new docs or rules), and (4) surface hidden gaps (inputs, observability, cross-harness drift, rollback).

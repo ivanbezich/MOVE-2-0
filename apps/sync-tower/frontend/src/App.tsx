@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import {
   Activity,
   Bot,
+  Copy,
   Eye,
   FileSearch,
   FolderGit2,
@@ -10,6 +11,7 @@ import {
   MessageSquare,
   RefreshCw,
   ShieldCheck,
+  Sprout,
   TerminalSquare,
 } from "lucide-react";
 import { DraftReviewPanel } from "./components/DraftReviewPanel";
@@ -40,6 +42,7 @@ export default function App() {
     sessions,
     outboxMessages,
     quarantine,
+    seedOverlay,
     sseConnected,
     error,
     refreshAll,
@@ -53,12 +56,16 @@ export default function App() {
   const initialQuery = (() => {
     const params = new URLSearchParams(window.location.search);
     const rawTab = params.get("tab");
-    const tab: "board" | "gates" | "drafts" =
-      rawTab === "drafts" || rawTab === "gates" || rawTab === "board" ? rawTab : "board";
+    const tab: "board" | "gates" | "drafts" | "seed" =
+      rawTab === "drafts" || rawTab === "gates" || rawTab === "board" || rawTab === "seed"
+        ? rawTab
+        : "board";
     const rawDraft = params.get("draft")?.trim() || null;
     return { tab, draft: rawDraft };
   })();
-  const [activeTab, setActiveTab] = useState<"board" | "gates" | "drafts">(initialQuery.tab);
+  const [activeTab, setActiveTab] = useState<"board" | "gates" | "drafts" | "seed">(initialQuery.tab);
+  const [copiedSeedId, setCopiedSeedId] = useState<string | null>(null);
+  const [seedModeFilter, setSeedModeFilter] = useState<"all" | "project" | "continuous">("all");
   const [initialDraftPath] = useState<string | null>(initialQuery.draft);
 
   const [transitionItem, setTransitionItem] = useState<WorkItem | null>(null);
@@ -101,9 +108,14 @@ export default function App() {
           i.gate_status === "HALTED")
     ).length ?? 0;
 
-  const milestoneProgress = (["M10", "M11", "M12"] as const).map((mid) => {
+  const activeSeedCount =
+    seedOverlay?.items.filter((i) => i.stage !== "closed").length ?? 0;
+
+  const milestoneProgress = (["M10", "M11", "M12", "M16"] as const).map((mid) => {
     const mItems = snapshot?.items.filter((i) => i.milestone_id === mid || i.item_id.startsWith(`${mid}-`)) ?? [];
     const mSprint = sprints.find((s) => s.milestone_id === mid || s.sprint_id.includes(mid));
+    const seedCandidates =
+      seedOverlay?.items.filter((s) => s.stage !== "closed" && s.roadmap_ref === mid).length ?? 0;
     let state: "done" | "active" | "planned" = "planned";
     if (mItems.length > 0 && mItems.every((i) => i.lane === "done")) {
       state = "done";
@@ -112,7 +124,7 @@ export default function App() {
     } else if (mItems.some((i) => i.lane === "in-progress" || i.lane === "review") || mSprint?.status === "active") {
       state = "active";
     }
-    return { id: mid, state };
+    return { id: mid, state, seedCandidates };
   });
 
   return (
@@ -229,6 +241,24 @@ export default function App() {
               )}
             </button>
 
+            <button
+              type="button"
+              onClick={() => setActiveTab("seed")}
+              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium ${
+                activeTab === "seed"
+                  ? "bg-emerald-600 text-white"
+                  : "border border-slate-800 bg-slate-900 text-slate-300 hover:bg-slate-800"
+              }`}
+            >
+              <Sprout className="h-3.5 w-3.5" />
+              S.E.E.D.
+              {seedOverlay?.configured && activeSeedCount > 0 && (
+                <span className="rounded bg-emerald-500/25 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-200">
+                  {activeSeedCount}
+                </span>
+              )}
+            </button>
+
             {lens === "command" && (
               <>
                 <button
@@ -292,6 +322,14 @@ export default function App() {
                 }`}
               >
                 {m.id}: {m.state === "done" ? "Done" : m.state === "active" ? "Active" : "Planned"}
+                {m.seedCandidates > 0 && (
+                  <span
+                    title="Local-only S.E.E.D. incubating candidates tagged for this milestone"
+                    className="ml-1 rounded bg-slate-950/60 px-1 text-[10px] text-emerald-300"
+                  >
+                    +{m.seedCandidates} seed
+                  </span>
+                )}
               </span>
             ))}
           </div>
@@ -331,8 +369,107 @@ export default function App() {
           ) : (
             <p className="py-12 text-center text-xs text-slate-400">Loading Gates queue...</p>
           )
-        ) : (
+        ) : activeTab === "drafts" ? (
           <DraftReviewPanel key={activeWorkspaceId} initialDraftPath={initialDraftPath} />
+        ) : (
+          <section className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-800 bg-slate-900/70 p-4">
+              <div>
+                <h2 className="flex items-center gap-2 text-sm font-semibold text-emerald-300">
+                  <Sprout className="h-4 w-4" />
+                  S.E.E.D. Incubator Submenu
+                  <span className="rounded bg-slate-800 px-2 py-0.5 font-mono text-[10px] text-slate-300">
+                    Local-Only · Read-Only · Frontmatter Metadata Only
+                  </span>
+                </h2>
+                <p className="mt-1 text-xs text-slate-400">
+                  Ideas stay isolated from active Sprint WIP until you explicitly promote them from a MOVE session.
+                </p>
+              </div>
+              <div className="inline-flex rounded-md border border-slate-800 bg-slate-950 p-0.5 text-xs">
+                {(["all", "project", "continuous"] as const).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => setSeedModeFilter(m)}
+                    className={`rounded px-2.5 py-1 font-medium capitalize ${
+                      seedModeFilter === m ? "bg-emerald-600 text-white" : "text-slate-300 hover:text-white"
+                    }`}
+                  >
+                    {m === "all" ? "All" : m === "project" ? "Project (Sprint)" : "Continuous (Ops)"}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {!seedOverlay?.configured ? (
+              <div className="rounded-lg border border-slate-800 bg-slate-900/40 p-6 text-center text-xs text-slate-400">
+                No local <code className="text-slate-200">SEED_VAULT</code> configured for Sync-Tower. Set{" "}
+                <code className="text-slate-200">$env:SEED_VAULT</code> before launching Sync-Tower to inspect incubating ideas locally.
+              </div>
+            ) : (
+              <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+                {seedOverlay.items
+                  .filter((it) => seedModeFilter === "all" || it.work_mode === seedModeFilter)
+                  .map((it) => {
+                    const promotePrompt = `Promote ${it.id} ("${it.title}") from S.E.E.D. into MOVE via cap-seed and scripts/seed_to_move_item.py.`;
+                    return (
+                      <article
+                        key={it.id}
+                        className="flex flex-col justify-between rounded-lg border border-slate-800 bg-slate-900/60 p-3.5"
+                      >
+                        <div>
+                          <div className="flex flex-wrap items-center justify-between gap-1.5">
+                            <span className="font-mono text-xs font-semibold text-emerald-300">{it.id}</span>
+                            <div className="flex flex-wrap items-center gap-1">
+                              <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-200">
+                                {it.stage}
+                              </span>
+                              <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-sky-300">
+                                {it.work_mode || "project"}
+                              </span>
+                              {it.roadmap_ref && (
+                                <span className="rounded bg-indigo-500/20 px-1.5 py-0.5 font-mono text-[10px] text-indigo-200">
+                                  {it.roadmap_ref}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                          <h3 className="mt-2 text-xs font-medium text-slate-100">{it.title}</h3>
+                          <p className="mt-1.5 font-mono text-[10px] text-slate-400">
+                            pri:{it.priority} · holon:{it.target_holon || "-"}
+                            {it.appetite ? ` · appetite:${it.appetite}` : ""}
+                            {it.horizon ? ` · horizon:${it.horizon}` : ""}
+                          </p>
+                        </div>
+
+                        <div className="mt-3 flex items-center justify-between border-t border-slate-800/80 pt-2.5">
+                          {it.stage === "closed" && it.resolution === "promoted" ? (
+                            <span className="font-mono text-[10px] text-emerald-400">
+                              Promoted → {it.promoted_to}
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                void navigator.clipboard?.writeText(promotePrompt);
+                                setCopiedSeedId(it.id);
+                                setTimeout(() => setCopiedSeedId((cur) => (cur === it.id ? null : cur)), 2000);
+                              }}
+                              className="inline-flex items-center gap-1 rounded border border-emerald-500/40 bg-emerald-500/15 px-2 py-1 text-[11px] font-medium text-emerald-200 hover:bg-emerald-500/25"
+                            >
+                              <Copy className="h-3 w-3" />
+                              {copiedSeedId === it.id ? "Copied Promote Prompt" : "Copy Promote Prompt"}
+                            </button>
+                          )}
+                          <span className="font-mono text-[10px] text-slate-500">{it.updated}</span>
+                        </div>
+                      </article>
+                    );
+                  })}
+              </div>
+            )}
+          </section>
         )}
       </main>
       {brand && signature && (
