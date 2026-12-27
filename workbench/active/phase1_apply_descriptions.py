@@ -1,4 +1,7 @@
-import json, re, pathlib, yaml
+import json
+import re
+import pathlib
+import yaml
 
 P = pathlib.Path(r"C:\src\move\workbench\active\phase1_description_proposals.json")
 ROOT = pathlib.Path(r"C:\src\move\capabilities\skills")

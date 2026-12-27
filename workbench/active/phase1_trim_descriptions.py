@@ -1,6 +1,10 @@
 """Phase 1 quick-win: propose <=250-char SKILL.md descriptions using FREE local Ollama (tier-0 public data only).
 Writes proposals JSON; never edits SKILL.md."""
-import json, re, pathlib, yaml, requests
+import json
+import re
+import pathlib
+import yaml
+import requests
 
 ROOT = pathlib.Path(r"C:\src\move\capabilities\skills")
 OUT = pathlib.Path(r"C:\src\move\workbench\active\phase1_description_proposals.json")
@@ -36,7 +40,7 @@ for p in sorted(ROOT.glob("*/SKILL.md")):
         for _ in range(2):
             try:
                 t = ask(model, desc, hint)
-            except Exception as e:
+            except Exception:
                 t = ""
             if t and len(t) <= LIMIT and "\n" not in t and len(t) >= 60:
                 new, used = t, model
