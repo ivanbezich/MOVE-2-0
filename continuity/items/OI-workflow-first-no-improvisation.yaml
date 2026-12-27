@@ -1,0 +1,44 @@
+item_id: OI-workflow-first-no-improvisation
+layer: layer-1
+workspace_id: move-common
+plane: engine
+privacy_tier: tier-0-public
+priority: P1-high
+appetite: m
+consequence_of_waiting: high
+impact_scope: system_wide
+title: 'Workflow-first governance rule: bind to a defined workflow or define one first — never improvise'
+lane: backlog
+phase: CONCEIVE
+gate_status: PENDING
+wip_weight: 0
+accountable_role: davinci
+domain_lead: cap-ai-systems-engineer
+track: sprint
+milestone_id: M16
+execution_mode: governed
+needs_ivan: true
+builder_session_id: null
+reviewer_session_id: null
+blueprint_ref: null
+receipt_ref: null
+depends_on: []
+accelerates:
+- OI-sync-tower-refactoring
+settled_framing:
+- 'Principal directive (2026-12-27): when no defined workflow exists for a task, the first step is to define the workflow — never improvise. We watch the method so we learn.'
+- 'Observed during exp/sync-tower-mvp overnight test: agent held safety guardrails (worktree, tests, independent review, Red Lines) but bypassed C.O.R.E. Phases 1-2 and improvised a 7-step build checklist, causing missed branding, Roadmap/Sprints, Session History, and dedicated Ops/Mission Control views.'
+- 'Audit canonical MOVE workflows (C.O.R.E. Phases 1-4, fast-track, governed, /aside, devops-pod, autonomous runs), identify missing workflow definitions, and enforce a Workflow-First gate in AGENTS.md, davinci/SKILL.md, and devops-pod Gate A.'
+- 'Source inbox capture: workbench/inbox/FOLLOWUP_workflow_first_no_improvisation.md.'
+open_questions:
+- Which recurring task types currently lack a formally defined workflow (e.g., greenfield MVP spike, overnight autonomous branch test)?
+- How should workflow binding and deviation tracking be enforced deterministically in session/process records for Harvest?
+execution_hints:
+  strength: standard
+  locality: local_only
+  scheduling: interactive
+  autonomy: gated_interactive
+  required_capabilities:
+  - shell
+updated_at: '2026-12-27T13:04:00Z'
+version: 1

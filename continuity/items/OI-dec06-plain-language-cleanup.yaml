@@ -1,0 +1,43 @@
+item_id: OI-dec06-plain-language-cleanup
+layer: layer-1
+workspace_id: move-common
+plane: engine
+privacy_tier: tier-0-public
+priority: P1-high
+appetite: s
+consequence_of_waiting: moderate
+impact_scope: system_wide
+title: 'Eliminate residual DEC-06 jargon across MOVE Common UIs, skills, and governance docs'
+lane: backlog
+phase: CONCEIVE
+gate_status: PENDING
+wip_weight: 0
+accountable_role: davinci
+domain_lead: cap-ai-systems-engineer
+track: sprint
+milestone_id: M16
+execution_mode: governed
+needs_ivan: false
+builder_session_id: null
+reviewer_session_id: null
+blueprint_ref: null
+receipt_ref: null
+depends_on: []
+accelerates:
+- OI-sync-tower-refactoring
+settled_framing:
+- 'Despite OI-governance-plain-language-naming (S-055, 4ff7760), legacy code DEC-06 / dec06 still appears 126 times across 34 MOVE Common files (scripts: 58, capabilities: 45, apps/sync-tower: 15, governance: 8).'
+- 'Because skills and DESIGN.md still carry DEC-06, new agents and UIs (including exp/sync-tower-mvp) keep re-introducing DEC-06 into user-facing labels instead of plain English (Independent Review / Reviewed).'
+- 'Replace user-facing DEC-06/LAW-01 rule codes in UIs, skills, and prompts with plain-language labels, keep a single historical alias in the glossary for old receipts, and add a deterministic lint check to prevent re-introduction.'
+- 'Source inbox capture: workbench/inbox/FOLLOWUP_dec06_plain_language_cleanup.md.'
+open_questions:
+- Should CLI flags like --dec06-waiver and legacy JSON keys like dec06Ready stay as deprecated aliases for one cycle or be renamed in the same pass?
+execution_hints:
+  strength: standard
+  locality: local_only
+  scheduling: interactive
+  autonomy: gated_interactive
+  required_capabilities:
+  - shell
+updated_at: '2026-12-27T13:04:00Z'
+version: 1

@@ -2,7 +2,7 @@
 name: ux-ui-engineer
 capability_id: cap-ux-ui-engineer
 description: "General-purpose UX/UI engineering specialist for MOVE: UX discovery, W3C DTCG design systems, frontend build, closed-loop visual/a11y QA, per-workspace UI memory, and post-build handoff to deployment-operations."
-version: "0.1.0"
+version: "0.1.1"
 author: ivan-bezich
 license: MIT
 platforms: [windows, linux, macos]
@@ -36,7 +36,7 @@ Select the mode from the surface being built before writing code:
 - **Experience** *(showcases, interactive canvases)*: Artifact-first framing where chrome recedes.
 
 ## 5-Stage Workflow (Skill-Mount-First)
-1. **Load Memory & `R0` Lookup:** Read the active workspace's `PRODUCT.md`, `DESIGN.md`, and `tokens.json` (if present). For new surfaces or themes, run the local `R0` design-system lookup first:
+1. **Load Memory, Brand Guide & `R0` Lookup:** Read the active workspace's `PRODUCT.md`, `DESIGN.md`, and `tokens.json` (if present), and **check for an existing workspace or sibling-app Brand Guide / theme** (CSS/Tailwind tokens and bundled fonts) before generating generic tokens. For `tier-0-public` MOVE repos, never hardcode Tier-1 personal brand data from `profile/identity/`; support local personal branding via an ignored `.env.local` hook (e.g., `VITE_BRAND_NAME`). Only fall back to the local `R0` design-system lookup when no existing Brand Guide or workspace theme exists:
    ```powershell
    py -3 -B capabilities/skills/ux-ui-engineer/scripts/search.py "<product and surface query>" --design-system --tokens dtcg -p "<AppName>"
    ```
