@@ -99,7 +99,14 @@ class LiveSession(BaseModel):
 
 class DraftEntry(BaseModel):
     path: str
-    root: Literal["workbench", "docs/blueprints", "continuity/receipts"]
+    root: Literal[
+        "workbench",
+        "docs/blueprints",
+        "docs/architecture",
+        "docs/reference",
+        "docs/knowledge",
+        "continuity/receipts",
+    ]
     name: str
     size_bytes: int
     modified_at: str

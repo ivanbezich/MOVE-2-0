@@ -262,6 +262,84 @@ class TestDeploymentGate(unittest.TestCase):
         ):
             self.assertIn(expected, missing)
 
+    def test_delegation_telemetry_skipped_when_file_missing(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            _init_temp_repo(root)
+            for name in ("a.txt", "b.txt", "c.txt"):
+                (root / name).write_text("ok\n", encoding="utf-8")
+            _git(root, "add", "a.txt", "b.txt", "c.txt")
+            _git(root, "commit", "-m", "add three files")
+
+            code, report = dg.run_gate(
+                root, root / "config/dependency-map.yaml", mode="pre-push", base_ref="HEAD~1", head_ref="HEAD"
+            )
+            self.assertEqual(code, 0)
+            self.assertTrue(report["passed"])
+            dt = report["checks"]["delegation_telemetry"]
+            self.assertEqual(dt["status"], "skipped_no_file")
+            self.assertTrue(dt["telemetry_path"].endswith("routing_telemetry.jsonl"))
+
+    def test_delegation_telemetry_blocks_on_advisory_paid_unjustified(self) -> None:
+        import json
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            _init_temp_repo(root)
+            for name in ("a.txt", "b.txt", "c.txt"):
+                (root / name).write_text("ok\n", encoding="utf-8")
+            _git(root, "add", "a.txt", "b.txt", "c.txt")
+            _git(root, "commit", "-m", "add three files")
+
+            rt = root / "workbench" / "active" / "dispatch"
+            rt.mkdir(parents=True, exist_ok=True)
+            event = {
+                "id": "del_test1",
+                "ts": "2026-12-27T06:00:00Z",
+                "scope": "drafting",
+                "privacy_tier": "tier-0-public",
+                "resource_id": "res-paid",
+                "ms": 120,
+                "valid": True,
+                "cost_tier": "paid",
+            }
+            (rt / "routing_telemetry.jsonl").write_text(json.dumps(event) + "\n", encoding="utf-8")
+
+            code, report = dg.run_gate(
+                root, root / "config/dependency-map.yaml", mode="gate3", base_ref="HEAD~1", head_ref="HEAD"
+            )
+            self.assertEqual(code, 1)
+            self.assertFalse(report["passed"])
+            self.assertEqual(report["checks"]["delegation_telemetry"]["status"], "advisory_paid_unjustified")
+            self.assertTrue(
+                any(f.startswith("[DelegationTelemetry]") for f in report["blocking_failures"])
+            )
+
+    def test_delegation_telemetry_warns_only_on_advisory_missing(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            _init_temp_repo(root)
+            for name in ("a.txt", "b.txt", "c.txt"):
+                (root / name).write_text("ok\n", encoding="utf-8")
+            _git(root, "add", "a.txt", "b.txt", "c.txt")
+            _git(root, "commit", "-m", "add three files")
+
+            rt = root / "workbench" / "active" / "dispatch"
+            rt.mkdir(parents=True, exist_ok=True)
+            # Empty telemetry file -> file exists, 0 matching events -> advisory_missing (non-blocking)
+            (rt / "routing_telemetry.jsonl").write_text("", encoding="utf-8")
+
+            code, report = dg.run_gate(
+                root, root / "config/dependency-map.yaml", mode="pre-push", base_ref="HEAD~1", head_ref="HEAD"
+            )
+            self.assertEqual(code, 0)
+            self.assertTrue(report["passed"])
+            self.assertEqual(report["checks"]["delegation_telemetry"]["status"], "advisory_missing")
+            self.assertTrue(any(w.startswith("[DelegationTelemetry]") for w in report["warnings"]))
+            self.assertFalse(
+                any(f.startswith("[DelegationTelemetry]") for f in report["blocking_failures"])
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

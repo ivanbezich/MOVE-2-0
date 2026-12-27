@@ -558,6 +558,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--candidate", action="append", dest="candidate_paths", default=None, help="Unconfirmed candidate path staged in workbench/inbox/ (repeatable)")
     parser.add_argument("--no-seal", action="store_true", help="Skip writing continuity/quarantine/<session-id>.json")
     parser.add_argument("--no-compile", action="store_true", help="Skip recompiling continuity/views snapshot")
+    parser.add_argument(
+        "--strict-delegation",
+        action="store_true",
+        help="Exit non-zero (1) when delegation_compliance is advisory_missing or advisory_paid_unjustified.",
+    )
     parser.add_argument("--dry-run", action="store_true", help="Preview without writing files")
     args = parser.parse_args(argv)
 
@@ -614,6 +619,13 @@ def main(argv: list[str] | None = None) -> int:
     dc = result.get("delegation_compliance") or {}
     if dc.get("advisory"):
         print(f"ADVISORY [delegation_compliance={dc.get('status')}]: {dc['advisory']}")
+    if args.strict_delegation and dc.get("status") in ("advisory_missing", "advisory_paid_unjustified"):
+        print(
+            f"ERROR [delegation_compliance={dc.get('status')}]: "
+            f"{dc.get('advisory') or 'Delegation telemetry compliance check failed.'}",
+            file=sys.stderr,
+        )
+        return 1
     return 0
 
 

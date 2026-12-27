@@ -21,6 +21,9 @@ from app.models import (
 ALLOWED_ROOTS: tuple[str, ...] = (
     "workbench",
     "docs/blueprints",
+    "docs/architecture",
+    "docs/reference",
+    "docs/knowledge",
     "continuity/receipts",
 )
 ALLOWED_SUFFIXES = {".md", ".yaml", ".yml", ".json"}
@@ -44,7 +47,10 @@ class DraftService:
 
         raise HTTPException(
             status_code=403,
-            detail="Access denied: path is outside workbench/, docs/blueprints/, or continuity/receipts/",
+            detail=(
+                "Access denied: path is outside workbench/, docs/blueprints/, "
+                "docs/architecture/, docs/reference/, docs/knowledge/, or continuity/receipts/"
+            ),
         )
 
     def list_drafts(self, root_filter: str | None = None) -> list[DraftEntry]:

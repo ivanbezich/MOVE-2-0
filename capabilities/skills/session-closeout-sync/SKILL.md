@@ -75,6 +75,7 @@ Confirm irreversible external actions (`git push`, Notion writes, `profile/` mut
 ### Pillar A — Git (Commit + Trailers + Policy-Gated Push)
 - **`mode: private-vault`:** Never add a remote or push; local commit + encrypted backup only.
 - **Pushable repos:** Stage explicit paths (`git add <file>`, never blind `git add -A`) and commit with MOVE trailers (`Agent:`, `Item:`, `Handoff-To:`, optional `Sync-Needed:`). Delegate remote `git push` / PRs / tags to **`scriba`** (`cap-scriba`).
+- **Explicit push prompt (default hold ON, Red Line 4):** Whenever `HEAD` is ahead of `origin/main`, surface `Unpushed commits: N — Authorize git push now? [Yes / Hold]` (never push automatically).
 
 ### Pillar B — Continuity, Stage 3.5 Quarantine Seal & Candidate Staging
 1. Update `continuity/current-state.yaml`, `continuity/items/OI-*.yaml`, and `continuity/receipts/RECEIPT_<ID>.md` (with `harvest_status` and `lessons_learned` frontmatter; stamp `harvest_audit` when `harvest_status: "complete"`). Update `corestream_state` to `phase: "EVOLVE"`, `subsystem: "COREpurify"`, `gate_status: "CLOSED"`.

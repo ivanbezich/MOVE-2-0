@@ -38,19 +38,42 @@ def test_outbox_dispatch_adapters(client: TestClient, harness: str, expected_ada
     assert any(m["message_id"] == msg["message_id"] for m in list_res.json()["messages"])
 
 
-def test_drafts_allowed_roots_and_traversal_blocked(client: TestClient) -> None:
+def test_drafts_allowed_roots_and_traversal_blocked(client: TestClient, temp_move_root: Path) -> None:
+    # Seed the three newly approved docs/ allowlist roots plus disallowed/secret fixtures.
+    new_docs = {
+        "docs/architecture/ARCH_TEST.md": "# Architecture test\n",
+        "docs/reference/REF_TEST.md": "# Reference test\n",
+        "docs/knowledge/KNOW_TEST.json": '{"ok": true}\n',
+        "docs/other/BLOCKED.md": "# Blocked subdir\n",
+        "docs/reference/ignored.bin": "binary",
+        ".env": "SECRET=1\n",
+    }
+    for rel, body in new_docs.items():
+        target = temp_move_root / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(body, encoding="utf-8")
+
     list_res = client.get("/api/drafts/list")
     assert list_res.status_code == 200
     paths = {d["path"] for d in list_res.json()["drafts"]}
     assert "workbench/draft-note.md" in paths
     assert "docs/blueprints/BLUEPRINT_OI-test-1.md" in paths
+    assert "docs/architecture/ARCH_TEST.md" in paths
+    assert "docs/reference/REF_TEST.md" in paths
+    assert "docs/knowledge/KNOW_TEST.json" in paths
     assert "continuity/receipts/RECEIPT_OI-test-1.md" in paths
+    assert "docs/other/BLOCKED.md" not in paths
+    assert "docs/reference/ignored.bin" not in paths
+    assert ".env" not in paths
     assert "profile/secret.md" not in paths
 
     # Allowed reads
     for allowed in (
         "workbench/draft-note.md",
         "docs/blueprints/BLUEPRINT_OI-test-1.md",
+        "docs/architecture/ARCH_TEST.md",
+        "docs/reference/REF_TEST.md",
+        "docs/knowledge/KNOW_TEST.json",
         "continuity/receipts/RECEIPT_OI-test-1.md",
     ):
         r = client.get("/api/drafts/content", params={"path": allowed})
@@ -60,10 +83,13 @@ def test_drafts_allowed_roots_and_traversal_blocked(client: TestClient) -> None:
         d = client.get("/api/drafts/diff", params={"path": allowed})
         assert d.status_code == 200
 
-    # Disallowed / traversal paths -> 403
+    # Disallowed / traversal / secret paths -> 403
     for forbidden in (
         "profile/secret.md",
         "workbench/../profile/secret.md",
+        "docs/blueprints/../../.env",
+        "docs/other/BLOCKED.md",
+        ".env",
         "../outside.md",
         "scripts/mission_control_transition.py",
     ):

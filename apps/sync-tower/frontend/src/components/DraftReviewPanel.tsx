@@ -4,13 +4,25 @@ import { AlertTriangle, FileCode2, FileText, GitCompare, Shield } from "lucide-r
 import { apiClient } from "../api/client";
 import type { DraftEntry, QuarantineResponse, QuarantineSeal } from "../types/visualizer";
 
-const ALLOWED_ROOTS = ["", "workbench", "docs/blueprints", "continuity/receipts"] as const;
+const ALLOWED_ROOTS = [
+  "",
+  "workbench",
+  "docs/blueprints",
+  "docs/architecture",
+  "docs/reference",
+  "docs/knowledge",
+  "continuity/receipts",
+] as const;
 
-export function DraftReviewPanel() {
+interface DraftReviewPanelProps {
+  initialDraftPath?: string | null;
+}
+
+export function DraftReviewPanel({ initialDraftPath = null }: DraftReviewPanelProps) {
   const [panelMode, setPanelMode] = useState<"drafts" | "quarantine">("drafts");
   const [rootFilter, setRootFilter] = useState<string>("");
   const [drafts, setDrafts] = useState<DraftEntry[]>([]);
-  const [selectedPath, setSelectedPath] = useState<string | null>(null);
+  const [selectedPath, setSelectedPath] = useState<string | null>(initialDraftPath);
   const [viewMode, setViewMode] = useState<"markdown" | "diff">("markdown");
   const [content, setContent] = useState<string>("");
   const [diffText, setDiffText] = useState<string>("");
@@ -45,6 +57,10 @@ export function DraftReviewPanel() {
         setDrafts(res.drafts);
         setSelectedPath((prev) => {
           if (prev && res.drafts.some((d) => d.path === prev)) {
+            return prev;
+          }
+          // Preserve an explicit deep-linked draft path so the backend _resolve_sandboxed gate handles 403/404.
+          if (initialDraftPath && prev === initialDraftPath) {
             return prev;
           }
           if (res.drafts.length > 0) {

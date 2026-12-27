@@ -4,7 +4,9 @@
 from __future__ import annotations
 
 import io
-from contextlib import redirect_stdout
+import json
+import subprocess
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 import sys
 import tempfile
@@ -131,6 +133,95 @@ class TestMcHandoff(unittest.TestCase):
                 mission_control_pickup.report(root, snapshot, state, idx, None)
             out = buf.getvalue()
             self.assertIn("Session: S-001 (last closed by codex) | Next: S-002", out)
+
+    def _init_git_repo_with_three_files(self, root: Path) -> None:
+        def _git(*args: str) -> None:
+            subprocess.run(["git", "-C", str(root), *args], check=True, capture_output=True, text=True)
+
+        _git("init")
+        _git("config", "user.email", "test@example.com")
+        _git("config", "user.name", "Test User")
+        (root / "scripts").mkdir(parents=True, exist_ok=True)
+        for name in ("a.py", "b.py", "c.py"):
+            (root / "scripts" / name).write_text("x = 1\n", encoding="utf-8")
+        _git("add", ".")
+        _git("commit", "-m", "init")
+        for name in ("a.py", "b.py", "c.py"):
+            (root / "scripts" / name).write_text("x = 2\n", encoding="utf-8")
+
+    def test_strict_delegation_exits_1_on_advisory_missing(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._seed_workspace(root)
+            self._init_git_repo_with_three_files(root)
+            base_args = [
+                "--root", str(root),
+                "--harness", "antigravity",
+                "--topic", "Strict delegation check",
+                "--goal", "G",
+                "--decision", "D",
+                "--checkpoint", "C",
+                "--return-point", "RP",
+                "--next-action", "NA",
+                "--no-compile",
+                "--no-seal",
+                "--dry-run",
+            ]
+            # Default behavior remains advisory (exit 0)
+            out_adv = io.StringIO()
+            err_adv = io.StringIO()
+            with redirect_stdout(out_adv), redirect_stderr(err_adv):
+                rc_adv = mission_control_handoff.main(base_args)
+            self.assertEqual(rc_adv, 0)
+            self.assertIn("ADVISORY [delegation_compliance=advisory_missing]", out_adv.getvalue())
+            self.assertEqual(err_adv.getvalue(), "")
+
+            # --strict-delegation exits 1 with explicit stderr error
+            out_strict = io.StringIO()
+            err_strict = io.StringIO()
+            with redirect_stdout(out_strict), redirect_stderr(err_strict):
+                rc_strict = mission_control_handoff.main(base_args + ["--strict-delegation"])
+            self.assertEqual(rc_strict, 1)
+            self.assertIn("ERROR [delegation_compliance=advisory_missing]", err_strict.getvalue())
+
+    def test_strict_delegation_exits_1_on_advisory_paid_unjustified(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._seed_workspace(root)
+            self._init_git_repo_with_three_files(root)
+            rt = root / "workbench" / "active" / "dispatch"
+            rt.mkdir(parents=True, exist_ok=True)
+            event = {
+                "id": "del_paid_1",
+                "ts": "2026-12-27T06:00:00Z",
+                "scope": "triage",
+                "privacy_tier": "tier-0-public",
+                "resource_id": "res-paid",
+                "ms": 100,
+                "valid": True,
+                "cost_tier": "paid",
+            }
+            (rt / "routing_telemetry.jsonl").write_text(json.dumps(event) + "\n", encoding="utf-8")
+
+            out_strict = io.StringIO()
+            err_strict = io.StringIO()
+            with redirect_stdout(out_strict), redirect_stderr(err_strict):
+                rc = mission_control_handoff.main([
+                    "--root", str(root),
+                    "--harness", "antigravity",
+                    "--topic", "Strict paid check",
+                    "--goal", "G",
+                    "--decision", "D",
+                    "--checkpoint", "C",
+                    "--return-point", "RP",
+                    "--next-action", "NA",
+                    "--no-compile",
+                    "--no-seal",
+                    "--dry-run",
+                    "--strict-delegation",
+                ])
+            self.assertEqual(rc, 1)
+            self.assertIn("ERROR [delegation_compliance=advisory_paid_unjustified]", err_strict.getvalue())
 
 
 if __name__ == "__main__":

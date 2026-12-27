@@ -173,7 +173,13 @@ export interface LiveSession {
 
 export interface DraftEntry {
   path: string;
-  root: "workbench" | "docs/blueprints" | "continuity/receipts";
+  root:
+    | "workbench"
+    | "docs/blueprints"
+    | "docs/architecture"
+    | "docs/reference"
+    | "docs/knowledge"
+    | "continuity/receipts";
   name: string;
   size_bytes: number;
   modified_at: string;

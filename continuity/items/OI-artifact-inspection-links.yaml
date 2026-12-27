@@ -7,17 +7,17 @@ priority: P2-medium
 appetite: s
 consequence_of_waiting: moderate
 title: Cross-harness clickable artifact links & quick inspection UX (CONCEIVE)
-lane: backlog
-phase: CONCEIVE
-gate_status: PENDING
-wip_weight: 0
+lane: in-progress
+phase: RENDER
+gate_status: GATE_2_APPROVED
+wip_weight: 1
 accountable_role: davinci
 track: sprint
 milestone_id: M16
-needs_ivan: true
-builder_session_id: null
+needs_ivan: false
+builder_session_id: "527c0f02-b086-4a82-901d-b3a2e6ffe590"
 reviewer_session_id: null
-blueprint_ref: null
+blueprint_ref: docs/blueprints/BLUEPRINT_OI-artifact-inspection-links.md
 receipt_ref: null
 depends_on: []
 settled_framing:
@@ -39,11 +39,17 @@ settled_framing:
   CLI); mobile/WhatsApp deferred until tunnel/auth/privacy design.'
 - 'Q4 locked (2026-12-27): Always emit plain repo-relative path (plus IDE file:///);
   omit http://127.0.0.1:8787 link unless Sync-Tower is verified reachable.'
+- 'ALLOWED_ROOTS ruling approved (2026-12-27): Add docs/architecture, docs/reference,
+  and docs/knowledge to Sync-Tower ALLOWED_ROOTS alongside workbench, docs/blueprints,
+  and continuity/receipts; keep .env/secrets/non-allowed roots blocked with HTTP 403.'
+- 'Minimal frontend URL hook approved (2026-12-27): Include a 1-slice query-param
+  parser (?tab=drafts&draft=<rel-path> in App.tsx + DraftReviewPanel.tsx) inside
+  OI-artifact-inspection-links WITHOUT unparking Sync-Tower Gate 2 (OI-sync-tower-refactoring).'
 open_questions:
-- 'Confirm whether docs/ reports (outside docs/blueprints) should be added to
-  Sync-Tower ALLOWED_ROOTS during Gate-2 Blueprint drafting.'
 - 'Empirical spike required: verify clickable link rendering across Antigravity
   IDE, Hermes CLI, and Codex CLI.'
+- 'Gate-2 sign-off required from Ivan on BLUEPRINT_OI-artifact-inspection-links.md
+  before Phase 3 execution begins.'
 execution_hints:
   strength: standard
   locality: local_only
@@ -51,7 +57,7 @@ execution_hints:
   autonomy: gated_interactive
   required_capabilities:
   - shell
-updated_at: '2026-12-26T21:43:00Z'
+updated_at: '2026-12-27T06:55:00Z'
 version: 1
 impact_scope: system_wide
 accelerates:

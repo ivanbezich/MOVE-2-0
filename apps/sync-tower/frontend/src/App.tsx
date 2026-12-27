@@ -50,7 +50,16 @@ export default function App() {
 
   const [lens, setLens] = useState<LensMode>("ops");
   const [groupingMode, setGroupingMode] = useState<GroupingMode>("flat");
-  const [activeTab, setActiveTab] = useState<"board" | "gates" | "drafts">("board");
+  const initialQuery = (() => {
+    const params = new URLSearchParams(window.location.search);
+    const rawTab = params.get("tab");
+    const tab: "board" | "gates" | "drafts" =
+      rawTab === "drafts" || rawTab === "gates" || rawTab === "board" ? rawTab : "board";
+    const rawDraft = params.get("draft")?.trim() || null;
+    return { tab, draft: rawDraft };
+  })();
+  const [activeTab, setActiveTab] = useState<"board" | "gates" | "drafts">(initialQuery.tab);
+  const [initialDraftPath] = useState<string | null>(initialQuery.draft);
 
   const [transitionItem, setTransitionItem] = useState<WorkItem | null>(null);
   const [outboxOpen, setOutboxOpen] = useState(false);
@@ -323,7 +332,7 @@ export default function App() {
             <p className="py-12 text-center text-xs text-slate-400">Loading Gates queue...</p>
           )
         ) : (
-          <DraftReviewPanel key={activeWorkspaceId} />
+          <DraftReviewPanel key={activeWorkspaceId} initialDraftPath={initialDraftPath} />
         )}
       </main>
       {brand && signature && (

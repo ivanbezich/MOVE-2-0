@@ -30,6 +30,11 @@ from typing import Any
 
 import yaml
 
+if __package__:
+    from .delegation_telemetry import check_delegation_compliance, default_runtime_dir
+else:
+    from delegation_telemetry import check_delegation_compliance, default_runtime_dir
+
 ACK_TRAILER_RE = re.compile(r"^\s*Ack-Consumer:\s*(.+?)\s*$", re.IGNORECASE | re.MULTILINE)
 DEFAULT_MAP_REL = "config/dependency-map.yaml"
 TEXT_SCAN_SUFFIXES = {".py", ".json", ".yaml", ".yml", ".md", ".ts", ".tsx", ".ps1"}
@@ -434,6 +439,29 @@ def run_gate(
             "reason": "no trigger_paths changed and --require-live not set" if mode != "pre-commit" else "pre-commit mode",
         }
 
+    # 6. Delegation telemetry compliance (non-pre-commit only; skips cleanly if file absent)
+    if mode != "pre-commit":
+        rt = default_runtime_dir(root)
+        telemetry_path = rt / "routing_telemetry.jsonl"
+        if not telemetry_path.is_file():
+            report["checks"]["delegation_telemetry"] = {
+                "status": "skipped_no_file",
+                "telemetry_path": str(telemetry_path),
+            }
+        else:
+            dc = check_delegation_compliance(
+                rt,
+                touched_paths=changed_files,
+                min_touched_for_check=3,
+            )
+            report["checks"]["delegation_telemetry"] = dc
+            if dc.get("status") == "advisory_paid_unjustified":
+                report["blocking_failures"].append(f"[DelegationTelemetry] {dc.get('advisory')}")
+            elif dc.get("status") == "advisory_missing":
+                report["warnings"].append(f"[DelegationTelemetry] {dc.get('advisory')}")
+    else:
+        report["checks"]["delegation_telemetry"] = {"status": "skipped_pre_commit"}
+
     report["passed"] = len(report["blocking_failures"]) == 0
     return (0 if report["passed"] else 1), report
 
@@ -453,6 +481,15 @@ def _print_human_report(report: dict[str, Any]) -> None:
         print(f"  INFO: Live HTTP probe skipped ({live.get('reason')}).")
     elif live.get("status") == "pass":
         print(f"  INFO: Live HTTP probe passed ({live.get('detail')}).")
+    dt = report.get("checks", {}).get("delegation_telemetry", {})
+    dt_status = dt.get("status")
+    if dt_status == "skipped_no_file":
+        print(f"  INFO: Delegation telemetry skipped (no file at {dt.get('telemetry_path')}).")
+    elif dt_status in ("compliant", "not_required"):
+        print(
+            f"  INFO: Delegation telemetry passed ({dt_status}, "
+            f"events={dt.get('event_count', 0)}, touched={dt.get('touched_count', 0)})."
+        )
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -1,0 +1,41 @@
+item_id: OI-deterministic-realignment
+layer: layer-1
+workspace_id: move-common
+plane: engine
+privacy_tier: tier-0-public
+priority: P3-low
+appetite: m
+consequence_of_waiting: moderate
+title: "Deterministic realignment extensions: unified gate, system_revision tags, and routing eval"
+lane: backlog
+phase: CONCEIVE
+gate_status: PENDING
+wip_weight: 0
+accountable_role: davinci
+domain_lead: cap-ai-systems-engineer
+track: sprint
+milestone_id: M16
+needs_ivan: false
+builder_session_id: null
+reviewer_session_id: null
+blueprint_ref: null
+receipt_ref: null
+depends_on: []
+execution_mode: governed
+impact_scope: system_wide
+execution_hints:
+  strength: standard
+  locality: local_only
+  scheduling: interactive
+  autonomy: gated_interactive
+  required_capabilities:
+    - shell
+settled_framing:
+  - "Phase 1 (bounded, low-cost): extend existing scripts/deployment_gate.py rather than creating a parallel deploy_update script; add optional system_revision (git short SHA) tag on galileo-index.json and delegation_telemetry.py writes to enable future tombstoning."
+  - "Phase 2 (future Blueprint): 20-50 prompt deterministic golden intent-routing eval suite runnable on free/local models; lightweight local canary trace receipt if multi-agent drift appears."
+  - "Explicitly deferred/out-of-scope: OpenTelemetry collector infrastructure, stateless webhook/MCP runtime version-rejection proxies, and live session kill/re-hydrate daemons."
+open_questions:
+  - "Run GALILEO external current-practice check before drafting a Gate-2 Blueprint for Phase 2 golden intent-routing evals (marked UNVERIFIED — EXTERNAL RESEARCH SKIPPED during S-088 triage)."
+created_at: "2026-12-27T06:55:00Z"
+updated_at: "2026-12-27T06:55:00Z"
+version: 1
