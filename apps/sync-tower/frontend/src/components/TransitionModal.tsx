@@ -152,7 +152,7 @@ export function TransitionModal({ item, onClose, onSubmit }: TransitionModalProp
             </label>
 
             <label className="block space-y-1">
-              <span className="text-slate-300">Reviewer Session ID (DEC-06)</span>
+              <span className="text-slate-300">Independent Reviewer Session ID</span>
               <input
                 type="text"
                 value={reviewerSessionId}
@@ -170,7 +170,7 @@ export function TransitionModal({ item, onClose, onSubmit }: TransitionModalProp
               onChange={(e) => setNeedsIvan(e.target.checked)}
               className="rounded border-slate-700 bg-slate-950"
             />
-            <span>needs_ivan (LAW-01 attention flag)</span>
+            <span>needs_ivan (Human Gate approval flag)</span>
           </label>
 
           {error && (

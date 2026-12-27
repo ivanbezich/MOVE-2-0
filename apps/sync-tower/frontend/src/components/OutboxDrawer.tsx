@@ -13,7 +13,14 @@ interface OutboxDrawerProps {
 }
 
 const HARNESSES: TargetHarness[] = ["antigravity", "hermes", "cli"];
-const ROLES: TargetRole[] = ["DAVINCI", "SUBSYSTEM_MANAGER", "COREpump", "COREpurify", "custom"];
+const ROLES: TargetRole[] = ["DAVINCI", "SUBSYSTEM_MANAGER", "COREpump", "COREpurify", "custom"]; // plain-language: allow-code
+const ROLE_LABELS: Record<TargetRole, string> = {
+  DAVINCI: "DAVINCI (Coordinator)",
+  SUBSYSTEM_MANAGER: "Subsystem Manager",
+  COREpump: "Implementation (Builder)", // plain-language: allow-code
+  COREpurify: "Independent Verification (Reviewer)", // plain-language: allow-code
+  custom: "Custom Role",
+};
 
 export function OutboxDrawer({
   open,
@@ -101,7 +108,7 @@ export function OutboxDrawer({
             >
               {ROLES.map((r) => (
                 <option key={r} value={r}>
-                  {r}
+                  {ROLE_LABELS[r]}
                 </option>
               ))}
             </select>
@@ -164,7 +171,7 @@ export function OutboxDrawer({
               <div className="mt-2 flex flex-wrap gap-1.5 text-[10px] text-slate-400">
                 <span>{m.target_harness}</span>
                 <span>·</span>
-                <span>{m.target_role}</span>
+                <span>{ROLE_LABELS[m.target_role] ?? m.target_role}</span>
                 {m.item_id && (
                   <>
                     <span>·</span>

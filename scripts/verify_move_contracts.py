@@ -938,6 +938,23 @@ def main() -> int:
     check_strict_skill_and_quarantine(root, errors if args.strict else warnings)
     check_rule12_research_gate(root, errors if args.strict else warnings)
 
+    # Advisory plain-language check (warning-only during Waves 1-2; promoted to --strict error in Wave 3).
+    try:
+        if __package__:
+            from . import lint_plain_language as pl_lint
+        else:
+            import lint_plain_language as pl_lint
+        pl_res = pl_lint.scan_workspace(root)
+        if pl_res["total_findings"] > 0:
+            summary = ", ".join(f"{k}={v}" for k, v in list(pl_res["by_code"].items())[:5])
+            warnings.append(
+                f"[PlainLanguage/Advisory] {pl_res['total_findings']} findings across "
+                f"{pl_res['files_with_findings']} active files ({summary}). "
+                f"Run 'py -3 -B scripts/lint_plain_language.py' for details."
+            )
+    except Exception as exc:
+        warnings.append(f"[PlainLanguage/Advisory] skipped ({type(exc).__name__})")
+
     if args.naming_report:
         try:
             if __package__:

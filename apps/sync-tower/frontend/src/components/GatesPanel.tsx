@@ -10,7 +10,7 @@ interface GatesPanelProps {
 const FIVE_RED_LINES = [
   "1. Scope / Spend change",
   "2. profile/ or destructive ops",
-  "3. Tier-2 secrets or LAW-05/06 boundary",
+  "3. Tier-2 secrets or privacy / vault isolation boundary",
   "4. External publish / git push",
   "5. Final Gate-4 acceptance or dispute",
 ];
@@ -66,7 +66,7 @@ export function GatesPanel({ snapshot, onOpenTransition, onTalkAboutItem }: Gate
       ) : (
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
           {gateItems.map((item) => {
-            const dec06Ready =
+            const reviewReady =
               Boolean(item.builder_session_id) &&
               Boolean(item.reviewer_session_id) &&
               item.builder_session_id !== item.reviewer_session_id;
@@ -103,12 +103,12 @@ export function GatesPanel({ snapshot, onOpenTransition, onTalkAboutItem }: Gate
                     <span className="rounded bg-slate-800 px-2 py-0.5">Owner: {item.accountable_role}</span>
                     <span
                       className={`rounded px-2 py-0.5 ${
-                        dec06Ready
+                        reviewReady
                           ? "bg-emerald-500/15 text-emerald-300"
                           : "bg-amber-500/15 text-amber-300"
                       }`}
                     >
-                      DEC-06: {dec06Ready ? "Verified (builder != reviewer)" : "Awaiting fresh reviewer"}
+                      Independent Review: {reviewReady ? "Verified (builder != reviewer)" : "Awaiting fresh reviewer"}
                     </span>
                   </div>
 

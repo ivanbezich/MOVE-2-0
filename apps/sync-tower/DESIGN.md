@@ -1,7 +1,7 @@
 ---
 name: "Sync-Tower"
 mode: "Operate"
-description: "High-density dark-slate Mission Control console with dual-deck Kanban/Scrumban parity and explicit Gate/DEC-06 readiness cues."
+description: "High-density dark-slate Mission Control console with dual-deck Kanban/Scrumban parity and explicit Gate / Independent Implementation Review readiness cues."
 ---
 
 # Design System & Rules
@@ -14,12 +14,12 @@ description: "High-density dark-slate Mission Control console with dual-deck Kan
     - Toggling `lens` (`ops` ↔ `command`) or `groupingMode` (`flat` / `runtime` / `sprint`) must never silently drop lanes or items.
   - Responsive 6-column grid at `xl:grid-cols-6`, 2-column at `md:grid-cols-2`, 1-column at `375px` mobile.
 - **Golden Components:**
-  - `apps/sync-tower/frontend/src/components/ScrumbanBoard.tsx` — Dual-deck board, swimlane grouping, and `dec06Ready` card badge (`builder_session_id` && `reviewer_session_id` && `builder_session_id !== reviewer_session_id`).
-  - `apps/sync-tower/frontend/src/components/GatesPanel.tsx` — Derived Principal Gates queue, Five Red Lines strip, and matching `dec06Ready` verification indicator.
+  - `apps/sync-tower/frontend/src/components/ScrumbanBoard.tsx` — Dual-deck board, swimlane grouping, and `reviewReady` card badge (`builder_session_id` && `reviewer_session_id` && `builder_session_id !== reviewer_session_id`).
+  - `apps/sync-tower/frontend/src/components/GatesPanel.tsx` — Derived Principal Gates queue, Five Red Lines strip, and matching `reviewReady` verification indicator.
 - **Avoid:**
   - Hardcoded external network requests, external font `@import`s, or dual-write state mutations outside `mission_control_transition.py`.
   - Asymmetric lane lists between `OPS_LANES` and `COMMAND_LANES`.
 
 ## Agent Intent Log
 - **Why preserve incumbent dark-slate tokens & system fonts:** Sync-Tower is an air-gapped/loopback-first operator console; preserving the existing `slate`/`sky`/`emerald`/`amber`/`rose` semantic palette and system font stack avoids visual churn and keeps the bundle 100% offline-safe.
-- **Why mirror `dec06Ready` on `ScrumbanBoard.tsx`:** Operators triaging cards on the main board need immediate visibility into whether Independent Implementation Review (`builder_session_id !== reviewer_session_id`) is satisfied without switching to the Gates tab.
+- **Why mirror `reviewReady` on `ScrumbanBoard.tsx`:** Operators triaging cards on the main board need immediate visibility into whether Independent Implementation Review (`builder_session_id !== reviewer_session_id`) is satisfied without switching to the Gates tab.

@@ -107,7 +107,7 @@ export function ScrumbanBoard({
                 ) : (
                   laneItems.map((item) => {
                     const isLeased = leasedItemIds.has(item.item_id);
-                    const dec06Ready =
+                    const reviewReady =
                       Boolean(item.builder_session_id) &&
                       Boolean(item.reviewer_session_id) &&
                       item.builder_session_id !== item.reviewer_session_id;
@@ -171,21 +171,21 @@ export function ScrumbanBoard({
                               {item.execution_hints.strength}
                             </span>
                           )}
-                          {dec06Ready && (
+                          {reviewReady && (
                             <span
                               title="Independent Implementation Review verified (builder_session_id != reviewer_session_id)"
                               className="inline-flex items-center gap-1 rounded bg-emerald-500/15 px-1.5 py-0.5 text-emerald-300"
                             >
                               <CheckCircle2 className="h-2.5 w-2.5" />
-                              DEC-06 Ready
+                              Review Verified
                             </span>
                           )}
-                          {!dec06Ready && lens === "command" && item.lane === "review" && (
+                          {!reviewReady && lens === "command" && item.lane === "review" && (
                             <span
                               title="Awaiting fresh Independent Implementation Reviewer"
                               className="rounded bg-amber-500/15 px-1.5 py-0.5 text-amber-300"
                             >
-                              Awaiting DEC-06
+                              Awaiting Review
                             </span>
                           )}
                           {item.needs_ivan && (
@@ -205,7 +205,7 @@ export function ScrumbanBoard({
                                 onClick={() =>
                                   onTalkAboutItem(
                                     item,
-                                    `Execute ${item.item_id} ("${item.title}") autonomously end-to-end (research -> build -> R0 tests -> fresh DEC-06 review) and return one HITL review package. Stop only at the 5 Red Lines.`
+                                    `Execute ${item.item_id} ("${item.title}") autonomously end-to-end (research -> build -> deterministic tests -> fresh Independent Review) and return one HITL review package. Stop only at the 5 Red Lines.`
                                   )
                                 }
                                 title="One-click autonomous dispatch"

@@ -36,7 +36,7 @@ class VisualizerSettings:
     engine_root: Path = field(default_factory=_default_engine_root)
 
     def resolve_script(self, script_name: str) -> Path:
-        """Resolve an R0 script from move_root if complete, otherwise fall back to engine_root."""
+        """Resolve a deterministic script from move_root if complete, otherwise fall back to engine_root."""
         local_scripts = self.move_root / "scripts"
         if (
             (local_scripts / script_name).is_file()
