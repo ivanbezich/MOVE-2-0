@@ -15,3 +15,4 @@ apps/sync-tower/frontend/.env.local
 workbench/outputs/*.bundle
 workbench/outputs/diagrams/
 tools/whatsapp-bridge/node_modules/
+tools/email-bridge/node_modules/

@@ -1,0 +1,20 @@
+{
+  "name": "move-email-bridge",
+  "version": "0.1.0",
+  "description": "MOVE Email Bridge: hourly IMAP/SMTP poller with 3-lock OWASP ASI01 prompt-injection defense, two-tier read-only Locked-SoT retrieval, and zero-tool Ollama triage",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "start": "node src/index.mjs",
+    "once": "node src/index.mjs --once",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "imapflow": "^1.0.171",
+    "mailparser": "^3.7.2"
+  }
+}
