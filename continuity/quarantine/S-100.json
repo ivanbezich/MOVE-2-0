@@ -1,0 +1,25 @@
+{
+  "session_id": "S-100",
+  "workspace_id": "move",
+  "harness": "antigravity",
+  "stream": "default",
+  "start_sha": "409f133",
+  "end_sha": "2b47624",
+  "touched_paths": [
+    "AGENTS.md",
+    "apps/sync-tower-mvp/frontend/src/App.tsx",
+    "capabilities/skills/davinci/SKILL.md",
+    "config/schema/work-item.schema.json",
+    "docs/blueprints/BLUEPRINT_OI-sync-tower-refactoring.md",
+    "docs/knowledge/galileo-index.json",
+    "docs/operational/workflow-menu.md",
+    "governance/core-lifecycle.md",
+    "scripts/mc_move.py"
+  ],
+  "execution_mode": "governed",
+  "harvest_status": "harvested",
+  "candidate_paths": [],
+  "created_at": "2026-12-28T01:09:11Z",
+  "harvested_at": "2026-12-28T02:06:00Z",
+  "harvest_receipt_ref": null
+}
