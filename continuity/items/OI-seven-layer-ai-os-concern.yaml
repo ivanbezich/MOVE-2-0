@@ -7,18 +7,18 @@ priority: P3-low
 appetite: xs
 consequence_of_waiting: low
 title: Pending concern — evaluate the seven-layer AI operating system against MOVE
-lane: ready
-phase: CONCEIVE
-gate_status: PENDING
+lane: done
+phase: EVOLVE
+gate_status: CLOSED
 wip_weight: 0
 accountable_role: davinci
 track: ops
 milestone_id: M15
 needs_ivan: false
-builder_session_id: null
-reviewer_session_id: null
+builder_session_id: S-111
+reviewer_session_id: 334a3a2c-00f1-4249-991e-687315db79cb
 blueprint_ref: null
-receipt_ref: null
+receipt_ref: continuity/receipts/RECEIPT_OI-seven-layer-ai-os-concern.md
 depends_on: []
 settled_framing:
 - Ivan requested a separate pending record on 2026-12-13. No evaluation or architecture
@@ -28,8 +28,8 @@ settled_framing:
 open_questions:
 - If taken up later, examine memory isolation, skill and rule duplication, permission
   boundaries for routines, and overlap with Mission Control task tracking.
-updated_at: '2026-12-28T05:25:01Z'
-version: 5
+updated_at: '2026-12-28T05:28:51Z'
+version: 6
 impact_scope: cluster
 accelerates: []
 domain_lead: cap-galileo
