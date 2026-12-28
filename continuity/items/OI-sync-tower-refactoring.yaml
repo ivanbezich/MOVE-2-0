@@ -38,6 +38,7 @@ open_questions:
   changing the backend API surface?
 - Should refactoring be scoped inside apps/sync-tower/ only, or extend to scripts/session_banner.py
   and scripts/mc_move.py?
+- "Review notes from b7359b5 (ACCEPT_WITH_NOTES, reviewer f90e202c, S-108): (1) outbox_service.py:79-96 Q3 hint uses json.dumps() double quotes and hardcodes ivan-bezich.yaml - switch to --prompt-file / parameterized descriptor; (2) outbox_service.py:279-286,308 globs staging_root without containment check and exposes raw host path - validate containment and redact; (3) outbox_service.py:283 returns tier1 remote_name/drop_id verbatim - redact for tier-0-public views."
 execution_hints:
   strength: standard
   locality: local_only
