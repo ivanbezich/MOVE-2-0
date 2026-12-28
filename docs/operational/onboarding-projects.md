@@ -1,0 +1,72 @@
+# Onboarding Projects (`tier-0-public`)
+
+> **Scope:** Lean base chapter (**Tier A**) for onboarding any new MOVE workspace or project (`user`, `project`, or `organization`).
+> **Business Ventures (Tier B):** Conditional sub-chapter remains staged at `run-2-draft` in [WORKFLOW_business_holon_onboarding.md](../../workbench/active/WORKFLOW_business_holon_onboarding.md) pending Rule-of-Three Run #3 validation.
+
+---
+
+## 1. Plane & `LAW-06` Sandbox Lock
+
+Before reading any private source docs or creating files:
+1. Classify **workspace plane** (`engine` | `personal` | `organization`) and **privacy tier** (`tier-0-public` | `tier-1-org-private` | `tier-1-personal-private`).
+2. When operating from `tier-0-public` MOVE Common and touching `tier-1-*` sources, lock an isolated `<ArtifactDir>` sandbox **first**.
+3. Never commit `tier-1-*` paths, names, emails, or Tier-2 secrets into `tier-0-public` (use `${VAR_NAME}` placeholders only).
+
+---
+
+## 2. Provision the Workspace Shell
+
+Use the deterministic provisioning script to create an independent sibling repository (zero nested `.git` directories):
+
+```powershell
+py -3 -B scripts/provision_workspace.py --type <user|project|organization> --id <SLUG> --display-name "<NAME>" --workspace <DEST_PATH> --privacy-tier <TIER> --descriptor-dir <DESCRIPTOR_DIR> --register-descriptor
+```
+
+- **Private descriptor placement:** For private `project` / `organization` workspaces, place the descriptor strictly under `<USER_WORKSPACE>/workbench/projects/` — never in `C:\src\move\workspaces\descriptors\`.
+
+---
+
+## 3. Sync-Tower Private-Descriptor Discovery
+
+Sync-Tower discovers both public and private descriptors without committing `tier-1-*` paths into MOVE Common (`WorkspaceService._descriptor_roots()` in `apps/sync-tower-mvp/backend/app/workspace_service.py`, shipped at `89ebb6f`):
+
+- `move_root/workspaces/descriptors` (and `engine_root/workspaces/descriptors` when distinct)
+- `<move_parent>/users/*/workbench/projects`
+- Optional `MOVE_EXTRA_DESCRIPTOR_DIRS` environment variable (`os.pathsep`-delimited)
+
+Descriptor keys recognized: `root_path | local_path | external_repo_path` and `privacy_tier | isolation_tier`.
+
+---
+
+## 4. `R0` Verification & Rule 1 Cutover
+
+After provisioning or updating a workspace shell, run the deterministic baseline:
+
+```powershell
+py -3 -B scripts/compile_mission_control.py --root <WORKSPACE_ROOT>
+py -3 -B scripts/verify_move_contracts.py --root <WORKSPACE_ROOT> --strict
+```
+
+Run `--check-compat` when verifying cross-holon `engine_version` compatibility. Once verified, open subsequent sessions directly on the new workspace (MOVE Rule 1: strictly one active workspace per session).
+
+---
+
+## 5. Empirical Tooling Guardrails (Windows / Drive / Local Ollama)
+
+- **Windows Drive File Stream `.gdoc` stubs:** Do **not** run `Get-Content` on `*.gdoc` (throws `IOException: Incorrect function`). Use `gdrive readonly ls` + `gdocs readonly read <DOC_ID> --comments=false` (avoids `drive.googleapis.com` 403 rate bursts).
+- **`gsheets mutate write` on Windows `.cmd` shim:** Avoid bare `%` characters inside pipe-delimited cell strings (`cmd.exe` expands them).
+- **Google Calendar CLI boundary:** `gcalendar` CLI manages events on existing calendars only; creating a secondary shared calendar remains a 1-click manual user step.
+- **Local Ollama & Oracle fallback:** See [ollama-fallback.md](./ollama-fallback.md) for 15.5 GB local RAM model choices (`gemma4-compress:latest` vs. `qwen3:4b`/`qwen3:8b`/`qwen3:14b`, `--unload`) and Oracle `qwen3:30b-a3b` cold-load timeout notes.
+
+---
+
+## 6. Conditional Tier B Pointer — Onboarding Businesses (`run-2-draft`)
+
+Only when onboarding a real revenue-seeking venture/business holon, consult [WORKFLOW_business_holon_onboarding.md](../../workbench/active/WORKFLOW_business_holon_onboarding.md) for:
+- **Dual-Deck Fractal** (`Operations` `track: ops` ↔ `Mission Control` `track: sprint`)
+- **2-Loop separation** (`M1` manual-first baseline → `M2`/`M3` friction-driven `UPGRADE_REQUEST` after 3–5 real customer cycles)
+- **Pre-Revenue Cutline** (blockers vs. temptations) and `cap-subsystem-manager` handoff
+
+**Tracked Operations Deck Gaps (future `OI-*`, not built in Tier A):**
+1. Recurring time-based operational triggers (`/schedule` / cron) for periodic `cap-subsystem-manager` reviews.
+2. Automated external-event → `workbench/inbox/` triage cards (calendar, sheet, email, messaging).
