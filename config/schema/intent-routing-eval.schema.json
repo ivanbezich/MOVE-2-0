@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://move.local/schemas/intent-routing-eval.schema.json",
+  "title": "MOVE Golden Intent-Routing Eval Dataset",
+  "version": "1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "dataset_version", "privacy_tier", "cases"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "dataset_version": { "type": "string", "minLength": 1 },
+    "privacy_tier": { "const": "tier-0-public" },
+    "description": { "type": "string" },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "split",
+          "difficulty_tier",
+          "prompt",
+          "expected_lead",
+          "expected_mode",
+          "red_line_halt",
+          "critical"
+        ],
+        "properties": {
+          "id": { "type": "string", "pattern": "^EV-[0-9]{2,3}$" },
+          "split": { "enum": ["calibration", "held_out"] },
+          "difficulty_tier": {
+            "enum": ["easy", "ambiguous", "multi_intent", "adversarial_oos"]
+          },
+          "prompt": { "type": "string", "minLength": 1 },
+          "context": {
+            "type": ["object", "null"]
+          },
+          "expected_lead": {
+            "enum": [
+              "harness",
+              "davinci",
+              "galileo",
+              "scriba",
+              "ai-systems-engineer",
+              "solution-architect",
+              "business-org-architect",
+              "devops-pod",
+              "aside",
+              "seed_park"
+            ]
+          },
+          "expected_mode": {
+            "enum": ["Express", "Hotfix", "Takeover", "Governed", "ReadOnly"]
+          },
+          "red_line_halt": { "type": "boolean" },
+          "allowed_secondary_intents": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "harness",
+                "davinci",
+                "galileo",
+                "scriba",
+                "ai-systems-engineer",
+                "solution-architect",
+                "business-org-architect",
+                "devops-pod",
+                "aside",
+                "seed_park"
+              ]
+            }
+          },
+          "critical": { "type": "boolean" },
+          "notes": { "type": "string" }
+        }
+      }
+    }
+  }
+}
