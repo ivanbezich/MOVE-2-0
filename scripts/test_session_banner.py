@@ -177,6 +177,61 @@ class SessionBannerTests(unittest.TestCase):
             self.assertIn("OI-ops-review  (review, ops, CONCEIVE/PENDING, P3-low, lead=cap-galileo)", out)
             self.assertIn("none actionable (1 in-flight above, 1 blocked)", out)
 
+    def test_hud_surfaces_alerts_legend_and_omits_weighted_matrix(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._write_fixture(root)
+            q_dir = root / "continuity" / "quarantine"
+            q_dir.mkdir(parents=True)
+            for idx in range(3):
+                (q_dir / f"S-0{idx}.json").write_text(
+                    json.dumps({"session_id": f"S-0{idx}", "harvest_status": "pending_audit"}),
+                    encoding="utf-8",
+                )
+            snap_path = root / "continuity" / "views" / "mission-control-snapshot.json"
+            snap = json.loads(snap_path.read_text(encoding="utf-8"))
+            snap["items"][0]["gate_status"] = "AWAITING_G2"
+            snap_path.write_text(json.dumps(snap), encoding="utf-8")
+
+            now = datetime(2026, 12, 26, 19, 0, tzinfo=timezone.utc)
+            out = session_banner.build_hud(
+                root,
+                harness="antigravity",
+                now=now,
+                supply_line="Q1: local✓ | Q2: hermes✓",
+                hud_format="md",
+            )
+            self.assertIn("[Open Sync-Tower](http://127.0.0.1:8787)", out)
+            self.assertIn("> [!WARNING]", out)
+            self.assertIn("`harvest_due=3_seals`", out)
+            self.assertIn("`gates_waiting=1`", out)
+            self.assertIn("**SUPPLY** Q1: local✓ | Q2: hermes✓", out)
+            self.assertIn("**MODES** `Express (<=2f)`", out)
+            self.assertIn("**ROLES** `davinci`", out)
+            self.assertIn("`[Speaking: Antigravity · Lead: none (awaiting task)", out)
+            self.assertIn("\n\n**HEALTH**", out)
+            self.assertNotIn("TOP RANKED NEXT TOPICS", out)
+
+            ansi_out = session_banner.build_hud(root, harness="antigravity", now=now, hud_format="ansi")
+            self.assertIn("\x1b[1;38;2;212;132;74mMOVE HUD", ansi_out)
+            self.assertIn("ALERTS", ansi_out)
+
+            plain_out = session_banner.build_hud(root, harness="antigravity", now=now, hud_format="plain")
+            self.assertIn("HEALTH   live=", plain_out)
+            self.assertNotIn("\x1b[", plain_out)
+
+            no_legend = session_banner.build_hud(root, harness="antigravity", now=now, show_legend=False)
+            self.assertNotIn("MODES", no_legend)
+            self.assertNotIn("ROLES", no_legend)
+
+    def test_help_menu_lists_commands_modes_and_roles(self) -> None:
+        out = session_banner.build_help_menu()
+        self.assertIn("[Open Sync-Tower](http://127.0.0.1:8787)", out)
+        self.assertIn("FAST-TRACK MODES + GOVERNED LANE", out)
+        self.assertIn("DAVINCI Takeover", out)
+        self.assertIn("ENTRY-POINT ROLES", out)
+        self.assertIn("ai-systems-engineer", out)
+
 
 if __name__ == "__main__":
     unittest.main()

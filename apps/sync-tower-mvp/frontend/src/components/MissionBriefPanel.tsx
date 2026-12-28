@@ -241,35 +241,8 @@ export function MissionBriefPanel({
         </div>
       )}
 
-      {/* Side-by-Side Dual-Deck Ranked Priority Matrix */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <section className="rounded-xl border border-st-border bg-st-surface p-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Compass className="w-4 h-4 text-st-mission" />
-              <h2 className="st-heading text-lg text-st-fg">
-                Mission Control <span className="font-sans text-xs text-st-muted-fg font-normal">(Scrumban)</span>
-              </h2>
-            </div>
-            <button
-              type="button"
-              onClick={() => onSwitchView("mission")}
-              className="font-mono text-xs text-st-mission hover:underline"
-            >
-              Open Board ({missionRanked.length}) →
-            </button>
-          </div>
-          <div className="space-y-2.5">
-            {missionRanked.length === 0 ? (
-              <div className="text-xs text-st-muted-fg py-6 text-center border border-dashed border-st-border rounded-lg">
-                No ranked Mission Control items.
-              </div>
-            ) : (
-              missionRanked.map((entry) => renderRow(entry, "mission"))
-            )}
-          </div>
-        </section>
-
+      {/* Horizontal Split Dual-Deck Ranked Priority Matrix (Operations on top) */}
+      <div className="grid grid-cols-1 gap-4">
         <section className="rounded-xl border border-st-border bg-st-surface p-4 space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -293,6 +266,33 @@ export function MissionBriefPanel({
               </div>
             ) : (
               opsRanked.map((entry) => renderRow(entry, "ops"))
+            )}
+          </div>
+        </section>
+
+        <section className="rounded-xl border border-st-border bg-st-surface p-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Compass className="w-4 h-4 text-st-mission" />
+              <h2 className="st-heading text-lg text-st-fg">
+                Mission Control <span className="font-sans text-xs text-st-muted-fg font-normal">(Scrumban)</span>
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => onSwitchView("mission")}
+              className="font-mono text-xs text-st-mission hover:underline"
+            >
+              Open Board ({missionRanked.length}) →
+            </button>
+          </div>
+          <div className="space-y-2.5">
+            {missionRanked.length === 0 ? (
+              <div className="text-xs text-st-muted-fg py-6 text-center border border-dashed border-st-border rounded-lg">
+                No ranked Mission Control items.
+              </div>
+            ) : (
+              missionRanked.map((entry) => renderRow(entry, "mission"))
             )}
           </div>
         </section>

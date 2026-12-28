@@ -66,6 +66,8 @@ Activate on-demand, during scheduled/cooldown batch runs, or mid-session wheneve
 5. **Apply, Seal, Verify, & Commit:**
    - After approval, apply edits, update the consumed `continuity/quarantine/<session-id>.json` seals to `harvest_status: "harvested"` with `harvested_at` and `harvest_receipt_ref`, register any new skill in `capabilities/registry.yaml`, and run:
      ```powershell
+     py -3 -B scripts/compile_mission_control.py --root "C:\src\move" --pickup
      py -3 -B scripts/verify_move_contracts.py --root "C:\src\move" --strict
      ```
+   - *(Event-driven matrix freshness: whenever new or updated tracker entries are written to `continuity/items/OI-*.yaml`, recompile `compile_mission_control.py --root "C:\src\move" --pickup` immediately so Sync-Tower and on-demand `project-dashboard` stay current without depending on `/session-start`.)*
    - When closing a milestone receipt with `harvest_status: "complete"`, stamp the 5-key `harvest_audit` YAML map in `RECEIPT_<ID>.md`.

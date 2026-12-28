@@ -34,15 +34,15 @@ import type {
   WorkspaceSummary,
 } from "./types/mvp";
 
-const NAV_ITEMS: { id: ViewId; label: string; keyHint: string; icon: typeof Compass }[] = [
-  { id: "brief", label: "Mission Brief", keyHint: "1", icon: Compass },
-  { id: "mission", label: "Mission Control", keyHint: "2", icon: KanbanSquare },
-  { id: "operations", label: "Operations", keyHint: "3", icon: Layers },
-  { id: "roadmap", label: "Roadmap & Sprints", keyHint: "4", icon: MapIcon },
-  { id: "approvals", label: "Approvals & Reviews", keyHint: "5", icon: ShieldCheck },
-  { id: "sessions", label: "Sessions", keyHint: "6", icon: Clock },
-  { id: "artifacts", label: "Artifact Inspector", keyHint: "7", icon: FileSearch },
-  { id: "seed", label: "S.E.E.D.", keyHint: "8", icon: Sprout },
+const NAV_ITEMS: { id: ViewId; label: string; icon: typeof Compass }[] = [
+  { id: "brief", label: "Mission Brief", icon: Compass },
+  { id: "operations", label: "Operations", icon: Layers },
+  { id: "mission", label: "Mission Control", icon: KanbanSquare },
+  { id: "roadmap", label: "Roadmap & Sprints", icon: MapIcon },
+  { id: "approvals", label: "Approvals & Reviews", icon: ShieldCheck },
+  { id: "sessions", label: "Sessions", icon: Clock },
+  { id: "artifacts", label: "Artifact Inspector", icon: FileSearch },
+  { id: "seed", label: "S.E.E.D.", icon: Sprout },
 ];
 
 export default function App() {
@@ -251,9 +251,7 @@ export default function App() {
         <div className="p-3 md:p-4 space-y-4 w-full">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <div className="st-monogram w-9 h-9 rounded-full flex items-center justify-center text-xl shrink-0">
-                M
-              </div>
+              <img src="/move-logo.svg" alt="MOVE logo" className="w-10 h-10 shrink-0" />
               <div>
                 <div className="st-heading text-lg leading-tight text-st-fg">Sync-Tower</div>
                 <div className="text-[11px] font-mono text-st-muted-fg">MOVE v2.2 · v1.1.0 · :8787</div>
@@ -288,8 +286,8 @@ export default function App() {
                     <Icon className="w-4 h-4 shrink-0" />
                     {item.label}
                   </span>
-                  <span className="inline-flex items-center gap-1.5 shrink-0">
-                    {item.id === "sessions" && liveAlertTotal > 0 && (
+                  {item.id === "sessions" && liveAlertTotal > 0 && (
+                    <span className="inline-flex items-center gap-1.5 shrink-0">
                       <span
                         title={livePillLabel}
                         className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full font-mono text-[10px] font-semibold border ${
@@ -313,17 +311,8 @@ export default function App() {
                           />
                         </span>
                       </span>
-                    )}
-                    <kbd
-                      className={`hidden md:inline font-mono text-[10px] px-1.5 py-0.5 rounded border ${
-                        active
-                          ? "bg-black/25 text-st-fg border-white/20"
-                          : "bg-st-bg text-st-muted-fg border-st-border"
-                      }`}
-                    >
-                      {item.keyHint}
-                    </kbd>
-                  </span>
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -335,7 +324,7 @@ export default function App() {
             <Radio className={`w-3.5 h-3.5 ${sseConnected ? "text-st-mission" : "text-st-copper-soft"}`} />
             <span>{sseConnected ? "Live Sync Connected" : "Reconnecting…"}</span>
           </div>
-          <div>Keys: 1–8 · o · / · r · Esc</div>
+          <div>Keys: o · / · r · Esc</div>
         </div>
       </nav>
 

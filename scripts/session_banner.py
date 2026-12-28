@@ -8,12 +8,23 @@ Zero writes; safe to run at session start and on context switch.
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import json
+import os
+import shutil
+import socket
 import subprocess
 import sys
+import urllib.error
+import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
+
+try:
+    import winreg
+except ImportError:
+    winreg = None  # type: ignore[assignment]
 
 import yaml
 
@@ -540,11 +551,453 @@ def build_banner(
     return "\n".join(lines)
 
 
+def _git_tree_status(root: Path) -> dict[str, Any]:
+    """Return branch, short SHA, dirty file count, and ahead commit count."""
+    branch = "detached"
+    sha = "unknown"
+    dirty_count = 0
+    ahead = 0
+    try:
+        out = subprocess.check_output(
+            ["git", "-C", str(root), "rev-parse", "--abbrev-ref", "HEAD"],
+            stderr=subprocess.DEVNULL,
+            text=True,
+        ).strip()
+        if out:
+            branch = out
+    except (OSError, subprocess.CalledProcessError):
+        pass
+    sha = _git_short_sha(root) or "unknown"
+    try:
+        porcelain = subprocess.check_output(
+            ["git", "-C", str(root), "status", "--porcelain"],
+            stderr=subprocess.DEVNULL,
+            text=True,
+        )
+        dirty_count = sum(1 for line in porcelain.splitlines() if line.strip())
+    except (OSError, subprocess.CalledProcessError):
+        pass
+    try:
+        ahead_out = subprocess.check_output(
+            ["git", "-C", str(root), "rev-list", "--count", "@{u}..HEAD"],
+            stderr=subprocess.DEVNULL,
+            text=True,
+        ).strip()
+        if ahead_out.isdigit():
+            ahead = int(ahead_out)
+    except (OSError, subprocess.CalledProcessError):
+        pass
+    return {"branch": branch, "sha": sha, "dirty_count": dirty_count, "ahead": ahead}
+
+
+def _sync_tower_status(root: Path, port: int = 8787) -> tuple[str, str]:
+    """Check whether Sync-Tower loopback port is listening and whether frontend/dist is fresh."""
+    ui_state = "DOWN"
+    try:
+        with socket.create_connection(("127.0.0.1", port), timeout=0.25):
+            ui_state = "UP"
+    except OSError:
+        ui_state = "DOWN"
+
+    frontend_dir = root / "apps" / "sync-tower-mvp" / "frontend"
+    if not frontend_dir.is_dir():
+        return ui_state, "n/a"
+    dist_index = frontend_dir / "dist" / "index.html"
+    if not dist_index.is_file():
+        return ui_state, "missing"
+    try:
+        dist_mtime = dist_index.stat().st_mtime
+    except OSError:
+        return ui_state, "missing"
+
+    latest_src = 0.0
+    for sub in ("src", "public"):
+        sub_dir = frontend_dir / sub
+        if not sub_dir.is_dir():
+            continue
+        for path in sub_dir.rglob("*"):
+            if path.is_file():
+                try:
+                    mtime = path.stat().st_mtime
+                    if mtime > latest_src:
+                        latest_src = mtime
+                except OSError:
+                    continue
+    return ui_state, ("STALE" if latest_src > dist_mtime else "fresh")
+
+
+def _quarantine_seal_counts(root: Path) -> tuple[int, int]:
+    """Return (pending_audit_count, total_seals) from continuity/quarantine/*.json."""
+    q_dir = root / "continuity" / "quarantine"
+    if not q_dir.is_dir():
+        return 0, 0
+    pending = 0
+    total = 0
+    for path in q_dir.glob("*.json"):
+        data = load_json(path)
+        if not isinstance(data, dict):
+            continue
+        total += 1
+        if str(data.get("harvest_status") or "").strip() == "pending_audit":
+            pending += 1
+    return pending, total
+
+
+def _revision_status(root: Path, head_sha: str | None) -> str:
+    """Compare galileo-index.json system_revision against HEAD short SHA."""
+    idx_path = root / "docs" / "knowledge" / "galileo-index.json"
+    data = load_json(idx_path)
+    if not isinstance(data, dict):
+        return "n/a"
+    rev = str(data.get("system_revision") or "").strip()
+    if not rev:
+        return "n/a"
+    if not head_sha or head_sha == "unknown":
+        return rev
+    h = head_sha.lower()
+    r = rev.lower()
+    if h.startswith(r) or r.startswith(h):
+        return "synced"
+    return f"DRIFT({rev}!={head_sha})"
+
+
+def _read_env_or_hkcu(name: str) -> str:
+    """Read env var with Windows HKCU\\Environment fallback (never returns secret in logs)."""
+    val = os.environ.get(name, "").strip()
+    if val:
+        return val
+    if winreg is None:
+        return ""
+    try:
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment") as key:
+            reg_val, _ = winreg.QueryValueEx(key, name)
+            return str(reg_val).strip()
+    except OSError:
+        return ""
+
+
+def _probe_ollama_tags(url: str, timeout: float, headers: dict[str, str] | None = None) -> tuple[bool, int]:
+    """Probe an Ollama /api/tags endpoint, returning (reachable, model_count)."""
+    req = urllib.request.Request(url, headers=headers or {}, method="GET")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            if resp.status != 200:
+                return False, 0
+            payload = json.loads(resp.read().decode("utf-8", errors="replace"))
+            models = payload.get("models") if isinstance(payload, dict) else None
+            return True, len(models) if isinstance(models, list) else 0
+    except (OSError, urllib.error.URLError, ValueError):
+        return False, 0
+
+
+def _probe_live_supply_data(root: Path, active_harness: str | None = None) -> dict[str, Any]:
+    """Run bounded parallel Q1/Q2/Q3 supply probe once at startup and return structured results."""
+    oracle_id = _read_env_or_hkcu("OLLAMA_ORACLE_CF_CLIENT_ID")
+    oracle_sec = _read_env_or_hkcu("OLLAMA_ORACLE_CF_CLIENT_SECRET")
+    oracle_hdrs = (
+        {"CF-Access-Client-Id": oracle_id, "CF-Access-Client-Secret": oracle_sec}
+        if oracle_id and oracle_sec
+        else {}
+    )
+    kaggle_id = _read_env_or_hkcu("OLLAMA_KAGGLE_CF_CLIENT_ID")
+    kaggle_sec = _read_env_or_hkcu("OLLAMA_KAGGLE_CF_CLIENT_SECRET")
+    kaggle_hdrs = (
+        {"CF-Access-Client-Id": kaggle_id, "CF-Access-Client-Secret": kaggle_sec}
+        if kaggle_id and kaggle_sec
+        else {}
+    )
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
+        f_local = pool.submit(_probe_ollama_tags, "http://127.0.0.1:11434/api/tags", 1.0)
+        f_oracle = pool.submit(_probe_ollama_tags, "https://oracle.opusmorph.com/api/tags", 2.0, oracle_hdrs)
+        f_kaggle = pool.submit(_probe_ollama_tags, "https://kaggle.opusmorph.com/api/tags", 2.0, kaggle_hdrs)
+        local_ok, local_cnt = f_local.result()
+        oracle_ok, _ = f_oracle.result()
+        kaggle_ok, _ = f_kaggle.result()
+
+    norm_active = (active_harness or "").strip().lower()
+    skip_bin = {"antigravity": "agy", "hermes": "hermes", "codex": "codex"}.get(norm_active, "")
+    peers = [
+        peer
+        for peer in ("hermes", "codex", "agy")
+        if peer != skip_bin and shutil.which(peer)
+    ]
+
+    bus_data = load_json(root / "continuity" / "views" / "ai-bus-intake-status.json")
+    if isinstance(bus_data, dict):
+        rem = bus_data.get("pending_remote") if isinstance(bus_data.get("pending_remote"), dict) else {}
+        rem_total = rem.get("total") if bus_data.get("pending_remote_known") else "?"
+        staged = bus_data.get("staged") if isinstance(bus_data.get("staged"), dict) else {}
+        stg_total = staged.get("total", 0)
+        q3_str = f"aibus(rem={rem_total} stg={stg_total})"
+    else:
+        q3_str = "aibus(unconfigured)"
+
+    return {
+        "local_ok": local_ok,
+        "local_cnt": local_cnt,
+        "oracle_ok": oracle_ok,
+        "kaggle_ok": kaggle_ok,
+        "peers": peers,
+        "q3": q3_str,
+    }
+
+
+def _format_supply_line(data: dict[str, Any], *, markdown: bool) -> str:
+    """Format Q1/Q2/Q3 supply data for Markdown or plain/ANSI output."""
+    if markdown:
+        q1_parts = [
+            f"🟢 `local({data['local_cnt']})`" if data["local_ok"] else "🔴 `local`",
+            "🟢 `oracle`" if data["oracle_ok"] else "🔴 `oracle`",
+            "🟢 `kaggle`" if data["kaggle_ok"] else "🔴 `kaggle`",
+        ]
+        q2_str = " ".join(f"🟢 `{p}`" for p in data["peers"]) if data["peers"] else "`none`"
+        return f"`Q1:` {' '.join(q1_parts)} · `Q2:` {q2_str} · `Q3:` `{data['q3']}`"
+
+    q1_parts = [
+        f"local({data['local_cnt']})✓" if data["local_ok"] else "local✗",
+        "oracle✓" if data["oracle_ok"] else "oracle✗",
+        "kaggle✓" if data["kaggle_ok"] else "kaggle✗",
+    ]
+    q2_str = " ".join(f"{p}✓" for p in data["peers"]) if data["peers"] else "none"
+    return f"Q1: {' '.join(q1_parts)} | Q2: {q2_str} | Q3: {data['q3']}"
+
+
+def _probe_live_supply(root: Path, active_harness: str | None = None) -> str:
+    """Run bounded parallel Q1/Q2/Q3 supply probe once at startup and return 1 compact line."""
+    return _format_supply_line(_probe_live_supply_data(root, active_harness=active_harness), markdown=False)
+
+
+def build_help_menu() -> str:
+    """Return compact CLI quick-reference for most-used commands, fast-track modes, and entry roles."""
+    return "\n".join([
+        "MOVE QUICK HELP · [Open Sync-Tower](http://127.0.0.1:8787)",
+        "COMMANDS",
+        "  /session-start           Boot session, claim S-XXX, check live supply & alerts",
+        '  "status"                 On-demand weighted matrix (project-dashboard) + Sync-Tower',
+        "  /aside <question>        Lightweight read-only side check without derailing thread",
+        "  harvest                  Audit pending quarantine seals & capture durable lessons",
+        "  session-closeout-sync    Run closeout pillars, quarantine seal, and handoff receipt",
+        "  scriba                   Git SoT truth-check, commit (L1/L2), and release hygiene",
+        "FAST-TRACK MODES + GOVERNED LANE",
+        "  Express                  <= 2 non-contract files, <= 3 turns, 0 Red Lines (no Blueprint)",
+        "  Hotfix                   Live broken flow with known root cause (rollback-first + test)",
+        "  DAVINCI Takeover         Locked Spec -> pre-flight gate -> autonomous sandbox build -> Sign-Off",
+        "  Governed                 Core schemas, MOVE governance, privacy/security (G1-G4 + review)",
+        "ENTRY-POINT ROLES",
+        "  davinci                  Cross-domain coordinator / Spec-to-Ship orchestrator",
+        "  ai-systems-engineer      MOVE engine, contracts, reliability, runtime boundaries",
+        "  solution-architect       Workspace/app technical design & system specs",
+        "  business-org-architect   Operational ownership, SOPs, business holon workflows",
+        "  ux-ui-engineer           Frontend UX/UI, design tokens, accessibility & visual QA",
+        "  galileo                  Source-backed research & contradiction hunting",
+        "  scriba                   Git commits, PR separation, and release certification",
+        "  devops-pod               Builder-phase UI + app build + deployment-operations",
+    ])
+
+
+def _ansi(code: str, text: str) -> str:
+    return f"\x1b[{code}m{text}\x1b[0m"
+
+
+def build_hud(
+    root: Path,
+    *,
+    harness: str | None = None,
+    now: datetime | None = None,
+    show_legend: bool = True,
+    supply_line: str | None = None,
+    probe_supply: bool = False,
+    hud_format: str = "md",
+) -> str:
+    """Build compact CLI telemetry HUD for session boot (md, ansi, or plain)."""
+    now_utc = now.astimezone(timezone.utc) if now else utc_now()
+    pickup = load_yaml(root / "continuity" / "pickup.yaml") or {}
+    current = str(pickup.get("current") or "unknown")
+    last_harness = str(pickup.get("last_harness") or "unknown")
+    holds = [str(h) for h in (pickup.get("holds", []) or [])]
+
+    snapshot = load_json(root / "continuity" / "views" / "mission-control-snapshot.json") or {}
+    items = [it for it in (snapshot.get("items", []) or []) if isinstance(it, dict)]
+    active_milestones = _active_milestones(root, snapshot)
+    ms_label = ", ".join(active_milestones) if active_milestones else "none"
+
+    git_info = _git_tree_status(root)
+    head_sha = None if git_info["sha"] == "unknown" else git_info["sha"]
+    ui_state, dist_state = _sync_tower_status(root)
+    seals_pend, seals_total = _quarantine_seal_counts(root)
+    rev_status = _revision_status(root, head_sha)
+
+    live_sessions = _load_live_sessions(root, now_utc)
+    stale_count = sum(1 for s in live_sessions if s.get("live_status") == "stale")
+    drift_count = 0
+    for s in live_sessions:
+        s_sha = str(s.get("start_sha") or "").strip()
+        if (
+            head_sha
+            and s_sha
+            and s_sha not in ("?", "0000000")
+            and not (head_sha.lower().startswith(s_sha.lower()) or s_sha.lower().startswith(head_sha.lower()))
+        ):
+            drift_count += 1
+
+    leases_dir = shared_leases_dir(root)
+    active_leases = 0
+    if leases_dir.is_dir():
+        for path in leases_dir.glob("*.lease.json"):
+            if is_lease_active(load_json(path), now_utc):
+                active_leases += 1
+
+    gates_wait = sum(
+        1
+        for it in items
+        if str(it.get("lane") or "") != "done"
+        and str(it.get("gate_status") or "").startswith("AWAITING_")
+    )
+    blocked_count = sum(1 for it in items if str(it.get("lane") or "") == "blocked")
+    queued_outbox = len(_load_queued_outbox(root, now_utc))
+
+    tree_parts: list[str] = [f"dirty:{git_info['dirty_count']}" if git_info["dirty_count"] else "clean"]
+    if git_info["ahead"]:
+        tree_parts.append(f"ahead:+{git_info['ahead']}")
+    tree_badge = ", ".join(tree_parts)
+
+    live_speaker = harness.strip() if harness and harness.strip() else "<active harness>"
+    speaker_display = live_speaker.capitalize() if live_speaker != "<active harness>" else live_speaker
+
+    alerts: list[str] = []
+    if git_info["dirty_count"] > 0:
+        alerts.append(f"uncommitted={git_info['dirty_count']}")
+    if git_info["ahead"] > 0:
+        alerts.append(f"unpushed=+{git_info['ahead']}")
+    if seals_pend >= 3:
+        alerts.append(f"harvest_due={seals_pend}_seals")
+    if stale_count > 0:
+        alerts.append(f"stale_sessions={stale_count}")
+    if drift_count > 0:
+        alerts.append(f"sha_drift={drift_count}")
+    if gates_wait > 0:
+        alerts.append(f"gates_waiting={gates_wait}")
+    if dist_state == "STALE":
+        alerts.append("sync_tower_dist=STALE")
+    if rev_status.startswith("DRIFT"):
+        alerts.append(rev_status)
+
+    resolved_supply: str | None = supply_line.strip() if supply_line and supply_line.strip() else None
+    if resolved_supply is None and probe_supply:
+        supply_data = _probe_live_supply_data(root, active_harness=harness)
+        resolved_supply = _format_supply_line(supply_data, markdown=(hud_format == "md"))
+
+    if hud_format == "md":
+        ui_dot = "🟢" if ui_state == "UP" else "🔴"
+        tree_md = " · ".join(f"`{p}`" for p in tree_parts)
+        lines = [
+            f"**MOVE HUD** · `{current}` · `{git_info['branch']}@{git_info['sha']}` ({tree_md}) · {ui_dot} `:8787` (`dist:{dist_state}`) · [Open Sync-Tower](http://127.0.0.1:8787)  ",
+            f"**OWNER** `speaker={live_speaker}` · `lead=none` · `last={last_harness}` · `ms={ms_label}` · `rev={rev_status}`",
+            "",
+            f"**HEALTH** `live={len(live_sessions)}` (`{stale_count} stale`, `{drift_count} drift`) · `leases={active_leases}` · `gates={gates_wait}` · `blocked={blocked_count}` · `seals={seals_pend}-pend/{seals_total}` · `outbox={queued_outbox}` · `holds={len(holds)}`  ",
+        ]
+        if resolved_supply:
+            lines.append(f"**SUPPLY** {resolved_supply}")
+        if alerts or holds:
+            lines.append("")
+            lines.append("> [!WARNING]")
+            if alerts:
+                alerts_md = " · ".join(f"`{a}`" for a in alerts)
+                lines.append(f"> **ALERTS:** {alerts_md}  ")
+            if holds:
+                lines.append(f"> **HOLD:** {'; '.join(holds)}")
+        lines.append("")
+        if show_legend:
+            lines.append("**MODES** `Express (<=2f)` · `Hotfix (bug)` · `Takeover (spec->ship)` · `Governed (core/schema/sec)`  ")
+            lines.append("**ROLES** `davinci` · `ai-systems-engineer` · `solution-architect` · `business-org-architect` · `ux-ui-engineer` · `galileo` · `scriba`  ")
+        lines.append('**HELP** Say `"status"` for weighted matrix + Sync-Tower · `--help-menu` for commands')
+        lines.append("")
+        lines.append(f"`[Speaking: {speaker_display} · Lead: none (awaiting task) | Deck: — | Milestone: {ms_label}]`")
+        return "\n".join(lines)
+
+    if hud_format == "ansi":
+        copper = "1;38;2;212;132;74"
+        teal = "38;2;34;211;238"
+        bone = "1;38;2;244;241;234"
+        warn = "38;2;229;160;90"
+        danger = "1;38;2;224;108;90"
+        lines = [
+            f"{_ansi(copper, 'MOVE HUD')} · {_ansi(bone, current)} · {git_info['branch']}@{git_info['sha']} [{tree_badge}] · UI: :8787 {_ansi(teal if ui_state == 'UP' else danger, ui_state)} (dist:{dist_state}) · {_ansi(teal, '[Open Sync-Tower](http://127.0.0.1:8787)')}",
+            f"{_ansi(copper, 'OWNER   ')} speaker={live_speaker} | lead=none (route-on-task) | last={last_harness} | ms={ms_label} | rev={rev_status}",
+            "",
+            f"{_ansi(copper, 'HEALTH  ')} live={len(live_sessions)}({stale_count} stale,{drift_count} drift) | leases={active_leases} | gates={gates_wait}-wait | blocked={blocked_count} | seals={seals_pend}-pend/{seals_total} | outbox={queued_outbox} | holds={len(holds)}",
+        ]
+        if alerts:
+            lines.append(f"{_ansi(danger, 'ALERTS  ')} {_ansi(danger, ' · '.join(alerts))}")
+        if resolved_supply:
+            lines.append(f"{_ansi(copper, 'SUPPLY  ')} {resolved_supply}")
+        if holds:
+            lines.append(f"{_ansi(warn, 'HOLD    ')} {'; '.join(holds)}")
+        lines.append("")
+        if show_legend:
+            lines.append(f"{_ansi(copper, 'MODES   ')} Express(<=2f) · Hotfix(live bug) · Takeover(locked spec->ship) · Governed(core/schema/sec)")
+            lines.append(f"{_ansi(copper, 'ROLES   ')} davinci · ai-systems-engineer · solution-architect · business-org-architect · ux-ui-engineer · galileo · scriba")
+        lines.append(f"{_ansi(copper, 'HELP    ')} \"status\" -> weighted matrix (project-dashboard) + Sync-Tower · \"--help-menu\" -> commands & actions")
+        lines.append("")
+        lines.append(_ansi(teal, f"[Speaking: {speaker_display} · Lead: none (awaiting task) | Deck: — | Milestone: {ms_label}]"))
+        return "\n".join(lines)
+
+    lines = [
+        f"MOVE HUD · {current} · {git_info['branch']}@{git_info['sha']} [{tree_badge}] · UI: :8787 {ui_state} (dist:{dist_state}) · [Open Sync-Tower](http://127.0.0.1:8787)",
+        f"OWNER    speaker={live_speaker} | lead=none (route-on-task) | last={last_harness} | ms={ms_label} | rev={rev_status}",
+        "",
+        f"HEALTH   live={len(live_sessions)}({stale_count} stale,{drift_count} drift) | leases={active_leases} | gates={gates_wait}-wait | blocked={blocked_count} | seals={seals_pend}-pend/{seals_total} | outbox={queued_outbox} | holds={len(holds)}",
+    ]
+    if alerts:
+        lines.append(f"ALERTS   {' · '.join(alerts)}")
+    if resolved_supply:
+        lines.append(f"SUPPLY   {resolved_supply}")
+    if holds:
+        lines.append(f"HOLD     {'; '.join(holds)}")
+    lines.append("")
+    if show_legend:
+        lines.append("MODES    Express(<=2f) · Hotfix(live bug) · Takeover(locked spec->ship) · Governed(core/schema/sec)")
+        lines.append("ROLES    davinci · ai-systems-engineer · solution-architect · business-org-architect · ux-ui-engineer · galileo · scriba")
+    lines.append('HELP     "status" -> weighted matrix (project-dashboard) + Sync-Tower · "--help-menu" -> commands & actions')
+    lines.append("")
+    lines.append(f"[Speaking: {speaker_display} · Lead: none (awaiting task) | Deck: — | Milestone: {ms_label}]")
+    return "\n".join(lines)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="MOVE read-only session context banner")
     parser.add_argument("--root", type=Path, default=Path.cwd(), help="Workspace root path")
     parser.add_argument("--harness", type=str, default=None, help="Live active harness name (e.g. antigravity, hermes, codex)")
+    parser.add_argument("--hud", action="store_true", help="Print compact CLI telemetry HUD instead of full verbose banner")
+    parser.add_argument(
+        "--format",
+        dest="hud_format",
+        choices=["auto", "md", "ansi", "plain"],
+        default="auto",
+        help="Output format for --hud (auto: ansi on TTY, md when piped)",
+    )
+    parser.add_argument("--no-legend", action="store_true", help="Omit static MODES and ROLES legend lines in --hud output")
+    parser.add_argument("--no-supply", action="store_true", help="Skip live Q1/Q2/Q3 endpoint probe in --hud output")
+    parser.add_argument("--supply", type=str, default=None, help="Optional 1-line Q1/Q2/Q3 supply summary to embed in --hud")
+    parser.add_argument("--help-menu", action="store_true", help="Print compact MOVE quick-help menu and exit")
     args = parser.parse_args(argv)
+    if args.help_menu:
+        print(build_help_menu())
+        return 0
+    if args.hud:
+        resolved_fmt = ("ansi" if sys.stdout.isatty() else "md") if args.hud_format == "auto" else args.hud_format
+        print(
+            build_hud(
+                args.root,
+                harness=args.harness,
+                show_legend=not args.no_legend,
+                supply_line=args.supply,
+                probe_supply=not args.no_supply,
+                hud_format=resolved_fmt,
+            )
+        )
+        return 0
     print(build_banner(args.root, harness=args.harness))
     return 0
 
