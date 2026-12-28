@@ -27,6 +27,10 @@
       "type": "string",
       "minLength": 10
     },
+    "system_revision": {
+      "type": ["string", "null"],
+      "minLength": 1
+    },
     "entries": {
       "type": "array",
       "items": {
@@ -143,6 +147,10 @@
         },
         "conflict_notes": {
           "type": ["string", "null"]
+        },
+        "system_revision": {
+          "type": ["string", "null"],
+          "minLength": 1
         }
       },
       "allOf": [

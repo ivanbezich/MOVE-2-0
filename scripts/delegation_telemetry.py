@@ -22,6 +22,7 @@ from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
+import subprocess
 from typing import Any
 import uuid
 
@@ -38,6 +39,23 @@ NON_CODING_DELEGATABLE_SCOPES = frozenset({
 
 def _utc_iso_now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _git_short_sha(cwd: Path | None = None) -> str | None:
+    """Return git short SHA for cwd if available, else None."""
+    target = cwd or Path(__file__).resolve().parent.parent
+    try:
+        res = subprocess.run(
+            ["git", "-C", str(target), "rev-parse", "--short", "HEAD"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+        sha = res.stdout.strip()
+        return sha if res.returncode == 0 and sha else None
+    except (OSError, subprocess.SubprocessError):
+        return None
 
 
 def _parse_iso_ts(value: str | None) -> datetime | None:
@@ -86,6 +104,7 @@ def record_delegation_event(
     status: str | None = None,
     session_id: str | None = None,
     cost_justification: str | None = None,
+    system_revision: str | None = None,
 ) -> dict[str, Any]:
     """Append one structured delegation telemetry event to routing_telemetry.jsonl."""
     runtime_dir = Path(runtime_dir)
@@ -117,6 +136,9 @@ def record_delegation_event(
         record["session_id"] = session_id
     if cost_justification is not None:
         record["cost_justification"] = cost_justification
+    sys_rev = system_revision or _git_short_sha(runtime_dir)
+    if sys_rev:
+        record["system_revision"] = sys_rev
 
     line = json.dumps(record, ensure_ascii=False) + "\n"
     with telemetry_path.open("a", encoding="utf-8") as fh:
@@ -258,6 +280,7 @@ def main(argv: list[str] | None = None) -> int:
     p_emit.add_argument("--status", default=None)
     p_emit.add_argument("--session-id", default=None)
     p_emit.add_argument("--cost-justification", default=None)
+    p_emit.add_argument("--system-revision", default=None)
 
     p_check = sub.add_parser("check", help="Check multi-file delegation telemetry compliance (advisory)")
     p_check.add_argument("--runtime-dir", type=Path, default=None)
@@ -293,6 +316,7 @@ def main(argv: list[str] | None = None) -> int:
             status=args.status,
             session_id=args.session_id,
             cost_justification=args.cost_justification,
+            system_revision=args.system_revision,
         )
         print(json.dumps(rec))
         return 0

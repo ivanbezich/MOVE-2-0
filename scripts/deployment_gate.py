@@ -462,13 +462,18 @@ def run_gate(
     else:
         report["checks"]["delegation_telemetry"] = {"status": "skipped_pre_commit"}
 
+    rev_res = _run_git(root, "rev-parse", "--short", "HEAD")
+    system_revision = rev_res.stdout.strip() if rev_res.returncode == 0 and rev_res.stdout.strip() else None
+    report["system_revision"] = system_revision
     report["passed"] = len(report["blocking_failures"]) == 0
     return (0 if report["passed"] else 1), report
 
 
 def _print_human_report(report: dict[str, Any]) -> None:
     status = "PASS" if report["passed"] else "FAIL"
-    print(f"DEPLOYMENT GATE [{report['mode']}] — {status} (diff: {report['diff_range']}, files: {len(report['changed_files'])})")
+    rev = report.get("system_revision")
+    rev_str = f", rev: {rev}" if rev else ""
+    print(f"DEPLOYMENT GATE [{report['mode']}] — {status} (diff: {report['diff_range']}, files: {len(report['changed_files'])}{rev_str})")
     for w in report["warnings"]:
         print(f"  WARN: {w}")
     for err in report["blocking_failures"]:

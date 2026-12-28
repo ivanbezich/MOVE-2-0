@@ -6,8 +6,9 @@ privacy_tier: tier-0-public
 priority: P3-low
 appetite: m
 consequence_of_waiting: moderate
-title: "Deterministic realignment extensions: unified gate, system_revision tags, and routing eval"
-lane: backlog
+title: 'Deterministic realignment extensions: unified gate, system_revision tags,
+  and routing eval'
+lane: in-progress
 phase: CONCEIVE
 gate_status: PENDING
 wip_weight: 0
@@ -29,13 +30,22 @@ execution_hints:
   scheduling: interactive
   autonomy: gated_interactive
   required_capabilities:
-    - shell
+  - shell
 settled_framing:
-  - "Phase 1 (bounded, low-cost): extend existing scripts/deployment_gate.py rather than creating a parallel deploy_update script; add optional system_revision (git short SHA) tag on galileo-index.json and delegation_telemetry.py writes to enable future tombstoning."
-  - "Phase 2 (future Blueprint): 20-50 prompt deterministic golden intent-routing eval suite runnable on free/local models; lightweight local canary trace receipt if multi-agent drift appears."
-  - "Explicitly deferred/out-of-scope: OpenTelemetry collector infrastructure, stateless webhook/MCP runtime version-rejection proxies, and live session kill/re-hydrate daemons."
+- 'Phase 1 (bounded, low-cost): extend existing scripts/deployment_gate.py rather
+  than creating a parallel deploy_update script; add optional system_revision (git
+  short SHA) tag on galileo-index.json and delegation_telemetry.py writes to enable
+  future tombstoning.'
+- 'Phase 2 (future Blueprint): 20-50 prompt deterministic golden intent-routing eval
+  suite runnable on free/local models; lightweight local canary trace receipt if multi-agent
+  drift appears.'
+- 'Explicitly deferred/out-of-scope: OpenTelemetry collector infrastructure, stateless
+  webhook/MCP runtime version-rejection proxies, and live session kill/re-hydrate
+  daemons.'
 open_questions:
-  - "Run GALILEO external current-practice check before drafting a Gate-2 Blueprint for Phase 2 golden intent-routing evals (marked UNVERIFIED — EXTERNAL RESEARCH SKIPPED during S-088 triage)."
-created_at: "2026-12-27T06:55:00Z"
-updated_at: "2026-12-27T06:55:00Z"
-version: 1
+- Run GALILEO external current-practice check before drafting a Gate-2 Blueprint for
+  Phase 2 golden intent-routing evals (marked UNVERIFIED — EXTERNAL RESEARCH SKIPPED
+  during S-088 triage).
+created_at: '2026-12-27T06:55:00Z'
+updated_at: '2026-12-28T05:47:44Z'
+version: 2

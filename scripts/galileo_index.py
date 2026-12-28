@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -26,6 +27,23 @@ TARGET_ROLES = ("technical-writer", "folio", "scriba")
 def utc_now_iso() -> str:
     """Return current UTC timestamp in ISO-8601 format."""
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _git_short_sha(cwd: Path | None = None) -> str | None:
+    """Return git short SHA for cwd if available, else None."""
+    target = cwd or REPO_ROOT
+    try:
+        res = subprocess.run(
+            ["git", "-C", str(target), "rev-parse", "--short", "HEAD"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+        sha = res.stdout.strip()
+        return sha if res.returncode == 0 and sha else None
+    except (OSError, subprocess.SubprocessError):
+        return None
 
 
 def load_json(path: Path) -> Any:
@@ -172,6 +190,11 @@ def cmd_add_entry(args: argparse.Namespace) -> int:
     if args.conflict_notes is not None:
         entry["conflict_notes"] = args.conflict_notes
 
+    sys_rev = getattr(args, "system_revision", None) or _git_short_sha(index_path.parent)
+    if sys_rev:
+        entry["system_revision"] = sys_rev
+        data["system_revision"] = sys_rev
+
     data.setdefault("entries", []).append(entry)
     data["updated_at"] = utc_now_iso()
 
@@ -217,6 +240,11 @@ def cmd_set_status(args: argparse.Namespace) -> int:
             file=sys.stderr,
         )
         return 1
+
+    sys_rev = getattr(args, "system_revision", None) or _git_short_sha(index_path.parent)
+    if sys_rev:
+        target["system_revision"] = sys_rev
+        data["system_revision"] = sys_rev
 
     data["updated_at"] = utc_now_iso()
     errors = validate_index_data(data, Path(args.schema))
@@ -394,6 +422,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_add.add_argument("--contradicts")
     p_add.add_argument("--superseded-by")
     p_add.add_argument("--conflict-notes")
+    p_add.add_argument("--system-revision", help="Optional git short SHA revision tag (auto-detected if omitted)")
     p_add.set_defaults(func=cmd_add_entry)
 
     p_set = sub.add_parser("set-status", help="Update entry status and contradiction metadata")
@@ -404,6 +433,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_set.add_argument("--contradicts")
     p_set.add_argument("--superseded-by")
     p_set.add_argument("--conflict-notes")
+    p_set.add_argument("--system-revision", help="Optional git short SHA revision tag (auto-detected if omitted)")
     p_set.set_defaults(func=cmd_set_status)
 
     p_q = sub.add_parser("query", help="Query entries in a knowledge index")
