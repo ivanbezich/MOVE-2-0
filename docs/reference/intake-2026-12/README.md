@@ -26,12 +26,12 @@
 | `M.O.V.E.-IoT-Sensor-Nodes---System-Architecture-Design-Package.md` | `M.O.V.E. IoT Sensor Nodes - System Architecture & Design Package.gdoc` | 2026-12-06 |
 | `MOVE-v2.3-Stabilized-Macro-Architecture-Decision-Log-Venture-Studio-Blueprint-v2.3.3.md` | `MOVE v2.3 Stabilized Macro Architecture, Decision Log & Venture Studio Blueprint (v2.3.3).gdoc` | 2026-12-06 |
 | `Concept-Draft-Proposal---MOVE-Federated-Mission-Control-Multidimensional-Aggregator-v.md` | `Concept Draft Proposal - MOVE Federated Mission Control & Multidimensional Aggregator (v2.3).gdoc` | 2026-12-06 |
-| `DAVINCI-v2-Master-Framing-Bundle-Core-Addendum-01-02.md` | `DAVINCI v2 Master Framing Bundle (Core + Addendum 01 & 02).gdoc` | 2026-12-05 |
-| `ADDENDUM-02---DAVINCI-Dynamic-Dispatch-Epistemic-Memory-Holistic-G4b-Compilation.md` | `ADDENDUM 02 - DAVINCI Dynamic Dispatch, Epistemic Memory & Holistic G4b Compilation.gdoc` | 2026-12-05 |
-| `ADDENDUM-01---DAVINCI-Conceptual-Context-Mission-Layered-Topology.md` | `ADDENDUM 01 - DAVINCI Conceptual Context, Mission & Layered Topology.gdoc` | 2026-12-05 |
-| `Multi-Agent-AI-Orchestration-Compute-Architecture-Proposal.md` | `Multi-Agent AI Orchestration & Compute Architecture Proposal.gdoc` | 2026-12-05 |
-| `Portfolio-Case-Study-Air-Gapped-Agent-Branching-Zero-Cost-Tokenomics.md` | `Portfolio Case Study: Air-Gapped Agent Branching & Zero-Cost Tokenomics.gdoc` | 2026-12-01 |
-| `MOVE-WhatsApp-Bridge-UX-Critique-Feature-Specification-Report.md` | `MOVE WhatsApp Bridge — UX Critique & Feature Specification Report.gdoc` | 2026-11-29 |
+| `DAVINCI-v2-Master-Framing-Bundle-Core-Addendum-01-02.md` | `DAVINCI v2 Master Framing Bundle (Core + Addendum 01 & 02).gdoc` | 2026-12-05 | **Duplicate:** bundles `ADDENDUM-01` and `ADDENDUM-02` below. |
+| `ADDENDUM-02---DAVINCI-Dynamic-Dispatch-Epistemic-Memory-Holistic-G4b-Compilation.md` | `ADDENDUM 02 - DAVINCI Dynamic Dispatch, Epistemic Memory & Holistic G4b Compilation.gdoc` | 2026-12-05 | |
+| `ADDENDUM-01---DAVINCI-Conceptual-Context-Mission-Layered-Topology.md` | `ADDENDUM 01 - DAVINCI Conceptual Context, Mission & Layered Topology.gdoc` | 2026-12-05 | |
+| `Multi-Agent-AI-Orchestration-Compute-Architecture-Proposal.md` | `Multi-Agent AI Orchestration & Compute Architecture Proposal.gdoc` | 2026-12-05 | |
+| `Portfolio-Case-Study-Air-Gapped-Agent-Branching-Zero-Cost-Tokenomics.md` | `Portfolio Case Study: Air-Gapped Agent Branching & Zero-Cost Tokenomics.gdoc` | 2026-12-01 | |
+| `MOVE-WhatsApp-Bridge-UX-Critique-Feature-Specification-Report.md` | `MOVE WhatsApp Bridge — UX Critique & Feature Specification Report.gdoc` | 2026-11-29 | **Superseded:** WhatsApp Bridge v2 shipped in S-103; contains legacy path reference. |
 
 ## Excluded / Already Tracked
 
