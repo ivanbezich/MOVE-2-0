@@ -158,7 +158,7 @@
     "execution_mode": {
       "type": ["string", "null"],
       "enum": ["fast-track", "governed", "collaboration", "hotfix", null],
-      "description": "Governance & intake lane: fast-track (<=5 files, reversible, 0 Red Lines), hotfix (<=2 non-kernel files, live blocker, zero scope creep), governed (Gate-2 blueprint + build + fresh Independent Implementation Review), or collaboration (mandatory Phase-1 CONCEIVE interview/critique with Principal + Lead before blueprint/edit). Required on all non-done items."
+      "description": "Governance & intake lane (see governance/core-lifecycle.md): fast-track (Express <=2 non-contract files, OR Mission Control DAVINCI Takeover from locked Spec/EPIC -> sandbox QA + SCRIBA L2 + Sign-Off Gate), hotfix (live blocker, rollback-first, zero scope creep), governed (unsettled high-blast-radius work: Gate-2 blueprint + build + fresh Independent Implementation Review), or collaboration (entry phase to brainstorm & lock Spec/EPIC before handing off to Takeover or Governed). Required on all non-done items."
     },
     "track": {
       "type": ["string", "null"],

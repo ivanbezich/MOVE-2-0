@@ -9,8 +9,17 @@
 
 ## Human Gate Approval Authority & Proportionality (MOVE 2.1)
 
-- **Fast-Track Exemption (`execution_mode: "fast-track"`):** Localized `<= 5`-file, reversible patches touching zero 5 Red Lines (no secrets, no cross-workspace/privacy boundary changes, no schema/contract breaks, no external spend/push, no core governance rewrites) may execute directly with deterministic script-tier (deterministic script) verification and a `dec06_waiver` without a Gate-2 Blueprint.
-- **Governed Mode (`execution_mode: "governed"`):** All architectural, schema, multi-file, or Red-Line work follows the 5 Red Lines and macro-gates:
+MOVE uses **3 Fast-Track Modes + 1 Governed Lane** (Operations Takeover is explicitly **deferred** until the first real Operations project runs as a `SPIKE` under Rule of Three):
+
+| Lane | Schema Value | When It Applies | Contract & Required Artifacts |
+| :--- | :--- | :--- | :--- |
+| **1. Express** *(fast-track)* | `fast-track` | Tiny reversible tweak (`<= 2` non-contract files, `<= 3` turns, zero Red Lines) | Run relevant quick check / `SCRIBA L1` if applicable. No work item, no Blueprint. |
+| **2. Hotfix** *(fast-track)* | `hotfix` | Live broken flow with known root cause, zero scope creep | Rollback-first + targeted test + `SCRIBA L1`. Post-hoc review if touching shared code. |
+| **3. DAVINCI Takeover (Spec-to-Ship)** *(fast-track, Mission Control only)* | `fast-track` | Spec/EPIC already brainstormed & locked with Principal — ready to build, QA, & deploy in an isolated sandbox/branch/staging target | Autonomous end-to-end coordination inside **5 Red Lines** (must dispatch real team roles per sprint plan — e.g. `devops-pod`, `technical-writer`, `scriba`, `system-evaluator`). **Still produces:** Spec/Blueprint doc, updated docs, short Session Report (+ 3-line Method Trace), live sandbox QA, and **`SCRIBA L2`** truth-check. **Stops at Sign-Off Gate** so Principal reviews, tests live, signs off → promote out of sandbox to official versioned artifact/beta (`SCRIBA L3`), close, & harvest. |
+| **4. Governed** | `governed` | Unsettled high-blast-radius work: core schemas, MOVE governance, privacy/security boundaries, breaking migrations | Full C.O.R.E. macro-gates (`Gate 1`–`Gate 4`) + fresh Independent Implementation Review (`builder_session_id != reviewer_session_id`). |
+
+- **`collaboration` (Entry Phase):** Brainstorming + Socratic critique with Principal to lock the Spec/EPIC before handing off into **Mode 3 (DAVINCI Takeover)** or **Mode 4 (Governed)**.
+- **Macro-Gates (Governed):**
   - **Gate 1:** Approves concept only (`CONCEIVE -> ORGANIZE`). Does not authorize blueprint build or repo creation.
   - **Gate 2:** Approves Execution Blueprint (`ORGANIZE -> RENDER`). Required before creating `C:\src\move\` or sibling workspace repos.
   - **Gate 3:** Approves Phase-3 build output (`RENDER -> EVOLVE`).

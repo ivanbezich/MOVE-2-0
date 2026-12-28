@@ -2,7 +2,18 @@
 
 Pick the **method path** proportional to novelty and blast radius before starting any non-trivial task. Do **not** improvise outside a sandbox, and do **not** write a full workflow for run #1 of a novel task (**Rule of Three**).
 
-## 1. The 3 Method Paths
+## 1. Unified Lane × Method Lookup
+
+Pick the **lane** (ceremony & sign-off) from [core-lifecycle.md](../../governance/core-lifecycle.md) and the **method path** (novelty & blast radius) below. Do **not** write a full workflow for run #1 of a novel task (**Rule of Three**).
+
+| Lane | Typical Method Path | Sandbox / Review / Stop Point |
+| :--- | :--- | :--- |
+| **1. Express** (`fast-track`) | `BIND:Fast-Track` | Reversible `<= 2` non-contract files, `<= 3` turns. Quick check / `SCRIBA L1`. |
+| **2. Hotfix** (`hotfix`) | `BIND:Fast-Track` | Rollback-first live fix + targeted test / `SCRIBA L1`. |
+| **3. DAVINCI Takeover** (`fast-track`, **Mission Control only**) | `BIND:<workflow>` or `SPIKE` | Locked Spec/EPIC → team dispatch per sprint plan inside sandbox/staging → Spec/Blueprint + docs + live QA + **`SCRIBA L2`** + short Session Report → **stops at Sign-Off Gate** → Principal promotes to versioned beta (`SCRIBA L3`), closes, & harvests. *(Operations Takeover deferred until first real Operations project runs as a `SPIKE`.)* |
+| **4. Governed** (`governed`) | `DEFINE-FIRST` | Full C.O.R.E. Blueprint + fresh Independent Review + Gate 4. |
+
+### The 3 Method Paths
 
 | Situation | Path | Upfront Contract | Improvisation? | What We Watch |
 | :--- | :--- | :--- | :--- | :--- |
