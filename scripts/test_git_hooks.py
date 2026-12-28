@@ -168,6 +168,28 @@ class TestGitHooks(unittest.TestCase):
         ok2, errs2 = install_git_hooks.check_pre_push(self.repo)
         self.assertTrue(ok2, errs2)
 
+    def test_pre_commit_blocks_ledger_mismatch(self) -> None:
+        items_dir = self.repo / "continuity" / "items"
+        scripts_dir = self.repo / "scripts"
+        items_dir.mkdir(parents=True, exist_ok=True)
+        scripts_dir.mkdir(parents=True, exist_ok=True)
+        (self.repo / "continuity" / "events.jsonl").write_text("", encoding="utf-8")
+        item_file = items_dir / "OI-demo.yaml"
+        item_file.write_text("item_id: OI-demo\n", encoding="utf-8")
+        compiler = scripts_dir / "compile_mission_control.py"
+        compiler.write_text(
+            "import sys\nprint('Ledger mismatch: OI-demo missing event', file=sys.stderr)\nsys.exit(1)\n",
+            encoding="utf-8",
+        )
+        _git(self.repo, "add", "continuity/items/OI-demo.yaml")
+        ok, errs = install_git_hooks.check_pre_commit(self.repo)
+        self.assertFalse(ok)
+        self.assertTrue(any("[LedgerParity]" in e and "Ledger mismatch" in e for e in errs), errs)
+
+        compiler.write_text("import sys\nsys.exit(0)\n", encoding="utf-8")
+        ok2, errs2 = install_git_hooks.check_pre_commit(self.repo)
+        self.assertTrue(ok2, errs2)
+
 
 if __name__ == "__main__":
     unittest.main()
