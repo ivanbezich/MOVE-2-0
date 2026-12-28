@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  Check,
   Clock,
   Compass,
+  Copy,
   FileSearch,
   KanbanSquare,
   Layers,
@@ -12,6 +14,7 @@ import {
   Search,
   ShieldCheck,
   Sprout,
+  Terminal,
 } from "lucide-react";
 import { api } from "./api/client";
 import { ArtifactInspectorPanel } from "./components/ArtifactInspectorPanel";
@@ -45,6 +48,45 @@ const NAV_ITEMS: { id: ViewId; label: string; icon: typeof Compass }[] = [
   { id: "seed", label: "S.E.E.D.", icon: Sprout },
 ];
 
+const QUICK_PROMPT_GROUPS: {
+  title: string;
+  items: { label: string; prompt: string }[];
+}[] = [
+  {
+    title: "Roles",
+    items: [
+      { label: "DAVINCI", prompt: "Call davinci. " },
+      { label: "AI Systems Engineer", prompt: "Call ai-systems-engineer. " },
+      { label: "Solution Architect", prompt: "Call solution-architect. " },
+      { label: "Business & Org", prompt: "Call business-org-architect. " },
+      { label: "UX/UI Engineer", prompt: "Call ux-ui-engineer. " },
+      { label: "GALILEO", prompt: "Call galileo to research: " },
+      { label: "SCRIBA", prompt: "Call scriba to truth-check and commit our touched files." },
+    ],
+  },
+  {
+    title: "Modules & Actions",
+    items: [
+      { label: "Status (Weighted Matrix)", prompt: "status" },
+      { label: "Quick Help Menu", prompt: "Run py -3 -B scripts/session_banner.py --help-menu and show the output." },
+      { label: "S.E.E.D. Capture", prompt: "Park this idea in S.E.E.D.: " },
+      { label: "Onboard Project", prompt: "Start project onboarding using docs/operational/onboarding-projects.md for: " },
+      { label: "Onboard Business", prompt: "Continue Tier B business onboarding (in dev): " },
+      { label: "Run Harvest", prompt: "Run harvest on pending quarantine seals." },
+      { label: "Session Closeout", prompt: "Run session-closeout-sync and commit touched files via scriba." },
+    ],
+  },
+  {
+    title: "Modes",
+    items: [
+      { label: "Express (<=2f)", prompt: "Use Express fast-track mode: " },
+      { label: "Hotfix", prompt: "Use Hotfix mode for live bug: " },
+      { label: "DAVINCI Takeover", prompt: "Run DAVINCI Takeover (Spec-to-Ship) on: " },
+      { label: "Governed", prompt: "Use Governed C.O.R.E. lane for: " },
+    ],
+  },
+];
+
 export default function App() {
   const params = new URLSearchParams(window.location.search);
   const initialView = (params.get("view") as ViewId) || "brief";
@@ -61,6 +103,8 @@ export default function App() {
   const [selectedItem, setSelectedItem] = useState<WorkItem | null>(null);
   const [artifactPath, setArtifactPath] = useState<string | null>(initialArtifact);
   const [outboxOpen, setOutboxOpen] = useState(false);
+  const [promptsOpen, setPromptsOpen] = useState(false);
+  const [copiedPrompt, setCopiedPrompt] = useState<string | null>(null);
   const [outboxState, setOutboxState] = useState<OutboxStateResponse>({
     participants: [],
     roles: [],
@@ -161,6 +205,7 @@ export default function App() {
       if (e.key === "Escape") {
         setSelectedItem(null);
         setOutboxOpen(false);
+        setPromptsOpen(false);
         return;
       }
       if (inInput) return;
@@ -211,6 +256,14 @@ export default function App() {
       receipts: res.receipts,
       ai_bus_inbox: res.ai_bus_inbox,
     });
+  }, []);
+
+  const handleCopyQuickPrompt = useCallback((prompt: string) => {
+    navigator.clipboard?.writeText(prompt).catch(() => {});
+    setCopiedPrompt(prompt);
+    window.setTimeout(() => {
+      setCopiedPrompt((curr) => (curr === prompt ? null : curr));
+    }, 1500);
   }, []);
 
   const handleWorkspaceChange = async (wsId: string) => {
@@ -395,6 +448,66 @@ export default function App() {
                 aria-label="Search work items"
                 className="text-xs font-mono bg-st-card border border-st-border rounded-md pl-8 pr-2.5 py-1.5 text-st-fg placeholder:text-st-muted-fg w-44 sm:w-56"
               />
+            </div>
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setPromptsOpen((prev) => !prev)}
+                aria-label="Open 1-click Quick Prompts"
+                aria-expanded={promptsOpen}
+                className="inline-flex items-center gap-1.5 text-xs font-mono px-2.5 py-1.5 rounded-md border border-st-border bg-st-card hover:border-st-mission text-st-stone"
+              >
+                <Terminal className="w-3.5 h-3.5 text-st-mission" />
+                Prompts
+              </button>
+              {promptsOpen && (
+                <div className="absolute right-0 mt-2 w-80 sm:w-96 z-40 rounded-xl border border-st-border bg-st-surface shadow-2xl p-3 space-y-3">
+                  <div className="flex items-center justify-between border-b border-st-border pb-2">
+                    <span className="text-xs font-mono font-semibold text-st-fg">
+                      Quick Prompts (1-click copy)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setPromptsOpen(false)}
+                      className="text-[11px] font-mono text-st-muted-fg hover:text-st-fg"
+                    >
+                      Esc
+                    </button>
+                  </div>
+                  {QUICK_PROMPT_GROUPS.map((group) => (
+                    <div key={group.title} className="space-y-1.5">
+                      <div className="text-[10px] font-mono uppercase tracking-wider text-st-muted-fg">
+                        {group.title}
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {group.items.map((item) => {
+                          const isCopied = copiedPrompt === item.prompt;
+                          return (
+                            <button
+                              key={item.label}
+                              type="button"
+                              onClick={() => handleCopyQuickPrompt(item.prompt)}
+                              title={item.prompt}
+                              className={`inline-flex items-center gap-1 text-[11px] font-mono px-2 py-1 rounded border transition-colors ${
+                                isCopied
+                                  ? "bg-emerald-500/20 border-emerald-500/50 text-emerald-300"
+                                  : "bg-st-card border-st-border hover:border-st-copper-soft text-st-stone"
+                              }`}
+                            >
+                              {isCopied ? (
+                                <Check className="w-3 h-3 text-emerald-400 shrink-0" />
+                              ) : (
+                                <Copy className="w-3 h-3 text-st-muted-fg shrink-0" />
+                              )}
+                              <span>{isCopied ? "Copied" : item.label}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
             <button
               type="button"

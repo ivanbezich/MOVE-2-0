@@ -1019,8 +1019,8 @@ def build_hud(
         if show_legend:
             lines.append("**MODES** `Express (<=2f)` · `Hotfix (bug)` · `Takeover (spec->ship)` · `Governed (core/schema/sec)`  ")
             lines.append("**ROLES** `davinci` · `ai-systems-engineer` · `solution-architect` · `business-org-architect` · `ux-ui-engineer` · `galileo` · `scriba`  ")
-            lines.append("**MODULES** `S.E.E.D.` · `Onboard Project` · `Onboard Business (in dev)` · `AI Bus` · `Sync-Tower` · `Harvest` · `WhatsApp`  ")
-        lines.append('**HELP** Say `"status"` for weighted matrix + Sync-Tower · `--help-menu` for commands')
+            lines.append("**MODULES** [S.E.E.D.](http://127.0.0.1:8787/?view=seed) · [Onboard Project](http://127.0.0.1:8787/?view=artifacts&path=docs/operational/onboarding-projects.md) · `Onboard Business (in dev)` · `AI Bus` · [Sync-Tower](http://127.0.0.1:8787/?view=brief) · [Harvest](http://127.0.0.1:8787/?view=artifacts&path=capabilities/skills/harvest/SKILL.md) · `WhatsApp`  ")
+        lines.append('**HELP** Say `"status"` for weighted matrix · [Operations](http://127.0.0.1:8787/?view=operations) · `--help-menu` for commands')
         lines.append("")
         lines.append(f"`[Speaking: {speaker_display} · Lead: none (awaiting task) | Deck: — | Milestone: {ms_label}]`")
         return "\n".join(lines)
