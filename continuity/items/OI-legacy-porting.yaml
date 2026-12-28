@@ -7,15 +7,16 @@ priority: P3-low
 appetite: xl
 consequence_of_waiting: low
 title: Port legacy skills, connectors, daemons, and retire legacy branches
-lane: backlog
-phase: CONCEIVE
-gate_status: PENDING
+lane: done
+phase: EVOLVE
+gate_status: CLOSED
 wip_weight: 0
 accountable_role: davinci
 track: sprint
-needs_ivan: true
-builder_session_id: null
+needs_ivan: false
+builder_session_id: S-107
 reviewer_session_id: null
+dec06_waiver: "principal_approved_archive_S-107: retired C:\\Workspace catch-all"
 blueprint_ref: null
 receipt_ref: null
 depends_on: []
@@ -26,8 +27,12 @@ execution_hints:
   autonomy: report_only
   required_capabilities:
   - shell
-updated_at: '2026-12-26T21:43:00Z'
-version: 2
+settled_framing:
+- 'Closed/archived catch-all on 2026-12-28 (S-107, approved by Ivan): C:\Workspace
+  retired and no longer exists on disk; spawn concrete items if a legacy skill or
+  connector needs porting later.'
+updated_at: '2026-12-28T03:44:00Z'
+version: 3
 impact_scope: local
 accelerates: []
 domain_lead: cap-solution-architect
