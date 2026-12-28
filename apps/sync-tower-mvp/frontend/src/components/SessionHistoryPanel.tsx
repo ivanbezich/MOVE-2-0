@@ -4,6 +4,8 @@ import {
   AlertTriangle,
   Archive,
   CheckCircle2,
+  ChevronDown,
+  ChevronRight,
   Clock,
   Cpu,
   FileText,
@@ -83,6 +85,7 @@ export function SessionHistoryPanel({ liveSessions, refreshNonce, onOpenArtifact
   const [events, setEvents] = useState<ContinuityEvent[]>([]);
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
+  const [expandedClosed, setExpandedClosed] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     if (!userPickedTab && hasLiveAlerts) {
@@ -193,13 +196,57 @@ export function SessionHistoryPanel({ liveSessions, refreshNonce, onOpenArtifact
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-3.5">
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-3.5 items-start">
               {liveList.map((s) => {
                 const meta = statusMeta(s.live_status);
+                const isClosed = s.live_status === "closed";
+                const isExpanded = !isClosed || Boolean(expandedClosed[s.session_id]);
                 const workingItems = s.active_items ?? [];
                 const claims = s.resource_claims ?? [];
                 const leases = s.leases ?? [];
                 const delegations = s.delegations ?? [];
+                if (isClosed && !isExpanded) {
+                  return (
+                    <article
+                      key={s.session_id}
+                      className={`rounded-xl border bg-st-card/70 px-3.5 py-2.5 flex items-center justify-between gap-2 ${meta.card}`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedClosed((prev) => ({ ...prev, [s.session_id]: true }))
+                        }
+                        className="flex flex-wrap items-center gap-2 min-w-0 flex-1 text-left"
+                      >
+                        <ChevronRight className="w-3.5 h-3.5 text-st-muted-fg shrink-0" />
+                        <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-st-muted text-st-fg">
+                          {s.session_id}
+                        </span>
+                        <span
+                          className={`inline-flex items-center gap-1 font-mono text-[10px] uppercase font-semibold px-2 py-0.5 rounded-full border ${meta.badge}`}
+                        >
+                          <span className={`inline-flex rounded-full h-1.5 w-1.5 ${meta.dot}`} />
+                          {meta.label}
+                        </span>
+                        {s.harness && (
+                          <span className="font-mono text-[11px] text-st-muted-fg truncate">
+                            {s.harness}
+                          </span>
+                        )}
+                      </button>
+                      {s.handoff_ref && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenArtifact(s.handoff_ref!)}
+                          className="inline-flex items-center gap-1 font-mono text-[11px] px-2 py-0.5 rounded-md border border-st-border bg-st-surface hover:border-st-copper-soft text-st-stone shrink-0"
+                        >
+                          <FileText className="w-3 h-3 text-st-copper-soft" />
+                          Handoff
+                        </button>
+                      )}
+                    </article>
+                  );
+                }
                 return (
                   <article
                     key={s.session_id}
@@ -208,6 +255,18 @@ export function SessionHistoryPanel({ liveSessions, refreshNonce, onOpenArtifact
                     {/* Header: Session ID + live_status badge + mode pill */}
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2 min-w-0">
+                        {isClosed && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setExpandedClosed((prev) => ({ ...prev, [s.session_id]: false }))
+                            }
+                            title="Collapse closed session"
+                            className="p-0.5 rounded text-st-muted-fg hover:text-st-fg"
+                          >
+                            <ChevronDown className="w-3.5 h-3.5" />
+                          </button>
+                        )}
                         <span className="font-mono text-sm font-bold px-2 py-0.5 rounded bg-st-muted text-st-fg">
                           {s.session_id}
                         </span>

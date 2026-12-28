@@ -402,10 +402,68 @@ class SyncTowerMvpBackendTests(unittest.TestCase):
             self.assertEqual(resp.status, 200)
             inbox = json.loads(resp.read().decode("utf-8"))
         self.assertEqual(inbox["status"], "ok")
+        self.assertIsNone(inbox["staging_root"])
         self.assertEqual(inbox["pending_remote"]["total"], 1)
         self.assertEqual(inbox["staged"]["needs_stamp"], 1)
         self.assertEqual(len(inbox["receipts"]), 1)
         self.assertEqual(inbox["receipts"][0]["remote_name"], "example.md")
+
+        # tier1 metadata is redacted and out-of-root staging_root is ignored
+        tier1_dir = staging / "tier1" / "secret-drop-9"
+        tier1_dir.mkdir(parents=True, exist_ok=True)
+        (tier1_dir / "INTAKE_RECEIPT.yaml").write_text(
+            "drop_id: secret-drop-9\n"
+            "ingested_at: '2026-12-28T03:05:00Z'\n"
+            "lane: tier1\n"
+            "remote_name: private-tax-doc.pdf\n"
+            "vetting_status: needs_stamp\n"
+            "approval_status: pending_human_review\n"
+            "violations: []\n",
+            encoding="utf-8",
+        )
+        with urlopen(f"{self.base}/api/ai-bus/inbox") as resp:
+            inbox_t1 = json.loads(resp.read().decode("utf-8"))
+        t1_items = [r for r in inbox_t1["receipts"] if r["lane"] == "tier1"]
+        self.assertEqual(len(t1_items), 1)
+        self.assertEqual(t1_items[0]["remote_name"], "[redacted-tier1]")
+        self.assertEqual(t1_items[0]["drop_id"], "tier1-redacted")
+
+        # Q3 command hint uses --prompt-file for prompts containing $ or multiline
+        req_q3_special = Request(
+            f"{self.base}/api/outbox/dispatch",
+            data=json.dumps(
+                {
+                    "target_harness": "gemini-web",
+                    "target_role": "DAVINCI",
+                    "prompt": "Line 1 with $HOME\nLine 2",
+                }
+            ).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urlopen(req_q3_special) as resp:
+            self.assertEqual(resp.status, 201)
+            body_sp = json.loads(resp.read().decode("utf-8"))
+        hint_sp = body_sp["message"]["adapter_payload"]["command_hint"]
+        self.assertIn("--prompt-file <path>", hint_sp)
+        self.assertNotIn("ivan-bezich.yaml", hint_sp)
+
+        # Out-of-root staging_root is never globbed
+        status_path.write_text(
+            json.dumps(
+                {
+                    "status": "ok",
+                    "staging_root": str(self.root.parent / "outside-root"),
+                    "pending_remote": {"tier0": 0, "tier1": 0, "total": 0},
+                    "staged": {"vetted_clean": 0, "needs_stamp": 0, "quarantined": 0, "other_status": 0, "total": 0},
+                    "pending_remote_known": True,
+                }
+            ),
+            encoding="utf-8",
+        )
+        with urlopen(f"{self.base}/api/ai-bus/inbox") as resp:
+            inbox_out = json.loads(resp.read().decode("utf-8"))
+        self.assertEqual(inbox_out["receipts"], [])
 
     def test_live_sessions_endpoint_joins_and_edge_cases(self) -> None:
         from datetime import datetime, timedelta, timezone

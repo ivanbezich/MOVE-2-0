@@ -40,7 +40,7 @@ const NAV_ITEMS: { id: ViewId; label: string; keyHint: string; icon: typeof Comp
   { id: "operations", label: "Operations", keyHint: "3", icon: Layers },
   { id: "roadmap", label: "Roadmap & Sprints", keyHint: "4", icon: MapIcon },
   { id: "approvals", label: "Approvals & Reviews", keyHint: "5", icon: ShieldCheck },
-  { id: "sessions", label: "Session History", keyHint: "6", icon: Clock },
+  { id: "sessions", label: "Sessions", keyHint: "6", icon: Clock },
   { id: "artifacts", label: "Artifact Inspector", keyHint: "7", icon: FileSearch },
   { id: "seed", label: "S.E.E.D.", keyHint: "8", icon: Sprout },
 ];
@@ -312,7 +312,6 @@ export default function App() {
                             }`}
                           />
                         </span>
-                        {hasActiveLive ? activeCount : liveAlertTotal}
                       </span>
                     )}
                     <kbd

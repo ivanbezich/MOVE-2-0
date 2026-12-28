@@ -66,6 +66,19 @@ class OutboxService:
         self.dispatch_dir: Path = settings.move_root / "workbench" / "active" / "dispatch"
         self.outbox_dir: Path = self.dispatch_dir / "outbox"
 
+    @staticmethod
+    def _ps_quote(value: str) -> str:
+        """Single-quote a single-line CLI argument safely for PowerShell/POSIX."""
+        return "'" + value.replace("'", "''") + "'"
+
+    def _resolve_descriptor_hint(self) -> str:
+        ws_dir = self.settings.move_root / "workspaces" / "descriptors"
+        if ws_dir.is_dir():
+            yamls = sorted(ws_dir.glob("*.yaml"))
+            if len(yamls) == 1:
+                return f"workspaces/descriptors/{yamls[0].name}"
+        return "workspaces/descriptors/<workspace>.yaml"
+
     def _build_command_hint(
         self,
         participant: dict[str, str],
@@ -80,15 +93,24 @@ class OutboxService:
             title_src = prompt.splitlines()[0].strip() if prompt.strip() else "AI Bus task"
             title = (title_src[:60] + "...") if len(title_src) > 60 else title_src
             objective = f"Async Q3 dispatch from Sync-Tower outbox ({message_id})."
+            needs_file = (
+                not prompt
+                or "\n" in prompt
+                or "\r" in prompt
+                or "$" in prompt
+                or "`" in prompt
+                or '"' in prompt
+            )
+            prompt_arg = "--prompt-file <path>" if needs_file else f"--prompt {self._ps_quote(prompt)}"
             parts = [
                 "py -3 -B scripts/ai_bus.py dispatch",
-                "--workspace-descriptor workspaces/descriptors/ivan-bezich.yaml",
-                f"--title {json.dumps(title)}",
-                f"--objective {json.dumps(objective)}",
-                f"--prompt {json.dumps(prompt)}" if prompt else "--prompt-file <path>",
+                f"--workspace-descriptor {self._resolve_descriptor_hint()}",
+                f"--title {self._ps_quote(title)}",
+                f"--objective {self._ps_quote(objective)}",
+                prompt_arg,
                 f"--outbox-message-id {message_id}",
                 f"--target-participant {participant['id']}",
-                f"--target-role {json.dumps(target_role)}",
+                f"--target-role {self._ps_quote(target_role)}",
             ]
             if item_id:
                 parts.append(f"--item-id {item_id}")
@@ -278,34 +300,45 @@ class OutboxService:
         receipts: list[dict[str, Any]] = []
         staging_raw = snapshot.get("staging_root")
         if isinstance(staging_raw, str) and staging_raw.strip():
-            staging_root = Path(staging_raw)
-            candidates: list[Path] = []
-            for lane in ("tier0", "tier1"):
-                lane_dir = staging_root / lane
-                if lane_dir.is_dir():
-                    candidates.extend(lane_dir.glob("*/INTAKE_RECEIPT.yaml"))
-            candidates.sort(key=lambda p: p.parent.name, reverse=True)
-            for receipt_path in candidates[:limit_receipts]:
-                parsed = self._parse_receipt_yaml(receipt_path)
-                if not parsed:
-                    continue
-                receipts.append(
-                    {
-                        "drop_id": parsed.get("drop_id") or receipt_path.parent.name,
-                        "lane": parsed.get("lane") or receipt_path.parent.parent.name,
-                        "remote_name": parsed.get("remote_name") or receipt_path.parent.name,
-                        "ingested_at": parsed.get("ingested_at") or "",
-                        "vetting_status": parsed.get("vetting_status") or "unknown",
-                        "approval_status": parsed.get("approval_status") or "unknown",
-                        "violations_count": parsed.get("violations_count", 0),
-                    }
-                )
+            staging_root = Path(staging_raw).resolve()
+            allowed_roots = (
+                self.settings.move_root.resolve(),
+                self.settings.engine_root.resolve(),
+            )
+            is_allowed = any(
+                staging_root == root or root in staging_root.parents
+                for root in allowed_roots
+            )
+            if is_allowed:
+                candidates: list[Path] = []
+                for lane in ("tier0", "tier1"):
+                    lane_dir = staging_root / lane
+                    if lane_dir.is_dir():
+                        candidates.extend(lane_dir.glob("*/INTAKE_RECEIPT.yaml"))
+                candidates.sort(key=lambda p: p.parent.name, reverse=True)
+                for receipt_path in candidates[:limit_receipts]:
+                    parsed = self._parse_receipt_yaml(receipt_path)
+                    if not parsed:
+                        continue
+                    lane_val = parsed.get("lane") or receipt_path.parent.parent.name
+                    is_tier1 = str(lane_val).lower() == "tier1"
+                    receipts.append(
+                        {
+                            "drop_id": "tier1-redacted" if is_tier1 else (parsed.get("drop_id") or receipt_path.parent.name),
+                            "lane": lane_val,
+                            "remote_name": "[redacted-tier1]" if is_tier1 else (parsed.get("remote_name") or receipt_path.parent.name),
+                            "ingested_at": parsed.get("ingested_at") or "",
+                            "vetting_status": parsed.get("vetting_status") or "unknown",
+                            "approval_status": parsed.get("approval_status") or "unknown",
+                            "violations_count": parsed.get("violations_count", 0),
+                        }
+                    )
 
         return {
             "status": snapshot.get("status") or "unknown",
             "checked_at": snapshot.get("checked_at"),
             "transport": snapshot.get("transport"),
-            "staging_root": staging_raw,
+            "staging_root": None,
             "pending_remote_known": bool(snapshot.get("pending_remote_known", False)),
             "cached": bool(snapshot.get("cached", False)),
             "pending_remote": snapshot.get("pending_remote") or {"tier0": 0, "tier1": 0, "total": 0},
