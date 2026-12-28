@@ -37,6 +37,8 @@ def _git(repo_root: Path, *args: str) -> subprocess.CompletedProcess[str]:
         ["git", "-C", str(repo_root), *args],
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
         check=False,
     )
 
@@ -76,7 +78,7 @@ def check_pre_commit(repo_root: Path) -> tuple[bool, list[str]]:
             )
 
         blob_res = _git(repo_root, "show", f":{rel_path}")
-        if blob_res.returncode != 0:
+        if blob_res.returncode != 0 or not blob_res.stdout:
             continue
         content = blob_res.stdout
 
@@ -134,6 +136,18 @@ def check_pre_push(repo_root: Path) -> tuple[bool, list[str]]:
             ):
                 errors.append("[SecretScan] Embedded credential detected in git remote URL.")
                 break
+
+    # Advisory SCRIBA check: ensure HEAD carries Agent: and Item: trailers when committing/pushing
+    head_msg = _git(repo_root, "log", "-1", "--format=%B")
+    if head_msg.returncode == 0 and head_msg.stdout.strip():
+        msg_text = head_msg.stdout
+        missing_trailers = [t for t in ("Agent:", "Item:") if not re.search(rf"^{t}\s+\S+", msg_text, re.MULTILINE)]
+        if missing_trailers:
+            print(
+                f"WARN: [SCRIBA] HEAD commit missing trailer(s): {', '.join(missing_trailers)} "
+                "(load cap-scriba for commit/push ops).",
+                file=sys.stderr,
+            )
 
     # Blocking post-build deployment gate & downstream consumer sweep
     gate_script = repo_root / "scripts" / "deployment_gate.py"
