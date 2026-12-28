@@ -9,7 +9,7 @@ existing source links, and optionally recompiles the Mission Control snapshot.
 from __future__ import annotations
 
 import argparse
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
 import re
@@ -21,13 +21,29 @@ import yaml
 
 if __package__:
     from .delegation_telemetry import check_delegation_compliance, default_runtime_dir
-    from .mission_control_storage import atomic_write_exclusive, replace_bytes, workspace_lock
+    from .mission_control_storage import (
+        atomic_write_exclusive,
+        replace_bytes,
+        resolve_common_root,
+        shared_mc_local_dir,
+        workspace_lock,
+    )
 else:
     from delegation_telemetry import check_delegation_compliance, default_runtime_dir
-    from mission_control_storage import atomic_write_exclusive, replace_bytes, workspace_lock
+    from mission_control_storage import (
+        atomic_write_exclusive,
+        replace_bytes,
+        resolve_common_root,
+        shared_mc_local_dir,
+        workspace_lock,
+    )
 
 HANDOFF_NUM_RE = re.compile(r"^HANDOFF_S-(\d+)(?:_|\.)")
 SEAL_NUM_RE = re.compile(r"^S-(\d+)\.json$")
+SESSION_ID_RE = re.compile(r"^S-(\d+)$")
+VALID_SESSION_MODES = ("read_only", "writer", "worktree")
+VALID_SESSION_STATUSES = ("active", "awaiting_human", "closed")
+DEFAULT_SESSION_TTL_SECONDS = 3600
 GOVERNED_UNTRACKED_PREFIXES = (
     "capabilities/",
     "scripts/",
@@ -59,6 +75,188 @@ def _git_short_sha(root: Path) -> str:
         return out or "0000000"
     except (OSError, subprocess.CalledProcessError):
         return "0000000"
+
+
+def _git_branch(root: Path) -> str:
+    try:
+        out = subprocess.check_output(
+            ["git", "-C", str(root), "rev-parse", "--abbrev-ref", "HEAD"],
+            stderr=subprocess.DEVNULL,
+            text=True,
+        ).strip()
+        return out or "unknown"
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"
+
+
+def _utc_now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def _utc_iso(dt: datetime | None = None) -> str:
+    target = dt.astimezone(timezone.utc) if dt else _utc_now()
+    return target.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _parse_iso(ts: str) -> datetime:
+    if ts.endswith("Z"):
+        ts = ts[:-1] + "+00:00"
+    dt = datetime.fromisoformat(ts)
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(timezone.utc)
+
+
+def _active_sessions_dir(root: Path) -> Path:
+    return shared_mc_local_dir(root) / "active-sessions"
+
+
+def _session_events_path(root: Path) -> Path:
+    return shared_mc_local_dir(root) / "session-events.jsonl"
+
+
+def _load_session_record(path: Path) -> dict[str, Any] | None:
+    if not path.is_file():
+        return None
+    try:
+        raw = path.read_text(encoding="utf-8")
+        if not raw.strip():
+            return None
+        data = json.loads(raw)
+        return data if isinstance(data, dict) else None
+    except (OSError, ValueError):
+        return None
+
+
+def _derive_live_status(record: dict[str, Any] | None, now: datetime | None = None) -> str:
+    if not record or record.get("corrupt"):
+        return "stale"
+    status = str(record.get("status") or "").strip()
+    if status == "closed":
+        return "closed"
+    if status == "awaiting_human":
+        return "awaiting_human"
+    if status != "active":
+        return "stale"
+    hb_raw = record.get("heartbeat_at")
+    if not isinstance(hb_raw, str) or not hb_raw.strip():
+        return "stale"
+    try:
+        hb = _parse_iso(hb_raw.strip())
+    except ValueError:
+        return "stale"
+    ttl_raw = record.get("ttl_seconds", DEFAULT_SESSION_TTL_SECONDS)
+    try:
+        ttl = int(ttl_raw)
+    except (TypeError, ValueError):
+        ttl = DEFAULT_SESSION_TTL_SECONDS
+    if ttl < 0:
+        ttl = 0
+    now_utc = now.astimezone(timezone.utc) if now else _utc_now()
+    return "active" if (hb + timedelta(seconds=ttl)) >= now_utc else "stale"
+
+
+def _parse_csv_arg(value: str | None) -> list[str] | None:
+    if value is None:
+        return None
+    return [part.strip() for part in value.split(",") if part.strip()]
+
+
+def _append_session_event_unlocked(
+    root: Path,
+    *,
+    session_id: str,
+    harness: str,
+    event_type: str,
+    sha: str | None = None,
+    detail: str = "",
+) -> dict[str, Any]:
+    event_path = _session_events_path(root)
+    event_path.parent.mkdir(parents=True, exist_ok=True)
+    record = {
+        "ts": _utc_iso(),
+        "session_id": session_id,
+        "harness": harness,
+        "event_type": event_type,
+        "sha": sha if sha is not None else _git_short_sha(root),
+        "detail": detail,
+    }
+    line = (json.dumps(record, separators=(",", ":")) + "\n").encode("utf-8")
+    with event_path.open("ab") as fh:
+        fh.write(line)
+        fh.flush()
+    return record
+
+
+def append_session_event(
+    *,
+    root: Path,
+    session_id: str,
+    harness: str,
+    event_type: str,
+    sha: str | None = None,
+    detail: str = "",
+) -> dict[str, Any]:
+    """Append a live session event record to shared continuity/.mc-local/session-events.jsonl."""
+    root = root.resolve()
+    with workspace_lock(root, writer=True):
+        return _append_session_event_unlocked(
+            root,
+            session_id=session_id,
+            harness=harness,
+            event_type=event_type,
+            sha=sha,
+            detail=detail,
+        )
+
+
+def list_active_sessions(
+    root: Path,
+    *,
+    include_closed: bool = False,
+    now: datetime | None = None,
+) -> list[dict[str, Any]]:
+    """List session claim records from shared active-sessions/*.json, tolerating corrupt files."""
+    sessions_dir = _active_sessions_dir(root.resolve())
+    if not sessions_dir.is_dir():
+        return []
+    now_utc = now.astimezone(timezone.utc) if now else _utc_now()
+    entries: list[dict[str, Any]] = []
+    for path in sorted(sessions_dir.glob("S-*.json")):
+        if not SEAL_NUM_RE.match(path.name):
+            continue
+        data = _load_session_record(path)
+        if data is None:
+            entry: dict[str, Any] = {
+                "session_id": path.stem,
+                "status": "corrupt",
+                "live_status": "stale",
+                "corrupt": True,
+                "error": "0-byte or corrupt JSON",
+                "path": str(path),
+            }
+            entries.append(entry)
+            continue
+        rec = dict(data)
+        rec.setdefault("session_id", path.stem)
+        rec["live_status"] = _derive_live_status(rec, now=now_utc)
+        rec["corrupt"] = False
+        if not include_closed and rec["live_status"] == "closed":
+            continue
+        entries.append(rec)
+    return entries
+
+
+def _max_existing_active_session_num(root: Path) -> int:
+    highest = 0
+    sessions_dir = _active_sessions_dir(root)
+    if not sessions_dir.is_dir():
+        return 0
+    for path in sessions_dir.glob("S-*.json"):
+        match = SEAL_NUM_RE.match(path.name)
+        if match:
+            highest = max(highest, int(match.group(1)))
+    return highest
 
 
 def _git_commit_exists(root: Path, sha: str) -> bool:
@@ -167,22 +365,248 @@ def _git_touched_paths(root: Path, start_sha: str, end_sha: str) -> list[str]:
         return []
 
 
-def init_session(*, root: Path, harness: str, stream: str = "default") -> dict[str, Any]:
-    """Capture session start SHA into continuity/.mc-local/session-start.json."""
+def _sha_matches(expected: str, actual: str) -> bool:
+    exp = expected.strip().lower()
+    act = actual.strip().lower()
+    if not exp or not act:
+        return False
+    return act.startswith(exp) or exp.startswith(act)
+
+
+def init_session(
+    *,
+    root: Path,
+    harness: str,
+    stream: str = "default",
+    mode: str = "writer",
+    conversation_id: str | None = None,
+    handoff_ref: str | None = None,
+    active_lead: str | None = None,
+    active_items: list[str] | None = None,
+    resource_claims: list[str] | None = None,
+    ttl_seconds: int = DEFAULT_SESSION_TTL_SECONDS,
+) -> dict[str, Any]:
+    """Atomically reserve next S-XXX in shared active-sessions/ and update legacy session-start.json."""
+    if mode not in VALID_SESSION_MODES:
+        raise ValueError(f"Invalid session mode {mode!r}; expected one of {VALID_SESSION_MODES}")
     root = root.resolve()
+    common_root = resolve_common_root(root)
     start_sha = _git_short_sha(root)
-    started_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    branch = _git_branch(root)
+    started_at = _utc_iso()
     stream_id = (stream or "default").strip() or "default"
-    payload = {
-        "start_sha": start_sha,
-        "started_at": started_at,
-        "harness": harness,
-        "stream": stream_id,
-    }
+    eff_ttl = int(ttl_seconds) if ttl_seconds is not None else DEFAULT_SESSION_TTL_SECONDS
+    if eff_ttl < 0:
+        eff_ttl = 0
+
     with workspace_lock(root, writer=True) as state:
+        pickup_local = _load_pickup(root / "continuity" / "pickup.yaml")
+        floor = _session_floor(root, pickup_local)
+        if common_root != root:
+            pickup_common = _load_pickup(common_root / "continuity" / "pickup.yaml")
+            floor = max(floor, _session_floor(common_root, pickup_common))
+
+        sessions_dir = _active_sessions_dir(root)
+        sessions_dir.mkdir(parents=True, exist_ok=True)
+
+        payload: dict[str, Any] | None = None
+        for offset in range(1, 1000):
+            nxt = floor + offset
+            session_id = f"S-{nxt:03d}"
+            dest = sessions_dir / f"{session_id}.json"
+            candidate = {
+                "session_id": session_id,
+                "harness": harness,
+                "conversation_id": conversation_id,
+                "mode": mode,
+                "stream": stream_id,
+                "branch": branch,
+                "worktree_path": str(root),
+                "start_sha": start_sha,
+                "handoff_ref": handoff_ref,
+                "active_lead": active_lead,
+                "active_items": list(active_items) if active_items else [],
+                "resource_claims": list(resource_claims) if resource_claims else [],
+                "started_at": started_at,
+                "heartbeat_at": started_at,
+                "ttl_seconds": eff_ttl,
+                "status": "active",
+            }
+            try:
+                atomic_write_exclusive(dest, (json.dumps(candidate, indent=2) + "\n").encode("utf-8"))
+                payload = candidate
+                break
+            except FileExistsError:
+                continue
+
+        if payload is None:
+            raise RuntimeError("Failed to allocate a unique session_id after 999 attempts")
+
+        legacy_payload = {
+            "session_id": payload["session_id"],
+            "start_sha": start_sha,
+            "started_at": started_at,
+            "harness": harness,
+            "stream": stream_id,
+        }
         start_file = state / "session-start.json"
-        replace_bytes(state, start_file, (json.dumps(payload, indent=2) + "\n").encode("utf-8"))
+        replace_bytes(state, start_file, (json.dumps(legacy_payload, indent=2) + "\n").encode("utf-8"))
+
+        _append_session_event_unlocked(
+            root,
+            session_id=payload["session_id"],
+            harness=harness,
+            event_type="started",
+            sha=start_sha,
+            detail=f"mode={mode} branch={branch}",
+        )
     return payload
+
+
+def update_session(
+    *,
+    root: Path,
+    session_id: str,
+    active_lead: str | None = None,
+    active_items: list[str] | None = None,
+    resource_claims: list[str] | None = None,
+    handoff_ref: str | None = None,
+    status: str | None = None,
+    heartbeat: bool = False,
+    ttl_seconds: int | None = None,
+) -> dict[str, Any]:
+    """Update fields and/or heartbeat on an existing shared active-sessions/<S-XXX>.json record."""
+    if not SESSION_ID_RE.match(session_id or ""):
+        raise ValueError(f"Invalid session_id {session_id!r}; expected S-XXX")
+    if status is not None and status not in VALID_SESSION_STATUSES:
+        raise ValueError(f"Invalid status {status!r}; expected one of {VALID_SESSION_STATUSES}")
+    root = root.resolve()
+    session_file = _active_sessions_dir(root) / f"{session_id}.json"
+
+    with workspace_lock(root, writer=True) as state:
+        record = _load_session_record(session_file)
+        if record is None:
+            raise FileNotFoundError(f"Active session record missing or corrupt: {session_file}")
+        if active_lead is not None:
+            record["active_lead"] = active_lead
+        if active_items is not None:
+            record["active_items"] = list(active_items)
+        if resource_claims is not None:
+            record["resource_claims"] = list(resource_claims)
+        if handoff_ref is not None:
+            record["handoff_ref"] = handoff_ref
+        if status is not None:
+            record["status"] = status
+        if ttl_seconds is not None:
+            record["ttl_seconds"] = max(0, int(ttl_seconds))
+        if heartbeat or any(
+            v is not None for v in (active_lead, active_items, resource_claims, handoff_ref, status, ttl_seconds)
+        ):
+            record["heartbeat_at"] = _utc_iso()
+
+        replace_bytes(state, session_file, (json.dumps(record, indent=2) + "\n").encode("utf-8"))
+        event_type = "closed" if status == "closed" else "updated"
+        _append_session_event_unlocked(
+            root,
+            session_id=session_id,
+            harness=str(record.get("harness") or "unknown"),
+            event_type=event_type,
+            sha=_git_short_sha(root),
+            detail=f"status={record.get('status')}",
+        )
+        result = dict(record)
+        result["live_status"] = _derive_live_status(result)
+        return result
+
+
+def close_session(*, root: Path, session_id: str, detail: str = "") -> dict[str, Any]:
+    """Mark an existing shared active-sessions/<S-XXX>.json record as closed."""
+    if not SESSION_ID_RE.match(session_id or ""):
+        raise ValueError(f"Invalid session_id {session_id!r}; expected S-XXX")
+    root = root.resolve()
+    session_file = _active_sessions_dir(root) / f"{session_id}.json"
+
+    with workspace_lock(root, writer=True) as state:
+        record = _load_session_record(session_file)
+        if record is None:
+            raise FileNotFoundError(f"Active session record missing or corrupt: {session_file}")
+        record["status"] = "closed"
+        record["heartbeat_at"] = _utc_iso()
+        replace_bytes(state, session_file, (json.dumps(record, indent=2) + "\n").encode("utf-8"))
+        _append_session_event_unlocked(
+            root,
+            session_id=session_id,
+            harness=str(record.get("harness") or "unknown"),
+            event_type="closed",
+            sha=_git_short_sha(root),
+            detail=detail or "closed",
+        )
+        result = dict(record)
+        result["live_status"] = "closed"
+        return result
+
+
+def check_fencing(
+    root: Path,
+    session_id: str,
+    *,
+    expected_sha: str | None = None,
+    resource: str | None = None,
+    now: datetime | None = None,
+) -> dict[str, Any]:
+    """Check HEAD SHA drift and conflicting resource claims from other non-stale sessions."""
+    root = root.resolve()
+    now_utc = now.astimezone(timezone.utc) if now else _utc_now()
+    actual_sha = _git_short_sha(root)
+    conflicts: list[dict[str, Any]] = []
+
+    if expected_sha and not _sha_matches(expected_sha, actual_sha):
+        conflicts.append({
+            "type": "sha_drift",
+            "expected_sha": expected_sha,
+            "actual_sha": actual_sha,
+            "message": f"HEAD drift detected: expected {expected_sha}, actual {actual_sha}",
+        })
+
+    all_active = list_active_sessions(root, include_closed=False, now=now_utc)
+    own_session: dict[str, Any] | None = None
+    other_sessions: list[dict[str, Any]] = []
+    for rec in all_active:
+        if rec.get("session_id") == session_id:
+            own_session = rec
+        else:
+            other_sessions.append(rec)
+
+    if resource:
+        for other in other_sessions:
+            if other.get("corrupt"):
+                continue
+            if other.get("live_status") not in ("active", "awaiting_human"):
+                continue
+            claims = other.get("resource_claims") or []
+            if isinstance(claims, list) and resource in claims:
+                conflicts.append({
+                    "type": "resource_conflict",
+                    "resource": resource,
+                    "session_id": other.get("session_id"),
+                    "harness": other.get("harness"),
+                    "live_status": other.get("live_status"),
+                    "message": (
+                        f"Resource '{resource}' is already claimed by "
+                        f"{other.get('session_id')} ({other.get('harness')}, {other.get('live_status')})"
+                    ),
+                })
+
+    return {
+        "ok": len(conflicts) == 0,
+        "session_id": session_id,
+        "actual_sha": actual_sha,
+        "expected_sha": expected_sha,
+        "resource": resource,
+        "own_session": own_session,
+        "other_sessions": other_sessions,
+        "conflicts": conflicts,
+    }
 
 
 def _load_pickup(pickup_path: Path) -> dict[str, Any]:
@@ -221,13 +645,20 @@ def _max_existing_handoff_num(root: Path, index: dict[str, Any]) -> int:
     return highest
 
 
+def _session_floor(root: Path, index: dict[str, Any]) -> int:
+    raw = index.get("session_count", 0)
+    if isinstance(raw, bool) or not isinstance(raw, int) or raw < 0:
+        raise ValueError(f"Invalid session_count in pickup.yaml: {raw!r}")
+    return max(raw, _max_existing_handoff_num(root, index), _max_existing_active_session_num(root))
+
+
 def _next_session_number(index: dict[str, Any], root: Path | None = None) -> tuple[int, str]:
     raw = index.get("session_count", 0)
     if isinstance(raw, bool) or not isinstance(raw, int) or raw < 0:
         raise ValueError(f"Invalid session_count in pickup.yaml: {raw!r}")
     floor = raw
     if root is not None:
-        floor = max(floor, _max_existing_handoff_num(root, index))
+        floor = max(floor, _max_existing_handoff_num(root, index), _max_existing_active_session_num(root))
     nxt = floor + 1
     return nxt, f"S-{nxt:03d}"
 
@@ -307,6 +738,7 @@ def create_handoff(
     branch: str | None = None,
     worktree_path: str | None = None,
     start_sha: str | None = None,
+    session_id: str | None = None,
     execution_mode: str = "governed",
     harvest_status: str | None = None,
     candidate_paths: list[str] | None = None,
@@ -318,11 +750,25 @@ def create_handoff(
     pickup_path = root / "continuity" / "pickup.yaml"
     stream_id = (stream or "default").strip() or "default"
 
+    if session_id is not None:
+        explicit_match = SESSION_ID_RE.match(session_id.strip())
+        if not explicit_match:
+            raise ValueError(f"Invalid session_id {session_id!r}; expected S-XXX")
+        explicit_num = int(explicit_match.group(1))
+        explicit_sid = f"S-{explicit_num:03d}"
+    else:
+        explicit_num = None
+        explicit_sid = None
+
     def _build_and_optionally_write(state: Path | None) -> dict[str, Any]:
         index = _load_pickup(pickup_path)
-        next_count, session_id = _next_session_number(index, root=root)
+        if explicit_sid is not None and explicit_num is not None:
+            next_count = explicit_num
+            eff_session_id = explicit_sid
+        else:
+            next_count, eff_session_id = _next_session_number(index, root=root)
         slug = _slugify(topic)
-        rel_handoff = f"workbench/outputs/HANDOFF_{session_id}_{slug}.md"
+        rel_handoff = f"workbench/outputs/HANDOFF_{eff_session_id}_{slug}.md"
         handoff_path = root / rel_handoff
 
         existing_streams = index.get("streams")
@@ -340,14 +786,23 @@ def create_handoff(
         anchored_sha = _git_short_sha(root)
         eff_start_sha = (start_sha or "").strip()
         session_started_at: str | None = None
+
+        active_session_file = _active_sessions_dir(root) / f"{eff_session_id}.json"
+        active_session_data = _load_session_record(active_session_file)
+        if active_session_data is not None:
+            if not eff_start_sha and isinstance(active_session_data.get("start_sha"), str):
+                eff_start_sha = active_session_data["start_sha"].strip()
+            if isinstance(active_session_data.get("started_at"), str):
+                session_started_at = active_session_data["started_at"].strip() or None
+
         start_file = root / "continuity" / ".mc-local" / "session-start.json"
-        if start_file.is_file():
+        if (not eff_start_sha or not session_started_at) and start_file.is_file():
             try:
                 start_data = json.loads(start_file.read_text(encoding="utf-8"))
                 if isinstance(start_data, dict):
                     if not eff_start_sha and isinstance(start_data.get("start_sha"), str):
                         eff_start_sha = start_data["start_sha"].strip()
-                    if isinstance(start_data.get("started_at"), str):
+                    if not session_started_at and isinstance(start_data.get("started_at"), str):
                         session_started_at = start_data["started_at"].strip() or None
             except (OSError, ValueError):
                 pass
@@ -372,7 +827,7 @@ def create_handoff(
                 else "pending_audit"
             )
 
-        created_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        created_at = _utc_iso()
         stream_prev_supersedes = (
             streams.get(stream_id, {}).get("supersedes")
             if isinstance(streams.get(stream_id), dict)
@@ -384,7 +839,7 @@ def create_handoff(
         eff_due = list(decisions_due) if decisions_due is not None else []
 
         md_text = _render_handoff_md(
-            session_id=session_id,
+            session_id=eff_session_id,
             session_count=next_count,
             topic=topic,
             harness=harness,
@@ -406,12 +861,15 @@ def create_handoff(
             worktree_path=worktree_path,
         )
 
-        topic_key = f"session-{session_id.lower()}"
+        topic_key = f"session-{eff_session_id.lower()}"
         new_index = dict(index)
         new_sources = dict(index.get("sources", {}))
         new_sources[topic_key] = rel_handoff
-        new_index["session_count"] = next_count
-        new_index["latest_session"] = session_id
+        prev_count = int(index.get("session_count", 0) or 0)
+        new_index["session_count"] = max(prev_count, next_count)
+        # Do not step latest_session backward on out-of-order closeout.
+        if next_count >= prev_count:
+            new_index["latest_session"] = eff_session_id
         new_index["last_harness"] = harness
         new_index["sources"] = new_sources
 
@@ -432,7 +890,7 @@ def create_handoff(
                 "decisions_due": eff_due,
                 "return_point": return_point,
                 "supersedes": eff_supersedes,
-                "latest_session": session_id,
+                "latest_session": eff_session_id,
                 "last_harness": harness,
                 "status": stream_status,
                 "updated_at": created_at,
@@ -444,10 +902,10 @@ def create_handoff(
             streams[stream_id] = stream_entry
             new_index["streams"] = streams
 
-        rel_seal = f"continuity/quarantine/{session_id}.json"
+        rel_seal = f"continuity/quarantine/{eff_session_id}.json"
         seal_path = root / rel_seal
         seal_payload = {
-            "session_id": session_id,
+            "session_id": eff_session_id,
             "workspace_id": root.name,
             "harness": harness,
             "stream": stream_id,
@@ -465,10 +923,32 @@ def create_handoff(
         if not dry_run:
             assert state is not None
             atomic_write_exclusive(handoff_path, md_text.encode("utf-8"))
+            if active_session_data is not None:
+                closed_record = dict(active_session_data)
+                closed_record["status"] = "closed"
+                closed_record["heartbeat_at"] = created_at
+                replace_bytes(
+                    state,
+                    active_session_file,
+                    (json.dumps(closed_record, indent=2) + "\n").encode("utf-8"),
+                )
+                _append_session_event_unlocked(
+                    root,
+                    session_id=eff_session_id,
+                    harness=harness,
+                    event_type="closed",
+                    sha=anchored_sha,
+                    detail=f"handoff={rel_handoff}",
+                )
             if write_seal:
                 atomic_write_exclusive(seal_path, (json.dumps(seal_payload, indent=2) + "\n").encode("utf-8"))
+                other_active = [
+                    rec
+                    for rec in list_active_sessions(root, include_closed=False)
+                    if rec.get("session_id") != eff_session_id and not rec.get("corrupt")
+                ]
                 start_file = root / "continuity" / ".mc-local" / "session-start.json"
-                if start_file.is_file():
+                if start_file.is_file() and not other_active:
                     start_file.unlink()
             header = "# Local reading index only. These keys do not register topics or grant authority.\n"
             yaml_body = yaml.safe_dump(new_index, sort_keys=False, allow_unicode=True)
@@ -482,7 +962,7 @@ def create_handoff(
 
         return {
             "session_count": next_count,
-            "session_id": session_id,
+            "session_id": eff_session_id,
             "topic_key": topic_key,
             "stream": stream_id,
             "stream_status": stream_status,
@@ -519,9 +999,24 @@ def create_handoff(
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Create an auto-numbered MOVE session handoff and update continuity/pickup.yaml")
     parser.add_argument("--root", default=".", help="Workspace root")
-    parser.add_argument("--init", action="store_true", help="Initialize session start SHA in continuity/.mc-local/session-start.json")
+    parser.add_argument("--init", action="store_true", help="Reserve unique S-XXX in shared active-sessions/ and update session-start.json")
+    parser.add_argument("--update-session", action="store_true", help="Update an active session record and/or bump heartbeat")
+    parser.add_argument("--close-session", action="store_true", help="Mark an active session record as closed")
+    parser.add_argument("--check-fencing", action="store_true", help="Check HEAD drift and conflicting resource claims")
+    parser.add_argument("--session-id", default=None, help="Explicit claimed session ID (e.g. S-103)")
+    parser.add_argument("--expected-sha", default=None, help="Expected HEAD short SHA for --check-fencing")
+    parser.add_argument("--resource", default=None, help="Resource name to check for conflicts in --check-fencing")
+    parser.add_argument("--mode", default="writer", choices=list(VALID_SESSION_MODES), help="Session mode for --init")
+    parser.add_argument("--handoff-ref", default=None, help="Handoff path reference for --init/--update-session")
+    parser.add_argument("--lead", default=None, help="Active lead role for --init/--update-session")
+    parser.add_argument("--items", default=None, help="Comma-separated active item IDs for --init/--update-session")
+    parser.add_argument("--claims", default=None, help="Comma-separated resource claims for --init/--update-session")
+    parser.add_argument("--conversation-id", default=None, help="Optional harness conversation ID for --init")
+    parser.add_argument("--ttl-seconds", type=int, default=DEFAULT_SESSION_TTL_SECONDS, help="Session stale TTL in seconds")
+    parser.add_argument("--status", default=None, choices=list(VALID_SESSION_STATUSES), help="Session status for --update-session")
+    parser.add_argument("--heartbeat", action="store_true", help="Bump heartbeat_at on --update-session")
     parser.add_argument("--topic", default=None, help="Short session topic/title")
-    parser.add_argument("--harness", required=True, help="Closing harness label (e.g. antigravity, codex, hermes)")
+    parser.add_argument("--harness", default=None, help="Harness label (e.g. antigravity, codex, hermes)")
     parser.add_argument("--goal", default=None, help="What the next session should accomplish")
     parser.add_argument("--decision", default=None, help="Approved decisions and timestamps (label proposals separately)")
     parser.add_argument("--checkpoint", default=None, help="What happened and what remains open or blocked")
@@ -567,13 +1062,68 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.init:
-        info = init_session(root=Path(args.root), harness=args.harness, stream=args.stream)
-        print(f"INIT session start_sha={info['start_sha']} harness={info['harness']} stream={info['stream']}")
+        if not args.harness:
+            parser.error("the following arguments are required: --harness")
+        info = init_session(
+            root=Path(args.root),
+            harness=args.harness,
+            stream=args.stream,
+            mode=args.mode,
+            conversation_id=args.conversation_id,
+            handoff_ref=args.handoff_ref,
+            active_lead=args.lead,
+            active_items=_parse_csv_arg(args.items),
+            resource_claims=_parse_csv_arg(args.claims),
+            ttl_seconds=args.ttl_seconds,
+        )
+        print(json.dumps(info, indent=2))
+        return 0
+
+    if args.update_session:
+        if not args.session_id:
+            parser.error("the following arguments are required: --session-id")
+        ttl_override = args.ttl_seconds if "--ttl-seconds" in (argv if argv is not None else sys.argv[1:]) else None
+        updated = update_session(
+            root=Path(args.root),
+            session_id=args.session_id,
+            active_lead=args.lead,
+            active_items=_parse_csv_arg(args.items),
+            resource_claims=_parse_csv_arg(args.claims),
+            handoff_ref=args.handoff_ref,
+            status=args.status,
+            heartbeat=args.heartbeat,
+            ttl_seconds=ttl_override,
+        )
+        print(json.dumps(updated, indent=2))
+        return 0
+
+    if args.close_session:
+        if not args.session_id:
+            parser.error("the following arguments are required: --session-id")
+        closed = close_session(root=Path(args.root), session_id=args.session_id)
+        print(json.dumps(closed, indent=2))
+        return 0
+
+    if args.check_fencing:
+        if not args.session_id:
+            parser.error("the following arguments are required: --session-id")
+        res = check_fencing(
+            Path(args.root),
+            args.session_id,
+            expected_sha=args.expected_sha,
+            resource=args.resource,
+        )
+        print(json.dumps(res, indent=2))
+        if not res["ok"]:
+            for conflict in res["conflicts"]:
+                print(f"FENCING CONFLICT [{conflict['type']}]: {conflict['message']}", file=sys.stderr)
+            return 1
         return 0
 
     missing = [
         flag
         for flag, val in (
+            ("--harness", args.harness),
             ("--topic", args.topic),
             ("--goal", args.goal),
             ("--decision", args.decision),
@@ -606,6 +1156,7 @@ def main(argv: list[str] | None = None) -> int:
         branch=args.branch,
         worktree_path=args.worktree,
         start_sha=args.start_sha,
+        session_id=args.session_id,
         execution_mode=args.execution_mode,
         harvest_status=args.harvest_status,
         candidate_paths=args.candidate_paths,

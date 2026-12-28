@@ -366,6 +366,233 @@ class SyncTowerMvpBackendTests(unittest.TestCase):
         self.assertIn("scripts/ai_bus.py enqueue", body_q3["message"]["adapter_payload"]["command_hint"])
         self.assertEqual(len(body_q3["messages"]), 2)
 
+    def test_live_sessions_endpoint_joins_and_edge_cases(self) -> None:
+        from datetime import datetime, timedelta, timezone
+        from unittest.mock import patch
+
+        from app.session_service import SessionService
+
+        active_dir = self.root / "continuity" / ".mc-local" / "active-sessions"
+        leases_dir = self.root / "continuity" / "leases"
+        dispatch_dir = self.root / "workbench" / "active" / "dispatch"
+        active_dir.mkdir(parents=True, exist_ok=True)
+        leases_dir.mkdir(parents=True, exist_ok=True)
+        dispatch_dir.mkdir(parents=True, exist_ok=True)
+
+        now = datetime.now(timezone.utc)
+        fresh_ts = (now - timedelta(seconds=30)).isoformat().replace("+00:00", "Z")
+        old_ts = (now - timedelta(hours=3)).isoformat().replace("+00:00", "Z")
+
+        # S-103: active, drifted start_sha
+        (active_dir / "S-103.json").write_text(
+            json.dumps(
+                {
+                    "session_id": "S-103",
+                    "harness": "antigravity",
+                    "mode": "writer",
+                    "branch": "main",
+                    "start_sha": "oldsha1",
+                    "handoff_ref": "workbench/outputs/HANDOFF_S-089_test.md",
+                    "active_lead": "davinci",
+                    "active_items": ["OI-alpha"],
+                    "resource_claims": ["pickup.yaml"],
+                    "started_at": fresh_ts,
+                    "heartbeat_at": fresh_ts,
+                    "ttl_seconds": 3600,
+                    "status": "active",
+                }
+            ),
+            encoding="utf-8",
+        )
+        # S-104: awaiting_human even with old heartbeat
+        (active_dir / "S-104.json").write_text(
+            json.dumps(
+                {
+                    "session_id": "S-104",
+                    "harness": "hermes",
+                    "mode": "read_only",
+                    "branch": "main",
+                    "start_sha": "newsha2",
+                    "started_at": old_ts,
+                    "heartbeat_at": old_ts,
+                    "ttl_seconds": 60,
+                    "status": "awaiting_human",
+                }
+            ),
+            encoding="utf-8",
+        )
+        # S-102: expired TTL -> stale
+        (active_dir / "S-102.json").write_text(
+            json.dumps(
+                {
+                    "session_id": "S-102",
+                    "harness": "codex",
+                    "mode": "worktree",
+                    "branch": "feat/x",
+                    "start_sha": "newsha2",
+                    "started_at": old_ts,
+                    "heartbeat_at": old_ts,
+                    "ttl_seconds": 60,
+                    "status": "active",
+                }
+            ),
+            encoding="utf-8",
+        )
+        # S-101: closed
+        (active_dir / "S-101.json").write_text(
+            json.dumps(
+                {
+                    "session_id": "S-101",
+                    "harness": "antigravity",
+                    "mode": "writer",
+                    "start_sha": "newsha2",
+                    "started_at": old_ts,
+                    "heartbeat_at": old_ts,
+                    "ttl_seconds": 3600,
+                    "status": "closed",
+                }
+            ),
+            encoding="utf-8",
+        )
+        # S-105: 0-byte crash file -> stale with parse_error
+        (active_dir / "S-105.json").write_bytes(b"")
+        # S-106: corrupt JSON -> stale with parse_error
+        (active_dir / "S-106.json").write_text("{corrupt", encoding="utf-8")
+
+        # Leases
+        (leases_dir / "OI-alpha.lease.json").write_text(
+            json.dumps({"item_id": "OI-alpha", "session_id": "S-103", "harness": "antigravity"}),
+            encoding="utf-8",
+        )
+        (leases_dir / "OI-other.lease.json").write_text(
+            json.dumps({"item_id": "OI-other", "session_id": "S-999"}),
+            encoding="utf-8",
+        )
+
+        # Routing telemetry delegations (with one malformed line)
+        (dispatch_dir / "routing_telemetry.jsonl").write_text(
+            "\n".join(
+                [
+                    json.dumps({"session_id": "S-103", "scope": "triage", "resource_id": "local-qwen", "ms": 42, "status": "valid"}),
+                    "{not-json",
+                    json.dumps({"session_id": "S-103", "scope": "code", "resource_id": "oracle-moe", "ms": 120, "status": "valid"}),
+                    json.dumps({"session_id": "S-999", "scope": "other", "resource_id": "x", "ms": 10, "status": "valid"}),
+                ]
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+
+        # Recent live signals (with one malformed line)
+        (self.root / "continuity" / ".mc-local" / "session-events.jsonl").write_text(
+            "\n".join(
+                [
+                    json.dumps({"ts": old_ts, "session_id": "S-102", "event_type": "started", "detail": "first"}),
+                    "bad line",
+                    json.dumps({"ts": fresh_ts, "session_id": "S-103", "event_type": "started", "detail": "second"}),
+                    json.dumps({"ts": fresh_ts, "session_id": "S-103", "event_type": "delegation", "detail": "third"}),
+                ]
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+
+        sig_before = SessionService(self.srv.workspace_svc.active_settings).live_state_signature()
+
+        with patch("app.session_service.get_anchored_sha", return_value="newsha2"):
+            code, data = self._get_json("/api/sessions/live?limit=2")
+
+        self.assertEqual(code, 200)
+        self.assertEqual(data["head_sha"], "newsha2")
+        self.assertEqual(data["active_count"], 1)
+        self.assertEqual(data["awaiting_human_count"], 1)
+        self.assertEqual(data["stale_count"], 3)  # S-102 expired + S-105 0-byte + S-106 corrupt
+
+        by_id = {s["session_id"]: s for s in data["sessions"]}
+        self.assertEqual(by_id["S-103"]["live_status"], "active")
+        self.assertTrue(by_id["S-103"]["drift"])
+        self.assertEqual(len(by_id["S-103"]["leases"]), 1)
+        self.assertEqual(by_id["S-103"]["leases"][0]["item_id"], "OI-alpha")
+        self.assertEqual(len(by_id["S-103"]["delegations"]), 2)
+        self.assertEqual(by_id["S-103"]["delegations"][0]["scope"], "code")  # newest first
+
+        self.assertEqual(by_id["S-104"]["live_status"], "awaiting_human")
+        self.assertFalse(by_id["S-104"]["drift"])
+        self.assertEqual(by_id["S-102"]["live_status"], "stale")
+        self.assertEqual(by_id["S-101"]["live_status"], "closed")
+        self.assertEqual(by_id["S-105"]["live_status"], "stale")
+        self.assertIn("parse_error", by_id["S-105"])
+        self.assertEqual(by_id["S-106"]["live_status"], "stale")
+        self.assertIn("parse_error", by_id["S-106"])
+
+        # Active/awaiting_human/stale sorted ahead of closed
+        self.assertEqual(data["sessions"][-1]["session_id"], "S-101")
+
+        # recent_events capped by ?limit=2 and newest first
+        self.assertEqual([e["detail"] for e in data["recent_events"]], ["third", "second"])
+
+        # Signature changes when an active session file is modified
+        (active_dir / "S-103.json").write_text(
+            (active_dir / "S-103.json").read_text(encoding="utf-8") + " ",
+            encoding="utf-8",
+        )
+        sig_after = SessionService(self.srv.workspace_svc.active_settings).live_state_signature()
+        self.assertNotEqual(sig_before, sig_after)
+
+    def test_sse_skips_transient_read_error_and_emits_live_change(self) -> None:
+        import io
+        from unittest.mock import patch
+
+        from app.server import SyncTowerMvpHandler
+        from app.session_service import SessionService
+
+        handler = object.__new__(SyncTowerMvpHandler)
+        handler.server = self.srv
+        handler.headers = {}
+        handler.wfile = io.BytesIO()
+        handler.send_response = lambda *a, **kw: None
+        handler.send_header = lambda *a, **kw: None
+        handler.end_headers = lambda: None
+
+        # Simulate 3 ticks:
+        # 1) valid snapshot + initial live sig -> emits snapshot_changed (abc12345)
+        # 2) transient JSON parse error on snapshot + unchanged live sig -> heartbeat (NO "" burst!)
+        # 3) valid snapshot (abc12345) + changed live sig -> emits live_sessions_changed
+        snap_path = self.root / "continuity" / "views" / "mission-control-snapshot.json"
+        orig_read_text = Path.read_text
+        snap_calls = {"n": 0}
+
+        def flaky_read_text(self_path: Path, *args, **kwargs):
+            if self_path == snap_path:
+                snap_calls["n"] += 1
+                if snap_calls["n"] == 2:
+                    return "{partial write"
+            return orig_read_text(self_path, *args, **kwargs)
+
+        sigs = iter(["sig1", "sig1", "sig2"])
+        sleeps = {"n": 0}
+
+        def stop_after_3(_sec: float) -> None:
+            sleeps["n"] += 1
+            if sleeps["n"] >= 3:
+                raise BrokenPipeError()
+
+        with (
+            patch.object(Path, "read_text", flaky_read_text),
+            patch.object(SessionService, "live_state_signature", lambda _self: next(sigs)),
+            patch("app.server.time.sleep", stop_after_3),
+        ):
+            handler._handle_sse()
+
+        out = handler.wfile.getvalue().decode("utf-8")
+        events = [json.loads(line[6:]) for line in out.splitlines() if line.startswith("data: ")]
+        self.assertEqual(len(events), 2)
+        self.assertEqual(events[0], {"event": "snapshot_changed", "projection_hash": "abc12345"})
+        self.assertEqual(events[1]["event"], "live_sessions_changed")
+        self.assertIn("active_count", events[1])
+        self.assertIn("stale_count", events[1])
+        self.assertIn(": heartbeat", out)
+
 
 if __name__ == "__main__":
     unittest.main()

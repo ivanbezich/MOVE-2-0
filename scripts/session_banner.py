@@ -9,12 +9,21 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
 import yaml
+
+if __package__:
+    from .mission_control_storage import shared_leases_dir, shared_mc_local_dir
+else:
+    from mission_control_storage import shared_leases_dir, shared_mc_local_dir
+
+
+DEFAULT_SESSION_TTL_SECONDS = 3600
 
 
 def utc_now() -> datetime:
@@ -47,6 +56,66 @@ def load_json(path: Path) -> Any:
         return json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
+
+
+def _git_short_sha(root: Path) -> str | None:
+    try:
+        out = subprocess.check_output(
+            ["git", "-C", str(root), "rev-parse", "--short", "HEAD"],
+            stderr=subprocess.DEVNULL,
+            text=True,
+        ).strip()
+        return out or None
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+def _derive_session_live_status(rec: dict[str, Any] | None, now: datetime) -> str:
+    if not rec or rec.get("corrupt"):
+        return "stale"
+    status = str(rec.get("status") or "").strip()
+    if status == "closed":
+        return "closed"
+    if status == "awaiting_human":
+        return "awaiting_human"
+    if status != "active":
+        return "stale"
+    hb_raw = rec.get("heartbeat_at")
+    if not isinstance(hb_raw, str) or not hb_raw.strip():
+        return "stale"
+    try:
+        hb = parse_iso(hb_raw.strip())
+    except ValueError:
+        return "stale"
+    try:
+        ttl = int(rec.get("ttl_seconds", DEFAULT_SESSION_TTL_SECONDS))
+    except (TypeError, ValueError):
+        ttl = DEFAULT_SESSION_TTL_SECONDS
+    return "active" if (hb + timedelta(seconds=max(0, ttl))) >= now else "stale"
+
+
+def _load_live_sessions(root: Path, now: datetime) -> list[dict[str, Any]]:
+    sessions_dir = shared_mc_local_dir(root) / "active-sessions"
+    if not sessions_dir.is_dir():
+        return []
+    entries: list[dict[str, Any]] = []
+    for path in sorted(sessions_dir.glob("S-*.json")):
+        data = load_json(path)
+        if not isinstance(data, dict):
+            entries.append({
+                "session_id": path.stem,
+                "live_status": "stale",
+                "corrupt": True,
+            })
+            continue
+        rec = dict(data)
+        rec.setdefault("session_id", path.stem)
+        rec["live_status"] = _derive_session_live_status(rec, now)
+        rec["corrupt"] = False
+        if rec["live_status"] == "closed":
+            continue
+        entries.append(rec)
+    return entries
 
 
 def is_lease_active(lease: dict[str, Any] | None, now: datetime) -> bool:
@@ -146,8 +215,12 @@ def build_banner(
     items_count = health.get("items_count", len(items))
     active_milestones = _active_milestones(root, snapshot)
 
+    # --- Live Sessions (shared across linked worktrees) ---
+    live_sessions = _load_live_sessions(root, now_utc)
+    live_head = _git_short_sha(root)
+
     # --- Leases ---
-    leases_dir = root / "continuity" / "leases"
+    leases_dir = shared_leases_dir(root)
     active_leases: list[dict[str, Any]] = []
     expired_leases: list[dict[str, Any]] = []
     if leases_dir.is_dir():
@@ -204,6 +277,39 @@ def build_banner(
         lines.append(f"  Decisions due:          {len(decisions_due)} (not approval requests)")
     else:
         lines.append("  Decisions due:          none recorded")
+
+    # Active sessions (live)
+    lines.append("")
+    lines.append("ACTIVE SESSIONS (live)")
+    lines.append("-" * 62)
+    if live_sessions:
+        for sess in live_sessions:
+            sid = sess.get("session_id", "?")
+            live_status = sess.get("live_status", "stale")
+            if sess.get("corrupt"):
+                lines.append(f"  {sid} [{live_status}/corrupt] — unreadable JSON record")
+                continue
+            s_harness = sess.get("harness", "?")
+            s_mode = sess.get("mode", "?")
+            s_branch = sess.get("branch", "?")
+            s_sha = sess.get("start_sha") or "?"
+            s_lead = sess.get("active_lead") or "none"
+            s_claims = sess.get("resource_claims") or []
+            claims_str = ", ".join(str(c) for c in s_claims) if s_claims else "none"
+            drift = ""
+            if (
+                live_head
+                and s_sha not in ("?", "0000000")
+                and not live_head.lower().startswith(str(s_sha).lower())
+                and not str(s_sha).lower().startswith(live_head.lower())
+            ):
+                drift = f" [DRIFT: HEAD={live_head}]"
+            lines.append(
+                f"  {sid} [{live_status}] {s_harness} ({s_mode}) branch={s_branch} "
+                f"start={s_sha}{drift} lead={s_lead} claims={claims_str}"
+            )
+    else:
+        lines.append("  none — no live session claimed")
 
     # Active & expired leases
     lines.append("")

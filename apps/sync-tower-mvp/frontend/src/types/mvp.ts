@@ -313,3 +313,57 @@ export interface OutboxDispatchRequest {
   prompt: string;
   privacy_tier?: string;
 }
+
+export interface LiveDelegationEntry {
+  id?: string;
+  ts?: string;
+  scope?: string;
+  resource_id?: string;
+  ms?: number;
+  valid?: boolean;
+  error?: string;
+  status?: string;
+  target?: string;
+  cost_tier?: string;
+}
+
+export interface SessionSignalEvent {
+  ts?: string;
+  session_id?: string;
+  harness?: string;
+  event_type?: string;
+  sha?: string;
+  detail?: string;
+}
+
+export interface LiveSessionEntry {
+  session_id: string;
+  harness: string;
+  mode: string;
+  branch?: string;
+  worktree_path?: string | null;
+  start_sha?: string;
+  head_sha?: string;
+  drift?: boolean;
+  handoff_ref?: string | null;
+  active_lead?: string | null;
+  active_items?: string[];
+  resource_claims?: string[];
+  leases?: Array<Record<string, unknown>>;
+  delegations?: LiveDelegationEntry[];
+  started_at?: string;
+  heartbeat_at?: string;
+  ttl_seconds?: number;
+  status?: string;
+  live_status: "active" | "awaiting_human" | "stale" | "closed";
+  parse_error?: string;
+}
+
+export interface LiveSessionsResponse {
+  active_count: number;
+  awaiting_human_count: number;
+  stale_count: number;
+  head_sha: string;
+  sessions: LiveSessionEntry[];
+  recent_events: SessionSignalEvent[];
+}

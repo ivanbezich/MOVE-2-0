@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 import re
+import secrets
 import subprocess
 import time
 from contextlib import contextmanager
@@ -40,6 +41,11 @@ def resolve_common_root(root: Path) -> Path:
 def shared_leases_dir(root: Path) -> Path:
     """Return the shared continuity/leases directory across all linked worktrees."""
     return resolve_common_root(root) / "continuity" / "leases"
+
+
+def shared_mc_local_dir(root: Path) -> Path:
+    """Return the shared continuity/.mc-local directory across all linked worktrees."""
+    return resolve_common_root(root) / "continuity" / ".mc-local"
 
 
 @contextmanager
@@ -83,9 +89,28 @@ def _stage(path: Path, data: bytes):
 
 def replace_bytes(state: Path, dest: Path, data: bytes):
     dest.parent.mkdir(parents=True, exist_ok=True)
-    temp = dest.parent / f".{dest.name}.{os.getpid()}.tmp"
-    _stage(temp, data)
-    os.replace(temp, dest)
+    token = secrets.token_hex(4)
+    temp = dest.parent / f".{dest.name}.{os.getpid()}.{token}.tmp"
+    backoffs = (0.025, 0.04, 0.06, 0.08, 0.1)
+    try:
+        _stage(temp, data)
+        last_err: PermissionError | None = None
+        for attempt, delay in enumerate(backoffs):
+            try:
+                os.replace(temp, dest)
+                return
+            except PermissionError as exc:
+                last_err = exc
+                if attempt < len(backoffs) - 1:
+                    time.sleep(delay)
+        assert last_err is not None
+        raise last_err
+    except Exception:
+        try:
+            temp.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise
 
 
 def atomic_write_exclusive(dest: Path, data: bytes):

@@ -133,6 +133,11 @@ class SyncTowerMvpHandler(BaseHTTPRequestHandler):
                 self._send_json(SessionService(cfg).list_sessions(limit=limit))
                 return
 
+            if path == "/api/sessions/live":
+                limit = max(1, min(int(qs.get("limit", ["40"])[0]), 200))
+                self._send_json(SessionService(cfg).list_live_sessions(limit_events=limit))
+                return
+
             if path == "/api/quarantine":
                 limit = max(1, min(int(qs.get("limit", ["40"])[0]), 200))
                 seals = ArtifactService(cfg).list_quarantine_seals(limit=limit)
@@ -245,21 +250,53 @@ class SyncTowerMvpHandler(BaseHTTPRequestHandler):
         self.end_headers()
 
         last_hash = ""
+        last_live_sig: str | None = None
         try:
             for _ in range(120):
                 cfg = self.server.workspace_svc.active_settings
+                emitted = False
+
                 snap_path = SnapshotService(cfg).snapshot_path
-                current_hash = ""
                 if snap_path.exists():
                     try:
-                        current_hash = str(json.loads(snap_path.read_text(encoding="utf-8")).get("projection_hash", ""))
-                    except Exception:
-                        current_hash = ""
-                if current_hash != last_hash:
-                    last_hash = current_hash
-                    payload = json.dumps({"event": "snapshot_changed", "projection_hash": current_hash})
-                    self.wfile.write(f"data: {payload}\n\n".encode("utf-8"))
-                else:
+                        parsed_snap = json.loads(snap_path.read_text(encoding="utf-8"))
+                        current_hash = str(parsed_snap.get("projection_hash", ""))
+                    except (OSError, json.JSONDecodeError, ValueError, TypeError, AttributeError):
+                        # Skip transient Windows read/parse error instead of coercing to ""
+                        current_hash = None
+                    if current_hash is not None and current_hash != last_hash:
+                        last_hash = current_hash
+                        payload = json.dumps({"event": "snapshot_changed", "projection_hash": current_hash})
+                        self.wfile.write(f"data: {payload}\n\n".encode("utf-8"))
+                        emitted = True
+
+                try:
+                    session_svc = SessionService(cfg)
+                    current_live_sig = session_svc.live_state_signature()
+                except OSError:
+                    current_live_sig = None
+                if current_live_sig is not None:
+                    if last_live_sig is None:
+                        last_live_sig = current_live_sig
+                    elif current_live_sig != last_live_sig:
+                        try:
+                            live_data = session_svc.list_live_sessions(limit_events=1)
+                        except OSError:
+                            # Skip transient Windows read error without closing the SSE stream
+                            live_data = None
+                        if live_data is not None:
+                            last_live_sig = current_live_sig
+                            live_payload = json.dumps(
+                                {
+                                    "event": "live_sessions_changed",
+                                    "active_count": live_data["active_count"],
+                                    "stale_count": live_data["stale_count"],
+                                }
+                            )
+                            self.wfile.write(f"data: {live_payload}\n\n".encode("utf-8"))
+                            emitted = True
+
+                if not emitted:
                     self.wfile.write(b": heartbeat\n\n")
                 self.wfile.flush()
                 time.sleep(3)

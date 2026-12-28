@@ -42,9 +42,10 @@ Trigger this skill at the start of every new session or context window on `C:\sr
 
 | Step | Command | Output |
 |------|---------|--------|
-| 1. Compile Mission Control | `py -3 -B scripts/compile_mission_control.py --root . --pickup` | `continuity/views/mission-control-snapshot.json`, current session ID, gate status, open flags |
+| 1. Compile Mission Control & Claim Session | `py -3 -B scripts/mission_control_handoff.py --root . --init --harness <active-harness> --mode writer --handoff-ref <active-handoff-path>` | Atomically reserves a unique `S-XXX` in `<common_root>/continuity/.mc-local/active-sessions/<S-XXX>.json` (prevents concurrent `S-XXX` collisions across checkouts and linked worktrees); pass `--session-id <S-XXX>` at closeout |
+| | `py -3 -B scripts/compile_mission_control.py --root . --pickup` | `continuity/views/mission-control-snapshot.json`, current session ID, gate status, open flags |
 | | `py -3 -B scripts/compile_mission_control.py --root . --dashboard --top 5` | Top 5 ranked next topics, active holds, WIP warnings, dependency health (read-only, no writes) |
-| | `py -3 -B scripts/session_banner.py --harness <active-harness>` | On-screen session banner: default speaker, last recorded harness, active/expired leases, two-deck ranked topics, active milestone(s), Rule 13 routing hints, and holds (read-only, no writes) |
+| | `py -3 -B scripts/session_banner.py --harness <active-harness>` | On-screen session banner: live `ACTIVE SESSIONS`, default speaker, last recorded harness, active/expired leases, two-deck ranked topics, active milestone(s), Rule 13 routing hints, and holds (read-only, no writes) |
 | 2. Load Handoff & State | Read `continuity/pickup.yaml`, active `HANDOFF_S-XXX_*.md`, `continuity/current-state.yaml` | Scope, decisions due, remaining holds, evidence gaps, return point |
 | 3. Ensure Sync-Tower | `py -3 -B scripts/sync_tower.py ensure` | Clickable link (never in backticks): [Open Sync-Tower](http://127.0.0.1:8787) (or [Sync-Tower dev](http://127.0.0.1:5173)) |
 | 4. AI Bus Quick Peek | `py -3 -B scripts/ai_bus.py intake-check --workspace-descriptor workspaces/descriptors/<your-workspace>.yaml --write-status continuity/views/ai-bus-intake-status.json --ttl-seconds 300 --allow-unconfigured` *(use an existing descriptor in `workspaces/descriptors/`, e.g. `ivan-bezich.yaml`, `move-infra.yaml`, or `opusmorph.yaml`)* | Single AI Bus status line: pending remote count, local staged count, or `unconfigured` |

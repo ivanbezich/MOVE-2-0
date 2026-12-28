@@ -1,8 +1,15 @@
 import { AlertTriangle, CheckCircle2, Compass, Layers, ShieldAlert, Sparkles } from "lucide-react";
-import type { OverviewResponse, RankedDeckEntry, ViewId, WorkItem } from "../types/mvp";
+import type {
+  LiveSessionsResponse,
+  OverviewResponse,
+  RankedDeckEntry,
+  ViewId,
+  WorkItem,
+} from "../types/mvp";
 
 interface Props {
   overview: OverviewResponse;
+  liveSessions?: LiveSessionsResponse | null;
   onSelectItem: (item: WorkItem) => void;
   onOpenArtifact: (path: string) => void;
   onSwitchView: (view: ViewId) => void;
@@ -10,6 +17,7 @@ interface Props {
 
 export function MissionBriefPanel({
   overview,
+  liveSessions,
   onSelectItem,
   onOpenArtifact,
   onSwitchView,
@@ -19,6 +27,17 @@ export function MissionBriefPanel({
   const opsRanked = overview.ranked_decks.operations;
   const pendingSeals = overview.quarantine_summary.pending_audit_count ?? 0;
   const awaitingGates = overview.items.filter((i) => i.awaiting_gate && i.lane !== "done").length;
+
+  const activeCount = liveSessions?.active_count ?? 0;
+  const awaitingCount = liveSessions?.awaiting_human_count ?? 0;
+  const staleCount = liveSessions?.stale_count ?? 0;
+  const liveAlertTotal = activeCount + awaitingCount + staleCount;
+  const liveEntries = (liveSessions?.sessions ?? []).filter((s) => s.live_status !== "closed");
+  const liveIdsPreview = liveEntries
+    .slice(0, 3)
+    .map((s) => s.session_id)
+    .join(", ");
+  const hasMoreLiveIds = liveEntries.length > 3;
 
   const renderRow = (entry: RankedDeckEntry, accent: "mission" | "ops") => {
     const fullItem = itemById.get(entry.item_id);
@@ -78,16 +97,65 @@ export function MissionBriefPanel({
         <button
           type="button"
           onClick={() => onSwitchView("sessions")}
-          className="text-left rounded-xl border border-st-border bg-st-card hover:border-st-copper-soft p-3.5 transition-colors"
+          className={`text-left rounded-xl border bg-st-card p-3.5 transition-colors ${
+            activeCount > 0
+              ? "border-emerald-500/45 hover:border-emerald-400"
+              : awaitingCount > 0 || staleCount > 0
+                ? "border-amber-500/45 hover:border-amber-400"
+                : "border-st-border hover:border-st-copper-soft"
+          }`}
         >
-          <div className="text-xs font-mono uppercase tracking-wider text-st-muted-fg">Active Session</div>
-          <div className="mt-1 flex items-baseline justify-between">
-            <span className="font-mono text-lg font-bold text-st-fg">
-              {overview.pickup.latest_session || "—"}
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-mono uppercase tracking-wider text-st-muted-fg">
+              Active Session
             </span>
-            <span className="font-mono text-xs text-st-mission">{overview.anchored_sha}</span>
+            <span className="inline-flex items-center gap-1.5 font-mono text-[10px]">
+              <span className="relative flex h-2.5 w-2.5">
+                {activeCount > 0 && (
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                )}
+                <span
+                  className={`relative inline-flex rounded-full h-2.5 w-2.5 ${
+                    activeCount > 0
+                      ? "bg-emerald-500"
+                      : awaitingCount > 0 || staleCount > 0
+                        ? "bg-amber-400"
+                        : "bg-slate-500"
+                  }`}
+                />
+              </span>
+              <span
+                className={
+                  activeCount > 0
+                    ? "text-emerald-300 font-semibold"
+                    : awaitingCount > 0 || staleCount > 0
+                      ? "text-amber-300 font-semibold"
+                      : "text-st-muted-fg"
+                }
+              >
+                {activeCount > 0
+                  ? `${activeCount} LIVE`
+                  : awaitingCount > 0
+                    ? `${awaitingCount} AWAITING`
+                    : staleCount > 0
+                      ? `${staleCount} STALE`
+                      : "IDLE"}
+              </span>
+            </span>
           </div>
-          <div className="mt-1 text-xs text-st-copper-soft font-mono">Open Session History →</div>
+          <div className="mt-1 flex items-baseline justify-between gap-2">
+            <span className="font-mono text-base font-bold text-st-fg truncate">
+              {liveAlertTotal > 0
+                ? `${activeCount > 0 ? `${activeCount} live` : `${liveAlertTotal} open`}${liveIdsPreview ? ` · ${liveIdsPreview}${hasMoreLiveIds ? "…" : ""}` : ""}`
+                : overview.pickup.latest_session || "—"}
+            </span>
+            <span className="font-mono text-xs text-st-mission shrink-0">
+              {liveSessions?.head_sha || overview.anchored_sha}
+            </span>
+          </div>
+          <div className="mt-1 text-xs text-st-copper-soft font-mono">
+            {liveAlertTotal > 0 ? "Open Live Sessions →" : "Open Session History →"}
+          </div>
         </button>
 
         <button

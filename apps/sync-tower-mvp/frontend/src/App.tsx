@@ -25,6 +25,7 @@ import { RoadmapSprintsPanel } from "./components/RoadmapSprintsPanel";
 import { SeedPanel } from "./components/SeedPanel";
 import { SessionHistoryPanel } from "./components/SessionHistoryPanel";
 import type {
+  LiveSessionsResponse,
   OutboxDispatchRequest,
   OutboxStateResponse,
   OverviewResponse,
@@ -53,6 +54,7 @@ export default function App() {
     NAV_ITEMS.some((n) => n.id === initialView) ? initialView : "brief"
   );
   const [overview, setOverview] = useState<OverviewResponse | null>(null);
+  const [liveSessions, setLiveSessions] = useState<LiveSessionsResponse | null>(null);
   const [workspaces, setWorkspaces] = useState<WorkspaceSummary[]>([]);
   const [activeWs, setActiveWs] = useState("move-common");
   const [searchQuery, setSearchQuery] = useState("");
@@ -73,17 +75,28 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
+  const refreshLiveSessions = useCallback(async () => {
+    try {
+      const ls = await api.getLiveSessions();
+      setLiveSessions(ls);
+    } catch {
+      // Tolerate transient failures while backend restarts
+    }
+  }, []);
+
   const loadAll = useCallback(async () => {
     try {
-      const [ov, ws, ob] = await Promise.all([
+      const [ov, ws, ob, ls] = await Promise.all([
         api.getOverview(),
         api.getWorkspaces(),
         api.getOutbox().catch(() => null),
+        api.getLiveSessions().catch(() => null),
       ]);
       setOverview(ov);
       setWorkspaces(ws.workspaces);
       setActiveWs(ws.active_workspace_id);
       if (ob) setOutboxState(ob);
+      if (ls) setLiveSessions(ls);
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -103,17 +116,34 @@ export default function App() {
     const es = new EventSource("/api/stream");
     es.onopen = () => setSseConnected(true);
     es.onerror = () => setSseConnected(false);
-    es.onmessage = () => {
+    es.onmessage = (event) => {
+      try {
+        const payload = JSON.parse(event.data || "{}") as { event?: string };
+        if (payload.event === "live_sessions_changed") {
+          refreshLiveSessions();
+          return;
+        }
+        if (payload.event === "snapshot_changed") {
+          loadAll();
+          setRefreshNonce((n) => n + 1);
+          return;
+        }
+      } catch {
+        // Fallback if SSE payload is non-JSON
+      }
       loadAll();
       setRefreshNonce((n) => n + 1);
     };
     return () => es.close();
-  }, [loadAll]);
+  }, [loadAll, refreshLiveSessions]);
 
   const handleRefresh = useCallback(async () => {
     setRefreshing(true);
     try {
-      const fresh = await api.refreshSnapshot();
+      const [fresh] = await Promise.all([
+        api.refreshSnapshot(),
+        refreshLiveSessions(),
+      ]);
       setOverview(fresh);
       setRefreshNonce((n) => n + 1);
     } catch (err) {
@@ -121,7 +151,7 @@ export default function App() {
     } finally {
       setRefreshing(false);
     }
-  }, []);
+  }, [refreshLiveSessions]);
 
   // Keyboard shortcuts: 1-7 switch views, / focuses search, r refreshes, Esc closes drawer
   useEffect(() => {
@@ -196,6 +226,20 @@ export default function App() {
     }
   };
 
+  const activeCount = liveSessions?.active_count ?? 0;
+  const awaitingCount = liveSessions?.awaiting_human_count ?? 0;
+  const staleCount = liveSessions?.stale_count ?? 0;
+  const liveAlertTotal = activeCount + awaitingCount + staleCount;
+  const hasActiveLive = activeCount > 0;
+  const hasAmberLive = staleCount > 0 || awaitingCount > 0;
+  const livePillLabel = [
+    activeCount > 0 ? `${activeCount} active` : null,
+    awaitingCount > 0 ? `${awaitingCount} awaiting` : null,
+    staleCount > 0 ? `${staleCount} stale` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
   return (
     <div className="min-h-screen bg-st-bg text-st-fg flex flex-col md:flex-row border-t-[3px] border-st-copper">
       {/* Left Navigation Rail */}
@@ -243,15 +287,43 @@ export default function App() {
                     <Icon className="w-4 h-4 shrink-0" />
                     {item.label}
                   </span>
-                  <kbd
-                    className={`hidden md:inline font-mono text-[10px] px-1.5 py-0.5 rounded border ${
-                      active
-                        ? "bg-black/25 text-st-fg border-white/20"
-                        : "bg-st-bg text-st-muted-fg border-st-border"
-                    }`}
-                  >
-                    {item.keyHint}
-                  </kbd>
+                  <span className="inline-flex items-center gap-1.5 shrink-0">
+                    {item.id === "sessions" && liveAlertTotal > 0 && (
+                      <span
+                        title={livePillLabel}
+                        className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full font-mono text-[10px] font-semibold border ${
+                          hasActiveLive
+                            ? active
+                              ? "bg-emerald-950/70 text-emerald-200 border-emerald-300/40"
+                              : "bg-emerald-500/15 text-emerald-300 border-emerald-500/40"
+                            : active
+                              ? "bg-amber-950/70 text-amber-200 border-amber-300/40"
+                              : "bg-amber-500/15 text-amber-300 border-amber-500/40"
+                        }`}
+                      >
+                        <span className="relative flex h-2 w-2">
+                          {hasActiveLive && (
+                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                          )}
+                          <span
+                            className={`relative inline-flex rounded-full h-2 w-2 ${
+                              hasActiveLive ? "bg-emerald-400" : "bg-amber-400"
+                            }`}
+                          />
+                        </span>
+                        {hasActiveLive ? activeCount : liveAlertTotal}
+                      </span>
+                    )}
+                    <kbd
+                      className={`hidden md:inline font-mono text-[10px] px-1.5 py-0.5 rounded border ${
+                        active
+                          ? "bg-black/25 text-st-fg border-white/20"
+                          : "bg-st-bg text-st-muted-fg border-st-border"
+                      }`}
+                    >
+                      {item.keyHint}
+                    </kbd>
+                  </span>
                 </button>
               );
             })}
@@ -288,6 +360,32 @@ export default function App() {
               <span className="font-mono text-xs px-2 py-1 rounded bg-st-card border border-st-border text-st-muted-fg">
                 SHA <strong className="text-st-stone">{overview.anchored_sha}</strong>
               </span>
+            )}
+            {liveAlertTotal > 0 && (
+              <button
+                type="button"
+                onClick={() => setView("sessions")}
+                title="View live sessions"
+                className={`inline-flex items-center gap-1.5 font-mono text-xs px-2.5 py-1 rounded-full border transition-colors ${
+                  hasActiveLive
+                    ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25"
+                    : hasAmberLive
+                      ? "bg-amber-500/15 border-amber-500/40 text-amber-300 hover:bg-amber-500/25"
+                      : "bg-st-card border-st-border text-st-muted-fg"
+                }`}
+              >
+                <span className="relative flex h-2 w-2 shrink-0">
+                  {hasActiveLive && (
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                  )}
+                  <span
+                    className={`relative inline-flex rounded-full h-2 w-2 ${
+                      hasActiveLive ? "bg-emerald-400" : "bg-amber-400"
+                    }`}
+                  />
+                </span>
+                <span>{livePillLabel}</span>
+              </button>
             )}
           </div>
 
@@ -351,6 +449,7 @@ export default function App() {
               {view === "brief" && (
                 <MissionBriefPanel
                   overview={overview}
+                  liveSessions={liveSessions}
                   onSelectItem={setSelectedItem}
                   onOpenArtifact={handleOpenArtifact}
                   onSwitchView={(v) => setView(v)}
@@ -388,6 +487,7 @@ export default function App() {
               )}
               {view === "sessions" && (
                 <SessionHistoryPanel
+                  liveSessions={liveSessions}
                   refreshNonce={refreshNonce}
                   onOpenArtifact={handleOpenArtifact}
                 />

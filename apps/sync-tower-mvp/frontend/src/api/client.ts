@@ -2,6 +2,7 @@ import type {
   ArtifactDocument,
   ArtifactEntry,
   ContinuityEvent,
+  LiveSessionsResponse,
   OutboxDispatchRequest,
   OutboxMessage,
   OutboxStateResponse,
@@ -26,6 +27,8 @@ export const api = {
   getOverview: () => fetchJson<OverviewResponse>("/api/overview"),
   getRoadmap: () => fetchJson<RoadmapResponse>("/api/roadmap"),
   getSessions: (limit = 100) => fetchJson<SessionHistoryResponse>(`/api/sessions?limit=${limit}`),
+  getLiveSessions: (limit = 40) =>
+    fetchJson<LiveSessionsResponse>(`/api/sessions/live?limit=${limit}`),
   refreshSnapshot: () => fetchJson<OverviewResponse>("/api/snapshot/refresh", { method: "POST" }),
   getWorkspaces: () =>
     fetchJson<{ active_workspace_id: string; workspaces: WorkspaceSummary[] }>("/api/workspaces"),
