@@ -95,6 +95,11 @@ export default function App() {
   }, [loadAll]);
 
   useEffect(() => {
+    if (!outboxOpen) return;
+    api.getOutbox().then(setOutboxState).catch(() => {});
+  }, [outboxOpen]);
+
+  useEffect(() => {
     const es = new EventSource("/api/stream");
     es.onopen = () => setSseConnected(true);
     es.onerror = () => setSseConnected(false);
