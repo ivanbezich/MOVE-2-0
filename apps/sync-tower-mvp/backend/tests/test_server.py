@@ -214,6 +214,102 @@ class SyncTowerMvpBackendTests(unittest.TestCase):
         self.assertEqual(data["active_workspace_id"], "move-common")
         self.assertGreaterEqual(len(data["workspaces"]), 1)
 
+    def test_discover_workspaces_extra_and_sibling_user_dirs(self) -> None:
+        import os
+
+        import yaml
+
+        from app.workspace_service import WorkspaceService
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            base = Path(tmpdir)
+            move_root = base / "move"
+            (move_root / "workspaces" / "descriptors").mkdir(parents=True)
+
+            # Sibling <parent>/users/<user>/workbench/projects descriptor
+            sibling_projects = base / "users" / "sample-user" / "workbench" / "projects"
+            sibling_projects.mkdir(parents=True)
+            sibling_ws_root = base / "sibling-ws"
+            sibling_ws_root.mkdir()
+            (sibling_projects / "sibling-ws.yaml").write_text(
+                yaml.safe_dump(
+                    {
+                        "workspace_id": "sibling-ws",
+                        "display_name": "Sibling WS",
+                        "privacy_tier": "tier-1-personal-private",
+                        "root_path": str(sibling_ws_root),
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            # Extra descriptor dir via MOVE_EXTRA_DESCRIPTOR_DIRS
+            extra_dir = base / "external-descriptors"
+            extra_dir.mkdir(parents=True)
+            extra_ws_root = base / "extra-ws"
+            (extra_ws_root / "continuity").mkdir(parents=True)
+            (extra_dir / "extra-ws.yaml").write_text(
+                yaml.safe_dump(
+                    {
+                        "workspace_id": "extra-ws",
+                        "display_name": "Extra Private WS",
+                        "privacy_tier": "tier-1-personal-private",
+                        "root_path": str(extra_ws_root),
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            # Verify workspaces/descriptors/ stays empty
+            self.assertEqual(list((move_root / "workspaces" / "descriptors").iterdir()), [])
+
+            prev_env = os.environ.get("MOVE_EXTRA_DESCRIPTOR_DIRS")
+
+            def _restore_env() -> None:
+                if prev_env is None:
+                    os.environ.pop("MOVE_EXTRA_DESCRIPTOR_DIRS", None)
+                else:
+                    os.environ["MOVE_EXTRA_DESCRIPTOR_DIRS"] = prev_env
+
+            self.addCleanup(_restore_env)
+
+            # Include empty segment, non-existent path, and duplicate resolved path to verify dedup/filtering
+            missing_dir = base / "does-not-exist"
+            os.environ["MOVE_EXTRA_DESCRIPTOR_DIRS"] = os.pathsep.join(
+                ["", str(missing_dir), str(extra_dir), str(sibling_projects)]
+            )
+
+            settings = MvpSettings(
+                move_root=move_root,
+                engine_root=move_root,
+                app_root=BACKEND_ROOT.parent,
+                frontend_dist=base / "dist_missing",
+                host="127.0.0.1",
+                port=0,
+            )
+            svc = WorkspaceService(settings)
+            roots = svc._descriptor_roots()
+            self.assertEqual(
+                roots,
+                [
+                    (move_root / "workspaces" / "descriptors").resolve(),
+                    sibling_projects.resolve(),
+                    extra_dir.resolve(),
+                ],
+            )
+
+            workspaces = svc.discover_workspaces()
+            by_id = {ws["workspace_id"]: ws for ws in workspaces}
+            self.assertIn("move-common", by_id)
+            self.assertIn("sibling-ws", by_id)
+            self.assertEqual(by_id["sibling-ws"]["display_name"], "Sibling WS")
+            self.assertTrue(by_id["sibling-ws"]["exists"])
+            self.assertFalse(by_id["sibling-ws"]["has_continuity"])
+            self.assertIn("extra-ws", by_id)
+            self.assertEqual(by_id["extra-ws"]["display_name"], "Extra Private WS")
+            self.assertTrue(by_id["extra-ws"]["exists"])
+            self.assertTrue(by_id["extra-ws"]["has_continuity"])
+
     def test_invalid_transition_action_returns_400(self) -> None:
         req = Request(
             f"{self.base}/api/items/OI-alpha/transition",

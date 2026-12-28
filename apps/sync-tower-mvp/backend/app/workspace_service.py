@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import Any
 
@@ -20,9 +21,29 @@ class WorkspaceService:
         return self._active
 
     def _descriptor_roots(self) -> list[Path]:
-        roots = [self._initial.move_root / "workspaces" / "descriptors"]
+        candidates: list[Path] = [self._initial.move_root / "workspaces" / "descriptors"]
         if self._initial.engine_root != self._initial.move_root:
-            roots.append(self._initial.engine_root / "workspaces" / "descriptors")
+            candidates.append(self._initial.engine_root / "workspaces" / "descriptors")
+
+        move_parent = self._initial.move_root.resolve().parent
+        if move_parent.is_dir():
+            candidates.extend(sorted(move_parent.glob("users/*/workbench/projects")))
+
+        extra_dirs = os.environ.get("MOVE_EXTRA_DESCRIPTOR_DIRS", "")
+        for raw_dir in extra_dirs.split(os.pathsep):
+            cleaned = raw_dir.strip()
+            if cleaned:
+                candidates.append(Path(cleaned))
+
+        roots: list[Path] = []
+        seen_resolved: set[Path] = set()
+        for candidate in candidates:
+            if not candidate.is_dir():
+                continue
+            resolved = candidate.resolve()
+            if resolved not in seen_resolved:
+                seen_resolved.add(resolved)
+                roots.append(resolved)
         return roots
 
     def discover_workspaces(self) -> list[dict[str, Any]]:
@@ -52,7 +73,12 @@ class WorkspaceService:
                 ws_id = str(raw.get("workspace_id") or raw.get("id") or path.stem).strip()
                 if not ws_id or ws_id in seen:
                     continue
-                root_raw = raw.get("root_path") or raw.get("local_path") or ""
+                root_raw = (
+                    raw.get("root_path")
+                    or raw.get("local_path")
+                    or raw.get("external_repo_path")
+                    or ""
+                )
                 ws_path = Path(str(root_raw)) if root_raw else None
                 exists = bool(ws_path and ws_path.exists())
                 has_cont = bool(ws_path and (ws_path / "continuity").exists())
@@ -60,7 +86,7 @@ class WorkspaceService:
                     "workspace_id": ws_id,
                     "display_name": str(raw.get("display_name") or raw.get("name") or ws_id),
                     "workspace_type": str(raw.get("workspace_type") or raw.get("type") or "workspace"),
-                    "privacy_tier": str(raw.get("privacy_tier") or "unknown"),
+                    "privacy_tier": str(raw.get("privacy_tier") or raw.get("isolation_tier") or "unknown"),
                     "root_path": str(ws_path) if ws_path else "",
                     "exists": exists,
                     "has_continuity": has_cont,

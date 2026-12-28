@@ -1,0 +1,56 @@
+item_id: OI-project-and-business-onboarding
+layer: layer-1
+workspace_id: move-common
+plane: engine
+privacy_tier: tier-0-public
+title: "MOVE Chapter: Onboarding Projects & Sub-Chapter: Onboarding Businesses (Dual-Deck Fractal Protocol)"
+lane: backlog
+phase: CONCEIVE
+gate_status: PENDING
+wip_weight: 0
+priority: P1-high
+appetite: l
+consequence_of_waiting: high
+impact_scope: system_wide
+execution_mode: governed
+domain_lead: cap-davinci
+accelerates:
+- OI-system-optimization
+accountable_role: cap-davinci
+needs_ivan: true
+builder_session_id: null
+reviewer_session_id: null
+blueprint_ref: workbench/active/WORKFLOW_business_holon_onboarding.md
+receipt_ref: null
+depends_on: []
+created_at: '2026-12-28T11:42:00Z'
+updated_at: '2026-12-28T11:42:00Z'
+version: 1
+provenance:
+  source: harvest
+  created_by: cap-harvest
+  session_id: S-114
+  source_ref: workbench/inbox/HARVEST_S-114_onboarding_chapter.md
+summary:
+  chapter_onboarding_projects: >
+    Standardizes how new projects enter MOVE via a 7-step onboarding protocol:
+    LAW-06 isolated sandbox locking before reading tier-1 sources, Sync-Tower
+    discovery of private project descriptors stored strictly under
+    <USER_WORKSPACE>/workbench/projects/, R0 provision/contract verification
+    (provision_workspace.py --check-compat, compile_mission_control.py,
+    verify_move_contracts.py --strict), and empirical Windows/Ollama/Drive
+    tooling guardrails (gdocs readonly instead of Get-Content on .gdoc stubs,
+    gemma4-compress for local multi-doc compression, qwen3:8b + ollama_unload
+    for local critic audits, gsheets cmd-shim % escaping, and gcalendar
+    existing-calendar constraint).
+  subchapter_onboarding_businesses: >
+    Extends project onboarding for real ventures with a Dual-Deck Fractal
+    architecture (Operations Upper Deck SOP/outcome <-> Mission Control Lower
+    Deck supporting tool), 2-Loop Startup-vs-Operations separation (Loop 1 M1
+    ships only isolated shell, charter, compliance/safety blockers, and a
+    manual-first baseline; Loop 2 M2->M3 activates only after 3-5 real
+    customer cycles via UPGRADE_REQUEST), a razor-sharp Pre-Revenue Cutline
+    blocking premature websites/funnels/SaaS/custom code, cap-subsystem-manager
+    operational handoff, and backlog tracking for Operations Deck gaps
+    (recurring time-based triggers and automated external-event ->
+    workbench/inbox/ triage cards).
