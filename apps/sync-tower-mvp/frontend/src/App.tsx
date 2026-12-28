@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  ArrowUpRight,
   Check,
   Clock,
   Compass,
@@ -50,39 +51,39 @@ const NAV_ITEMS: { id: ViewId; label: string; icon: typeof Compass }[] = [
 
 const QUICK_PROMPT_GROUPS: {
   title: string;
-  items: { label: string; prompt: string }[];
+  items: { label: string; prompt: string; view?: ViewId; artifactPath?: string }[];
 }[] = [
   {
     title: "Roles",
     items: [
-      { label: "DAVINCI", prompt: "Call davinci. " },
-      { label: "AI Systems Engineer", prompt: "Call ai-systems-engineer. " },
-      { label: "Solution Architect", prompt: "Call solution-architect. " },
-      { label: "Business & Org", prompt: "Call business-org-architect. " },
-      { label: "UX/UI Engineer", prompt: "Call ux-ui-engineer. " },
-      { label: "GALILEO", prompt: "Call galileo to research: " },
-      { label: "SCRIBA", prompt: "Call scriba to truth-check and commit our touched files." },
+      { label: "DAVINCI", prompt: "Call davinci. ", artifactPath: "capabilities/skills/davinci/SKILL.md" },
+      { label: "AI Systems Engineer", prompt: "Call ai-systems-engineer. ", artifactPath: "capabilities/skills/ai-systems-engineer/SKILL.md" },
+      { label: "Solution Architect", prompt: "Call solution-architect. ", artifactPath: "capabilities/skills/solution-architect/SKILL.md" },
+      { label: "Business & Org", prompt: "Call business-org-architect. ", artifactPath: "capabilities/skills/business-org-architect/SKILL.md" },
+      { label: "UX/UI Engineer", prompt: "Call ux-ui-engineer. ", artifactPath: "capabilities/skills/ux-ui-engineer/SKILL.md" },
+      { label: "GALILEO", prompt: "Call galileo to research: ", artifactPath: "capabilities/skills/galileo/SKILL.md" },
+      { label: "SCRIBA", prompt: "Call scriba to truth-check and commit our touched files.", artifactPath: "capabilities/skills/scriba/SKILL.md" },
     ],
   },
   {
     title: "Modules & Actions",
     items: [
-      { label: "Status (Weighted Matrix)", prompt: "status" },
+      { label: "Status (Weighted Matrix)", prompt: "status", view: "brief" },
       { label: "Quick Help Menu", prompt: "Run py -3 -B scripts/session_banner.py --help-menu and show the output." },
-      { label: "S.E.E.D. Capture", prompt: "Park this idea in S.E.E.D.: " },
-      { label: "Onboard Project", prompt: "Start project onboarding using docs/operational/onboarding-projects.md for: " },
+      { label: "S.E.E.D. Capture", prompt: "Park this idea in S.E.E.D.: ", view: "seed" },
+      { label: "Onboard Project", prompt: "Start project onboarding using docs/operational/onboarding-projects.md for: ", artifactPath: "docs/operational/onboarding-projects.md" },
       { label: "Onboard Business", prompt: "Continue Tier B business onboarding (in dev): " },
-      { label: "Run Harvest", prompt: "Run harvest on pending quarantine seals." },
-      { label: "Session Closeout", prompt: "Run session-closeout-sync and commit touched files via scriba." },
+      { label: "Run Harvest", prompt: "Run harvest on pending quarantine seals.", artifactPath: "capabilities/skills/harvest/SKILL.md" },
+      { label: "Session Closeout", prompt: "Run session-closeout-sync and commit touched files via scriba.", artifactPath: "capabilities/skills/session-closeout-sync/SKILL.md" },
     ],
   },
   {
     title: "Modes",
     items: [
-      { label: "Express (<=2f)", prompt: "Use Express fast-track mode: " },
-      { label: "Hotfix", prompt: "Use Hotfix mode for live bug: " },
-      { label: "DAVINCI Takeover", prompt: "Run DAVINCI Takeover (Spec-to-Ship) on: " },
-      { label: "Governed", prompt: "Use Governed C.O.R.E. lane for: " },
+      { label: "Express (<=2f)", prompt: "Use Express fast-track mode: ", artifactPath: "governance/core-lifecycle.md" },
+      { label: "Hotfix", prompt: "Use Hotfix mode for live bug: ", artifactPath: "governance/core-lifecycle.md" },
+      { label: "DAVINCI Takeover", prompt: "Run DAVINCI Takeover (Spec-to-Ship) on: ", artifactPath: "governance/core-lifecycle.md" },
+      { label: "Governed", prompt: "Use Governed C.O.R.E. lane for: ", artifactPath: "governance/core-lifecycle.md" },
     ],
   },
 ];
@@ -482,25 +483,45 @@ export default function App() {
                       <div className="flex flex-wrap gap-1.5">
                         {group.items.map((item) => {
                           const isCopied = copiedPrompt === item.prompt;
+                          const hasLink = Boolean(item.view || item.artifactPath);
                           return (
-                            <button
+                            <span
                               key={item.label}
-                              type="button"
-                              onClick={() => handleCopyQuickPrompt(item.prompt)}
-                              title={item.prompt}
-                              className={`inline-flex items-center gap-1 text-[11px] font-mono px-2 py-1 rounded border transition-colors ${
+                              className={`inline-flex items-center rounded border transition-colors ${
                                 isCopied
                                   ? "bg-emerald-500/20 border-emerald-500/50 text-emerald-300"
                                   : "bg-st-card border-st-border hover:border-st-copper-soft text-st-stone"
                               }`}
                             >
-                              {isCopied ? (
-                                <Check className="w-3 h-3 text-emerald-400 shrink-0" />
-                              ) : (
-                                <Copy className="w-3 h-3 text-st-muted-fg shrink-0" />
+                              <button
+                                type="button"
+                                onClick={() => handleCopyQuickPrompt(item.prompt)}
+                                title={`Copy: ${item.prompt}`}
+                                className="inline-flex items-center gap-1 text-[11px] font-mono px-2 py-1"
+                              >
+                                {isCopied ? (
+                                  <Check className="w-3 h-3 text-emerald-400 shrink-0" />
+                                ) : (
+                                  <Copy className="w-3 h-3 text-st-muted-fg shrink-0" />
+                                )}
+                                <span>{isCopied ? "Copied" : item.label}</span>
+                              </button>
+                              {hasLink && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    if (item.view) setView(item.view);
+                                    else if (item.artifactPath) handleOpenArtifact(item.artifactPath);
+                                    setPromptsOpen(false);
+                                  }}
+                                  title={item.view ? `Open ${item.view} view` : `Open ${item.artifactPath}`}
+                                  aria-label={`Open ${item.label}`}
+                                  className="px-1.5 py-1 border-l border-st-border/70 text-st-muted-fg hover:text-st-mission"
+                                >
+                                  <ArrowUpRight className="w-3 h-3" />
+                                </button>
                               )}
-                              <span>{isCopied ? "Copied" : item.label}</span>
-                            </button>
+                            </span>
                           );
                         })}
                       </div>
