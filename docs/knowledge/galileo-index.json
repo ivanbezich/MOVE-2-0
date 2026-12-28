@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "workspace_id": "move-common",
   "index_privacy_tier": "tier-0-public",
-  "updated_at": "2026-12-28T04:53:08Z",
+  "updated_at": "2026-12-28T13:51:32Z",
   "entries": [
     {
       "entry_id": "gdrive-ref-001",
@@ -514,6 +514,157 @@
         "plain-english",
         "v2"
       ]
+    },
+    {
+      "entry_id": "gdrive-brand-move-logo-home-dark",
+      "source_type": "gdrive_file",
+      "privacy_tier": "tier-0-public",
+      "status": "verified",
+      "title": "MOVE Animated Logo \u2014 Home Dark (SVG)",
+      "accessed_date": "2026-12-28",
+      "verified_excerpt": "Animated MOVE triquetra emblem with rotating telemetry rings, pulsing teal core, compass ticks, and dark background (1600x900 SVG) housed in 00_MOVE_Engine/MOVE-Assets/.",
+      "added_by_permission": "file_approved_finding",
+      "drive_file_id": "1chQNCKYZptUTqAnah5EVyg5xCGhpkGW-",
+      "drive_folder_tier": "tier-0-public",
+      "tags": [
+        "brand",
+        "marketing",
+        "logo",
+        "svg",
+        "animated",
+        "dark",
+        "home"
+      ],
+      "system_revision": "6cd0201"
+    },
+    {
+      "entry_id": "gdrive-brand-move-logo-home-light",
+      "source_type": "gdrive_file",
+      "privacy_tier": "tier-0-public",
+      "status": "verified",
+      "title": "MOVE Animated Logo \u2014 Home Light (SVG)",
+      "accessed_date": "2026-12-28",
+      "verified_excerpt": "Animated MOVE triquetra emblem with rotating telemetry rings, pulsing teal core, compass ticks, and light background (1600x900 SVG) housed in 00_MOVE_Engine/MOVE-Assets/.",
+      "added_by_permission": "file_approved_finding",
+      "drive_file_id": "1qU5o8BQi9XD0jTe8ufFhkktekkn3jlmG",
+      "drive_folder_tier": "tier-0-public",
+      "tags": [
+        "brand",
+        "marketing",
+        "logo",
+        "svg",
+        "animated",
+        "light",
+        "home"
+      ],
+      "system_revision": "6cd0201"
+    },
+    {
+      "entry_id": "gdrive-brand-move-logo-chat-dark",
+      "source_type": "gdrive_file",
+      "privacy_tier": "tier-0-public",
+      "status": "verified",
+      "title": "MOVE Animated Logo \u2014 Chat Dark (SVG)",
+      "accessed_date": "2026-12-28",
+      "verified_excerpt": "Animated MOVE triquetra emblem with rotating telemetry rings and pulsing teal core on transparent dark-theme canvas (1600x900 SVG) housed in 00_MOVE_Engine/MOVE-Assets/.",
+      "added_by_permission": "file_approved_finding",
+      "drive_file_id": "1271GpmSNG_874iXe2sULPWfoQUU4pQ7Z",
+      "drive_folder_tier": "tier-0-public",
+      "tags": [
+        "brand",
+        "marketing",
+        "logo",
+        "svg",
+        "animated",
+        "dark",
+        "chat"
+      ],
+      "system_revision": "6cd0201"
+    },
+    {
+      "entry_id": "gdrive-brand-move-logo-chat-light",
+      "source_type": "gdrive_file",
+      "privacy_tier": "tier-0-public",
+      "status": "verified",
+      "title": "MOVE Animated Logo \u2014 Chat Light (SVG)",
+      "accessed_date": "2026-12-28",
+      "verified_excerpt": "Animated MOVE triquetra emblem with rotating telemetry rings and pulsing teal core on transparent light-theme canvas (1600x900 SVG) housed in 00_MOVE_Engine/MOVE-Assets/.",
+      "added_by_permission": "file_approved_finding",
+      "drive_file_id": "1EcTTTW8mZhAnArTg4IR-gwdTIrXCIP7T",
+      "drive_folder_tier": "tier-0-public",
+      "tags": [
+        "brand",
+        "marketing",
+        "logo",
+        "svg",
+        "animated",
+        "light",
+        "chat"
+      ],
+      "system_revision": "6cd0201"
+    },
+    {
+      "entry_id": "gdrive-brand-move-model-logo",
+      "source_type": "gdrive_file",
+      "privacy_tier": "tier-0-public",
+      "status": "verified",
+      "title": "MOVE Model Logo (JPEG)",
+      "accessed_date": "2026-12-28",
+      "verified_excerpt": "Canonical MOVE Model Logo raster image (JPEG) housed in 00_MOVE_Engine/MOVE-Assets/.",
+      "added_by_permission": "return_report",
+      "drive_file_id": "1HapQV-I8FNtzYN1VD1GY2HDH36_c0WCp",
+      "drive_folder_tier": "tier-0-public",
+      "tags": [
+        "brand",
+        "marketing",
+        "logo",
+        "jpeg",
+        "move"
+      ],
+      "system_revision": "6cd0201"
+    },
+    {
+      "entry_id": "gdrive-brand-move-ai-whatsapp-avatar",
+      "source_type": "gdrive_file",
+      "privacy_tier": "tier-0-public",
+      "status": "verified",
+      "title": "MOVE AI WhatsApp Avatar (JPG)",
+      "accessed_date": "2026-12-28",
+      "verified_excerpt": "MOVE AI WhatsApp channel avatar raster image (JPG) housed in 00_MOVE_Engine/MOVE-Assets/.",
+      "added_by_permission": "return_report",
+      "drive_file_id": "1aDO0AsiRwhBeKfaHBphWKb-lhOM7QJQU",
+      "drive_folder_tier": "tier-0-public",
+      "tags": [
+        "brand",
+        "marketing",
+        "logo",
+        "avatar",
+        "whatsapp",
+        "jpg",
+        "move"
+      ],
+      "system_revision": "6cd0201"
+    },
+    {
+      "entry_id": "gdrive-brand-opus-morph-logo",
+      "source_type": "gdrive_file",
+      "privacy_tier": "tier-0-public",
+      "status": "verified",
+      "title": "Opus Morph Logo (JPEG)",
+      "accessed_date": "2026-12-28",
+      "verified_excerpt": "Opus Morph brand logo raster image (JPEG) housed in 00_MOVE_Engine/MOVE-Assets/.",
+      "added_by_permission": "return_report",
+      "drive_file_id": "17g7_K2jXRa1FhBml5mrZqLKNp9s81Hvl",
+      "drive_folder_tier": "tier-0-public",
+      "tags": [
+        "brand",
+        "marketing",
+        "logo",
+        "jpeg",
+        "opusmorph"
+      ],
+      "system_revision": "6cd0201"
     }
-  ]
+  ],
+  "system_revision": "6cd0201"
 }
