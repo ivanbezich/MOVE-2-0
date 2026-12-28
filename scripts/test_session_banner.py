@@ -256,6 +256,26 @@ class SessionBannerTests(unittest.TestCase):
         self.assertIn("MODULES", out)
         self.assertIn("Onboard Project", out)
 
+    def test_build_hud_html_has_split_chips_and_clipboard_fallback(self) -> None:
+        now = datetime(2026, 12, 27, 12, 0, tzinfo=timezone.utc)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._write_fixture(root)
+            html_out = session_banner.build_hud(
+                root,
+                harness="antigravity",
+                now=now,
+                probe_supply=False,
+                hud_format="html",
+            )
+            self.assertIn("tailwindcss.min.js", html_out)
+            self.assertIn('data-copy="Call davinci. "', html_out)
+            self.assertIn('execCommand("copy")', html_out)
+            self.assertIn("✓ Copied", html_out)
+            self.assertIn("http://127.0.0.1:8787/?view=seed", html_out)
+            self.assertNotIn("h-screen", html_out)
+            self.assertNotIn("100vh", html_out)
+
 
 if __name__ == "__main__":
     unittest.main()

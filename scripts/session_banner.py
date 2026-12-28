@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures
+import html
 import json
 import os
 import shutil
@@ -35,6 +36,219 @@ else:
 
 
 DEFAULT_SESSION_TTL_SECONDS = 3600
+
+HUD_QUICK_PROMPT_GROUPS: list[tuple[str, list[dict[str, str | None]]]] = [
+    (
+        "Roles",
+        [
+            {"label": "DAVINCI", "prompt": "Call davinci. ", "url": "http://127.0.0.1:8787/?view=artifacts&path=capabilities/skills/davinci/SKILL.md"},
+            {"label": "AI Systems", "prompt": "Call ai-systems-engineer. ", "url": "http://127.0.0.1:8787/?view=artifacts&path=capabilities/skills/ai-systems-engineer/SKILL.md"},
+            {"label": "Solution Arch", "prompt": "Call solution-architect. ", "url": "http://127.0.0.1:8787/?view=artifacts&path=capabilities/skills/solution-architect/SKILL.md"},
+            {"label": "Business & Org", "prompt": "Call business-org-architect. ", "url": "http://127.0.0.1:8787/?view=artifacts&path=capabilities/skills/business-org-architect/SKILL.md"},
+            {"label": "UX/UI", "prompt": "Call ux-ui-engineer. ", "url": "http://127.0.0.1:8787/?view=artifacts&path=capabilities/skills/ux-ui-engineer/SKILL.md"},
+            {"label": "GALILEO", "prompt": "Call galileo to research: ", "url": "http://127.0.0.1:8787/?view=artifacts&path=capabilities/skills/galileo/SKILL.md"},
+            {"label": "SCRIBA", "prompt": "Call scriba to truth-check and commit our touched files.", "url": "http://127.0.0.1:8787/?view=artifacts&path=capabilities/skills/scriba/SKILL.md"},
+        ],
+    ),
+    (
+        "Modules",
+        [
+            {"label": "Status", "prompt": "status", "url": "http://127.0.0.1:8787/?view=brief"},
+            {"label": "Operations", "prompt": "Open Operations view", "url": "http://127.0.0.1:8787/?view=operations"},
+            {"label": "S.E.E.D.", "prompt": "Park this idea in S.E.E.D.: ", "url": "http://127.0.0.1:8787/?view=seed"},
+            {"label": "Onboard Project", "prompt": "Start project onboarding using docs/operational/onboarding-projects.md for: ", "url": "http://127.0.0.1:8787/?view=artifacts&path=docs/operational/onboarding-projects.md"},
+            {"label": "Harvest", "prompt": "Run harvest on pending quarantine seals.", "url": "http://127.0.0.1:8787/?view=artifacts&path=capabilities/skills/harvest/SKILL.md"},
+            {"label": "Closeout", "prompt": "Run session-closeout-sync and commit touched files via scriba.", "url": "http://127.0.0.1:8787/?view=artifacts&path=capabilities/skills/session-closeout-sync/SKILL.md"},
+            {"label": "Help Menu", "prompt": "Run py -3 -B scripts/session_banner.py --help-menu and show the output.", "url": None},
+        ],
+    ),
+    (
+        "Modes",
+        [
+            {"label": "Express (<=2f)", "prompt": "Use Express fast-track mode: ", "url": "http://127.0.0.1:8787/?view=artifacts&path=governance/core-lifecycle.md"},
+            {"label": "Hotfix", "prompt": "Use Hotfix mode for live bug: ", "url": "http://127.0.0.1:8787/?view=artifacts&path=governance/core-lifecycle.md"},
+            {"label": "Takeover", "prompt": "Run DAVINCI Takeover (Spec-to-Ship) on: ", "url": "http://127.0.0.1:8787/?view=artifacts&path=governance/core-lifecycle.md"},
+            {"label": "Governed", "prompt": "Use Governed C.O.R.E. lane for: ", "url": "http://127.0.0.1:8787/?view=artifacts&path=governance/core-lifecycle.md"},
+        ],
+    ),
+]
+
+
+def _build_hud_html(
+    *,
+    current: str,
+    branch: str,
+    sha: str,
+    tree_badge: str,
+    ui_state: str,
+    dist_state: str,
+    live_speaker: str,
+    speaker_display: str,
+    last_harness: str,
+    ms_label: str,
+    rev_status: str,
+    live_count: int,
+    stale_count: int,
+    drift_count: int,
+    active_leases: int,
+    gates_wait: int,
+    blocked_count: int,
+    seals_pend: int,
+    seals_total: int,
+    holds: list[str],
+    alerts: list[str],
+    resolved_supply: str | None,
+    inbox_plain: str,
+    show_legend: bool,
+) -> str:
+    esc = lambda v: html.escape(str(v), quote=True)
+    ui_cls = (
+        "text-[var(--success)] border-[var(--success)]"
+        if ui_state == "UP"
+        else "text-[var(--error)] border-[var(--error)]"
+    )
+    rows_html: list[str] = [
+        f'<div><span class="text-[var(--muted-foreground)] uppercase mr-2">Owner</span>'
+        f'<span>speaker={esc(live_speaker)} · lead=none · last={esc(last_harness)} · ms={esc(ms_label)} · rev={esc(rev_status)}</span></div>',
+        f'<div><span class="text-[var(--muted-foreground)] uppercase mr-2">Health</span>'
+        f'<span>live={live_count} ({stale_count} stale, {drift_count} drift) · leases={active_leases} · gates={gates_wait} · blocked={blocked_count} · seals={seals_pend}-pend/{seals_total} · holds={len(holds)}</span></div>',
+    ]
+    if resolved_supply:
+        rows_html.append(
+            f'<div><span class="text-[var(--muted-foreground)] uppercase mr-2">Supply</span>'
+            f'<span>{esc(resolved_supply)}</span></div>'
+        )
+    rows_html.append(
+        f'<div><span class="text-[var(--muted-foreground)] uppercase mr-2">Inbox</span>'
+        f'<span>{esc(inbox_plain)}</span></div>'
+    )
+
+    alerts_block = ""
+    if alerts or holds:
+        parts: list[str] = []
+        if alerts:
+            parts.append(f'<div><span class="font-semibold text-[var(--warning)]">ALERTS:</span> {esc(" · ".join(alerts))}</div>')
+        if holds:
+            parts.append(f'<div><span class="font-semibold text-[var(--warning)]">HOLD:</span> {esc("; ".join(holds))}</div>')
+        alerts_block = (
+            '<div class="border-l-2 border-[var(--warning)] pl-2.5 py-0.5 text-xs font-mono space-y-0.5">'
+            + "".join(parts)
+            + "</div>"
+        )
+
+    chips_block = ""
+    if show_legend:
+        group_rows: list[str] = []
+        for group_title, items in HUD_QUICK_PROMPT_GROUPS:
+            chips: list[str] = []
+            for item in items:
+                label = esc(item["label"] or "")
+                prompt = esc(item["prompt"] or "")
+                url = item.get("url")
+                link_html = ""
+                if url:
+                    link_html = (
+                        f'<a href="{esc(url)}" target="_blank" rel="noopener noreferrer" '
+                        f'title="Open in Sync-Tower" aria-label="Open {label}" '
+                        f'class="px-1.5 py-0.5 border-l border-[var(--card-border)] text-[var(--muted-foreground)] hover:text-[var(--link)] no-underline">↗</a>'
+                    )
+                chips.append(
+                    '<span class="chip inline-flex items-center rounded border border-[var(--card-border)] bg-[var(--card)] text-xs font-mono transition-colors">'
+                    f'<button type="button" class="copy-btn px-2 py-0.5 text-[var(--foreground)] hover:text-[var(--primary)] cursor-pointer" '
+                    f'data-copy="{prompt}" title="Copy: {prompt}">'
+                    f'<span class="chip-label">{label}</span></button>'
+                    f"{link_html}</span>"
+                )
+            group_rows.append(
+                '<div class="flex flex-wrap items-center gap-1.5">'
+                f'<span class="text-xs font-mono uppercase text-[var(--muted-foreground)] w-16 shrink-0">{esc(group_title)}</span>'
+                + "".join(chips)
+                + "</div>"
+            )
+        chips_block = '<div class="space-y-1.5 pt-1 border-t border-[var(--card-border)]">' + "".join(group_rows) + "</div>"
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-2 space-y-2 min-w-0">
+    <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 pb-2 border-b border-[var(--card-border)] text-xs font-mono">
+      <div class="flex flex-wrap items-center gap-2 min-w-0">
+        <span class="font-semibold text-[var(--primary)]">MOVE HUD</span>
+        <span class="px-1.5 py-0.5 rounded border border-[var(--card-border)] bg-[var(--card)]">{esc(current)}</span>
+        <span class="text-[var(--muted-foreground)]">{esc(branch)}@{esc(sha)} ({esc(tree_badge)})</span>
+        <span class="px-1.5 py-0.5 rounded border {ui_cls}">:8787 {esc(ui_state)} · dist:{esc(dist_state)}</span>
+      </div>
+      <a href="http://127.0.0.1:8787" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] hover:underline shrink-0">Open Sync-Tower ↗</a>
+    </div>
+    <div class="space-y-1 text-xs font-mono leading-snug">
+      {"".join(rows_html)}
+    </div>
+    {alerts_block}
+    {chips_block}
+    <div class="pt-1 border-t border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[var(--muted-foreground)]">
+      <span>[Speaking: {esc(speaker_display)} · Lead: none (awaiting task) | Deck: — | Milestone: {esc(ms_label)}]</span>
+      <span>Click word to copy · ↗ opens Sync-Tower</span>
+    </div>
+  </div>
+  <script>
+    (function () {{
+      async function copyText(text) {{
+        if (navigator.clipboard && navigator.clipboard.writeText) {{
+          try {{
+            await navigator.clipboard.writeText(text);
+            return true;
+          }} catch (e) {{}}
+        }}
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.readOnly = true;
+        ta.style.position = "fixed";
+        ta.style.top = "0";
+        ta.style.left = "0";
+        ta.style.opacity = "0";
+        ta.style.pointerEvents = "none";
+        document.body.appendChild(ta);
+        try {{
+          ta.focus();
+          ta.select();
+          ta.setSelectionRange(0, text.length);
+          return document.execCommand("copy");
+        }} catch (e) {{
+          return false;
+        }} finally {{
+          document.body.removeChild(ta);
+        }}
+      }}
+      var timers = new WeakMap();
+      document.querySelectorAll(".copy-btn").forEach(function (btn) {{
+        var labelEl = btn.querySelector(".chip-label");
+        var orig = labelEl ? labelEl.textContent : "";
+        var chip = btn.closest(".chip");
+        btn.addEventListener("click", async function () {{
+          var text = btn.getAttribute("data-copy") || "";
+          var ok = await copyText(text);
+          if (!ok || !labelEl) return;
+          var prev = timers.get(btn);
+          if (prev) clearTimeout(prev);
+          labelEl.textContent = "✓ Copied";
+          btn.classList.add("text-[var(--success)]");
+          if (chip) chip.classList.add("border-[var(--success)]");
+          var tid = setTimeout(function () {{
+            labelEl.textContent = orig;
+            btn.classList.remove("text-[var(--success)]");
+            if (chip) chip.classList.remove("border-[var(--success)]");
+          }}, 1500);
+          timers.set(btn, tid);
+        }});
+      }});
+    }})();
+  </script>
+</body>
+</html>"""
 
 
 def utc_now() -> datetime:
@@ -678,7 +892,8 @@ def _read_env_or_hkcu(name: str) -> str:
 
 def _probe_ollama_tags(url: str, timeout: float, headers: dict[str, str] | None = None) -> tuple[bool, int]:
     """Probe an Ollama /api/tags endpoint, returning (reachable, model_count)."""
-    req = urllib.request.Request(url, headers=headers or {}, method="GET")
+    req_headers = {"User-Agent": "MOVE-Ollama-Worker/1.0", **(headers or {})}
+    req = urllib.request.Request(url, headers=req_headers, method="GET")
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             if resp.status != 200:
@@ -995,6 +1210,34 @@ def build_hud(
     inbox_md = _format_inbox_line(inbox, queued_outbox, markdown=True)
     inbox_plain = _format_inbox_line(inbox, queued_outbox, markdown=False)
 
+    if hud_format == "html":
+        return _build_hud_html(
+            current=current,
+            branch=git_info["branch"],
+            sha=git_info["sha"],
+            tree_badge=tree_badge,
+            ui_state=ui_state,
+            dist_state=dist_state,
+            live_speaker=live_speaker,
+            speaker_display=speaker_display,
+            last_harness=last_harness,
+            ms_label=ms_label,
+            rev_status=rev_status,
+            live_count=len(live_sessions),
+            stale_count=stale_count,
+            drift_count=drift_count,
+            active_leases=active_leases,
+            gates_wait=gates_wait,
+            blocked_count=blocked_count,
+            seals_pend=seals_pend,
+            seals_total=seals_total,
+            holds=holds,
+            alerts=alerts,
+            resolved_supply=resolved_supply,
+            inbox_plain=inbox_plain,
+            show_legend=show_legend,
+        )
+
     if hud_format == "md":
         ui_dot = "🟢" if ui_state == "UP" else "🔴"
         tree_md = " · ".join(f"`{p}`" for p in tree_parts)
@@ -1086,7 +1329,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--format",
         dest="hud_format",
-        choices=["auto", "md", "ansi", "plain"],
+        choices=["auto", "md", "ansi", "plain", "html"],
         default="auto",
         help="Output format for --hud (auto: ansi on TTY, md when piped)",
     )
