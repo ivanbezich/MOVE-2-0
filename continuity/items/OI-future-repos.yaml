@@ -8,7 +8,7 @@ appetite: m
 consequence_of_waiting: low
 title: Provision mariangeles-bezich sibling repository (opusmorph & move-infra provisioned
   in M12)
-lane: backlog
+lane: blocked
 phase: CONCEIVE
 gate_status: PENDING
 wip_weight: 0
@@ -28,8 +28,8 @@ execution_hints:
   autonomy: gated_interactive
   required_capabilities:
   - shell
-updated_at: '2026-12-26T21:43:00Z'
-version: 3
+updated_at: '2026-12-28T05:12:56Z'
+version: 4
 impact_scope: local
 accelerates: []
 domain_lead: cap-business-org-architect

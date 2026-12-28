@@ -1,11 +1,12 @@
 # Local reading index only. These keys do not register topics or grant authority.
-current: session-s-084
-scope: harvest-s079-s083-and-phase3-clutter-archive
+current: session-s-108
+scope: S-108 ledger reconcile, b7359b5 review & fixes, intake audit closed, S-105..S-107
+  sealed, pushed 1ea09ac
 decisions_due: &id001 []
-return_point: main @ b2bc06e; continuity/receipts/RECEIPT_HARVEST_S-079_S-083.md and
-  workbench/outputs/archive/phase3-2026-12-26/
-supersedes: S-083 return point; remote push hold and Sync-Tower Gate 2 park remain
-  active
+return_point: main @ 1ea09ac (in sync with origin/main); Sync-Tower live on :8787
+  (pid 36392); OI-gdrive-concept-intake-audit CLOSED; S-105..S-107 harvested.
+supersedes: Supersedes S-107 return point; preserves all default spend/push/profile-write
+  holds.
 holds:
 - No unapproved external spending, remote git push without authorization, or unattended
   code-edit daemons.
@@ -105,8 +106,32 @@ sources:
   session-s-082: workbench/outputs/HANDOFF_S-082_locked_zero_waste_system_audit_self_heal_plan_fe.md
   session-s-083: workbench/outputs/HANDOFF_S-083_zero_waste_system_audit_and_heal.md
   session-s-084: workbench/outputs/HANDOFF_S-084_harvest_s079_s083_and_phase3_clutter_archive.md
-session_count: 84
-latest_session: S-084
+  session-s-085: workbench/outputs/HANDOFF_S-085_delegation_telemetry_and_governance_cleanup.md
+  session-s-086: workbench/outputs/HANDOFF_S-086_oi_delegation_visibility_telemetry_review_and_cl.md
+  session-s-087: workbench/outputs/HANDOFF_S-087_galileo_free_first_enforcement_and_oi_artifact_i.md
+  session-s-088: workbench/outputs/HANDOFF_S-088_s088_telemetry_gate_realignment_and_artifact_lin.md
+  session-s-089: workbench/outputs/HANDOFF_S-089_oi_artifact_inspection_links_gate4_closed_and_pu.md
+  session-s-090: workbench/outputs/HANDOFF_S-090_sync_tower_mvp_branched_test_v02_and_p1_backlog_.md
+  session-s-091: workbench/outputs/HANDOFF_S-091_conductor_delegation_points_dp1_dp5_and_s091_har.md
+  session-s-092: workbench/outputs/HANDOFF_S-092_oi_workflow_first_closed_bind_spike_define_first.md
+  session-s-093: workbench/outputs/HANDOFF_S-093_sync_tower_dynamic_item_logs.md
+  session-s-094: workbench/outputs/HANDOFF_S-094_s093_hermes_review_and_bookkeeping_cleanup.md
+  session-s-095: workbench/outputs/HANDOFF_S-095_oi_seed_module_review_gate4_closed_and_combo_b_p.md
+  session-s-096: workbench/outputs/HANDOFF_S-096_oi_plain_language_governance_sweep_waves_1_to_2_.md
+  session-s-097: workbench/outputs/HANDOFF_S-097_oi_plain_language_wave3_closed_sync_tower_f1_f3_.md
+  session-s-098: workbench/outputs/HANDOFF_S-098_q1_q2_q3_session_start_sync_tower_v1_cutover_pus.md
+  session-s-099: workbench/outputs/HANDOFF_S-099_sync_tower_v1_1_dispatch_outbox_5_layer_protocol.md
+  session-s-100: workbench/outputs/HANDOFF_S-100_move_comms_hub_sprint_3_live_on_oracle_behind_cl.md
+  session-s-101: workbench/outputs/HANDOFF_S-101_whatsapp_bridge_refactor_baseline_and_locked_spe.md
+  session-s-102: workbench/outputs/HANDOFF_S-102_s100_harvest_s097_s099_fast_track_takeover_and_o.md
+  session-s-103: workbench/outputs/HANDOFF_S-103_whatsapp_bridge_v2_promoted_and_universal_pre_fl.md
+  session-s-104: workbench/outputs/HANDOFF_S-104_s103_push_20902ad_s100_s101_sealed_docs_audit_an.md
+  session-s-105: workbench/outputs/HANDOFF_S-105_oi_live_session_coordination_atomic_s_xxx_claims.md
+  session-s-106: workbench/outputs/HANDOFF_S-106_s106_docs_catalog_7b24903_and_ollama_lock_pid_fi.md
+  session-s-107: workbench/outputs/HANDOFF_S-107_sync_tower_ai_bus_inbox_q3_dispatch_fix_scriba_h.md
+  session-s-108: workbench/outputs/HANDOFF_S-108_s_108_ledger_reconcile_b7359b5_review_fixes_inta.md
+session_count: 108
+latest_session: S-108
 last_harness: antigravity
 streams:
   oi-gdrive-organize-and-bind:
@@ -154,18 +179,20 @@ streams:
     status: closed
     updated_at: '2026-12-22T05:43:08Z'
   default:
-    current: session-s-084
-    topic: harvest-s079-s083-and-phase3-clutter-archive
-    scope: harvest-s079-s083-and-phase3-clutter-archive
+    current: session-s-108
+    topic: S-108 ledger reconcile, b7359b5 review & fixes, intake audit closed, S-105..S-107
+      sealed, pushed 1ea09ac
+    scope: S-108 ledger reconcile, b7359b5 review & fixes, intake audit closed, S-105..S-107
+      sealed, pushed 1ea09ac
     decisions_due: *id001
-    return_point: main @ b2bc06e; continuity/receipts/RECEIPT_HARVEST_S-079_S-083.md
-      and workbench/outputs/archive/phase3-2026-12-26/
-    supersedes: S-083 return point; remote push hold and Sync-Tower Gate 2 park remain
-      active
-    latest_session: S-084
+    return_point: main @ 1ea09ac (in sync with origin/main); Sync-Tower live on :8787
+      (pid 36392); OI-gdrive-concept-intake-audit CLOSED; S-105..S-107 harvested.
+    supersedes: Supersedes S-107 return point; preserves all default spend/push/profile-write
+      holds.
+    latest_session: S-108
     last_harness: antigravity
     status: paused
-    updated_at: '2026-12-27T05:30:29Z'
+    updated_at: '2026-12-28T05:11:59Z'
   skill-authoring-and-galileo-research:
     current: session-s-009
     topic: MOVE contract verification extended for top-level related_skills / requires_skills
@@ -224,6 +251,20 @@ streams:
     last_harness: antigravity
     status: closed
     updated_at: '2026-12-25T21:59:11Z'
+  docs-catalog-and-ollama-lock:
+    current: session-s-106
+    topic: s106-docs-catalog-7b24903-and-ollama-lock-pid-fix
+    scope: s106-docs-catalog-7b24903-and-ollama-lock-pid-fix
+    decisions_due: []
+    return_point: main @ 7b24903 (2 commits ahead of origin/main, push held); S-105
+      still active on apps/sync-tower-mvp & scripts/mission_control_handoff.py; ollama-local
+      tests 13/13 PASS.
+    supersedes: Supersedes S-104 return point; preserves all default spend/push/profile-write
+      holds.
+    latest_session: S-106
+    last_harness: antigravity
+    status: closed
+    updated_at: '2026-12-28T03:11:23Z'
 open_items:
 - id: OI-four-pillar-design-core
   priority: P2-medium

@@ -8,16 +8,16 @@ appetite: m
 consequence_of_waiting: low
 title: 'Sync-Tower refactoring: code quality, component consolidation, and Dual-Deck
   hardening'
-lane: backlog
-phase: CONCEIVE
-gate_status: PENDING
+lane: done
+phase: EVOLVE
+gate_status: CLOSED
 wip_weight: 0
 accountable_role: davinci
 track: sprint
 milestone_id: M16
-needs_ivan: true
-builder_session_id: null
-reviewer_session_id: null
+needs_ivan: false
+builder_session_id: S-108
+reviewer_session_id: f90e202c
 blueprint_ref: null
 receipt_ref: null
 depends_on:
@@ -33,12 +33,22 @@ settled_framing:
   without changing the backend API surface.
 - Governed mode: Five Red Lines apply; no git push without Ivan authorization; Gate-2
     blueprint before any build; DEC-06 fresh reviewer required at Gate-4.
+- 'Retired/closed in S-110 (principal approved): 3 MED b7359b5 review fixes landed
+  in 1ea09ac (reviewed by f90e202c, ACCEPT_WITH_NOTES) and follow-up outbox/banner/ACP
+  receipt work landed in fe2bc18 (Item: OI-sync-tower-refactoring). Stale untracked
+  docs/blueprints/BLUEPRINT_OI-sync-tower-refactoring.md (targeting apps/sync-tower/)
+  left out of Git.'
 open_questions:
 - Which frontend panels or backend services benefit most from consolidation without
   changing the backend API surface?
 - Should refactoring be scoped inside apps/sync-tower/ only, or extend to scripts/session_banner.py
   and scripts/mc_move.py?
-- "Review notes from b7359b5 (ACCEPT_WITH_NOTES, reviewer f90e202c, S-108): (1) outbox_service.py:79-96 Q3 hint uses json.dumps() double quotes and hardcodes ivan-bezich.yaml - switch to --prompt-file / parameterized descriptor; (2) outbox_service.py:279-286,308 globs staging_root without containment check and exposes raw host path - validate containment and redact; (3) outbox_service.py:283 returns tier1 remote_name/drop_id verbatim - redact for tier-0-public views."
+- 'Review notes from b7359b5 (ACCEPT_WITH_NOTES, reviewer f90e202c, S-108): (1) outbox_service.py:79-96
+  Q3 hint uses json.dumps() double quotes and hardcodes ivan-bezich.yaml - switch
+  to --prompt-file / parameterized descriptor; (2) outbox_service.py:279-286,308 globs
+  staging_root without containment check and exposes raw host path - validate containment
+  and redact; (3) outbox_service.py:283 returns tier1 remote_name/drop_id verbatim
+  - redact for tier-0-public views.'
 execution_hints:
   strength: standard
   locality: local_only
@@ -46,8 +56,8 @@ execution_hints:
   autonomy: gated_interactive
   required_capabilities:
   - shell
-updated_at: '2026-12-26T21:43:00Z'
-version: 2
+updated_at: '2026-12-28T05:16:23Z'
+version: 3
 impact_scope: cluster
 accelerates:
 - OI-artifact-inspection-links
