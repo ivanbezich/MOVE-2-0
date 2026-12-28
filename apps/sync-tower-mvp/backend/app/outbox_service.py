@@ -59,6 +59,15 @@ ALLOWED_ROLES: tuple[str, ...] = (
     "custom",
 )
 
+ALLOWED_STATUSES: tuple[str, ...] = (
+    "queued",
+    "running",
+    "completed",
+    "failed",
+    "timeout",
+    "cancelled",
+)
+
 
 class OutboxService:
     def __init__(self, settings: MvpSettings) -> None:
@@ -185,6 +194,40 @@ class OutboxService:
         out_path = self.outbox_dir / filename
         out_path.write_text(json.dumps(envelope, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         return envelope
+
+    def update_status(self, message_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+        mid = str(message_id or "").strip()
+        if not mid:
+            raise ValueError("message_id is required.")
+        new_status = str(payload.get("status") or "").strip().lower()
+        if new_status not in ALLOWED_STATUSES:
+            allowed = ", ".join(ALLOWED_STATUSES)
+            raise ValueError(f"Unsupported status '{new_status}'. Choose one of: {allowed}.")
+        note_raw = payload.get("resolution_note")
+        note = str(note_raw).strip()[:1000] if isinstance(note_raw, str) and note_raw.strip() else None
+        receipt_raw = payload.get("receipt_path")
+        receipt_path = str(receipt_raw).strip()[:500] if isinstance(receipt_raw, str) and receipt_raw.strip() else None
+
+        if not self.outbox_dir.is_dir():
+            raise KeyError(f"Outbox message not found: {mid}")
+        for path in sorted(self.outbox_dir.glob("*.json"), reverse=True):
+            try:
+                data = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError, ValueError):
+                continue
+            if not isinstance(data, dict):
+                continue
+            if data.get("message_id") == mid or data.get("envelope_id") == mid:
+                updated = dict(data)
+                updated["status"] = new_status
+                updated["updated_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+                if note is not None:
+                    updated["resolution_note"] = note
+                if receipt_path is not None:
+                    updated["receipt_path"] = receipt_path
+                path.write_text(json.dumps(updated, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+                return updated
+        raise KeyError(f"Outbox message not found: {mid}")
 
     def list_messages(self, limit: int = 50) -> list[dict[str, Any]]:
         if not self.outbox_dir.is_dir():

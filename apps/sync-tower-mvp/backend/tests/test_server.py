@@ -465,6 +465,68 @@ class SyncTowerMvpBackendTests(unittest.TestCase):
             inbox_out = json.loads(resp.read().decode("utf-8"))
         self.assertEqual(inbox_out["receipts"], [])
 
+    def test_outbox_status_update_endpoint(self) -> None:
+        # Dispatch a Q2 envelope
+        req_q2 = Request(
+            f"{self.base}/api/outbox/dispatch",
+            data=json.dumps(
+                {
+                    "target_harness": "hermes",
+                    "target_role": "Builder",
+                    "item_id": "OI-alpha",
+                    "prompt": "Status transition test.",
+                }
+            ).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urlopen(req_q2) as resp:
+            self.assertEqual(resp.status, 201)
+            msg_id = json.loads(resp.read().decode("utf-8"))["message"]["message_id"]
+
+        # Valid status transition -> 200 and persisted
+        req_ok = Request(
+            f"{self.base}/api/outbox/{msg_id}/status",
+            data=json.dumps(
+                {
+                    "status": "completed",
+                    "resolution_note": "Done in test",
+                    "receipt_path": f"workbench/active/dispatch/receipts/{msg_id}.json",
+                }
+            ).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urlopen(req_ok) as resp:
+            self.assertEqual(resp.status, 200)
+            body = json.loads(resp.read().decode("utf-8"))
+        self.assertEqual(body["message"]["status"], "completed")
+        self.assertEqual(body["message"]["resolution_note"], "Done in test")
+        self.assertEqual(body["message"]["receipt_path"], f"workbench/active/dispatch/receipts/{msg_id}.json")
+        self.assertIn("updated_at", body["message"])
+
+        # Invalid status -> 400
+        req_bad = Request(
+            f"{self.base}/api/outbox/{msg_id}/status",
+            data=json.dumps({"status": "exploded"}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with self.assertRaises(HTTPError) as ctx_bad:
+            urlopen(req_bad)
+        self.assertEqual(ctx_bad.exception.code, 400)
+
+        # Missing message_id -> 404
+        req_miss = Request(
+            f"{self.base}/api/outbox/out-doesnotexist/status",
+            data=json.dumps({"status": "cancelled"}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with self.assertRaises(HTTPError) as ctx_miss:
+            urlopen(req_miss)
+        self.assertEqual(ctx_miss.exception.code, 404)
+
     def test_live_sessions_endpoint_joins_and_edge_cases(self) -> None:
         from datetime import datetime, timedelta, timezone
         from unittest.mock import patch

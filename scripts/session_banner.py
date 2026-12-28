@@ -118,6 +118,38 @@ def _load_live_sessions(root: Path, now: datetime) -> list[dict[str, Any]]:
     return entries
 
 
+def _load_queued_outbox(root: Path, now: datetime) -> list[dict[str, Any]]:
+    outbox_dir = root / "workbench" / "active" / "dispatch" / "outbox"
+    if not outbox_dir.is_dir():
+        return []
+    queued: list[dict[str, Any]] = []
+    for path in sorted(outbox_dir.glob("*.json"), reverse=True):
+        data = load_json(path)
+        if not isinstance(data, dict):
+            continue
+        if str(data.get("status") or "").strip().lower() != "queued":
+            continue
+        rec = dict(data)
+        rec.setdefault("message_id", path.stem)
+        created_raw = rec.get("created_at")
+        age_str = "?"
+        if isinstance(created_raw, str) and created_raw.strip():
+            try:
+                created_dt = parse_iso(created_raw.strip())
+                delta_s = max(0, int((now - created_dt).total_seconds()))
+                if delta_s < 3600:
+                    age_str = f"{delta_s // 60}m"
+                elif delta_s < 86400:
+                    age_str = f"{delta_s // 3600}h"
+                else:
+                    age_str = f"{delta_s // 86400}d"
+            except ValueError:
+                pass
+        rec["_age"] = age_str
+        queued.append(rec)
+    return queued
+
+
 def is_lease_active(lease: dict[str, Any] | None, now: datetime) -> bool:
     if not lease:
         return False
@@ -218,6 +250,7 @@ def build_banner(
     # --- Live Sessions (shared across linked worktrees) ---
     live_sessions = _load_live_sessions(root, now_utc)
     live_head = _git_short_sha(root)
+    queued_outbox = _load_queued_outbox(root, now_utc)
 
     # --- Leases ---
     leases_dir = shared_leases_dir(root)
@@ -329,6 +362,25 @@ def build_banner(
         exp_ids = ", ".join(str(l.get("item_id", "?")) for l in expired_leases)
         lines.append(f"  Expired lease files ({len(expired_leases)}): {exp_ids}")
 
+    # Dispatch Outbox (queued local Sync-Tower envelopes)
+    if queued_outbox:
+        lines.append("")
+        lines.append(f"DISPATCH OUTBOX (queued: {len(queued_outbox)})")
+        lines.append("-" * 62)
+        for env in queued_outbox[:5]:
+            mid = env.get("message_id") or env.get("envelope_id") or "?"
+            target = env.get("target_harness") or "?"
+            quad = env.get("quadrant") or "?"
+            transport = env.get("transport") or "?"
+            role = env.get("target_role") or "?"
+            item = env.get("item_id") or "none"
+            age = env.get("_age") or "?"
+            lines.append(
+                f"  {mid} [{age}] -> {target} ({quad}/{transport}) role={role} item={item}"
+            )
+        if len(queued_outbox) > 5:
+            lines.append(f"  ... and {len(queued_outbox) - 5} more queued in workbench/active/dispatch/outbox/")
+
     # --- Ranked next items, split by deck ---
     lines.append("")
     lines.append("TOP RANKED NEXT TOPICS (dashboard --top 5) — two decks")
@@ -426,7 +478,9 @@ def build_banner(
 
     # Inventory
     lines.append("")
-    lines.append(f"INVENTORY: {items_count} work items tracked · leases: {len(active_leases)} active")
+    lines.append(
+        f"INVENTORY: {items_count} work items tracked · leases: {len(active_leases)} active · outbox queued: {len(queued_outbox)}"
+    )
     lines.append("=" * 62)
     return "\n".join(lines)
 

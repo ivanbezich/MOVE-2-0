@@ -23,6 +23,7 @@ import subprocess
 import sys
 import threading
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -415,6 +416,54 @@ def run_envelope(envelope: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _utc_iso_now() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _persist_envelope_result(envelope_path: Path, envelope: dict[str, Any], receipt: dict[str, Any]) -> dict[str, Any]:
+    """Persist a run-envelope receipt and update the source envelope status in-place."""
+    cwd_raw = envelope.get("cwd")
+    base_dir = Path(cwd_raw).resolve() if isinstance(cwd_raw, str) and cwd_raw.strip() else envelope_path.resolve().parent
+    env_resolved = envelope_path.resolve()
+    if env_resolved.parent.name == "outbox":
+        receipts_dir = env_resolved.parent.parent / "receipts"
+    else:
+        receipts_dir = base_dir / "workbench" / "active" / "dispatch" / "receipts"
+    receipts_dir.mkdir(parents=True, exist_ok=True)
+
+    env_id = str(receipt.get("envelope_id") or envelope.get("envelope_id") or envelope_path.stem)
+    safe_id = re.sub(r"[^A-Za-z0-9._-]+", "_", env_id)
+    receipt_file = receipts_dir / f"{safe_id}.json"
+
+    completed_at = _utc_iso_now()
+    receipt_to_write = dict(receipt)
+    receipt_to_write["completed_at"] = completed_at
+    receipt_file.write_text(json.dumps(receipt_to_write, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    try:
+        receipt_rel = receipt_file.resolve().relative_to(base_dir).as_posix()
+    except ValueError:
+        receipt_rel = str(receipt_file.resolve())
+
+    r_status = str(receipt.get("status") or "error")
+    if r_status == "ok":
+        new_env_status = "completed"
+    elif r_status == "timeout":
+        new_env_status = "timeout"
+    else:
+        new_env_status = "failed"
+
+    updated = dict(envelope)
+    updated["status"] = new_env_status
+    updated["updated_at"] = completed_at
+    updated["receipt_path"] = receipt_rel
+    env_resolved.write_text(json.dumps(updated, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    receipt_to_write["receipt_path"] = receipt_rel
+    receipt_to_write["envelope_status"] = new_env_status
+    return receipt_to_write
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="MOVE 2.1 ACP v1 stdio host and 5-Red-Line interceptor.")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -436,6 +485,7 @@ def main(argv: list[str] | None = None) -> int:
 
     p_run = sub.add_parser("run-envelope", help="Execute a task envelope JSON and emit a typed receipt")
     p_run.add_argument("--envelope", required=True)
+    p_run.add_argument("--no-persist", action="store_true", help="Print receipt only; do not write receipt or update envelope status")
 
     args = parser.parse_args(argv)
     if args.cmd == "policy-check":
@@ -458,8 +508,11 @@ def main(argv: list[str] | None = None) -> int:
         finally:
             client.close()
 
-    envelope = json.loads(Path(args.envelope).read_text(encoding="utf-8"))
+    envelope_path = Path(args.envelope)
+    envelope = json.loads(envelope_path.read_text(encoding="utf-8"))
     receipt = run_envelope(envelope)
+    if not args.no_persist:
+        receipt = _persist_envelope_result(envelope_path, envelope, receipt)
     print(json.dumps(receipt, indent=2))
     return 0 if receipt["status"] == "ok" else 1
 

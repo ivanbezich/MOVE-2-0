@@ -227,6 +227,15 @@ class SyncTowerMvpHandler(BaseHTTPRequestHandler):
                 self._send_json({"message": msg, **state}, HTTPStatus.CREATED)
                 return
 
+            if path.startswith("/api/outbox/") and path.endswith("/status"):
+                msg_id = unquote(path[len("/api/outbox/") : -len("/status")]).strip("/")
+                if not msg_id:
+                    raise ValueError("message_id is required.")
+                msg = OutboxService(cfg).update_status(msg_id, body)
+                state = OutboxService(cfg).get_outbox_state(limit=50)
+                self._send_json({"message": msg, **state})
+                return
+
             if path.startswith("/api/items/") and path.endswith("/transition"):
                 item_id = unquote(path[len("/api/items/") : -len("/transition")]).strip("/")
                 if not item_id:
