@@ -21,17 +21,18 @@ MOVE 2.1 is an **AI factory and converged middleware hub** that builds (`Milesto
 
 ---
 
-## 2. Two Execution Modes: Fast-Track vs. Governed
+## 2. Execution Modes: 3 Fast-Track Modes + Governed Lane
 
-Governance ceremony scales strictly with **blast radius and reversibility**:
+Governance ceremony scales strictly with **blast radius and reversibility** (canonical SoT: [governance/core-lifecycle.md](../governance/core-lifecycle.md); Operations Takeover is deferred until a real Operations project runs as a `SPIKE`):
 
-| Dimension | **`fast-track` Mode** *(Patch / Minor Improvement)* | **`governed` Mode** *(Standard MOVE 2.1)* |
-| :--- | :--- | :--- |
-| **Use For** | Bugfixes, skill/doc refinements, CLI/dashboard/UI polish, test fixes, backlog/state cleanup | New capabilities or holons, schema/IPC changes, cross-repo work, architectural shifts |
-| **Eligibility** | **0 of 5 Red Lines crossed**, localized & reversible (`<= 5` files), no breaking schema or `LAW-*` changes | Anything larger, cross-cutting, irreversible, or approaching a Red Line |
-| **Ceremony Skipped** | No `COREspark`/`COREpulse` blueprint, no separate Independent Implementation Review (`DEC-06`) reviewer session, no prose `RECEIPT_*.md` | Full 5-Red-Lines autonomous loop + fresh-context Independent Implementation Review (`DEC-06`) review |
-| **Mandatory Safety Floor** | 1. **5 Red Lines remain hard stops**<br>2. **deterministic script-tier (`R0`) checks pass** (`verify_move_contracts.py` + unit tests)<br>3. **`fast-track:` commit + deterministic script-tier (`R0`) Session Exit-Seal** (`start_sha..end_sha`) | Gate-2 Blueprint + deterministic script-tier (`R0`) suite + fresh Independent Implementation Review (`DEC-06`) verification + Gate-4 Principal closure (Human Gate Approval Authority (`LAW-01`)) |
-| **Auto-Escalation** | Promotes to `governed` immediately if scope exceeds 5 files, breaks a schema, or touches a Red Line | Escalates on 2 consecutive failed fix attempts (Anti-Rework Escalation Rule (`LAW-04`)) |
+| Lane | Schema Value | When It Applies | Contract & Required Artifacts |
+| :--- | :--- | :--- | :--- |
+| **1. Express** *(fast-track)* | `fast-track` | Tiny reversible tweak (`<= 2` non-contract files, `<= 3` turns, zero Red Lines) | Run quick check / `SCRIBA L1` if applicable. No work item, no Blueprint. |
+| **2. Hotfix** *(fast-track)* | `hotfix` | Live broken flow with known root cause, zero scope creep | Rollback-first + targeted test + `SCRIBA L1`. |
+| **3. Mission Control `DAVINCI Takeover`** *(fast-track)* | `fast-track` | Locked Spec/EPIC ready to execute in isolated sandbox/branch/staging | **Mandatory Universal Pre-Flight Check-In** → autonomous team execution inside 5 Red Lines → Spec/Blueprint + docs + live QA + `SCRIBA L2` + short Session Report → **stops at Sign-Off Gate** → promote to versioned beta (`SCRIBA L3`), close, & harvest. |
+| **4. Governed** | `governed` | Unsettled high-blast-radius work (schemas, governance, privacy/security, breaking migrations) | Full C.O.R.E. Gates 1–4 + fresh Independent Implementation Review (`DEC-06`). |
+
+> **Inter-Agent Protocol (`v1.1.0`):** See [governance/inter-agent-protocol.md](../governance/inter-agent-protocol.md) for the 5-layer harness communication taxonomy, 3-way ACP disambiguation, Q1–Q4 runtime mapping, and Layer 1 human channel adapters (WhatsApp/Email).
 
 ---
 
@@ -51,9 +52,9 @@ MOVE prescribes **zero model names, vendor SDKs, or `config/routing.yaml`**. Ins
 
 ---
 
-## 4. Dual-Tracker & Visual Cockpit Model (`apps/sync-tower/`)
+## 4. Dual-Tracker & Visual Cockpit Model (`apps/sync-tower-mvp/`)
 
-All workspaces (`move-common`, `user`, `project`, `organization`) share one Git-tracked State Engine (`continuity/items/*.yaml` + `continuity/sprints/*.yaml`) projected through two decks in both CLI (`project-dashboard`) and Sync Tower (`apps/sync-tower/`):
+All workspaces (`move-common`, `user`, `project`, `organization`) share one Git-tracked State Engine (`continuity/items/*.yaml` + `continuity/sprints/*.yaml`) projected through two decks in both CLI (`project-dashboard`) and Sync Tower (`apps/sync-tower-mvp/`, `v1.1.0` Dispatch Outbox):
 
 1. **Operations (Upper Deck — `track: ops`):** Continuous-flow Kanban (`Backlog → Ready → In Progress → Review (HITL) → Blocked → Done`), **Gates Inbox** (`needs_ivan`), and **Quarantine / Drafts Inbox** (`pending_audit` session seals). Built for business deliverables and running installed workflows without sprint or engineering overhead.
 2. **Mission Control (Lower Deck — `track: sprint | runtime`):** Two-lane Scrumban (`Lane 1: track: sprint` WIP 1–2 with `SPRINT-*` & `milestone_id` grouping; `Lane 2: track: runtime` + 1 reserved `hotfix` slot WIP 2–3), active session leases, and `fast-track | governed | hotfix` + `strength` badges.
@@ -118,7 +119,7 @@ flowchart LR
 - **`M13.3` — Demand-vs-Supply Resource Register & Dynamic Claim Routing (`P1-high`):**
   - *Supply Side (`DONE`, `810a550` / `69baf60`):* Upgraded `config/schema/resource-register.schema.json` and `scripts/resource_register.py` with `capabilities[]`, `quotas{}`, `plan`, `zdr_status`, and `--include-register` overlay.
   - *`M13.3b` — Deterministic Claim-Time Router (`DONE`, `9dfbe50`):* Added `scripts/mission_control_router.py` (`evaluate_claim_route`) + `mission_control_transition.py route` and `claim --resource-register --strict-route` matching `execution_hints` demand against live supply under Harness-Owned Model Routing (`009`), Human Gate Approval Authority (`LAW-01`), and Data Classification & Per-Plane Isolation (`LAW-06`) (`5/5` `test_mission_control_router.py` + `24/24` `test_mission_control.py`).
-  - *`M13.4` — Cloud Hermes Target: Oracle Cloud Free Tier + Oracle Ollama + Cloudflare Tunnel (`P1-high`):* Provision an Always Free ARM64 (Ampere A1) VM in `us-chicago-1` (2 OCPUs / 12 GB) running Linux Hermes, importing the local Hermes data dir (`skills/`, `plugins/`, `cron/`, `memories/`, `state/`, SQLite DBs, `config.yaml`) and pointing at the GitHub-pushed MOVE repo as workspace source of truth. Local Ollama on `127.0.0.1:11434` is primary; `https://oracle.opusmorph.com` is the designated Oracle Cloud fallback per AGENTS.md. Cloudflare Tunnel exposes A2A v1.0 + CLI endpoints inbound without open public ports. Secrets injected as `${VAR_NAME}` placeholders (never in image); idle-reclamation keepalive to avoid 7-day Always Free reclaim. $0 cost — `fast-track` eligible under Rule 11 (≤5 files, zero Red Lines).
+  - *`M13.4` — Cloud Oracle Target (`PARTIAL LIVE`):* Always Free ARM64 VM (`oracle-ollama-arm-01`) is **live** with Oracle Ollama (`https://oracle.opusmorph.com`, `qwen3:30b-a3b`) and `move-comms-hub.service` behind Cloudflare Access (`https://comms.opusmorph.com`). Local Ollama on `127.0.0.1:11434` remains primary; optional remote Linux Hermes webhook/API wiring remains open.
 
 ### Milestone `M14` — Living Sensory & Memory Layer
 *Goal:* Make knowledge and ideas flow into MOVE automatically instead of sitting in static folders.

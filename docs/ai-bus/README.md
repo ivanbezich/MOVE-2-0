@@ -1,6 +1,6 @@
-# MOVE 2.0 Async AI Bus & Universal Intake Port (`scripts/ai_bus.py`)
+# MOVE 2.1 Async AI Bus & Universal Intake Port (`scripts/ai_bus.py`)
 
-Vendor-neutral asynchronous postal protocol and universal intake port for integrating non-MCP external AI participants (Gemini, ChatGPT, Claude, Copilot, DeepSeek — paid or free tiers) with MOVE 2.0.
+Vendor-neutral asynchronous postal protocol (**Layer 4 / Q3** in [`governance/inter-agent-protocol.md`](../../governance/inter-agent-protocol.md) `v1.1.0`; distinct from Q2 `acp_host.py` and Layer 1 human channel adapters) for integrating non-MCP external AI participants (Gemini, ChatGPT, Claude, Copilot, DeepSeek — paid or free tiers) with MOVE 2.1. All inbound drops are treated as untrusted data (`OWASP ASI01`).
 
 ---
 

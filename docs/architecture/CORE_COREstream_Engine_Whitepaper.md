@@ -11,7 +11,7 @@ owner: "move-common"
 # C.O.R.E. / `COREstream` — Unified Engine Model White Paper
 
 > **Canonical Git SoT:** `C:\src\move\docs\architecture\CORE_COREstream_Engine_Whitepaper.md`  
-> **Governance SoT:** [`core-lifecycle.md`](../../governance/core-lifecycle.md) · [`data-classification.md`](../../governance/data-classification.md) · [`harvest-protocol.md`](../../governance/harvest-protocol.md)  
+> **Governance SoT:** [`core-lifecycle.md`](../../governance/core-lifecycle.md) *(full Gates 1–4 apply to the **Governed** lane; Express, Hotfix, and Mission Control `DAVINCI Takeover` follow the 3 Fast-Track Modes)* · [`data-classification.md`](../../governance/data-classification.md) · [`harvest-protocol.md`](../../governance/harvest-protocol.md)  
 > **Lighthouse Ecosystem:** **MOVE** (*Model for Virtuous Operational Evolution*)
 
 ---
@@ -69,7 +69,7 @@ flowchart TD
 - **Micro-Cycle:** `CLARIFY` *(Philosopher / Analyst)* → `SHAPE` *(Structural Ideator)* → `FRAME` *(Modeler)* → `STABILIZE` *(Validator — Dynamic 2–3 Lens Committee)*.
 - **Socratic Default (`CLARIFY → SHAPE` `decision-interview` Contract):** Inspect repo/environment facts first (`decision-interview` Rule 1), ask **1 blocking question per turn** with `(Recommended)` first + brief trade-offs + `Other` when consequential decisions remain unresolved (`decision-interview` Rules 2–3), fast-forward immediately to `FRAME` when pre-bounded or clear (`decision-interview` Rule 4), and adapt to clickable choices, numbered plain-chat options, or `[HALT — Commander Input Required]` in non-interactive runs (`agy -p`; ref: `C:\src\move\capabilities\skills\decision-interview\SKILL.md`).
 - **Mode A — Standalone / In-Session (Default):** Triggered whenever thinking through a new idea, fuzzy flow, process, skill, script, or app live in-session — **zero upfront `S.E.E.D.` overhead**.
-- **Mode B — Optional `S.E.E.D.` Save-Point (`C:\Workspace\seed-vault`):** Park unfinished or unscheduled MOVE ideas at any station (`CLARIFY → raw`, `SHAPE → brainstormed`, `FRAME → concept`, `STABILIZE → ready`). Ideas in `seed-vault` stay strictly local-only (`mode: private-vault`, never pushed to GitHub or mirrored to Notion) and remain **off** personal roadmaps until promoted at Gate 1 (`seed.py promote`).
+- **Mode B — Optional `S.E.E.D.` Save-Point (`C:\src\seed-vault`):** Park unfinished or unscheduled MOVE ideas at any station (`CLARIFY → raw`, `SHAPE → brainstormed`, `FRAME → concept`, `STABILIZE → ready`). Ideas in `seed-vault` stay strictly local-only (`mode: private-vault`, never pushed to GitHub or mirrored to Notion) and remain **off** personal roadmaps until promoted at Gate 1 (`seed.py promote`).
 - **Exits:** **Exit A** (park locally in `seed-vault`) or **Exit B** (Direct Fast-Track via compact inline Gate-1 Concept Brief + `corestream_state` straight to `COREpulse`, or `seed.py promote` → `briefs/PROMOTION_BRIEF_<ID>.md`).
 
 ### Phase 2 — `ORGANIZE` (`COREpulse` `v1.1.1`)
@@ -92,7 +92,7 @@ flowchart TD
   1. **Git:** Policy-gated commit + push with MOVE trailers (`Agent:`, `Item:`, `Handoff-To:`, `Sync-Needed:`).
   2. **Local Continuity:** Update `C:\src\move\continuity\current-state.yaml` / `C:\src\users\<user>\workbench\` and mark active blueprint `corestream_state.gate_status: CLOSED`.
   3. **Contract Verification:** Run `python "C:\src\move\scripts\verify_move_contracts.py" --root "C:\src\move" --strict`.
-  4. **Notion Mirror (`SCRIBA`):** Enforce Option B Drift Guard, update mapped Notion panels/directory rows, and record sync receipts in `C:\src\move\continuity\receipts\`.
+  4. **Projection Deltas (`SCRIBA`):** Emit adapter-agnostic projection deltas conforming to `config/schema/projection-delta.schema.json` (with Option B Drift Guard) and record sync receipts in `C:\src\move\continuity\receipts\`.
 - **Harvest & Receipt (`HARVEST`):** Run the 5-question `C:\src\move\governance\harvest-protocol.md` check, route next-cycle sparks to `seed-vault`, and emit the mandatory 4-line **Checkpoint Receipt**.
 
 ---
@@ -143,6 +143,6 @@ The active harness decides model routing (`009` & `P-02`).
 | **`execution-blueprint-planner`** | `0.2.0` | `C:\src\move\capabilities\skills\execution-blueprint-planner\SKILL.md` |
 | **`implementation-guard`** | `0.2.0` | `C:\src\move\capabilities\skills\implementation-guard\SKILL.md` |
 | **`session-closeout-sync`** | `0.3.1` | `C:\src\move\capabilities\skills\session-closeout-sync\SKILL.md` |
-| **`notion-post-commit-sync` (`SCRIBA`)** | `0.4.0` | `C:\src\move\capabilities\skills\notion-post-commit-sync\SKILL.md` |
+| **`scriba` (`SCRIBA`)** | `0.5.0` | `C:\src\move\capabilities\skills\scriba\SKILL.md` |
 | **`R0` Contract Verifier** | `0.1.0` | `C:\src\move\scripts\verify_move_contracts.py` |
-| **`R0` `S.E.E.D.` CLI** | `0.1.0` | `C:\Workspace\seed-pipeline\scripts\seed.py` |
+| **`R0` `S.E.E.D.` CLI** | `0.1.0` | `C:\src\seed-pipeline\scripts\seed.py` |
