@@ -1,7 +1,7 @@
 ---
 name: implementation-guard
 capability_id: cap-implementation-guard
-description: "Runs COREstream engine (canon v1.1.3) C.O.R.E. Phase 3 for MOVE after Commander Gate-2 sign-off, following STAGE -> SCAFFOLD -> FABRICATE -> SMOKE-TEST with blind adherence, tiered script-to-model execution, max fractal depth 2, Scope Protection, and Independent Implementation Review."
+description: "COREstream (canon v1.1.3) C.O.R.E. Phase 3 after Gate-2: STAGE -> SCAFFOLD -> FABRICATE -> SMOKE-TEST with blind adherence, script-to-model tiering, max depth 2, Scope Protection, and Independent Implementation Review."
 version: "0.2.4"
 author: ivan-bezich
 license: MIT

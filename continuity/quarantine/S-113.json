@@ -1,0 +1,24 @@
+{
+  "session_id": "S-113",
+  "workspace_id": "move",
+  "harness": "antigravity",
+  "stream": "s113-gate-ack-and-gitignore",
+  "start_sha": "04584a5",
+  "end_sha": "5157b98",
+  "touched_paths": [
+    ".gitignore",
+    "apps/sync-tower-mvp/backend/app/workspace_service.py",
+    "apps/sync-tower-mvp/backend/tests/test_server.py",
+    "continuity/items/OI-project-and-business-onboarding.yaml",
+    "docs/blueprints/BLUEPRINT_OI-sync-tower-refactoring.md",
+    "scripts/mc_move.py",
+    "workbench/active/WORKFLOW_business_holon_onboarding.md",
+    "workbench/inbox/HARVEST_S-114_onboarding_chapter.md"
+  ],
+  "execution_mode": "fast-track",
+  "harvest_status": "harvested",
+  "candidate_paths": [],
+  "created_at": "2026-12-28T11:58:58Z",
+  "harvested_at": "2026-12-28T12:55:37Z",
+  "harvest_receipt_ref": "workbench/outputs/HARVEST_S-108_to_S-113_audit.md"
+}
