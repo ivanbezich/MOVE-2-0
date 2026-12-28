@@ -153,6 +153,11 @@ class SyncTowerMvpHandler(BaseHTTPRequestHandler):
                 self._send_json(OutboxService(cfg).get_outbox_state(limit=limit))
                 return
 
+            if path == "/api/ai-bus/inbox":
+                limit = max(1, min(int(qs.get("limit", ["20"])[0]), 100))
+                self._send_json(OutboxService(cfg).get_ai_bus_inbox_state(limit_receipts=limit))
+                return
+
             if path == "/api/events":
                 item_id = qs.get("item_id", [None])[0]
                 limit = max(1, min(int(qs.get("limit", ["80"])[0]), 300))

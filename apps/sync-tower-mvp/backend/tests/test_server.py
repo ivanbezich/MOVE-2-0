@@ -363,8 +363,49 @@ class SyncTowerMvpBackendTests(unittest.TestCase):
             self.assertEqual(resp.status, 201)
             body_q3 = json.loads(resp.read().decode("utf-8"))
         self.assertEqual(body_q3["message"]["quadrant"], "Q3")
-        self.assertIn("scripts/ai_bus.py enqueue", body_q3["message"]["adapter_payload"]["command_hint"])
+        hint_q3 = body_q3["message"]["adapter_payload"]["command_hint"]
+        self.assertIn("scripts/ai_bus.py dispatch", hint_q3)
+        self.assertIn("--outbox-message-id", hint_q3)
         self.assertEqual(len(body_q3["messages"]), 2)
+
+        # GET /api/ai-bus/inbox returns structured read-only inbox state
+        status_path = self.root / "continuity" / "views" / "ai-bus-intake-status.json"
+        status_path.parent.mkdir(parents=True, exist_ok=True)
+        staging = self.root / "staging-ai-bus"
+        drop_dir = staging / "tier0" / "drop-001"
+        drop_dir.mkdir(parents=True, exist_ok=True)
+        (drop_dir / "INTAKE_RECEIPT.yaml").write_text(
+            "drop_id: drop-001\n"
+            "ingested_at: '2026-12-28T03:00:00Z'\n"
+            "lane: tier0\n"
+            "remote_name: example.md\n"
+            "vetting_status: needs_stamp\n"
+            "approval_status: pending_human_review\n"
+            "violations: []\n",
+            encoding="utf-8",
+        )
+        status_path.write_text(
+            json.dumps(
+                {
+                    "status": "ok",
+                    "checked_at": "2026-12-28T03:10:00Z",
+                    "transport": "gdrive",
+                    "staging_root": str(staging),
+                    "pending_remote": {"tier0": 1, "tier1": 0, "total": 1},
+                    "staged": {"vetted_clean": 0, "needs_stamp": 1, "quarantined": 0, "other_status": 0, "total": 1},
+                    "pending_remote_known": True,
+                }
+            ),
+            encoding="utf-8",
+        )
+        with urlopen(f"{self.base}/api/ai-bus/inbox") as resp:
+            self.assertEqual(resp.status, 200)
+            inbox = json.loads(resp.read().decode("utf-8"))
+        self.assertEqual(inbox["status"], "ok")
+        self.assertEqual(inbox["pending_remote"]["total"], 1)
+        self.assertEqual(inbox["staged"]["needs_stamp"], 1)
+        self.assertEqual(len(inbox["receipts"]), 1)
+        self.assertEqual(inbox["receipts"][0]["remote_name"], "example.md")
 
     def test_live_sessions_endpoint_joins_and_edge_cases(self) -> None:
         from datetime import datetime, timedelta, timezone

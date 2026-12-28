@@ -66,9 +66,33 @@ class OutboxService:
         self.dispatch_dir: Path = settings.move_root / "workbench" / "active" / "dispatch"
         self.outbox_dir: Path = self.dispatch_dir / "outbox"
 
-    def _build_command_hint(self, participant: dict[str, str], rel_envelope_path: str) -> str:
+    def _build_command_hint(
+        self,
+        participant: dict[str, str],
+        rel_envelope_path: str,
+        *,
+        message_id: str,
+        target_role: str,
+        item_id: str | None = None,
+        prompt: str = "",
+    ) -> str:
         if participant["quadrant"] == "Q3":
-            return f"py -3 -B scripts/ai_bus.py enqueue --envelope {rel_envelope_path}"
+            title_src = prompt.splitlines()[0].strip() if prompt.strip() else "AI Bus task"
+            title = (title_src[:60] + "...") if len(title_src) > 60 else title_src
+            objective = f"Async Q3 dispatch from Sync-Tower outbox ({message_id})."
+            parts = [
+                "py -3 -B scripts/ai_bus.py dispatch",
+                "--workspace-descriptor workspaces/descriptors/ivan-bezich.yaml",
+                f"--title {json.dumps(title)}",
+                f"--objective {json.dumps(objective)}",
+                f"--prompt {json.dumps(prompt)}" if prompt else "--prompt-file <path>",
+                f"--outbox-message-id {message_id}",
+                f"--target-participant {participant['id']}",
+                f"--target-role {json.dumps(target_role)}",
+            ]
+            if item_id:
+                parts.append(f"--item-id {item_id}")
+            return " ".join(parts)
         return f"py -3 -B scripts/acp_host.py run-envelope --envelope {rel_envelope_path}"
 
     def dispatch(self, payload: dict[str, Any]) -> dict[str, Any]:
@@ -122,7 +146,14 @@ class OutboxService:
             "headless": True,
             "adapter_payload": {
                 "adapter": participant["adapter"],
-                "command_hint": self._build_command_hint(participant, rel_path),
+                "command_hint": self._build_command_hint(
+                    participant,
+                    rel_path,
+                    message_id=message_id,
+                    target_role=target_role,
+                    item_id=item_id,
+                    prompt=prompt,
+                ),
             },
             "envelope_path": rel_path,
             "status": "queued",
@@ -178,10 +209,115 @@ class OutboxService:
                 continue
         return receipts
 
+    @staticmethod
+    def _parse_receipt_yaml(path: Path) -> dict[str, Any]:
+        """Minimal dependency-free reader for INTAKE_RECEIPT.yaml scalar fields."""
+        data: dict[str, Any] = {}
+        try:
+            lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+        except OSError:
+            return data
+        in_violations = False
+        violations_count = 0
+        for raw in lines:
+            stripped = raw.strip()
+            if not stripped or stripped.startswith("#"):
+                continue
+            if in_violations:
+                if stripped.startswith("- "):
+                    violations_count += 1
+                    continue
+                in_violations = False
+            if ":" not in stripped or stripped.startswith("- "):
+                continue
+            key, val = stripped.split(":", 1)
+            key = key.strip()
+            val = val.strip()
+            if key == "violations":
+                if val == "[]":
+                    violations_count = 0
+                else:
+                    in_violations = True
+                continue
+            if (val.startswith("'") and val.endswith("'")) or (val.startswith('"') and val.endswith('"')):
+                val = val[1:-1]
+            data[key] = None if val in {"null", "~", ""} else val
+        data["violations_count"] = violations_count
+        return data
+
+    def get_ai_bus_inbox_state(self, limit_receipts: int = 20) -> dict[str, Any]:
+        """Read-only AI Bus Inbox state from continuity/views/ai-bus-intake-status.json + staged receipts."""
+        status_path = self.settings.move_root / "continuity" / "views" / "ai-bus-intake-status.json"
+        if not status_path.is_file():
+            return {
+                "status": "unconfigured",
+                "checked_at": None,
+                "transport": None,
+                "staging_root": None,
+                "pending_remote_known": False,
+                "cached": False,
+                "pending_remote": {"tier0": 0, "tier1": 0, "total": 0},
+                "staged": {"vetted_clean": 0, "needs_stamp": 0, "quarantined": 0, "other_status": 0, "total": 0},
+                "receipts": [],
+            }
+        try:
+            snapshot = json.loads(status_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError, ValueError):
+            return {
+                "status": "error",
+                "checked_at": None,
+                "transport": None,
+                "staging_root": None,
+                "pending_remote_known": False,
+                "cached": False,
+                "pending_remote": {"tier0": 0, "tier1": 0, "total": 0},
+                "staged": {"vetted_clean": 0, "needs_stamp": 0, "quarantined": 0, "other_status": 0, "total": 0},
+                "receipts": [],
+            }
+
+        receipts: list[dict[str, Any]] = []
+        staging_raw = snapshot.get("staging_root")
+        if isinstance(staging_raw, str) and staging_raw.strip():
+            staging_root = Path(staging_raw)
+            candidates: list[Path] = []
+            for lane in ("tier0", "tier1"):
+                lane_dir = staging_root / lane
+                if lane_dir.is_dir():
+                    candidates.extend(lane_dir.glob("*/INTAKE_RECEIPT.yaml"))
+            candidates.sort(key=lambda p: p.parent.name, reverse=True)
+            for receipt_path in candidates[:limit_receipts]:
+                parsed = self._parse_receipt_yaml(receipt_path)
+                if not parsed:
+                    continue
+                receipts.append(
+                    {
+                        "drop_id": parsed.get("drop_id") or receipt_path.parent.name,
+                        "lane": parsed.get("lane") or receipt_path.parent.parent.name,
+                        "remote_name": parsed.get("remote_name") or receipt_path.parent.name,
+                        "ingested_at": parsed.get("ingested_at") or "",
+                        "vetting_status": parsed.get("vetting_status") or "unknown",
+                        "approval_status": parsed.get("approval_status") or "unknown",
+                        "violations_count": parsed.get("violations_count", 0),
+                    }
+                )
+
+        return {
+            "status": snapshot.get("status") or "unknown",
+            "checked_at": snapshot.get("checked_at"),
+            "transport": snapshot.get("transport"),
+            "staging_root": staging_raw,
+            "pending_remote_known": bool(snapshot.get("pending_remote_known", False)),
+            "cached": bool(snapshot.get("cached", False)),
+            "pending_remote": snapshot.get("pending_remote") or {"tier0": 0, "tier1": 0, "total": 0},
+            "staged": snapshot.get("staged") or {"vetted_clean": 0, "needs_stamp": 0, "quarantined": 0, "other_status": 0, "total": 0},
+            "receipts": receipts,
+        }
+
     def get_outbox_state(self, limit: int = 50) -> dict[str, Any]:
         return {
             "participants": PARTICIPANTS,
             "roles": list(ALLOWED_ROLES),
             "messages": self.list_messages(limit=limit),
             "receipts": self.list_dispatch_receipts(limit=20),
+            "ai_bus_inbox": self.get_ai_bus_inbox_state(limit_receipts=20),
         }

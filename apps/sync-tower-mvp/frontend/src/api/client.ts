@@ -1,4 +1,5 @@
 import type {
+  AiBusInboxState,
   ArtifactDocument,
   ArtifactEntry,
   ContinuityEvent,
@@ -43,6 +44,8 @@ export const api = {
   getSeedOverlay: () => fetchJson<SeedOverlayResponse>("/api/seed-overlay"),
   getOutbox: (limit = 50) =>
     fetchJson<OutboxStateResponse>(`/api/outbox?limit=${limit}`),
+  getAiBusInbox: (limit = 20) =>
+    fetchJson<AiBusInboxState>(`/api/ai-bus/inbox?limit=${limit}`),
   dispatchOutbox: (payload: OutboxDispatchRequest) =>
     fetchJson<{ message: OutboxMessage } & OutboxStateResponse>("/api/outbox/dispatch", {
       method: "POST",

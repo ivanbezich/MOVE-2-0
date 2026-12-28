@@ -209,6 +209,7 @@ export default function App() {
       roles: res.roles,
       messages: res.messages,
       receipts: res.receipts,
+      ai_bus_inbox: res.ai_bus_inbox,
     });
   }, []);
 
@@ -414,11 +415,22 @@ export default function App() {
                 setOutboxInitialPrompt(null);
                 setOutboxOpen(true);
               }}
-              aria-label="Open Dispatch Outbox"
+              aria-label="Open Dispatch Outbox and AI Bus Inbox"
               className="inline-flex items-center gap-1.5 text-xs font-mono px-2.5 py-1.5 rounded-md border border-st-copper/60 bg-st-copper/15 hover:bg-st-copper/25 text-st-copper-soft"
             >
               <MessageSquarePlus className="w-3.5 h-3.5" />
-              Dispatch Outbox
+              Outbox / AI Bus
+              {outboxState.ai_bus_inbox &&
+                (outboxState.ai_bus_inbox.pending_remote.total > 0 ||
+                  outboxState.ai_bus_inbox.staged.needs_stamp > 0 ||
+                  outboxState.ai_bus_inbox.staged.quarantined > 0) && (
+                  <span className="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                    {outboxState.ai_bus_inbox.pending_remote.total > 0
+                      ? outboxState.ai_bus_inbox.pending_remote.total
+                      : outboxState.ai_bus_inbox.staged.needs_stamp +
+                        outboxState.ai_bus_inbox.staged.quarantined}
+                  </span>
+                )}
             </button>
             <button
               type="button"
@@ -523,6 +535,7 @@ export default function App() {
         participants={outboxState.participants}
         messages={outboxState.messages}
         receipts={outboxState.receipts}
+        aiBusInbox={outboxState.ai_bus_inbox}
         initialItemId={outboxInitialItemId}
         initialPrompt={outboxInitialPrompt}
         onClose={() => setOutboxOpen(false)}

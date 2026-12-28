@@ -83,11 +83,12 @@ Confirm irreversible external actions (`git push`, Notion writes, `profile/` mut
 1. Update `continuity/current-state.yaml`, `continuity/items/OI-*.yaml`, and `continuity/receipts/RECEIPT_<ID>.md` (with `harvest_status` and `lessons_learned` frontmatter; stamp `harvest_audit` when `harvest_status: "complete"`). Update `corestream_state` to `phase: "EVOLVE"`, `subsystem: "COREpurify"`, `gate_status: "CLOSED"`.
 2. **Stage 3.5 Exit-Seal (`<2s` deterministic script — Replaces Synchronous 5-Question Blockade):**
    - Stage any unconfirmed runtime lessons/candidates autonomously in `workbench/inbox/` (`status: unconfirmed`, `workbench_write: autonomous`) — **never** mutate `capabilities/`, `governance/`, or `profile/` silently during closeout.
+   - **Workbench Inbox Sweep:** List `workbench/inbox/` during closeout and move any resolved/closed notes (already implemented, receipt `CLOSED`, or superseded) to `workbench/outputs/archive/` so only genuinely open items remain. Never delete silently without confirmation.
    - Run `py -3 -B scripts/mission_control_handoff.py --root . --harness <harness> ... [--candidate <path>]` to emit `HANDOFF_S-XXX_*.md`, write the immutable quarantine seal `continuity/quarantine/S-XXX.json` (`start_sha`, `end_sha`, `touched_paths`, `execution_mode`, `harvest_status`), update `continuity/pickup.yaml`, and recompile `continuity/views/`.
    - Full 5-question Harvest runs asynchronously via **`cap-harvest`** (`governance/harvest-protocol.md`) grounded in `git diff <start_sha>..<end_sha>`.
 
 ### Pillar C — Multi-AI Integration, Live Snapshot Sync & deterministic script Verification
-- **Recompile saved views before closing:** Run `py -3 -B scripts/compile_mission_control.py --root .` whenever commits land so `continuity/views/mission-control-snapshot.json` matches `HEAD` (never leave Gate 4 closed on a stale snapshot).
+- **Recompile saved views before closing:** Run `py -3 -B scripts/compile_mission_control.py --root .` (or `deployment_gate.py --mode pre-push --fix`) **after the final commit or amend** whenever commits land so `continuity/views/mission-control-snapshot.json` matches `HEAD`'s `anchored_sha` (compiling *before* an amend leaves `anchored_sha` stale and blocks pre-push).
 - Verify `AGENTS.md` + `manifest.yaml` use `${VAR_NAME}` placeholders only and pass `py -3 -B scripts/verify_move_contracts.py --root . --strict` + `py -3 -B scripts/compile_mission_control.py --root . --verify`.
 
 ### Pillar D — Projection & External Mirror (Optional / `scriba`)

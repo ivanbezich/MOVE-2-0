@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { CheckCircle2, Copy, Send, Terminal, X } from "lucide-react";
 import type {
+  AiBusInboxState,
   OutboxDispatchRequest,
   OutboxMessage,
   OutboxParticipant,
-  OutboxReceipt,
   OutboxRole,
+  OutboxReceipt,
 } from "../types/mvp";
 
 interface Props {
@@ -13,6 +14,7 @@ interface Props {
   participants: OutboxParticipant[];
   messages: OutboxMessage[];
   receipts: OutboxReceipt[];
+  aiBusInbox?: AiBusInboxState;
   initialItemId?: string | null;
   initialPrompt?: string | null;
   defaultRole?: OutboxRole;
@@ -41,6 +43,7 @@ export function OutboxDrawer({
   participants,
   messages,
   receipts,
+  aiBusInbox,
   initialItemId,
   initialPrompt,
   defaultRole = "DAVINCI",
@@ -277,6 +280,62 @@ export function OutboxDrawer({
                   </div>
                 ))}
               </div>
+            </div>
+          )}
+
+          {aiBusInbox && (
+            <div className="space-y-2 pt-2 border-t border-st-border">
+              <div className="flex items-center justify-between gap-2 font-mono uppercase tracking-wider text-st-muted-fg">
+                <span>AI Bus Inbox (Read-Only)</span>
+                <span className="normal-case text-[10px] px-1.5 py-0.5 rounded bg-st-card border border-st-border">
+                  {aiBusInbox.status}
+                  {aiBusInbox.cached ? " · cached" : ""}
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-2 font-mono text-[11px]">
+                <div className="rounded-md border border-st-border bg-st-card px-2.5 py-1.5">
+                  <div className="text-[10px] text-st-muted-fg">Pending Remote</div>
+                  <div className="text-st-fg font-semibold">
+                    {aiBusInbox.pending_remote_known
+                      ? `${aiBusInbox.pending_remote.total} (T0:${aiBusInbox.pending_remote.tier0} · T1:${aiBusInbox.pending_remote.tier1})`
+                      : "unknown"}
+                  </div>
+                </div>
+                <div className="rounded-md border border-st-border bg-st-card px-2.5 py-1.5">
+                  <div className="text-[10px] text-st-muted-fg">Local Staged</div>
+                  <div className="text-st-fg font-semibold">
+                    {aiBusInbox.staged.total} (stamp:{aiBusInbox.staged.needs_stamp} · q:{aiBusInbox.staged.quarantined})
+                  </div>
+                </div>
+              </div>
+              {aiBusInbox.checked_at && (
+                <div className="text-[10px] font-mono text-st-muted-fg">
+                  Last checked: {aiBusInbox.checked_at}
+                </div>
+              )}
+              {aiBusInbox.receipts.length > 0 ? (
+                <div className="space-y-1.5">
+                  {aiBusInbox.receipts.slice(0, 8).map((r) => (
+                    <div
+                      key={r.drop_id}
+                      className="rounded-md border border-st-border bg-st-card px-2.5 py-1.5 font-mono text-[11px] space-y-0.5"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-st-fg truncate">{r.remote_name}</span>
+                        <span className="text-[10px] text-st-copper-soft shrink-0">{r.lane}</span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 text-[10px] text-st-muted-fg">
+                        <span>{r.vetting_status}</span>
+                        <span>{r.approval_status}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="rounded-md border border-st-border bg-st-card px-2.5 py-2 font-mono text-[11px] text-st-muted-fg">
+                  No staged AI Bus drops found.
+                </div>
+              )}
             </div>
           )}
         </div>

@@ -298,11 +298,44 @@ export interface OutboxReceipt {
   updated_at: string;
 }
 
+export interface AiBusInboxReceipt {
+  drop_id: string;
+  lane: string;
+  remote_name: string;
+  ingested_at: string;
+  vetting_status: string;
+  approval_status: string;
+  violations_count: number;
+}
+
+export interface AiBusInboxState {
+  status: string;
+  checked_at: string | null;
+  transport: string | null;
+  staging_root: string | null;
+  pending_remote_known: boolean;
+  cached: boolean;
+  pending_remote: {
+    tier0: number;
+    tier1: number;
+    total: number;
+  };
+  staged: {
+    vetted_clean: number;
+    needs_stamp: number;
+    quarantined: number;
+    other_status: number;
+    total: number;
+  };
+  receipts: AiBusInboxReceipt[];
+}
+
 export interface OutboxStateResponse {
   participants: OutboxParticipant[];
   roles: OutboxRole[];
   messages: OutboxMessage[];
   receipts: OutboxReceipt[];
+  ai_bus_inbox?: AiBusInboxState;
 }
 
 export interface OutboxDispatchRequest {
