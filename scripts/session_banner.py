@@ -288,6 +288,31 @@ def build_banner(
             merged["execution_mode"] = item.get("execution_mode")
         enriched_queue.append(merged)
 
+    # --- In-flight items (in-progress / review) across BOTH decks, weighted ---
+    prio_rank = {"P0-critical": 0, "P1-high": 1, "P2-medium": 2, "P3-low": 3}
+    lane_rank = {"review": 0, "in-progress": 1}
+    track_weight = {"ops": 0, "sprint": 1, "runtime": 2}
+    in_flight_items: list[dict[str, Any]] = []
+    for item in items_by_id.values():
+        lane = str(item.get("lane") or "")
+        if lane not in ("in-progress", "review"):
+            continue
+        in_flight_items.append(item)
+    in_flight_items.sort(
+        key=lambda it: (
+            prio_rank.get(str(it.get("priority") or "P2-medium"), 2),
+            lane_rank.get(str(it.get("lane") or ""), 9),
+            track_weight.get(str(it.get("track") or ""), 9),
+            str(it.get("item_id") or ""),
+        )
+    )
+
+    ops_blocked_items: list[dict[str, Any]] = [
+        it for it in items_by_id.values()
+        if str(it.get("track") or "") == "ops" and str(it.get("lane") or "") == "blocked"
+    ]
+    ops_blocked_items.sort(key=lambda it: (prio_rank.get(str(it.get("priority") or "P2-medium"), 2), str(it.get("item_id") or "")))
+
     # --- Build banner ---
     lines: list[str] = []
     lines.append("=" * 62)
@@ -381,6 +406,24 @@ def build_banner(
         if len(queued_outbox) > 5:
             lines.append(f"  ... and {len(queued_outbox) - 5} more queued in workbench/active/dispatch/outbox/")
 
+    # --- In-flight items (in-progress / review) across Operations & Mission Control ---
+    if in_flight_items:
+        lines.append("")
+        lines.append(f"IN-FLIGHT ITEMS ({len(in_flight_items)}: in-progress / review) — weighted")
+        lines.append("-" * 62)
+        for idx, it in enumerate(in_flight_items, start=1):
+            iid = it.get("item_id", "?")
+            lane = it.get("lane", "?")
+            track = it.get("track") or "unset"
+            phase = it.get("phase") or "?"
+            prio = it.get("priority") or "P2-medium"
+            lead = it.get("domain_lead") or it.get("accountable_role") or "unset"
+            gate = it.get("gate_status") or "?"
+            lines.append(f"  [{idx}] {iid}  ({lane}, {track}, {phase}/{gate}, {prio}, lead={lead})")
+            t = str(it.get("title") or "")
+            if t:
+                lines.append(f"       {t[:85]}")
+
     # --- Ranked next items, split by deck ---
     lines.append("")
     lines.append("TOP RANKED NEXT TOPICS (dashboard --top 5) — two decks")
@@ -389,7 +432,7 @@ def build_banner(
     mc_deck = [e for e in enriched_queue if e.get("track") in ("sprint", "runtime")]
     unassigned = [e for e in enriched_queue if e.get("track") not in ("ops", "sprint", "runtime")]
 
-    def _deck_rows(title: str, entries: list[dict[str, Any]], deck_label: str) -> None:
+    def _deck_rows(title: str, entries: list[dict[str, Any]], deck_label: str, empty_note: str = "none") -> None:
         lines.append(f"  {title} ({deck_label})")
         if entries:
             for entry in entries[:5]:
@@ -398,14 +441,26 @@ def build_banner(
                 band = entry.get("band_label", "?")
                 lane = entry.get("lane", "?")
                 priority = entry.get("effective_priority", "?")
+                score = entry.get("leverage_score")
+                score_str = f", score={score}" if score is not None else ""
                 track = entry.get("track") or f"unset/plane:{entry.get('plane') or 'unset'}"
-                lines.append(f"    [{rank}] {item_id}  ({band}, {lane}, {track}, {priority})")
+                lines.append(f"    [{rank}] {item_id}  ({band}, {lane}, {track}, {priority}{score_str})")
                 t = str(entry.get("title", "untitled"))
                 lines.append(f"         {t[:85]}")
         else:
-            lines.append("    none")
+            lines.append(f"    {empty_note}")
 
-    _deck_rows("Operations deck — Command Center (pure Kanban)", ops_deck, "track: ops")
+    ops_in_flight_cnt = sum(1 for it in in_flight_items if str(it.get("track") or "") == "ops")
+    ops_empty = "none actionable"
+    if ops_in_flight_cnt or ops_blocked_items:
+        parts = []
+        if ops_in_flight_cnt:
+            parts.append(f"{ops_in_flight_cnt} in-flight above")
+        if ops_blocked_items:
+            parts.append(f"{len(ops_blocked_items)} blocked")
+        ops_empty = f"none actionable ({', '.join(parts)})"
+
+    _deck_rows("Operations deck — Command Center (pure Kanban)", ops_deck, "track: ops", empty_note=ops_empty)
     _deck_rows("Mission Control deck — Scrumban (sprint / runtime)", mc_deck, "track: sprint|runtime")
     if unassigned:
         _deck_rows("Unassigned (no track)", unassigned, "track: unset")

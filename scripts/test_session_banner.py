@@ -136,6 +136,47 @@ class SessionBannerTests(unittest.TestCase):
             self.assertIn("Default speaker:        <active harness> (until a lead enters)", out)
             self.assertIn("Last recorded harness:  hermes", out)
 
+    def test_banner_surfaces_weighted_in_flight_and_ops_empty_note(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._write_fixture(root)
+            snap_path = root / "continuity" / "views" / "mission-control-snapshot.json"
+            snap = json.loads(snap_path.read_text(encoding="utf-8"))
+            snap["items"].append(
+                {
+                    "item_id": "OI-ops-review",
+                    "track": "ops",
+                    "lane": "review",
+                    "phase": "CONCEIVE",
+                    "gate_status": "PENDING",
+                    "priority": "P3-low",
+                    "domain_lead": "cap-galileo",
+                    "title": "Seven-layer AI OS concern",
+                }
+            )
+            snap["items"].append(
+                {
+                    "item_id": "OI-ops-blocked",
+                    "track": "ops",
+                    "lane": "blocked",
+                    "phase": "CONCEIVE",
+                    "gate_status": "PENDING",
+                    "priority": "P3-low",
+                    "title": "Blocked ops item",
+                }
+            )
+            snap["ranking"]["ranked_queue"] = [
+                e for e in snap["ranking"]["ranked_queue"] if e["item_id"] != "OI-ops"
+            ]
+            snap_path.write_text(json.dumps(snap), encoding="utf-8")
+
+            now = datetime(2026, 12, 26, 19, 0, tzinfo=timezone.utc)
+            out = session_banner.build_banner(root, harness="antigravity", now=now)
+
+            self.assertIn("IN-FLIGHT ITEMS (1: in-progress / review) — weighted", out)
+            self.assertIn("OI-ops-review  (review, ops, CONCEIVE/PENDING, P3-low, lead=cap-galileo)", out)
+            self.assertIn("none actionable (1 in-flight above, 1 blocked)", out)
+
 
 if __name__ == "__main__":
     unittest.main()

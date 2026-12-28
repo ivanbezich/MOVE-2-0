@@ -896,6 +896,46 @@ sys.exit(mission_control_transition.main())
         verify_bad = self._run_compile("--verify")
         self.assertNotEqual(verify_bad.returncode, 0)
 
+    def test_cannot_jump_to_review_from_backlog_or_empty_conceive(self) -> None:
+        self._write_item(
+            item_id="OI-jump-test",
+            lane="backlog",
+            phase="CONCEIVE",
+            gate_status="PENDING",
+            builder_session_id=None,
+            blueprint_ref=None,
+            receipt_ref=None,
+            version=1,
+        )
+        # Even human-ivan cannot jump directly from backlog -> review
+        bad_jump = self._run_transition(
+            "transition", "--root", str(self.tmp), "--item-id", "OI-jump-test",
+            "--session-id", "ivan-1", "--harness", "human-ivan",
+            "--to-lane", "review", "--expected-version", "1",
+            "--idempotency-key", "k-bad-jump",
+        )
+        self.assertNotEqual(bad_jump.returncode, 0)
+        self.assertIn("INVALID_REVIEW_TRANSITION", bad_jump.stderr)
+
+        # Moving to in-progress is allowed
+        ok_inprog = self._run_transition(
+            "transition", "--root", str(self.tmp), "--item-id", "OI-jump-test",
+            "--session-id", "ivan-1", "--harness", "human-ivan",
+            "--to-lane", "in-progress", "--expected-version", "1",
+            "--idempotency-key", "k-ok-inprog",
+        )
+        self.assertEqual(ok_inprog.returncode, 0, ok_inprog.stderr)
+
+        # Still cannot move CONCEIVE with no output/refs into review
+        bad_empty = self._run_transition(
+            "transition", "--root", str(self.tmp), "--item-id", "OI-jump-test",
+            "--session-id", "ivan-1", "--harness", "human-ivan",
+            "--to-lane", "review", "--expected-version", "2",
+            "--idempotency-key", "k-bad-empty",
+        )
+        self.assertNotEqual(bad_empty.returncode, 0)
+        self.assertIn("REVIEW_REQUIRES_OUTPUT", bad_empty.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

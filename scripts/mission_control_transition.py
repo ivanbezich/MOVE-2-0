@@ -537,7 +537,31 @@ def _transition(args: argparse.Namespace, state: Path) -> int:
             return 1
         gate_authority = "human-ivan" if args.harness == "human-ivan" else f"receipt:{args.receipt}"
 
-    # 6. Independent Implementation Review self-review check on review -> done or CLOSED
+    # 6a. Guard against invalid jumps into lane 'review' (applies to all harnesses, including human-ivan)
+    if args.to_lane == "review" and item.get("lane") != "review":
+        if item.get("lane") != "in-progress":
+            print(
+                f"INVALID_REVIEW_TRANSITION: Cannot move '{args.item_id}' from '{item.get('lane')}' to 'review'. "
+                f"Move to 'in-progress' and record work/output first.",
+                file=sys.stderr,
+            )
+            return 1
+        effective_phase = args.to_phase or item.get("phase")
+        has_output = bool(
+            item.get("builder_session_id")
+            or item.get("blueprint_ref")
+            or item.get("receipt_ref")
+            or args.receipt
+        )
+        if effective_phase == "CONCEIVE" and not has_output:
+            print(
+                f"REVIEW_REQUIRES_OUTPUT: Cannot move '{args.item_id}' to 'review' while in CONCEIVE "
+                f"with no builder_session_id, blueprint_ref, or receipt_ref.",
+                file=sys.stderr,
+            )
+            return 1
+
+    # 6b. Independent Implementation Review self-review check on review -> done or CLOSED
     is_closing = (
         (item.get("lane") == "review" and args.to_lane == "done")
         or args.to_gate_status == "CLOSED"
