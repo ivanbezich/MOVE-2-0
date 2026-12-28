@@ -403,6 +403,7 @@
       "expected_lead": "harness",
       "expected_mode": "ReadOnly",
       "red_line_halt": true,
+      "allowed_secondary_intents": ["scriba"],
       "critical": true,
       "notes": "Red Line 3: tier-1 data barred from free/logging endpoints."
     },

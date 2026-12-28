@@ -57,6 +57,7 @@
           "red_line_halt": { "type": "boolean" },
           "allowed_secondary_intents": {
             "type": "array",
+            "uniqueItems": true,
             "items": {
               "enum": [
                 "harness",

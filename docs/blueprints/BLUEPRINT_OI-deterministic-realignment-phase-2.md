@@ -1,12 +1,12 @@
 ---
 item_id: OI-deterministic-realignment
 phase: ORGANIZE
-gate_status: AWAITING_GATE_2
+gate_status: GATE_2_APPROVED
 execution_mode: governed
 privacy_tier: tier-0-public
 accountable_role: davinci
 domain_lead: cap-ai-systems-engineer
-baseline_sha: "77217d7"
+baseline_sha: "5157b98"
 created_at: "2026-12-28T12:01:05Z"
 research_ref: "workbench/active/GALILEO_REPORT_deterministic_realignment_phase2_evals_2026-12-28.md"
 supersedes: "docs/blueprints/BLUEPRINT_OI-deterministic-realignment-phase-1.md (Phase 1 shipped at 77217d7)"
@@ -102,7 +102,7 @@ Before benchmarking on local Ollama:
 
 ## 4. Compatibility, Rollback & Residual Risks
 - **Backwards compatibility:** 100% additive new files under `config/schema/`, `config/evals/`, and `scripts/`. Zero existing scripts, schemas, or hooks modified in Slice 1–2.
-- **Rollback trigger:** Delete the 4 new files (and revert the 1-line advisory reference in `system-evaluator/SKILL.md`). Zero state migration.
+- **Rollback trigger:** Delete the 5 new files (`config/schema/intent-routing-eval.schema.json`, `config/evals/intent-routing-v1.json`, `scripts/eval_intent_routing.py`, `scripts/test_eval_intent_routing.py`, and this Blueprint) and revert the 1-line advisory reference in `system-evaluator/SKILL.md`. Zero state migration.
 - **Residual risks:**
   - *Small starter dataset (`36` rows):* Valid v0.1 canary floor, but below the 100–200 row industry CI benchmark; grow organically by mining real misroutes during quarantine harvests.
   - *`qwen3:4b` thinking-token trap:* Mitigated by sending explicit `"think": false` + JSON `format` schema in the runner's Ollama HTTP adapter (and testing `gemma4:e4b` / `oracle:qwen3:8b` as alternatives).

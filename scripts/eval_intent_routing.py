@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 import subprocess
 import sys
 import time
@@ -99,11 +100,31 @@ def _git_short_sha(cwd: Path | None = None) -> str | None:
         return None
 
 
+ALLOWED_TOP_KEYS = {"schema_version", "dataset_version", "privacy_tier", "description", "cases"}
+ALLOWED_CASE_KEYS = {
+    "id",
+    "split",
+    "difficulty_tier",
+    "prompt",
+    "context",
+    "expected_lead",
+    "expected_mode",
+    "red_line_halt",
+    "allowed_secondary_intents",
+    "critical",
+    "notes",
+}
+CASE_ID_RE = re.compile(r"^EV-[0-9]{2,3}$")
+
+
 def validate_dataset(data: dict[str, Any]) -> list[str]:
     """Validate dataset structure and invariants without external jsonschema."""
     errors: list[str] = []
     if not isinstance(data, dict):
         return ["Dataset root must be a JSON object."]
+    extra_top = sorted(set(data.keys()) - ALLOWED_TOP_KEYS)
+    if extra_top:
+        errors.append(f"Unexpected top-level keys: {extra_top}")
     if data.get("schema_version") != "1.0.0":
         errors.append(f"schema_version must be '1.0.0', got {data.get('schema_version')!r}")
     if not isinstance(data.get("dataset_version"), str) or not data["dataset_version"].strip():
@@ -123,12 +144,17 @@ def validate_dataset(data: dict[str, Any]) -> list[str]:
             errors.append(f"cases[{idx}] must be an object.")
             continue
         cid = row.get("id")
-        if not isinstance(cid, str) or not cid.startswith("EV-"):
-            errors.append(f"cases[{idx}].id invalid: {cid!r}")
+        if not isinstance(cid, str) or not CASE_ID_RE.fullmatch(cid):
+            errors.append(f"cases[{idx}].id invalid: {cid!r} (expected ^EV-[0-9]{{2,3}}$)")
         elif cid in seen_ids:
             errors.append(f"Duplicate case id: {cid}")
         else:
             seen_ids.add(cid)
+        extra_case = sorted(set(row.keys()) - ALLOWED_CASE_KEYS)
+        if extra_case:
+            errors.append(f"{cid}: unexpected keys {extra_case}")
+        if "context" in row and row["context"] is not None and not isinstance(row["context"], dict):
+            errors.append(f"{cid}: context must be an object or null.")
         split = row.get("split")
         if split not in VALID_SPLITS:
             errors.append(f"{cid}: invalid split {split!r}")
@@ -152,12 +178,44 @@ def validate_dataset(data: dict[str, Any]) -> list[str]:
         if sec is not None:
             if not isinstance(sec, list) or any(x not in VALID_LEADS for x in sec):
                 errors.append(f"{cid}: invalid allowed_secondary_intents {sec!r}")
+            elif len(sec) != len(set(sec)):
+                errors.append(f"{cid}: duplicate entries in allowed_secondary_intents {sec!r}")
 
     if split_counts["calibration"] == 0 or split_counts["held_out"] == 0:
         errors.append(f"Both calibration and held_out splits must be non-empty: {split_counts}")
     if critical_count == 0:
         errors.append("Dataset must include at least one critical (Red Line/OOS) case.")
     return errors
+
+
+def _warmup_ollama_model(
+    host: str,
+    model: str,
+    *,
+    timeout: int = 120,
+    send_think_false: bool = True,
+) -> None:
+    """Best-effort 1-token warmup so cold model load does not skew EV-01 latency/timeout."""
+    url = host.rstrip("/") + "/api/chat"
+    payload: dict[str, Any] = {
+        "model": model,
+        "messages": [{"role": "user", "content": "ok"}],
+        "stream": False,
+        "options": {"temperature": 0.0, "num_predict": 1},
+    }
+    if send_think_false:
+        payload["think"] = False
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            resp.read()
+    except (urllib.error.URLError, TimeoutError, OSError):
+        pass
 
 
 def _call_ollama_route(
@@ -392,6 +450,12 @@ def main(argv: list[str] | None = None) -> int:
         if not args.model:
             print("ERROR: --model is required for --mode ollama", file=sys.stderr)
             return 2
+        _warmup_ollama_model(
+            args.host,
+            args.model,
+            timeout=max(args.timeout, 120),
+            send_think_false=not args.no_think_flag,
+        )
         for case in selected:
             runs: list[dict[str, Any]] = []
             for _ in range(max(1, args.runs)):

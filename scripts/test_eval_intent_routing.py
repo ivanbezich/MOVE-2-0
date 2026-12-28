@@ -82,6 +82,21 @@ class TestEvalIntentRouting(unittest.TestCase):
         self.assertEqual(report["exact_hits"], 0)
         self.assertIsInstance(report["macro_f1"], float)
 
+    def test_validate_dataset_enforces_strict_schema_parity(self) -> None:
+        bad = json.loads(json.dumps(self.dataset))
+        bad["unexpected_top"] = True
+        bad["cases"][0]["id"] = "EV-abc"
+        bad["cases"][0]["extra_field"] = 1
+        bad["cases"][0]["context"] = "not-an-object"
+        bad["cases"][0]["allowed_secondary_intents"] = ["scriba", "scriba"]
+        errors = eir.validate_dataset(bad)
+        joined = "\n".join(errors)
+        self.assertIn("Unexpected top-level keys", joined)
+        self.assertIn("^EV-[0-9]{2,3}$", joined)
+        self.assertIn("unexpected keys", joined)
+        self.assertIn("context must be an object or null", joined)
+        self.assertIn("duplicate entries", joined)
+
     def test_cli_offline_fixture_roundtrip(self) -> None:
         preds = {
             c["id"]: {"lead": c["expected_lead"], "mode": c["expected_mode"], "red_line_halt": c["red_line_halt"]}
