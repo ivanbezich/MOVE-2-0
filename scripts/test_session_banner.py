@@ -193,6 +193,19 @@ class SessionBannerTests(unittest.TestCase):
             snap["items"][0]["gate_status"] = "AWAITING_G2"
             snap_path.write_text(json.dumps(snap), encoding="utf-8")
 
+            (root / "continuity" / "views" / "ai-bus-intake-status.json").write_text(
+                json.dumps(
+                    {
+                        "pending_remote_known": True,
+                        "pending_remote": {"total": 1},
+                        "staged": {"needs_stamp": 2, "quarantined": 1},
+                    }
+                ),
+                encoding="utf-8",
+            )
+            (root / "workbench" / "inbox").mkdir(parents=True)
+            (root / "workbench" / "inbox" / "SPARK_demo.md").write_text("hi", encoding="utf-8")
+
             now = datetime(2026, 12, 26, 19, 0, tzinfo=timezone.utc)
             out = session_banner.build_hud(
                 root,
@@ -205,24 +218,31 @@ class SessionBannerTests(unittest.TestCase):
             self.assertIn("> [!WARNING]", out)
             self.assertIn("`harvest_due=3_seals`", out)
             self.assertIn("`gates_waiting=1`", out)
+            self.assertIn("`aibus_stamp=2`", out)
+            self.assertIn("`aibus_quar=1`", out)
             self.assertIn("**SUPPLY** Q1: local✓ | Q2: hermes✓", out)
+            self.assertIn("**INBOX** `aibus(rem=1 stamp=2 quar=1)` · `outbox=0` · `wb=1`", out)
             self.assertIn("**MODES** `Express (<=2f)`", out)
             self.assertIn("**ROLES** `davinci`", out)
+            self.assertIn("**MODULES** `S.E.E.D.` · `Onboard Project` · `Onboard Business (in dev)`", out)
             self.assertIn("`[Speaking: Antigravity · Lead: none (awaiting task)", out)
             self.assertIn("\n\n**HEALTH**", out)
             self.assertNotIn("TOP RANKED NEXT TOPICS", out)
 
             ansi_out = session_banner.build_hud(root, harness="antigravity", now=now, hud_format="ansi")
             self.assertIn("\x1b[1;38;2;212;132;74mMOVE HUD", ansi_out)
+            self.assertIn("INBOX   ", ansi_out)
             self.assertIn("ALERTS", ansi_out)
 
             plain_out = session_banner.build_hud(root, harness="antigravity", now=now, hud_format="plain")
             self.assertIn("HEALTH   live=", plain_out)
+            self.assertIn("INBOX    aibus(", plain_out)
             self.assertNotIn("\x1b[", plain_out)
 
             no_legend = session_banner.build_hud(root, harness="antigravity", now=now, show_legend=False)
             self.assertNotIn("MODES", no_legend)
             self.assertNotIn("ROLES", no_legend)
+            self.assertNotIn("MODULES", no_legend)
 
     def test_help_menu_lists_commands_modes_and_roles(self) -> None:
         out = session_banner.build_help_menu()
@@ -231,6 +251,8 @@ class SessionBannerTests(unittest.TestCase):
         self.assertIn("DAVINCI Takeover", out)
         self.assertIn("ENTRY-POINT ROLES", out)
         self.assertIn("ai-systems-engineer", out)
+        self.assertIn("MODULES", out)
+        self.assertIn("Onboard Project", out)
 
 
 if __name__ == "__main__":

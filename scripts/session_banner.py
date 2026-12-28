@@ -768,6 +768,91 @@ def _probe_live_supply(root: Path, active_harness: str | None = None) -> str:
     return _format_supply_line(_probe_live_supply_data(root, active_harness=active_harness), markdown=False)
 
 
+def _probe_inbox_state(root: Path, *, probe_external: bool = False) -> dict[str, Any]:
+    """Collect inbound queues & channel status (AI Bus, workbench/inbox, WhatsApp, Ollama jobs)."""
+    bus_data = load_json(root / "continuity" / "views" / "ai-bus-intake-status.json")
+    aibus_ok = isinstance(bus_data, dict)
+    aibus_rem: Any = "?"
+    aibus_stamp = 0
+    aibus_quar = 0
+    if isinstance(bus_data, dict):
+        rem = bus_data.get("pending_remote") if isinstance(bus_data.get("pending_remote"), dict) else {}
+        aibus_rem = rem.get("total", "?") if bus_data.get("pending_remote_known") else "?"
+        staged = bus_data.get("staged") if isinstance(bus_data.get("staged"), dict) else {}
+        aibus_stamp = int(staged.get("needs_stamp") or 0)
+        aibus_quar = int(staged.get("quarantined") or 0)
+
+    wb_dir = root / "workbench" / "inbox"
+    wb_count = 0
+    if wb_dir.is_dir():
+        wb_count = sum(1 for p in wb_dir.iterdir() if p.is_file() and not p.name.startswith("."))
+
+    wa_state = "n/a"
+    jobs_done: int | None = None
+    jobs_fail: int | None = None
+    if probe_external:
+        wa_state = "off"
+        rt_path = Path.home() / ".gemini" / "config" / "whatsapp-bridge-data" / "bridge-runtime.json"
+        rt_data = load_json(rt_path)
+        if isinstance(rt_data, dict) and isinstance(rt_data.get("url"), str) and rt_data["url"].strip():
+            health_url = rt_data["url"].rstrip("/") + "/health"
+            try:
+                with urllib.request.urlopen(urllib.request.Request(health_url, method="GET"), timeout=0.5) as resp:
+                    if resp.status == 200:
+                        payload = json.loads(resp.read().decode("utf-8", errors="replace"))
+                        raw_state = str(payload.get("status") or "").strip().lower() if isinstance(payload, dict) else ""
+                        wa_state = {
+                            "connected": "ok",
+                            "awaiting_qr_scan": "qr",
+                            "connecting": "conn",
+                        }.get(raw_state, "off")
+            except (OSError, urllib.error.URLError, ValueError):
+                wa_state = "off"
+
+        q_path = Path.home() / ".gemini" / "ollama-jobs" / "queue.json"
+        q_data = load_json(q_path)
+        if q_data is not None:
+            raw_jobs = q_data.get("jobs", []) if isinstance(q_data, dict) else (q_data if isinstance(q_data, list) else [])
+            jobs_done = sum(1 for j in raw_jobs if isinstance(j, dict) and j.get("status") == "done")
+            jobs_fail = sum(1 for j in raw_jobs if isinstance(j, dict) and j.get("status") == "failed")
+
+    return {
+        "aibus_ok": aibus_ok,
+        "aibus_rem": aibus_rem,
+        "aibus_stamp": aibus_stamp,
+        "aibus_quar": aibus_quar,
+        "wb_count": wb_count,
+        "wa": wa_state,
+        "jobs_done": jobs_done,
+        "jobs_fail": jobs_fail,
+    }
+
+
+def _format_inbox_line(inbox: dict[str, Any], queued_outbox: int, *, markdown: bool) -> str:
+    """Format 1-line INBOX summary (excluding S.E.E.D., which is an incubator)."""
+    aibus_txt = (
+        f"aibus(rem={inbox['aibus_rem']} stamp={inbox['aibus_stamp']} quar={inbox['aibus_quar']})"
+        if inbox["aibus_ok"]
+        else "aibus(unconfigured)"
+    )
+    if markdown:
+        parts = [f"`{aibus_txt}`", f"`outbox={queued_outbox}`", f"`wb={inbox['wb_count']}`"]
+        wa = inbox["wa"]
+        if wa != "n/a":
+            dot = "🟢" if wa == "ok" else ("🟡" if wa in ("qr", "conn") else "🔴")
+            parts.append(f"{dot} `wa({wa})`")
+        if inbox["jobs_done"] is not None:
+            parts.append(f"`jobs(done={inbox['jobs_done']} fail={inbox['jobs_fail']})`")
+        return " · ".join(parts)
+
+    parts = [aibus_txt, f"outbox={queued_outbox}", f"wb={inbox['wb_count']}"]
+    if inbox["wa"] != "n/a":
+        parts.append(f"wa({inbox['wa']})")
+    if inbox["jobs_done"] is not None:
+        parts.append(f"jobs(done={inbox['jobs_done']} fail={inbox['jobs_fail']})")
+    return " · ".join(parts)
+
+
 def build_help_menu() -> str:
     """Return compact CLI quick-reference for most-used commands, fast-track modes, and entry roles."""
     return "\n".join([
@@ -793,6 +878,14 @@ def build_help_menu() -> str:
         "  galileo                  Source-backed research & contradiction hunting",
         "  scriba                   Git commits, PR separation, and release certification",
         "  devops-pod               Builder-phase UI + app build + deployment-operations",
+        "MODULES",
+        "  S.E.E.D.                 Idea-to-concept incubator (seed.py new -> index -> promote)",
+        "  Onboard Project          Tier A project onboarding chapter & descriptor setup",
+        "  Onboard Business         Tier B business holon onboarding (in development)",
+        "  AI Bus                   Cross-harness async postal inbox/outbox & staging",
+        "  Sync-Tower               Live web cockpit (http://127.0.0.1:8787)",
+        "  Harvest                  Trace-grounded learning capture from quarantine seals",
+        "  WhatsApp Bridge          @AGY / /AGY channel & mobile notifications",
     ])
 
 
@@ -856,6 +949,7 @@ def build_hud(
     )
     blocked_count = sum(1 for it in items if str(it.get("lane") or "") == "blocked")
     queued_outbox = len(_load_queued_outbox(root, now_utc))
+    inbox = _probe_inbox_state(root, probe_external=probe_supply)
 
     tree_parts: list[str] = [f"dirty:{git_info['dirty_count']}" if git_info["dirty_count"] else "clean"]
     if git_info["ahead"]:
@@ -882,11 +976,24 @@ def build_hud(
         alerts.append("sync_tower_dist=STALE")
     if rev_status.startswith("DRIFT"):
         alerts.append(rev_status)
+    if inbox["aibus_stamp"] > 0:
+        alerts.append(f"aibus_stamp={inbox['aibus_stamp']}")
+    if inbox["aibus_quar"] > 0:
+        alerts.append(f"aibus_quar={inbox['aibus_quar']}")
+    if queued_outbox > 0:
+        alerts.append(f"outbox={queued_outbox}")
+    if inbox["wa"] == "qr":
+        alerts.append("wa=qr")
+    if inbox["jobs_fail"] and inbox["jobs_fail"] > 0:
+        alerts.append(f"jobs_fail={inbox['jobs_fail']}")
 
     resolved_supply: str | None = supply_line.strip() if supply_line and supply_line.strip() else None
     if resolved_supply is None and probe_supply:
         supply_data = _probe_live_supply_data(root, active_harness=harness)
         resolved_supply = _format_supply_line(supply_data, markdown=(hud_format == "md"))
+
+    inbox_md = _format_inbox_line(inbox, queued_outbox, markdown=True)
+    inbox_plain = _format_inbox_line(inbox, queued_outbox, markdown=False)
 
     if hud_format == "md":
         ui_dot = "🟢" if ui_state == "UP" else "🔴"
@@ -895,10 +1002,11 @@ def build_hud(
             f"**MOVE HUD** · `{current}` · `{git_info['branch']}@{git_info['sha']}` ({tree_md}) · {ui_dot} `:8787` (`dist:{dist_state}`) · [Open Sync-Tower](http://127.0.0.1:8787)  ",
             f"**OWNER** `speaker={live_speaker}` · `lead=none` · `last={last_harness}` · `ms={ms_label}` · `rev={rev_status}`",
             "",
-            f"**HEALTH** `live={len(live_sessions)}` (`{stale_count} stale`, `{drift_count} drift`) · `leases={active_leases}` · `gates={gates_wait}` · `blocked={blocked_count}` · `seals={seals_pend}-pend/{seals_total}` · `outbox={queued_outbox}` · `holds={len(holds)}`  ",
+            f"**HEALTH** `live={len(live_sessions)}` (`{stale_count} stale`, `{drift_count} drift`) · `leases={active_leases}` · `gates={gates_wait}` · `blocked={blocked_count}` · `seals={seals_pend}-pend/{seals_total}` · `holds={len(holds)}`  ",
         ]
         if resolved_supply:
-            lines.append(f"**SUPPLY** {resolved_supply}")
+            lines.append(f"**SUPPLY** {resolved_supply}  ")
+        lines.append(f"**INBOX** {inbox_md}")
         if alerts or holds:
             lines.append("")
             lines.append("> [!WARNING]")
@@ -911,6 +1019,7 @@ def build_hud(
         if show_legend:
             lines.append("**MODES** `Express (<=2f)` · `Hotfix (bug)` · `Takeover (spec->ship)` · `Governed (core/schema/sec)`  ")
             lines.append("**ROLES** `davinci` · `ai-systems-engineer` · `solution-architect` · `business-org-architect` · `ux-ui-engineer` · `galileo` · `scriba`  ")
+            lines.append("**MODULES** `S.E.E.D.` · `Onboard Project` · `Onboard Business (in dev)` · `AI Bus` · `Sync-Tower` · `Harvest` · `WhatsApp`  ")
         lines.append('**HELP** Say `"status"` for weighted matrix + Sync-Tower · `--help-menu` for commands')
         lines.append("")
         lines.append(f"`[Speaking: {speaker_display} · Lead: none (awaiting task) | Deck: — | Milestone: {ms_label}]`")
@@ -926,18 +1035,20 @@ def build_hud(
             f"{_ansi(copper, 'MOVE HUD')} · {_ansi(bone, current)} · {git_info['branch']}@{git_info['sha']} [{tree_badge}] · UI: :8787 {_ansi(teal if ui_state == 'UP' else danger, ui_state)} (dist:{dist_state}) · {_ansi(teal, '[Open Sync-Tower](http://127.0.0.1:8787)')}",
             f"{_ansi(copper, 'OWNER   ')} speaker={live_speaker} | lead=none (route-on-task) | last={last_harness} | ms={ms_label} | rev={rev_status}",
             "",
-            f"{_ansi(copper, 'HEALTH  ')} live={len(live_sessions)}({stale_count} stale,{drift_count} drift) | leases={active_leases} | gates={gates_wait}-wait | blocked={blocked_count} | seals={seals_pend}-pend/{seals_total} | outbox={queued_outbox} | holds={len(holds)}",
+            f"{_ansi(copper, 'HEALTH  ')} live={len(live_sessions)}({stale_count} stale,{drift_count} drift) | leases={active_leases} | gates={gates_wait}-wait | blocked={blocked_count} | seals={seals_pend}-pend/{seals_total} | holds={len(holds)}",
         ]
-        if alerts:
-            lines.append(f"{_ansi(danger, 'ALERTS  ')} {_ansi(danger, ' · '.join(alerts))}")
         if resolved_supply:
             lines.append(f"{_ansi(copper, 'SUPPLY  ')} {resolved_supply}")
+        lines.append(f"{_ansi(copper, 'INBOX   ')} {inbox_plain}")
+        if alerts:
+            lines.append(f"{_ansi(danger, 'ALERTS  ')} {_ansi(danger, ' · '.join(alerts))}")
         if holds:
             lines.append(f"{_ansi(warn, 'HOLD    ')} {'; '.join(holds)}")
         lines.append("")
         if show_legend:
             lines.append(f"{_ansi(copper, 'MODES   ')} Express(<=2f) · Hotfix(live bug) · Takeover(locked spec->ship) · Governed(core/schema/sec)")
             lines.append(f"{_ansi(copper, 'ROLES   ')} davinci · ai-systems-engineer · solution-architect · business-org-architect · ux-ui-engineer · galileo · scriba")
+            lines.append(f"{_ansi(copper, 'MODULES ')} S.E.E.D. · Onboard Project · Onboard Business (in dev) · AI Bus · Sync-Tower · Harvest · WhatsApp")
         lines.append(f"{_ansi(copper, 'HELP    ')} \"status\" -> weighted matrix (project-dashboard) + Sync-Tower · \"--help-menu\" -> commands & actions")
         lines.append("")
         lines.append(_ansi(teal, f"[Speaking: {speaker_display} · Lead: none (awaiting task) | Deck: — | Milestone: {ms_label}]"))
@@ -947,18 +1058,20 @@ def build_hud(
         f"MOVE HUD · {current} · {git_info['branch']}@{git_info['sha']} [{tree_badge}] · UI: :8787 {ui_state} (dist:{dist_state}) · [Open Sync-Tower](http://127.0.0.1:8787)",
         f"OWNER    speaker={live_speaker} | lead=none (route-on-task) | last={last_harness} | ms={ms_label} | rev={rev_status}",
         "",
-        f"HEALTH   live={len(live_sessions)}({stale_count} stale,{drift_count} drift) | leases={active_leases} | gates={gates_wait}-wait | blocked={blocked_count} | seals={seals_pend}-pend/{seals_total} | outbox={queued_outbox} | holds={len(holds)}",
+        f"HEALTH   live={len(live_sessions)}({stale_count} stale,{drift_count} drift) | leases={active_leases} | gates={gates_wait}-wait | blocked={blocked_count} | seals={seals_pend}-pend/{seals_total} | holds={len(holds)}",
     ]
-    if alerts:
-        lines.append(f"ALERTS   {' · '.join(alerts)}")
     if resolved_supply:
         lines.append(f"SUPPLY   {resolved_supply}")
+    lines.append(f"INBOX    {inbox_plain}")
+    if alerts:
+        lines.append(f"ALERTS   {' · '.join(alerts)}")
     if holds:
         lines.append(f"HOLD     {'; '.join(holds)}")
     lines.append("")
     if show_legend:
         lines.append("MODES    Express(<=2f) · Hotfix(live bug) · Takeover(locked spec->ship) · Governed(core/schema/sec)")
         lines.append("ROLES    davinci · ai-systems-engineer · solution-architect · business-org-architect · ux-ui-engineer · galileo · scriba")
+        lines.append("MODULES  S.E.E.D. · Onboard Project · Onboard Business (in dev) · AI Bus · Sync-Tower · Harvest · WhatsApp")
     lines.append('HELP     "status" -> weighted matrix (project-dashboard) + Sync-Tower · "--help-menu" -> commands & actions')
     lines.append("")
     lines.append(f"[Speaking: {speaker_display} · Lead: none (awaiting task) | Deck: — | Milestone: {ms_label}]")
