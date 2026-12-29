@@ -10,6 +10,7 @@ import {
   Layers,
   Map as MapIcon,
   MessageSquarePlus,
+  Moon,
   Radio,
   RefreshCw,
   Search,
@@ -23,6 +24,7 @@ import { GatesQueuePanel } from "./components/GatesQueuePanel";
 import { ItemDetailDrawer } from "./components/ItemDetailDrawer";
 import { MissionBriefPanel } from "./components/MissionBriefPanel";
 import { MissionControlBoardPanel } from "./components/MissionControlBoardPanel";
+import { NightCrewPanel } from "./components/NightCrewPanel";
 import { OperationsBoardPanel } from "./components/OperationsBoardPanel";
 import { OutboxDrawer } from "./components/OutboxDrawer";
 import { RoadmapSprintsPanel } from "./components/RoadmapSprintsPanel";
@@ -47,6 +49,7 @@ const NAV_ITEMS: { id: ViewId; label: string; icon: typeof Compass }[] = [
   { id: "sessions", label: "Sessions", icon: Clock },
   { id: "artifacts", label: "Artifact Inspector", icon: FileSearch },
   { id: "seed", label: "S.E.E.D.", icon: Sprout },
+  { id: "night-crew", label: "Night Crew", icon: Moon },
 ];
 
 const QUICK_PROMPT_GROUPS: {
@@ -664,6 +667,12 @@ export default function App() {
                 />
               )}
               {view === "seed" && <SeedPanel refreshNonce={refreshNonce} />}
+              {view === "night-crew" && (
+                <NightCrewPanel
+                  refreshNonce={refreshNonce}
+                  onOpenArtifact={handleOpenArtifact}
+                />
+              )}
             </>
           )}
         </main>

@@ -850,6 +850,56 @@ class SyncTowerMvpBackendTests(unittest.TestCase):
         self.assertIn("stale_count", events[1])
         self.assertIn(": heartbeat", out)
 
+    def test_night_crew_endpoints(self) -> None:
+        code, state = self._get_json("/api/night-crew")
+        self.assertEqual(code, 200)
+        self.assertEqual(len(state["catalog"]), 5)
+        self.assertIn("night_crew_runner.py", state["cron_command"])
+
+        # Valid config update
+        req = Request(
+            f"{self.base}/api/night-crew/config",
+            data=json.dumps({"tasks": {"quarantine-prep": {"enabled": False, "frequency": "weekly"}}}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urlopen(req) as resp:
+            self.assertEqual(resp.status, 200)
+            updated = json.loads(resp.read().decode("utf-8"))
+        self.assertFalse(updated["config"]["tasks"]["quarantine-prep"]["enabled"])
+        self.assertEqual(updated["config"]["tasks"]["quarantine-prep"]["frequency"], "weekly")
+
+        # Unknown task ID rejected with 400
+        bad_req = Request(
+            f"{self.base}/api/night-crew/config",
+            data=json.dumps({"tasks": {"unknown-cmd": {"enabled": True}}}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with self.assertRaises(HTTPError) as ctx:
+            urlopen(bad_req)
+        self.assertEqual(ctx.exception.code, 400)
+
+        # On-demand run for whitelisted quarantine-prep
+        run_req = Request(
+            f"{self.base}/api/night-crew/run",
+            data=json.dumps({"task_ids": ["quarantine-prep"]}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urlopen(run_req) as resp:
+            self.assertEqual(resp.status, 200)
+            run_data = json.loads(resp.read().decode("utf-8"))
+        self.assertEqual(len(run_data["run"]["results"]), 1)
+        self.assertEqual(run_data["run"]["results"][0]["task_id"], "quarantine-prep")
+        self.assertIn("# Morning Brief", run_data["latest_brief_markdown"])
+        self.assertGreaterEqual(len(run_data["history"]), 1)
+
+        run_id = run_data["run"]["run_id"]
+        code, hist_run = self._get_json(f"/api/night-crew/history/{run_id}")
+        self.assertEqual(code, 200)
+        self.assertEqual(hist_run["run_id"], run_id)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -4,6 +4,8 @@ import type {
   ArtifactEntry,
   ContinuityEvent,
   LiveSessionsResponse,
+  NightCrewRun,
+  NightCrewStateResponse,
   OutboxDispatchRequest,
   OutboxMessage,
   OutboxStateResponse,
@@ -82,4 +84,19 @@ export const api = {
         body: JSON.stringify(payload),
       }
     ),
+  getNightCrew: () => fetchJson<NightCrewStateResponse>("/api/night-crew"),
+  updateNightCrewConfig: (tasks: Record<string, { enabled?: boolean; frequency?: string }>) =>
+    fetchJson<NightCrewStateResponse>("/api/night-crew/config", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ tasks }),
+    }),
+  runNightCrewNow: (taskIds?: string[]) =>
+    fetchJson<{ run: NightCrewRun } & NightCrewStateResponse>("/api/night-crew/run", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(taskIds ? { task_ids: taskIds } : {}),
+    }),
+  getNightCrewHistoryRun: (runId: string) =>
+    fetchJson<NightCrewRun>(`/api/night-crew/history/${encodeURIComponent(runId)}`),
 };

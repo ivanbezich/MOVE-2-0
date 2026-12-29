@@ -32,3 +32,4 @@ Load only when relevant — full text moved verbatim to keep always-on context l
 - **Resuming Mission Control (`/session-start`):** [docs/operational/mission-control.md](docs/operational/mission-control.md)
 - **Cross-Harness Clickable Artifact Links (`scripts/artifact_links.py`):** [docs/operational/artifact-links.md](docs/operational/artifact-links.md)
 - **1-Screen Workflow Menu (`Bind / Spike / Define-First`, Experiment Contract, Method Trace):** [docs/operational/workflow-menu.md](docs/operational/workflow-menu.md)
+- **Off-Hours Maintenance Catalog & Night Manager Policy:** [docs/operational/off-hours-maintenance.md](docs/operational/off-hours-maintenance.md)

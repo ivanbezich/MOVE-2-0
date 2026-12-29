@@ -14,6 +14,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 
 from .artifact_service import ArtifactAccessError, ArtifactService
 from .config import MvpSettings, get_anchored_sha
+from .night_crew_service import NightCrewService
 from .outbox_service import OutboxService
 from .roadmap_service import RoadmapService
 from .seed_overlay import read_seed_overlay
@@ -158,6 +159,17 @@ class SyncTowerMvpHandler(BaseHTTPRequestHandler):
                 self._send_json(OutboxService(cfg).get_ai_bus_inbox_state(limit_receipts=limit))
                 return
 
+            if path == "/api/night-crew":
+                self._send_json(NightCrewService(cfg).get_state())
+                return
+
+            if path.startswith("/api/night-crew/history/"):
+                run_id = unquote(path[len("/api/night-crew/history/") :]).strip("/")
+                if not run_id:
+                    raise ValueError("run_id is required.")
+                self._send_json(NightCrewService(cfg).get_history_run(run_id))
+                return
+
             if path == "/api/events":
                 item_id = qs.get("item_id", [None])[0]
                 limit = max(1, min(int(qs.get("limit", ["80"])[0]), 300))
@@ -219,6 +231,14 @@ class SyncTowerMvpHandler(BaseHTTPRequestHandler):
                 snap_svc.compile_snapshot()
                 active_id = self.server.workspace_svc.active_workspace_id()
                 self._send_json(snap_svc.get_overview(active_id))
+                return
+
+            if path == "/api/night-crew/config":
+                self._send_json(NightCrewService(cfg).update_config(body))
+                return
+
+            if path == "/api/night-crew/run":
+                self._send_json(NightCrewService(cfg).run_now(body))
                 return
 
             if path == "/api/outbox/dispatch":

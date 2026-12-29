@@ -7,15 +7,15 @@ priority: P3-low
 appetite: m
 consequence_of_waiting: low
 title: Personal Holon creation and inheritance — CONCEIVE (AI Bus itself is CLOSED)
-lane: backlog
-phase: CONCEIVE
-gate_status: PENDING
+lane: done
+phase: EVOLVE
+gate_status: CLOSED
 wip_weight: 0
 accountable_role: davinci
 track: sprint
-needs_ivan: true
-builder_session_id: null
-reviewer_session_id: null
+needs_ivan: false
+builder_session_id: S-016
+reviewer_session_id: b3ec6808-9b5d-4852-b68f-efa2c4281d3d
 blueprint_ref: null
 receipt_ref: continuity/receipts/RECEIPT_OI-pr-ai-bus.md
 related_items:
@@ -35,6 +35,10 @@ settled_framing:
   explicit human approval.
 - M12 shipped bounded governance/holon-inheritance.md and optional workspace.schema.json
   lineage fields (multi-user web auth and email approvals remain deferred).
+- 'Closed 2026-12-28 (S-121) by Principal authorization: sibling repos (C:/src/move/,
+  C:/src/users/ivan-bezich/) and M12 governance/holon-inheritance.md + schema lineage
+  satisfied core scope; multi-user web auth, external enrollment, email approvals,
+  and reusable private context digest remain explicitly deferred out of scope.'
 open_questions:
 - Which capabilities and obligations does an autonomous Holon inherit, adapt or pass
   on? Who grants creation authority?
@@ -46,8 +50,8 @@ open_questions:
   context or writing directly to the profile?
 - Does a reusable digest provide enough additional value over a manual handoff to
   justify its exposure and maintenance costs?
-updated_at: '2026-12-26T21:43:00Z'
-version: 5
+updated_at: '2026-12-28T23:52:30Z'
+version: 6
 impact_scope: cluster
 accelerates: []
 domain_lead: cap-business-org-architect

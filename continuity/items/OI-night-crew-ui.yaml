@@ -1,0 +1,46 @@
+item_id: OI-night-crew-ui
+layer: layer-1
+workspace_id: move-common
+plane: engine
+privacy_tier: tier-0-public
+priority: P3-low
+appetite: m
+consequence_of_waiting: low
+title: 'Night Crew UI (Sync-Tower panel/module vs. standalone app): add/drop off-hours
+  maintenance tasks, set cron frequency, and read MORNING_BRIEF.md / reports'
+lane: backlog
+phase: CONCEIVE
+gate_status: PENDING
+wip_weight: 0
+accountable_role: davinci
+track: sprint
+needs_ivan: true
+builder_session_id: null
+reviewer_session_id: null
+blueprint_ref: null
+receipt_ref: null
+depends_on: []
+related_items:
+- OI-overnight-worker-protocol
+- OI-move-maintenance-visualizer
+concept_ref: workbench/active/CONCEPT_OI-night-crew-ui.md
+settled_framing:
+- 'Requested by Ivan on 2026-12-28 (S-121): UI to add/drop off-hours maintenance
+  tasks, configure schedule/frequency, and read workbench/outputs/MORNING_BRIEF.md
+  and historical reports.'
+- 'Locked v1 UI home (S-121): new Night Crew view inside Sync-Tower (apps/sync-tower-mvp),
+  reusing :8787, DESIGN.md, tokens.json, and application-naming.yaml.'
+- 'Locked v1 execution (S-121): local gitignored manifest (continuity/.mc-local/night-crew/config.json)
+  + single deterministic scripts/night_crew_runner.py invoked by one manual OS/harness
+  cron (plus optional Run Now trigger).'
+- 'Locked v1 safety & history (S-121): strictly whitelisted report-only catalog
+  IDs from docs/operational/off-hours-maintenance.md (zero arbitrary shell execution);
+  latest summary in workbench/outputs/MORNING_BRIEF.md + rolling 14-run history in
+  continuity/.mc-local/night-crew/history/.'
+open_questions: []
+updated_at: '2026-12-28T18:26:00Z'
+version: 1
+impact_scope: local
+accelerates: []
+domain_lead: cap-ux-ui-engineer
+execution_mode: governed

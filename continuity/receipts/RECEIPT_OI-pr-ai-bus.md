@@ -5,13 +5,13 @@ capability_id: cap-davinci
 active_workspace: move-common
 privacy_tier: tier-0-public
 harness: codex
-builder_session_id: null
-reviewer_session_id: null
-status: in-progress
-phase: CONCEIVE
-gate_status: PENDING
-checkpoint_date: "2026-12-13"
-base_revision: e4cb9ad
+builder_session_id: "S-016"
+reviewer_session_id: "b3ec6808-9b5d-4852-b68f-efa2c4281d3d"
+status: CLOSED
+phase: EVOLVE
+gate_status: CLOSED
+checkpoint_date: "2026-12-28"
+base_revision: b99c5c4
 previous_checkpoint: RECEIPT_OI-async-ai-bus.md
 harvest_status: deferred
 findings_vs_decisions:
@@ -19,6 +19,7 @@ findings_vs_decisions:
     - "A private staging fallback and destructive setup rerun were reproduced using synthetic workspaces. Standalone verification lacked schemas."
   approved_decisions:
     - "Ivan requested a checkpoint and explicitly kept CONCEIVE open. No new architecture, gate or release approval."
+    - "Ivan authorized closing OI-pr-ai-bus on 2026-12-28 (S-121): M12 governance/holon-inheritance.md + workspace.schema.json lineage fields and sibling repos C:/src/move/ and C:/src/users/ivan-bezich/ satisfied the core scope; multi-user web auth, external enrollment, email approvals, and reusable private context digest are explicitly deferred out of scope."
   open_items:
     - OI-pr-ai-bus
     - OI-personal-workspace-integrity
@@ -30,7 +31,15 @@ lessons_learned:
   - "Separate who owns records, who operates the domain and who can see or act on each record."
 ---
 
-# Resume here | Personal Holon and the creation of new Holons
+# Closure Disposition (2026-12-28 · S-121)
+
+- **Outcome:** `CLOSED` (`done` / `EVOLVE`) by Principal authorization in `S-121`.
+- **Satisfied Scope:** M12 (`b99c5c4`, fresh reviewer `b3ec6808-9b5d-4852-b68f-efa2c4281d3d`) shipped canonical [holon-inheritance.md](../../governance/holon-inheritance.md) and `workspace.schema.json` lineage fields; sibling repositories `C:\src\move\` and `C:\src\users\ivan-bezich\` (with `workspaces/descriptors/ivan-bezich.yaml`) are active on disk.
+- **Explicitly Deferred Out of Scope:** Multi-user web authentication, external participant enrollment, email-based approvals, and a reusable private context digest beyond manual handoff.
+
+---
+
+# Historical Checkpoint | Personal Holon and the creation of new Holons
 
 **Ivan stopped for a checkpoint during CONCEIVE.** Continue the conversation with DAVINCI. Keep challenging the premises. Ivan explicitly paused the formal concept brief. No Gate 1 approval, blueprint commission, implementation, renaming, sharing, private onboarding or production release. The [previous bus delivery](RECEIPT_OI-async-ai-bus.md) stays closed. The legacy item ID preserves continuity.
 

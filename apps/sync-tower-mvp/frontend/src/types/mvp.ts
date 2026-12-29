@@ -23,7 +23,8 @@ export type ViewId =
   | "approvals"
   | "sessions"
   | "artifacts"
-  | "seed";
+  | "seed"
+  | "night-crew";
 
 export interface WorkspaceSummary {
   workspace_id: string;
@@ -399,4 +400,61 @@ export interface LiveSessionsResponse {
   head_sha: string;
   sessions: LiveSessionEntry[];
   recent_events: SessionSignalEvent[];
+}
+
+export type NightCrewFrequency = "every_6h" | "daily" | "weekly" | "manual";
+
+export interface NightCrewCatalogItem {
+  task_id: string;
+  title: string;
+  description: string;
+  command_display: string;
+  kind: string;
+}
+
+export interface NightCrewTaskConfig {
+  enabled: boolean;
+  frequency: NightCrewFrequency;
+  last_run_at: string | null;
+  last_status: string | null;
+}
+
+export interface NightCrewCheckResult {
+  task_id: string;
+  title: string;
+  status: "PASS" | "WARN" | "FAIL" | "SKIPPED";
+  summary: string;
+  duration_ms: number;
+  output_tail?: string;
+}
+
+export interface NightCrewRun {
+  run_id: string;
+  ran_at: string;
+  force: boolean;
+  overall_status: "PASS" | "WARN" | "FAIL";
+  results: NightCrewCheckResult[];
+}
+
+export interface NightCrewHistorySummary {
+  run_id: string;
+  ran_at: string;
+  force: boolean;
+  overall_status: "PASS" | "WARN" | "FAIL";
+  results_count: number;
+}
+
+export interface NightCrewStateResponse {
+  catalog: NightCrewCatalogItem[];
+  frequencies: NightCrewFrequency[];
+  config: {
+    schema_version: string;
+    updated_at: string;
+    tasks: Record<string, NightCrewTaskConfig>;
+  };
+  latest_brief_path: string;
+  latest_brief_markdown: string;
+  latest_run: NightCrewRun | null;
+  history: NightCrewHistorySummary[];
+  cron_command: string;
 }
