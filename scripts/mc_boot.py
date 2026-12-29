@@ -184,6 +184,7 @@ def render_boot_markdown(packet: dict[str, Any]) -> str:
     cont = packet["continuation"]
     arts = packet["artifacts"]
 
+    raw_summary = packet.get("summary")
     lines = [
         f"# Boot Primer — {packet['item_id']}",
         f"**Title:** {packet['title']}",
@@ -194,17 +195,30 @@ def render_boot_markdown(packet: dict[str, Any]) -> str:
         ),
         "",
         "## Summary",
-        packet.get("summary") or "_No summary recorded._",
+    ]
+    if isinstance(raw_summary, dict) and raw_summary:
+        for k, v in raw_summary.items():
+            lines.append(f"- **{k}:** {str(v).strip()}")
+    elif isinstance(raw_summary, str) and raw_summary.strip():
+        lines.append(raw_summary.strip())
+    else:
+        lines.append("_No summary recorded._")
+
+    lines.extend([
         "",
         "## Immediate Next Action",
-        packet.get("next_action") or "_No next_action recorded._",
-    ]
+        str(packet.get("next_action") or "_No next_action recorded._"),
+    ])
 
     settled = packet.get("settled_framing") or []
     if settled:
         lines.extend(["", "## Locked Decisions & Framing"])
         for entry in settled:
-            lines.append(f"- {entry}")
+            if isinstance(entry, dict):
+                for k, v in entry.items():
+                    lines.append(f"- **{k}:** {v}")
+            else:
+                lines.append(f"- {entry}")
 
     open_q = packet.get("open_questions") or []
     if open_q:

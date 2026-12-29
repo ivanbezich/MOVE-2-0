@@ -118,6 +118,35 @@ class McBootTests(unittest.TestCase):
         self.assertIn("DRIFT (+1 commit(s)", md)
         self.assertIn("WARNING Parallel Session", md)
 
+    def test_render_boot_markdown_handles_dict_summary_and_framing(self) -> None:
+        packet = {
+            "item_id": "OI-dict-test",
+            "title": "Dict Summary Test",
+            "track": "sprint",
+            "lane": "backlog",
+            "phase": "CONCEIVE",
+            "gate_status": "PENDING",
+            "domain_lead": "cap-davinci",
+            "summary": {"part_a": "First part.", "part_b": "Second part."},
+            "next_action": "Proceed.",
+            "settled_framing": [{"Note": "Dict framing entry."}],
+            "open_questions": [],
+            "artifacts": {"item_path": "continuity/items/OI-dict-test.yaml"},
+            "continuation": {"anchored_sha": "abc1234"},
+            "traffic_control": {
+                "current_sha": "abc1234",
+                "sha_drift": False,
+                "commits_since_anchor": 0,
+                "recent_commits": [],
+                "parallel_conflicts": [],
+                "unfinished_dependencies": [],
+                "holds": [],
+            },
+        }
+        md = mc_boot.render_boot_markdown(packet)
+        self.assertIn("**part_a:** First part.", md)
+        self.assertIn("**Note:** Dict framing entry.", md)
+
 
 if __name__ == "__main__":
     unittest.main()
