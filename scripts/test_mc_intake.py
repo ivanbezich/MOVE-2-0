@@ -104,6 +104,64 @@ class McIntakeTests(unittest.TestCase):
         events = (self.root / "continuity" / "events.jsonl").read_text(encoding="utf-8").splitlines()
         self.assertEqual(len(events), 2)
         self.assertEqual(json.loads(events[0])["event_type"], "created")
+        ops_loaded = yaml.safe_load(Path(res_ops["item_path"]).read_text(encoding="utf-8"))
+        self.assertEqual(ops_loaded["domain_lead"], "cap-business-org-architect")
+
+    def test_sizing_gate_blocks_system_wide_fast_track_without_override(self) -> None:
+        with self.assertRaises(ValueError) as ctx:
+            mc_intake.intake_item(
+                root=self.root,
+                item_id="OI-sizing-blocked",
+                title="System Wide Fast Track",
+                track="sprint",
+                summary="Changes shared routing across every harness in MOVE.",
+                next_action="Run bounded spike or governed blueprint.",
+                execution_mode="fast-track",
+                impact_scope="system_wide",
+                skip_compile=True,
+            )
+        self.assertIn("Sizing Gate", str(ctx.exception))
+
+        res = mc_intake.intake_item(
+            root=self.root,
+            item_id="OI-sizing-override",
+            title="System Wide Fast Track Override",
+            track="sprint",
+            summary="Explicitly approved bounded spike with system scope.",
+            next_action="Run bounded spike and benchmark outputs.",
+            execution_mode="fast-track",
+            impact_scope="system_wide",
+            allow_system_wide_fast_track=True,
+            skip_compile=True,
+        )
+        self.assertTrue(Path(res["item_path"]).is_file())
+
+    def test_registry_validates_domain_lead_when_present(self) -> None:
+        reg_dir = self.root / "capabilities"
+        reg_dir.mkdir(parents=True, exist_ok=True)
+        (reg_dir / "registry.yaml").write_text(
+            yaml.safe_dump(
+                {
+                    "capabilities": [
+                        {"id": "cap-davinci", "status": "active", "role_kind": "captain"},
+                        {"id": "cap-ai-systems-engineer", "status": "active", "role_kind": "advisory"},
+                    ]
+                }
+            ),
+            encoding="utf-8",
+        )
+        with self.assertRaises(ValueError) as ctx:
+            mc_intake.intake_item(
+                root=self.root,
+                item_id="OI-bad-lead",
+                title="Unknown Domain Lead",
+                track="sprint",
+                summary="References a non-existent capability ID as lead.",
+                next_action="Pick an active capability ID from registry.",
+                domain_lead="cap-nonexistent",
+                skip_compile=True,
+            )
+        self.assertIn("Role Routing Gate", str(ctx.exception))
 
 
 if __name__ == "__main__":

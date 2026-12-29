@@ -114,9 +114,68 @@ class McBootTests(unittest.TestCase):
 
         md = mc_boot.render_boot_markdown(packet)
         self.assertIn("# Boot Primer — OI-demo", md)
+        self.assertIn("**Captain:** `cap-davinci`", md)
+        self.assertIn("**Domain Lead:** `cap-ai-systems-engineer`", md)
+        self.assertIn("**Mode:** `governed`", md)
+        self.assertIn("## Turn-1 Entry Gate (READ-ONLY)", md)
+        self.assertLess(md.index("## Turn-1 Entry Gate (READ-ONLY)"), md.index("## Immediate Next Action"))
         self.assertIn("Finish Slice 2 in demo.", md)
         self.assertIn("DRIFT (+1 commit(s)", md)
         self.assertIn("WARNING Parallel Session", md)
+
+    def test_render_boot_markdown_warns_on_fast_track_system_wide(self) -> None:
+        packet = {
+            "item_id": "OI-tension",
+            "title": "Sizing Tension Test",
+            "track": "sprint",
+            "lane": "ready",
+            "phase": "ORGANIZE",
+            "gate_status": "GATE_1_APPROVED",
+            "accountable_role": "cap-davinci",
+            "domain_lead": "cap-ai-systems-engineer",
+            "execution_mode": "fast-track",
+            "impact_scope": "system_wide",
+            "summary": "Check warning line.",
+            "next_action": "Run spike.",
+            "settled_framing": [],
+            "open_questions": [],
+            "artifacts": {"item_path": "continuity/items/OI-tension.yaml"},
+            "continuation": {"anchored_sha": "abc1234"},
+            "traffic_control": {
+                "current_sha": "abc1234",
+                "sha_drift": False,
+                "commits_since_anchor": 0,
+                "recent_commits": [],
+                "parallel_conflicts": [],
+                "unfinished_dependencies": [],
+                "holds": [],
+            },
+        }
+        md = mc_boot.render_boot_markdown(packet)
+        self.assertIn("WARNING Sizing Tension", md)
+        self.assertIn("**Scope:** `system_wide`", md)
+
+    def test_build_packet_reads_role_kind_from_registry(self) -> None:
+        reg_dir = self.root / "capabilities"
+        reg_dir.mkdir(parents=True, exist_ok=True)
+        (reg_dir / "registry.yaml").write_text(
+            yaml.safe_dump(
+                {
+                    "capabilities": [
+                        {"id": "cap-davinci", "status": "active", "role_kind": "captain"},
+                        {"id": "cap-ai-systems-engineer", "status": "active", "role_kind": "advisory"},
+                    ]
+                }
+            ),
+            encoding="utf-8",
+        )
+        packet = mc_boot.build_item_boot_packet(self.root, "OI-demo")
+        self.assertEqual(packet["accountable_role_kind"], "captain")
+        self.assertEqual(packet["domain_lead_kind"], "advisory")
+        md = mc_boot.render_boot_markdown(packet)
+        self.assertIn("`cap-davinci` (`captain`)", md)
+        self.assertIn("`cap-ai-systems-engineer` (`advisory`)", md)
+        self.assertIn("ADVISORY ONLY", md)
 
     def test_render_boot_markdown_handles_dict_summary_and_framing(self) -> None:
         packet = {

@@ -14,7 +14,7 @@ lane: blocked
 phase: CONCEIVE
 gate_status: PENDING
 wip_weight: 0
-accountable_role: davinci
+accountable_role: cap-davinci
 track: sprint
 milestone_id: null
 needs_ivan: true

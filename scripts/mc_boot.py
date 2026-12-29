@@ -79,6 +79,22 @@ def _find_item_path(root: Path, item_id: str) -> Path | None:
     return None
 
 
+def _load_role_kinds(root: Path) -> dict[str, str]:
+    """Return {capability_id: role_kind} from capabilities/registry.yaml when present."""
+    reg_path = root / "capabilities" / "registry.yaml"
+    if not reg_path.is_file():
+        return {}
+    try:
+        data = yaml.safe_load(reg_path.read_text(encoding="utf-8")) or {}
+    except Exception:
+        return {}
+    out: dict[str, str] = {}
+    for entry in data.get("capabilities") or []:
+        if isinstance(entry, dict) and entry.get("id") and entry.get("role_kind"):
+            out[str(entry["id"])] = str(entry["role_kind"])
+    return out
+
+
 def _load_holds(root: Path) -> list[str]:
     pickup = root / "continuity" / "pickup.yaml"
     if not pickup.is_file():
@@ -139,6 +155,9 @@ def build_item_boot_packet(root: Path, item_id: str) -> dict[str, Any]:
             unfinished_deps.append({"item_id": str(dep_id), "lane": dep_data.get("lane", "unknown")})
 
     holds = _load_holds(root)
+    role_kinds = _load_role_kinds(root)
+    accountable_role = item.get("accountable_role")
+    domain_lead = item.get("domain_lead")
 
     return {
         "item_id": canonical_id,
@@ -148,8 +167,13 @@ def build_item_boot_packet(root: Path, item_id: str) -> dict[str, Any]:
         "phase": item.get("phase"),
         "gate_status": item.get("gate_status"),
         "priority": item.get("priority"),
+        "appetite": item.get("appetite"),
+        "impact_scope": item.get("impact_scope"),
         "milestone_id": item.get("milestone_id"),
-        "domain_lead": item.get("domain_lead"),
+        "accountable_role": accountable_role,
+        "accountable_role_kind": role_kinds.get(str(accountable_role)) if accountable_role else None,
+        "domain_lead": domain_lead,
+        "domain_lead_kind": role_kinds.get(str(domain_lead)) if domain_lead else None,
         "execution_mode": item.get("execution_mode"),
         "summary": item.get("summary") or "",
         "next_action": item.get("next_action") or "",
@@ -184,18 +208,49 @@ def render_boot_markdown(packet: dict[str, Any]) -> str:
     cont = packet["continuation"]
     arts = packet["artifacts"]
 
+    captain = packet.get("accountable_role") or "unset"
+    captain_kind = packet.get("accountable_role_kind")
+    domain_lead = packet.get("domain_lead") or "unset"
+    domain_lead_kind = packet.get("domain_lead_kind")
+    exec_mode = packet.get("execution_mode") or "unset"
+    impact_scope = packet.get("impact_scope") or "unset"
+
+    captain_label = f"`{captain}` (`{captain_kind}`)" if captain_kind else f"`{captain}`"
+    lead_label = f"`{domain_lead}` (`{domain_lead_kind}`)" if domain_lead_kind else f"`{domain_lead}`"
+    if domain_lead_kind == "advisory":
+        lead_note = f" — `{domain_lead}` is ADVISORY ONLY (do not execute inline code edits under this role)."
+    elif domain_lead != captain:
+        lead_note = " (advisory/design roles do not authorize inline code edits)."
+    else:
+        lead_note = "."
+
     raw_summary = packet.get("summary")
     lines = [
         f"# Boot Primer — {packet['item_id']}",
         f"**Title:** {packet['title']}",
         (
             f"**Track:** `{packet.get('track') or 'unset'}` | **Lane:** `{packet.get('lane')}` | "
-            f"**Phase:** `{packet.get('phase')}` | **Gate:** `{packet.get('gate_status')}` | "
-            f"**Lead:** `{packet.get('domain_lead') or 'unset'}`"
+            f"**Phase:** `{packet.get('phase')}` | **Gate:** `{packet.get('gate_status')}`"
+        ),
+        (
+            f"**Captain:** {captain_label} | **Domain Lead:** {lead_label} | "
+            f"**Mode:** `{exec_mode}` | **Scope:** `{impact_scope}`"
         ),
         "",
-        "## Summary",
+        "## Turn-1 Entry Gate (READ-ONLY)",
+        "- **STOP before editing files or running mutating commands.**",
+        f"- Load Captain (`{captain}`) + Domain Lead (`{domain_lead}`) `SKILL.md` first{lead_note}",
+        "- Emit `[Speaking: <harness> · Lead: ... | Deck: ... | Milestone: ...]` + the 5-Line Task-Arrival Card (method path, exact files to touch, and sizing check).",
+        "- Wait for Principal approval (`Go` / `Adjust` / `Discuss First`) before writing code, changing state, or creating a worktree.",
     ]
+    if exec_mode == "fast-track" and impact_scope == "system_wide":
+        lines.append(
+            "- **WARNING Sizing Tension:** `execution_mode: fast-track` with `impact_scope: system_wide` — confirm whether this stays a bounded SPIKE or upgrades to `governed` before editing."
+        )
+    lines.extend([
+        "",
+        "## Summary",
+    ])
     if isinstance(raw_summary, dict) and raw_summary:
         for k, v in raw_summary.items():
             lines.append(f"- **{k}:** {str(v).strip()}")

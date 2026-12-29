@@ -1089,6 +1089,47 @@ def check_strict_skill_and_quarantine(root: Path, target: list[str]) -> None:
                     target.append(f"[Strict/Quarantine] Invalid quarantine seal {seal_path}: {exc}")
 
 
+def check_open_item_role_routing(root: Path, errors: list[str]) -> None:
+    """Ensure registry role_kind values are valid and open items use active cap-* IDs."""
+    reg_path = root / "capabilities" / "registry.yaml"
+    if not reg_path.is_file():
+        return
+    reg = _yaml_load(reg_path.read_text(encoding="utf-8"))
+    caps = reg.get("capabilities", []) if isinstance(reg, dict) else []
+    valid_role_kinds = {"captain", "advisory", "delivery", "verifier", "tool"}
+    active_ids: set[str] = set()
+    for cap in caps:
+        if not isinstance(cap, dict):
+            continue
+        cid = cap.get("id")
+        if cap.get("status") == "active" and cid:
+            active_ids.add(str(cid))
+        rk = cap.get("role_kind")
+        if rk is not None and rk not in valid_role_kinds:
+            errors.append(
+                f"[RoleRouting] capabilities/registry.yaml: invalid role_kind {rk!r} on {cid!r} "
+                f"(allowed: {sorted(valid_role_kinds)})"
+            )
+
+    items_dir = root / "continuity" / "items"
+    if not items_dir.is_dir():
+        return
+    for item_path in sorted(items_dir.glob("*.yaml")):
+        try:
+            item = _yaml_load(item_path.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        if not isinstance(item, dict) or item.get("lane") == "done":
+            continue
+        for field in ("accountable_role", "domain_lead"):
+            val = item.get(field)
+            if val is not None and str(val) not in active_ids:
+                errors.append(
+                    f"[RoleRouting] {item_path.relative_to(root)}: {field}={val!r} is not an active "
+                    f"capability ID in capabilities/registry.yaml"
+                )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Verify MOVE 2.0 contracts.")
     parser.add_argument("--root", required=True, help="Path to MOVE Common repo (e.g. C:\\src\\move)")
@@ -1123,6 +1164,7 @@ def main() -> int:
     check_private_vault_remotes(root, sibling_users_root, errors)
     check_continuity_contracts(root, errors)
     check_registry_parity(root, errors)
+    check_open_item_role_routing(root, errors)
     check_top_level_skill_references(root, errors)
     check_g4b_drift(root, errors)
     check_galileo_knowledge_index(root, errors)

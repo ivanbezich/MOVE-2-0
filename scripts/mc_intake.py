@@ -60,6 +60,22 @@ def _validate_text(value: str, field: str, min_len: int) -> str:
     return cleaned
 
 
+def _load_active_registry_roles(root: Path) -> dict[str, str | None] | None:
+    """Return {capability_id: role_kind} for active entries, or None if no registry."""
+    reg_path = root / "capabilities" / "registry.yaml"
+    if not reg_path.is_file():
+        return None
+    try:
+        data = yaml.safe_load(reg_path.read_text(encoding="utf-8")) or {}
+    except Exception as exc:
+        raise ValueError(f"Failed to parse capabilities/registry.yaml: {exc}") from exc
+    roles: dict[str, str | None] = {}
+    for entry in data.get("capabilities") or []:
+        if isinstance(entry, dict) and entry.get("status") == "active" and entry.get("id"):
+            roles[str(entry["id"])] = entry.get("role_kind")
+    return roles
+
+
 def intake_item(
     *,
     root: Path,
@@ -68,7 +84,7 @@ def intake_item(
     track: str,
     summary: str,
     next_action: str,
-    domain_lead: str = "cap-ai-systems-engineer",
+    domain_lead: str | None = None,
     execution_mode: str = "governed",
     priority: str = "P2-medium",
     appetite: str = "m",
@@ -82,6 +98,7 @@ def intake_item(
     session_id: str = "S-000",
     harness: str = "cli",
     pre_workbench: bool = False,
+    allow_system_wide_fast_track: bool = False,
     dry_run: bool = False,
     skip_compile: bool = False,
 ) -> dict[str, Any]:
@@ -118,9 +135,27 @@ def intake_item(
 
     clean_title = _validate_text(title, "title", 5)
     clean_summary = _validate_text(summary, "summary", 15)
+    if execution_mode == "fast-track" and impact_scope == "system_wide" and not allow_system_wide_fast_track:
+        raise ValueError(
+            "Sizing Gate: execution_mode='fast-track' cannot be combined with impact_scope='system_wide' "
+            "without allow_system_wide_fast_track=True (--allow-system-wide-fast-track). "
+            "Use 'governed' or pass an explicit override for a bounded SPIKE."
+        )
+
     clean_next = _validate_text(next_action, "next_action", 10)
-    if not domain_lead.strip():
+    resolved_lead = (
+        domain_lead.strip()
+        if domain_lead is not None
+        else ("cap-business-org-architect" if track == "ops" else "cap-ai-systems-engineer")
+    )
+    if not resolved_lead:
         raise ValueError("domain_lead must be non-empty")
+
+    registry_roles = _load_active_registry_roles(root)
+    if registry_roles is not None and resolved_lead not in registry_roles:
+        raise ValueError(
+            f"Role Routing Gate: domain_lead {resolved_lead!r} is not an active capability ID in capabilities/registry.yaml"
+        )
 
     item_path = root / "continuity" / "items" / f"{item_id}.yaml"
     if item_path.exists():
@@ -150,7 +185,7 @@ def intake_item(
         "sprint_id": sprint_id,
         "execution_mode": execution_mode,
         "accountable_role": "cap-davinci",
-        "domain_lead": domain_lead.strip(),
+        "domain_lead": resolved_lead,
         "needs_ivan": False,
         "builder_session_id": None,
         "reviewer_session_id": None,
@@ -222,7 +257,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--track", default="sprint", choices=VALID_TRACKS, help="Dual-deck track")
     parser.add_argument("--summary", default="", help="Plain-language summary (>=15 chars)")
     parser.add_argument("--next-action", default="", help="Immediate concrete next step (>=10 chars)")
-    parser.add_argument("--domain-lead", default="cap-ai-systems-engineer", help="Owning capability ID")
+    parser.add_argument(
+        "--domain-lead",
+        default=None,
+        help="Active capability ID from capabilities/registry.yaml (default: cap-business-org-architect for ops, cap-ai-systems-engineer otherwise)",
+    )
     parser.add_argument("--execution-mode", default="governed", choices=VALID_EXECUTION_MODES)
     parser.add_argument("--priority", default="P2-medium", choices=VALID_PRIORITIES)
     parser.add_argument("--appetite", default="m", choices=VALID_APPETITES)
@@ -239,6 +278,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--pre-workbench",
         action="store_true",
         help="Flag indicating un-committed / exploratory idea (rejected and routed to S.E.E.D.)",
+    )
+    parser.add_argument(
+        "--allow-system-wide-fast-track",
+        action="store_true",
+        help="Explicitly allow execution_mode='fast-track' with impact_scope='system_wide' (e.g. bounded SPIKE)",
     )
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--skip-compile", action="store_true")
@@ -270,6 +314,7 @@ def main(argv: list[str] | None = None) -> int:
             session_id=args.session_id,
             harness=args.harness,
             pre_workbench=args.pre_workbench,
+            allow_system_wide_fast_track=args.allow_system_wide_fast_track,
             dry_run=args.dry_run,
             skip_compile=args.skip_compile,
         )
