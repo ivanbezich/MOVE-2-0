@@ -41,7 +41,7 @@ class TestGitHooks(unittest.TestCase):
         _git(self.repo, "config", "user.name", "MOVE Test")
         (self.repo / "README.md").write_text("# Test Repo\n", encoding="utf-8")
         _git(self.repo, "add", "README.md")
-        _git(self.repo, "commit", "-m", "init")
+        _git(self.repo, "commit", "-m", "init\n\nAgent: test\nItem: OI-test")
 
     def tearDown(self) -> None:
         self._tmp.cleanup()
@@ -142,7 +142,7 @@ class TestGitHooks(unittest.TestCase):
         (self.repo / "config" / "producer.yaml").write_text("demo_key: 1\n", encoding="utf-8")
         (self.repo / "scripts" / "consumer.py").write_text("# demo_key\n", encoding="utf-8")
         _git(self.repo, "add", ".")
-        _git(self.repo, "commit", "-m", "seed deployment gate fixture")
+        _git(self.repo, "commit", "-m", "seed deployment gate fixture\n\nAgent: test\nItem: OI-test")
 
     def test_pre_commit_warns_only_for_deployment_gate_impact(self) -> None:
         self._seed_deployment_gate_fixture()
@@ -159,12 +159,38 @@ class TestGitHooks(unittest.TestCase):
         self._seed_deployment_gate_fixture()
         (self.repo / "config" / "producer.yaml").write_text("demo_key: 2\n", encoding="utf-8")
         _git(self.repo, "add", "config/producer.yaml")
-        _git(self.repo, "commit", "-m", "change producer without consumer")
+        _git(self.repo, "commit", "-m", "change producer without consumer\n\nAgent: test\nItem: OI-test")
         ok, errs = install_git_hooks.check_pre_push(self.repo)
         self.assertFalse(ok)
         self.assertTrue(any("DeploymentGate" in e and "scripts/consumer.py" in e for e in errs), errs)
 
-        _git(self.repo, "commit", "--amend", "-m", "change producer\n\nAck-Consumer: scripts/consumer.py")
+        _git(self.repo, "commit", "--amend", "-m", "change producer\n\nAck-Consumer: scripts/consumer.py\nAgent: test\nItem: OI-test")
+        ok2, errs2 = install_git_hooks.check_pre_push(self.repo)
+        self.assertTrue(ok2, errs2)
+
+    def test_pre_commit_blocks_utf8_bom(self) -> None:
+        bom_file = self.repo / "seal.json"
+        bom_file.write_bytes(b"\xef\xbb\xbf{\"ok\": true}\n")
+        _git(self.repo, "add", "seal.json")
+        ok, errs = install_git_hooks.check_pre_commit(self.repo)
+        self.assertFalse(ok)
+        self.assertTrue(any("[UTF8-BOM]" in e for e in errs), errs)
+
+        bom_file.write_bytes(b"{\"ok\": true}\n")
+        _git(self.repo, "add", "seal.json")
+        ok2, errs2 = install_git_hooks.check_pre_commit(self.repo)
+        self.assertTrue(ok2, errs2)
+
+    def test_pre_push_blocks_missing_scriba_trailers(self) -> None:
+        note = self.repo / "note.txt"
+        note.write_text("hi\n", encoding="utf-8")
+        _git(self.repo, "add", "note.txt")
+        _git(self.repo, "commit", "-m", "commit without trailers")
+        ok, errs = install_git_hooks.check_pre_push(self.repo)
+        self.assertFalse(ok)
+        self.assertTrue(any("[SCRIBA]" in e and "Agent:" in e and "Item:" in e for e in errs), errs)
+
+        _git(self.repo, "commit", "--amend", "-m", "commit with trailers\n\nAgent: test\nItem: OI-test")
         ok2, errs2 = install_git_hooks.check_pre_push(self.repo)
         self.assertTrue(ok2, errs2)
 

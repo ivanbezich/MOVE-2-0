@@ -455,6 +455,34 @@ def check_continuity_contracts(root: Path, errors: list[str]) -> None:
                                     f"[Check 6/Adoption] {receipt_path}: 'adoption.{akey}' must be a "
                                     "non-empty string (evidence, 'n/a: <reason>', or 'pending')"
                                 )
+                        dist_val = str(adoption.get("distributed") or "")
+                        if "pushed to origin/main" in dist_val.lower():
+                            origin_check = subprocess.run(
+                                ["git", "-C", str(root), "rev-parse", "--verify", "origin/main"],
+                                capture_output=True,
+                                text=True,
+                                check=False,
+                            )
+                            if origin_check.returncode == 0:
+                                for clause in dist_val.split(";"):
+                                    cl = clause.lower()
+                                    if "pushed to origin/main" not in cl or any(
+                                        neg in cl for neg in ("local-only", "unpushed", "not pushed", "pending")
+                                    ):
+                                        continue
+                                    for tok in re.findall(r"\b[0-9a-f]{7,40}\b", cl):
+                                        if tok.isdigit():
+                                            continue
+                                        anc = subprocess.run(
+                                            ["git", "-C", str(root), "merge-base", "--is-ancestor", tok, "origin/main"],
+                                            capture_output=True,
+                                            check=False,
+                                        )
+                                        if anc.returncode != 0:
+                                            errors.append(
+                                                f"[Check 6/Adoption] {receipt_path}: 'adoption.distributed' "
+                                                f"claims '{tok}' pushed to origin/main, but it is not reachable from origin/main"
+                                            )
         except Exception as exc:
             errors.append(f"[Check 6] Failed to parse {receipt_path}: {exc}")
 

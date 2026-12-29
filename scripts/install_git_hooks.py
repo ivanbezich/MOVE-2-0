@@ -73,10 +73,19 @@ def check_pre_commit(repo_root: Path) -> tuple[bool, list[str]]:
                 f"[profile_write] Staged edit to '{norm}' blocked: set MOVE_PROFILE_WRITE_APPROVED=1 after Principal approval."
             )
 
-        blob_res = _git(repo_root, "show", f":{rel_path}")
-        if blob_res.returncode != 0 or not blob_res.stdout:
+        blob_raw = subprocess.run(
+            ["git", "-C", str(repo_root), "show", f":{rel_path}"],
+            capture_output=True,
+            check=False,
+        )
+        if blob_raw.returncode != 0 or not blob_raw.stdout:
             continue
-        content = blob_res.stdout
+        if norm.lower().endswith((".json", ".yaml", ".yml", ".md")) and blob_raw.stdout.startswith(b"\xef\xbb\xbf"):
+            errors.append(
+                f"[UTF8-BOM] Staged file '{norm}' starts with a UTF-8 BOM (EF BB BF). "
+                "Rewrite without BOM (e.g. Python or UTF8Encoding($false))."
+            )
+        content = blob_raw.stdout.decode("utf-8", errors="replace")
 
         for label, pattern in SECRET_PATTERNS:
             if pattern.search(content):
@@ -164,16 +173,22 @@ def check_pre_push(repo_root: Path) -> tuple[bool, list[str]]:
                 errors.append("[SecretScan] Embedded credential detected in git remote URL.")
                 break
 
-    # Advisory SCRIBA check: ensure HEAD carries Agent: and Item: trailers when committing/pushing
-    head_msg = _git(repo_root, "log", "-1", "--format=%B")
-    if head_msg.returncode == 0 and head_msg.stdout.strip():
-        msg_text = head_msg.stdout
+    # Blocking SCRIBA check: ensure HEAD (and any unpushed commits) carry Agent: and Item: trailers
+    unpushed_res = _git(repo_root, "rev-list", "@{u}..HEAD")
+    if unpushed_res.returncode == 0:
+        commit_shas = [s.strip() for s in unpushed_res.stdout.splitlines() if s.strip()]
+    else:
+        head_sha = _git(repo_root, "rev-parse", "HEAD")
+        commit_shas = [head_sha.stdout.strip()] if head_sha.returncode == 0 and head_sha.stdout.strip() else []
+    for sha in commit_shas:
+        msg_res = _git(repo_root, "log", "-1", "--format=%B", sha)
+        if msg_res.returncode != 0 or not msg_res.stdout.strip():
+            continue
+        msg_text = msg_res.stdout
         missing_trailers = [t for t in ("Agent:", "Item:") if not re.search(rf"^{t}\s+\S+", msg_text, re.MULTILINE)]
         if missing_trailers:
-            print(
-                f"WARN: [SCRIBA] HEAD commit missing trailer(s): {', '.join(missing_trailers)} "
-                "(load cap-scriba for commit/push ops).",
-                file=sys.stderr,
+            errors.append(
+                f"[SCRIBA] Commit {sha[:7]} missing required trailer(s): {', '.join(missing_trailers)}."
             )
 
     # Blocking post-build deployment gate & downstream consumer sweep
