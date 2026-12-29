@@ -344,21 +344,31 @@ def evaluate_scope_route(
     }
 
 
+LLM_ROUTE_CAPS = frozenset({"summarize", "drafting", "research", "deep_reasoning"})
+
+
 def format_boot_summary(
     resources: list[dict[str, Any]],
     policy: dict[str, Any] | None = None,
 ) -> str:
     """Emit a concise 5-line deterministic boot banner (0 LLM tokens)."""
     live = [r for r in resources if str(r.get("status") or "staged") in LIVE_STATUSES]
-    counts: dict[str, int] = {"local_owned": 0, "always_free": 0, "free": 0, "paid": 0}
+    counts: dict[str, int] = {
+        "local_owned": 0,
+        "always_free": 0,
+        "free_llm_api": 0,
+        "free_other": 0,
+        "paid": 0,
+    }
     coding_ids: list[str] = []
     for res in live:
         eff = _effective_cost(res)
-        if eff in counts:
-            counts[eff] += 1
-        elif eff in {"payg_always_free", "trial_credit"}:
-            counts["free"] += 1
         caps = set(res.get("capabilities") or [])
+        is_llm_routable = bool(caps & LLM_ROUTE_CAPS)
+        if eff in {"free", "payg_always_free", "trial_credit"}:
+            counts["free_llm_api" if is_llm_routable else "free_other"] += 1
+        elif eff in counts:
+            counts[eff] += 1
         if "coding_harness" in caps or "coding" in caps:
             coding_ids.append(str(res.get("resource_id") or "unknown"))
 
@@ -370,7 +380,11 @@ def format_boot_summary(
 
     lines = [
         "ACTIVE ROUTING CONTRACT (Boot Summary | 0 LLM tokens)",
-        f"- Live Supply ({len(live)} active/trial): local_owned={counts['local_owned']} | always_free={counts['always_free']} | free_api={counts['free']} | paid={counts['paid']}",
+        (
+            f"- Live Supply ({len(live)} active/trial): "
+            f"local_owned={counts['local_owned']} | always_free={counts['always_free']} | "
+            f"free_llm_api={counts['free_llm_api']} | free_other={counts['free_other']} | paid={counts['paid']}"
+        ),
         "- Cost Waterfall: local_owned -> always_free -> free -> paid (tier-1-* blocks non-ZDR free APIs)",
         f"- Coding Harnesses: {', '.join(sorted(coding_ids)) if coding_ids else 'none tagged (tag coding_harness in resources.json)'}",
         f"- Delegate-First Scopes: {', '.join(delegatable) if delegatable else 'compression, triage, drafting, bulk_synthesis, deep_reasoning'}",

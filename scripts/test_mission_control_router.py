@@ -277,12 +277,25 @@ class TestMcRouter(unittest.TestCase):
         self.assertEqual(res_coding["decision"], "inline_allowed")
 
     def test_format_boot_summary_and_cli(self) -> None:
-        banner = format_boot_summary(SAMPLE_RESOURCES)
+        sample = SAMPLE_RESOURCES + [
+            {
+                "resource_id": "free-saas-tool",
+                "category": "tool",
+                "status": "active",
+                "privacy_tier": "tier-0-public",
+                "cost_tier": "free",
+                "billing_mode": "free",
+                "capabilities": ["issue-management"],
+                "tags": [],
+            }
+        ]
+        banner = format_boot_summary(sample)
         lines = banner.splitlines()
         self.assertEqual(len(lines), 5)
         self.assertIn("local_owned=1", banner)
         self.assertIn("always_free=1", banner)
-        self.assertIn("free_api=1", banner)
+        self.assertIn("free_llm_api=1", banner)
+        self.assertIn("free_other=1", banner)
 
 
 if __name__ == "__main__":
