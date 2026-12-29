@@ -1,0 +1,51 @@
+item_id: OI-artifact-slicer-ccr
+layer: layer-1
+workspace_id: move-common
+plane: engine
+privacy_tier: tier-0-public
+title: "Deterministic Artifact Skeletonizer & Slice Reader (scripts/artifact_slicer.py — CCR Pattern)"
+lane: backlog
+phase: ORGANIZE
+gate_status: GATE_1_APPROVED
+wip_weight: 0
+priority: P2-medium
+appetite: s
+consequence_of_waiting: moderate
+impact_scope: system_wide
+track: sprint
+milestone_id: M16
+execution_mode: fast-track
+accountable_role: cap-davinci
+domain_lead: cap-ai-systems-engineer
+needs_ivan: false
+builder_session_id: null
+reviewer_session_id: null
+blueprint_ref: workbench/active/VET_2026-12-28-headroom-context-compression.md
+receipt_ref: null
+depends_on: []
+execution_hints:
+  strength: r0_deterministic
+  locality: local_only
+  scheduling: interactive
+  autonomy: gated_interactive
+  required_capabilities:
+    - shell
+created_at: '2026-12-29T13:40:00Z'
+updated_at: '2026-12-29T13:40:00Z'
+version: 1
+provenance:
+  source: seed:SEED-022
+  session_id: S-134
+  vet_ref: workbench/active/VET_2026-12-28-headroom-context-compression.md
+summary: >
+  Zero-LLM Python stdlib CLI (scripts/artifact_slicer.py {skeletonize,peek,gc})
+  adapted from Headroom's Compress-Cache-Retrieve (CCR) pattern for M16 Wave 2:
+  shrinks >16 KB JSON arrays, build/test logs, and web-extract files to ~500-1500
+  token structural skeletons (<10ms, $0) while caching lossless originals inside
+  <active_workspace>/workbench/.cache/raw/<sha256[:16]>.dat for targeted
+  --lines, --grep, and --json-path retrieval across Antigravity, Hermes, and Codex.
+settled_framing:
+  - "Plain-language mechanism ('Skeleton + Claim Ticket'): When a MOVE producer (cap-web-extract, test/build runner, or WhatsApp/Email bridge JSON export) generates a payload >16 KB, scripts/artifact_slicer.py skeletonize hashes and writes the raw file atomically to <active_workspace>/workbench/.cache/raw/<sha256[:16]>.dat (after a Tier-2 secret regex redaction guard) and returns a 500-1500 token structural stub (JSON schema + first 2 / last 1 items + count + error fields; or log head/tail 25 lines + WARN/ERROR stack traces with duplicate INFO lines collapsed; or Markdown heading tree). Agents call artifact_slicer.py peek --hash <id> --lines | --grep | --json-path only when specific slices are needed."
+  - "Locked S-134 Vetting Rulings (VET_2026-12-28-headroom-context-compression.md): (1) REJECT deploying Headroom's global HTTP proxy (defaults to port :8787, colliding directly with Sync-Tower and risking desktop streaming/auth breaks); (2) REJECT legacy MOVE 1.x paths/names (./.tmp/raw/, tools/payload-crusher.py, and blanket closeout wipes that cause multi-session FileNotFoundError races); (3) Use 24h TTL lease-aware garbage collection (artifact_slicer.py gc --ttl-hours 24) and keep ephemeral hash stubs strictly inside workbench/active/ (never in permanent continuity/receipts/ or workbench/outputs/); (4) Defer eager MCP wrapper until SPIKE telemetry shows >5x/session peek calls."
+  - "Execution path when pulled (Rule of Three SPIKE -> Takeover): Run a 2-3 hour sandbox SPIKE implementing scripts/artifact_slicer.py + scripts/test_artifact_slicer.py, benchmark compression ratio and latency (<10ms) on real MOVE JSON/log/web-extract files, then wire into cap-web-extract (>16 KB threshold) and bridge export helpers."
+open_questions: []

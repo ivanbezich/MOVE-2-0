@@ -44,7 +44,7 @@ living_system_docs:
     privacy_tier: "tier-0-public"
     watched_paths:
       - "docs/ROADMAP.md"
-    last_verified_sha: "7acf6628290ebb6d318b8bc9de1a42a52777e3a7267bbddd3f06e41fa9be6f80"
+    last_verified_sha: "d7744009cf18d5a27a7fd2789294bb8e3a6901750e68a7328607e5c110e5a93d"
     status: "active"
     notes: "Canonical milestone roadmap, Fast-Track vs Governed proportionality. Re-baselined at OI-documentation-system closeout (M13.3b DONE marker committed at 250502f)."
 

@@ -1,0 +1,44 @@
+item_id: OI-tracker-entry-routing-and-continuation-gate
+layer: layer-1
+workspace_id: move-common
+plane: engine
+privacy_tier: tier-0-public
+title: "Unified Pre-Workbench vs. Active Tracker Routing & Continuation Gate (S.E.E.D. Incubator vs. Mission Control Scrumban vs. Operations Kanban)"
+lane: backlog
+phase: CONCEIVE
+gate_status: PENDING
+wip_weight: 0
+priority: P2-medium
+appetite: m
+consequence_of_waiting: moderate
+impact_scope: system_wide
+track: sprint
+milestone_id: M16
+execution_mode: governed
+accountable_role: cap-davinci
+domain_lead: cap-ai-systems-engineer
+needs_ivan: false
+builder_session_id: null
+reviewer_session_id: null
+blueprint_ref: null
+receipt_ref: null
+depends_on: []
+created_at: '2026-12-29T13:09:00Z'
+updated_at: '2026-12-29T13:33:00Z'
+version: 2
+provenance:
+  source: principal-review
+  session_id: S-134
+summary: >
+  Clarify and enforce the 2-stage intake boundary (Stage 1 Commitment Gate:
+  Pre-Workbench Incubation in S.E.E.D. vs. Committed Active Tracker work; Stage
+  2 Execution-Mode Gate: Mission Control Scrumban vs. Operations Kanban), enforce
+  minimum continuation context on every new S.E.E.D. and OI-* entry across all
+  entrypoints, and audit existing S.E.E.D. and continuity/items/*.yaml entries.
+settled_framing:
+  - "Two-Stage Routing Distinction (corrected by Principal in S-134): S.E.E.D. is a universal, domain-agnostic PRE-WORKBENCH INCUBATOR for ANY un-committed idea across any domain or holon (a new business/Operations process, a standalone app or venture, a physical fabrication concept, or a new MOVE module) — where ideas can be parked safely AND matured all the way from raw -> brainstormed -> concept -> ready (Promotion Brief) BEFORE we commit to executing them on an active board. Conversely, an actionable fix, chore, or already-committed task that does NOT need incubation belongs directly in the target workspace's Backlog (not S.E.E.D.)."
+  - "Second-Stage Active Board Split (once committed to execution, or promoted out of S.E.E.D. via work_mode): (a) Mission Control Scrumban (track: sprint | runtime) owns finite project/build/setup/refactor/governance deliverables with a definition of done; (b) Operations Kanban (track: ops) owns recurring/continuous operational workflows, business deliverables, and live holon SOPs."
+  - "Why items currently rot or land in the wrong place (verified baseline gaps): (1) Actionable chores/bugs sometimes get parked in S.E.E.D. as bare 1-line raw titles without notes, while true pre-workbench ideas in S.E.E.D. lack a visible frontmatter summary on Sync-Tower cards (seed.py new/lint allows empty --note placeholders and SeedPanel.tsx only shows title + badges); (2) Finite setup/audit tasks in MOVE Common (e.g., OI-future-repos, OI-gdrive-concept-intake-audit, OI-workspace-legacy-audit) were tagged track: ops and landed on Operations Kanban instead of Mission Control Scrumban, while newer items (OI-project-and-business-onboarding, OI-sync-tower-resources-and-bridges-hub) have track unset because work-item.schema.json does not require track or continuation summary fields; (3) MOVE Common has no deterministic CLI intake script for creating OI-*.yaml items (agents hand-write raw YAML), and tools/whatsapp-bridge/src/inbox-watcher.mjs lacks the Pre-Workbench (S.E.E.D.) vs. Committed Backlog (Scrumban vs. Operations) decision check."
+  - "Guardrail against double-blueprint drift during S.E.E.D. maturation: S.E.E.D. matures pre-workbench ideas up to a portable, repo-agnostic Concept / Promotion Brief (problem, appetite, boundaries, trade-offs, target holon, work_mode: project|continuous); exact file-path / live-SHA code blueprints remain in the target workspace at promotion time so parked S.E.E.D. drafts never go stale while repo code evolves."
+open_questions:
+  - "Audit existing entries across C:/src/seed-vault (confirming SEED-018..022 are genuine pre-workbench incubated concepts with clear plain-language summaries, while checking for any misparked tactical chores) and C:/src/move/continuity/items/*.yaml (re-tagging finite tasks mislabeled track: ops and backfilling missing track + continuation fields)."
