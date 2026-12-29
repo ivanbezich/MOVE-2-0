@@ -9,10 +9,11 @@ A project is not truly complete until its reusable value has been harvested back
 
 ## 1. Stage 3.5 Quarantine & When to Run a Harvest
 
-- **Synchronous Closeout (`<2s` deterministic script-tier (deterministic script) Exit-Seal):** `session-closeout-sync` runs [Mission Control Topic Continuity closing check](mission-control-topics.md#closing-check), stages any unconfirmed candidates in `workbench/inbox/`, and emits an immutable quarantine seal (`continuity/quarantine/<session-id>.json` via `mission_control_handoff.py`) capturing `start_sha`, `end_sha`, `touched_paths`, and `harvest_status` (`pending_audit | harvested | none`). Pure Q&A sessions (`start_sha == end_sha`, zero candidates) auto-mark `harvest_status: "none"`.
-- **Asynchronous Trace-Grounded Harvest (`cap-harvest`):** Runs on-demand or in cooldown batches (advisory fires in `compile_mission_control.py --dashboard/--pickup` when `pending_audit >= 3`). `cap-harvest` consumes `pending_audit` seals sequentially against `git diff <start_sha>..<end_sha>` so multi-harness sessions never race against a moving `HEAD`.
+- **In-the-Moment Capture (Primary Lesson Source):** When a correction (`"no"`, `"instead"`, `"never"`), recurring failure, or non-obvious trap happens *during* a session, stage a short candidate note in `workbench/inbox/` right then (`YYYY-MM-DD-lesson-<slug>.md`: **What happened / Trap / Suggested target**). `git diff` only shows the winning commit — not the wrong turns that produced the lesson.
+- **Synchronous Closeout (`<2s` deterministic script-tier Exit-Seal):** `session-closeout-sync` runs [Mission Control Topic Continuity closing check](mission-control-topics.md#closing-check), attaches any staged `workbench/inbox/` candidates, and emits an immutable quarantine seal (`continuity/quarantine/<session-id>.json` via `mission_control_handoff.py`) capturing `start_sha`, `end_sha`, `touched_paths`, and `harvest_status` (`pending_audit | harvested | none`). Pure Q&A sessions or sessions with `0` staged candidates and no correction/trap mark `harvest_status: "none"`.
+- **Asynchronous Lesson Triage (`cap-harvest` vs. `SCRIBA`):** **`SCRIBA`** owns Git SoT / `git diff` truth audits; **`cap-harvest`** owns **reusable lesson triage** over staged `workbench/inbox/` notes and `Method Trace` (advisory fires in `compile_mission_control.py --dashboard/--pickup` when `pending_audit >= 3`). Use `git diff <start_sha>..<end_sha>` only to fact-check a specific claim — do not manufacture rubber-stamp receipts for empty seals.
 
-Run `cap-harvest` whenever `pending_audit` seals accumulate, a major milestone wraps up, a recurring problem is solved twice, or the Commander corrects an agent (`"no"`, `"instead"`, `"never"`).
+Run `cap-harvest` whenever `pending_audit` seals carry staged lessons or hit the advisory threshold.
 
 ---
 

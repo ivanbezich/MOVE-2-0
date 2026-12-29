@@ -33,19 +33,20 @@ metadata:
 ## 1. When to Activate (Proactive, Not User-Prompt-Only)
 
 Activate on-demand, during scheduled/cooldown batch runs, or mid-session whenever pending quarantine seals exist (`continuity/quarantine/*.json` with `harvest_status: "pending_audit"`) or any trigger fires:
-1. **Quarantine Backlog (`pending_audit`):** One or more Stage 3.5 session seals await trace-grounded audit (advisory fires at `>= 3` pending seals).
-2. **Milestone Closeout / Commander Correction / Non-Trivial Failure / Recurring Pattern:** A milestone wraps up, the user corrects an agent, or a subtle bug/pattern recurs across sessions.
+1. **Quarantine Backlog (`pending_audit`):** One or more Stage 3.5 session seals await **lesson triage** (advisory fires at `>= 3` pending seals).
+2. **In-the-Moment Capture (Primary Source):** Whenever a user corrects an agent (`"no"`, `"instead"`, `"never"`), a subtle bug repeats, or a non-obvious trap hits *during* a session, stage a 1-line candidate note in `workbench/inbox/` right then (`YYYY-MM-DD-lesson-<slug>.md`: **What happened / Trap / Suggested target**).
 
-*(Pure Q&A sessions auto-mark `harvest_status: "none"` in `mission_control_handoff.py` and are skipped.)*
+*(If a seal has `0` staged candidates and no correction/trap occurred, mark `harvest_status: "none"` — do not manufacture rubber-stamp receipts. Git SoT / `git diff` truth audits belong to **`SCRIBA`**, not Harvest.)*
 
 ---
 
 ## 2. Five-Step Trace-Grounded Harvest Procedure
 
-1. **Consume Quarantine Seals Sequentially (deterministic script Anchor):**
-   - **`DP-5` Delegation Point (Seal Triage):** When **2+ `pending_audit` seals** or large diffs exist, **delegate** initial diff summarization and candidate-claim extraction (`compression` / `triage`) to reachable `local_owned` supply (`tier-1-*` local/ZDR only); the lead verifies every kept claim against `git diff`. Stay inline only for 1 tiny seal (emit a 1-line `cost_justification` first).
+1. **Triage Staged Candidates First (`SCRIBA` owns Git SoT diffs):**
+   - **`DP-5` Delegation Point (Seal Triage):** When **2+ `pending_audit` seals** or multiple staged notes exist, **delegate** initial compression/triage to reachable `local_owned` supply (`tier-1-*` local/ZDR only); the lead verifies every kept claim. Stay inline only for 1 tiny seal (emit a 1-line `cost_justification` first).
    - Read `continuity/quarantine/*.json` where `harvest_status == "pending_audit"` in chronological order.
-   - Ground every candidate claim or `candidate_paths` (`workbench/inbox/`) artifact against the session's immutable diff: `git diff <start_sha>..<end_sha>` (plus `verify_move_contracts.py --strict`). Reject ungrounded/hallucinated claims.
+   - Start from **`candidate_paths` (`workbench/inbox/`)** and the handoff's 3-line `Method Trace`. If both are empty and no correction/trap is recorded, seal as `harvest_status: "none"` instead of inventing a diff-only audit.
+   - Use `git diff <start_sha>..<end_sha>` **only to fact-check specific claims** — never to repeat `SCRIBA`'s Git SoT truth-check (`verify_move_contracts.py --strict` checks contracts). Reject ungrounded/hallucinated claims.
    - Classify target layer: MOVE Common (`C:\src\move\`, `tier-0-public`), Principal Soul (`C:\src\users\<user>\`, `tier-1-personal-private`), or Org Workspace (`C:\src\organizations\<org>\`, `tier-1-org-private`).
 2. **Walk the 5 Harvest Questions (`governance/harvest-protocol.md` §2):**
    - **Skill / Workflow:** Repeatable procedure worth capturing or tightening in `capabilities/skills/`?
