@@ -39,6 +39,7 @@ Quick, **strictly read-only** on-screen dashboard for checking current workspace
 - Peeking at current status, holds, WIP load, and closure caveats mid-session.
 - Asking *"What is the best next topic to work on?"* with full upstream eligibility and downstream unblock evaluation.
 - Reviewing a bootstrapped `project`, `organization`, or `user` workspace (`--root <WORKSPACE_ROOT>`) without modifying any file.
+- Answering `"multitask"` requests when no tasks are named yet: pair ranked items into 2–3 non-overlapping combos and hand off the user's selected combo to **`cap-parallel-teamwork`** for supply check and execution.
 
 ## Deterministic Command (Zero File Writes)
 

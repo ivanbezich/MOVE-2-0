@@ -36,6 +36,8 @@ Use whenever a task splits cleanly into **2+ non-overlapping workstreams** or be
 
 **Do NOT use** for single-file edits, tightly coupled refactors touching the same files, or cross-workspace / cross-privacy-tier work (run those in separate sessions per Human Gate Approval Authority).
 
+**No tasks given yet? (`"multitask"` trigger):** If the user says `multitask` or invokes `parallel-teamwork` without naming specific tasks, run `cap-project-dashboard` (`compile_mission_control.py --root . --dashboard --top 5`) first, propose 2–3 non-overlapping combos, and run the chosen combo through Pre-Flight (Step 1.2) and execution below.
+
 ## Inputs
 
 - Objective, mode (`build`, `council`, or `red-team`), `active_workspace`, and `privacy_tier`.
@@ -46,10 +48,11 @@ Use whenever a task splits cleanly into **2+ non-overlapping workstreams** or be
 
 ### 1. Pre-Flight Gate & Durable Ledger (Lead — Depth 1)
 1. **Privacy Gate:** Check `privacy_tier`. If `tier-1-*`, constrain Lead, Workers, and Critic to `local_only`, `remote_private_tunneled`, or approved paid ZDR supply—never external free/logging endpoints.
-2. **Disjoint Ownership Check (`build` mode):** Verify zero overlapping `target_files` across parallel Workers. Reserve shared control files (`capabilities/registry.yaml`, `continuity/pickup.yaml`, `continuity/current-state.yaml`, barrel/index files) as **Lead-only serialized updates** after workers finish. If overlap exists, re-partition or run serially.
-3. **Workspace Isolation (`build` mode):** Invoke `capabilities/skills/git-worktree-isolation/SKILL.md` (or harness-native branch/worktree isolation) so worktrees live **outside** the repository tree (zero nested `.git` directories).
-4. **Initialize Durable Run State:** Create `<active_workspace>/workbench/active/parallel-teamwork/<run_id>/run_state.json` recording `run_id`, `trace_id`, `mode`, `privacy_tier`, and each task's `status` (`pending | running | completed | passed | failed | halted`), `attempt`, `assigned_provider`, `model_family`, and `worktree_path`. On resume after a crash or quota hit, skip `passed` tasks and run only `pending`/`failed` ones.
-5. **Write Transport-Neutral Task Contracts:** Write one contract per worker to `<active_workspace>/workbench/active/parallel-teamwork/<run_id>/task_<id>.md` containing:
+2. **Delegation-Router Pre-Flight (Always-On):** Before dispatching **any** Worker or Critic, check live supply and route delegatable scopes (`compression`, `triage`, `drafting`, `bulk_synthesis`, `deep_reasoning`, read-only review/audit) via **`mcp-delegation-router:delegate_task`** (`local_owned -> always_free -> free -> payg_always_free -> paid`). *(Note: `delegate_task` is single-shot and has no shell/test loop, so use it for bounded synthesis/drafting/audit rather than forcing multi-turn repo-edit loops through it; if a paid Worker or Critic runs instead, record a 1-line `cost_justification` before dispatch.)*
+3. **Disjoint Ownership Check (`build` mode):** Verify zero overlapping `target_files` across parallel Workers. Reserve shared control files (`capabilities/registry.yaml`, `continuity/pickup.yaml`, `continuity/current-state.yaml`, barrel/index files) as **Lead-only serialized updates** after workers finish. If overlap exists, re-partition or run serially.
+4. **Workspace Isolation (`build` mode):** Invoke `capabilities/skills/git-worktree-isolation/SKILL.md` (or harness-native branch/worktree isolation) so worktrees live **outside** the repository tree (zero nested `.git` directories).
+5. **Initialize Durable Run State:** Create `<active_workspace>/workbench/active/parallel-teamwork/<run_id>/run_state.json` recording `run_id`, `trace_id`, `mode`, `privacy_tier`, and each task's `status` (`pending | running | completed | passed | failed | halted`), `attempt`, `assigned_provider`, `model_family`, and `worktree_path`. On resume after a crash or quota hit, skip `passed` tasks and run only `pending`/`failed` ones.
+6. **Write Transport-Neutral Task Contracts:** Write one contract per worker to `<active_workspace>/workbench/active/parallel-teamwork/<run_id>/task_<id>.md` containing:
    - Envelope metadata: `run_id`, `trace_id`, `task_id`, `privacy_tier`, `depth: 2 (atomic)`, `mode`.
    - Least-privilege boundary: read-only (`council` / `red-team` / Critic) or exact `target_files` (`build`), zero secret injection.
    - FinOps bounds: `max_attempts: 2`, `max_tool_turns` ceiling, `allow_paid_escalation: false` (default).
@@ -58,7 +61,7 @@ Use whenever a task splits cleanly into **2+ non-overlapping workstreams** or be
 ### 2. Team Selection, Provider Spreading & Diversity (Harness-Owned Routing — Harness-Owned Model Routing)
 Map roles to abstract delegation scopes (`config/delegation-scopes.yaml`); let the active harness or delegation router resolve concrete endpoints without hardcoding models or vendors in MOVE Common:
 - **GALILEO Research Gate (Research Authority Boundary — Non-Negotiable):** Any `council` or `build` stream performing research, source comparison, contradiction hunting, or discovery brief synthesis **must** load and run under `cap-galileo` (`capabilities/skills/galileo/SKILL.md`, default permission `return_report`). **Zero ad-hoc non-GALILEO research subagents.**
-- **Free-First Net-Cost Rule:** Prefer `local_owned -> always_free -> free` supply via `mcp-delegation-router:delegate_task` for delegatable scopes (`compression`, `triage`, `drafting`, `bulk_synthesis`, `deep_reasoning`) — gather bounded source excerpts first, then delegate synthesis — **unless** delegating would cost more than running in the actual parallel contract (e.g., tiny 1-turn read or multi-turn repo-edit loop). Record a 1-line `cost_justification` whenever a `paid` model executes a non-coding scope.
+- **Free-First Net-Cost Rule:** Enforced in Pre-Flight (Step 1.2) — gather bounded source excerpts before delegating single-shot scopes, and log a 1-line `cost_justification` (e.g., `needs_tool_loop`, `delegation_overhead_higher`, `free_supply_offline`) before any `paid` non-coding or Critic pass.
 - **Lead (Orchestrator, Depth 1):** `deep_reasoning` — plans partitions, enforces gates, integrates verified outputs.
 - **Workers (1..N, Depth 2 Atomic):** `coding` (`build`, tool-verified harness workers only) or `bulk_synthesis` / `triage` (`council` / `red-team`) — execute one bounded contract; **forbidden to spawn subagents or nested C.O.R.E. cycles**.
 - **Critic (Independent, Depth 2 Atomic):** `deep_reasoning` (strictly read-only, fresh context) — audits deliverables against `task_<id>.md` without seeing the Worker's reasoning trace.
