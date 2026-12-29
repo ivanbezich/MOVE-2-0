@@ -3,10 +3,10 @@ layer: layer-1
 workspace_id: move-common
 plane: engine
 privacy_tier: tier-0-public
-title: "Deprioritize Gemini API Free Behind Other Free Providers in Delegation Router"
-lane: backlog
-phase: CONCEIVE
-gate_status: PENDING
+title: Deprioritize Gemini API Free Behind Other Free Providers in Delegation Router
+lane: done
+phase: EVOLVE
+gate_status: CLOSED
 wip_weight: 0
 priority: P2-medium
 appetite: xs
@@ -17,18 +17,19 @@ accountable_role: cap-davinci
 domain_lead: cap-ai-systems-engineer
 needs_ivan: false
 builder_session_id: null
-reviewer_session_id: null
+reviewer_session_id: S-128
 blueprint_ref: null
 receipt_ref: null
 depends_on: []
 created_at: '2026-12-28T21:36:00Z'
-updated_at: '2026-12-28T21:36:00Z'
-version: 1
+updated_at: '2026-12-29T04:39:37Z'
+version: 2
 provenance:
   source: inbox-triage
   source_ref: workbench/outputs/archive/FOLLOWUP_free_model_priority_order.md
-summary: >
-  Prefer local_owned -> always_free -> other free providers before
-  gemini-ai-studio-free in mcp-delegation-router pool ordering / personal
-  workspace resources.json (outside C:\src\move\ per Harness-Owned Model
-  Routing).
+summary: 'Prefer local_owned -> always_free -> other free providers before gemini-ai-studio-free
+  in mcp-delegation-router pool ordering / personal workspace resources.json (outside
+  C:\src\move\ per Harness-Owned Model Routing).
+
+  '
+review_waiver: Principal authorized fast-track closure in S-128 (2026-12-29)

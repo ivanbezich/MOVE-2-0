@@ -843,6 +843,39 @@ class MoveAiBusTests(unittest.TestCase):
         self.assertEqual(counts["other_status"], 1)
         self.assertEqual(counts["total"], 4)
 
+    def test_count_local_staged_excludes_archived_and_rejected(self) -> None:
+        """Disposed receipts (archived/rejected) must not inflate active attention buckets."""
+        self.staging.mkdir(parents=True, exist_ok=True)
+        tier0_dir = self.staging / "tier0"
+        tier0_dir.mkdir(parents=True, exist_ok=True)
+
+        def write_receipt(drop_id: str, vstatus: str, astatus: str) -> None:
+            receipt = {
+                "schema_version": "1.0", "kind": "intake_receipt", "drop_id": drop_id,
+                "ingested_at": "2026-12-24T00:00:00Z", "lane": "tier0",
+                "remote_id": "remote-" + drop_id, "remote_name": f"{drop_id}.md",
+                "remote_modified_time": "2026-12-24T00:00:00Z", "sha256": "abc",
+                "size_bytes": 10, "vetting_status": vstatus, "violations": [],
+                "stamp": None, "approval_status": astatus,
+                "prohibited_auto_targets": ["profile/", "continuity/", "governance/"],
+            }
+            (tier0_dir / drop_id).mkdir(parents=True, exist_ok=True)
+            (tier0_dir / drop_id / "INTAKE_RECEIPT.yaml").write_text(
+                yaml.safe_dump(receipt), encoding="utf-8"
+            )
+
+        write_receipt("drop-arch", "needs_stamp", "archived")
+        write_receipt("drop-rej", "quarantined", "rejected")
+        write_receipt("drop-pend", "needs_stamp", "pending_human_review")
+        write_receipt("drop-appr", "quarantined", "approved")
+
+        counts = ai_bus.count_local_staged(self.staging)
+        self.assertEqual(counts["vetted_clean"], 0)
+        self.assertEqual(counts["needs_stamp"], 1)
+        self.assertEqual(counts["quarantined"], 1)
+        self.assertEqual(counts["other_status"], 2)
+        self.assertEqual(counts["total"], 4)
+
     def test_sidecar_late_arrival_re_triggers_vetting(self) -> None:
         """A corrected .stamp.yaml sidecar must change the state_key and re-trigger vetting."""
         self._run_cli(["init", "--root", str(REPO_ROOT), "--transport", "local",

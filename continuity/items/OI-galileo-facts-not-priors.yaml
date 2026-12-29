@@ -3,10 +3,10 @@ layer: layer-1
 workspace_id: move-common
 plane: engine
 privacy_tier: tier-0-public
-title: "Enforce GALILEO-First (Facts, Not Priors) Guardrail in Critique & Recommendations"
-lane: backlog
-phase: CONCEIVE
-gate_status: PENDING
+title: Enforce GALILEO-First (Facts, Not Priors) Guardrail in Critique & Recommendations
+lane: done
+phase: EVOLVE
+gate_status: CLOSED
 wip_weight: 0
 priority: P2-medium
 appetite: s
@@ -17,18 +17,20 @@ accountable_role: cap-davinci
 domain_lead: cap-ai-systems-engineer
 needs_ivan: false
 builder_session_id: null
-reviewer_session_id: null
+reviewer_session_id: S-128
 blueprint_ref: null
 receipt_ref: null
 depends_on: []
 created_at: '2026-12-28T21:36:00Z'
-updated_at: '2026-12-28T21:36:00Z'
-version: 1
+updated_at: '2026-12-29T04:39:38Z'
+version: 2
 provenance:
   source: inbox-triage
   source_ref: workbench/outputs/archive/FOLLOWUP_galileo_facts_not_priors.md
-summary: >
-  Tighten AGENTS.md / davinci/SKILL.md critique & recommendation guardrails so
-  comparative claims about external practice either cite a verified GALILEO
-  source in the same turn or carry the UNVERIFIED — EXTERNAL RESEARCH SKIPPED
-  stamp, with a Verified SoT vs. Hypotheses/Priors split in /critique.
+summary: 'Tighten AGENTS.md / davinci/SKILL.md critique & recommendation guardrails
+  so comparative claims about external practice either cite a verified GALILEO source
+  in the same turn or carry the UNVERIFIED — EXTERNAL RESEARCH SKIPPED stamp, with
+  a Verified SoT vs. Hypotheses/Priors split in /critique.
+
+  '
+review_waiver: Principal authorized fast-track closure in S-128 (2026-12-29)

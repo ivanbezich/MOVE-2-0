@@ -861,8 +861,11 @@ def count_local_staged(staging_root: Path) -> dict[str, int]:
     for receipt_path in staging_root.rglob("INTAKE_RECEIPT.yaml"):
         try:
             data = yaml.safe_load(receipt_path.read_text(encoding="utf-8"))
+            astatus = str(data.get("approval_status", "pending_human_review"))
             vstatus = str(data.get("vetting_status", ""))
-            if vstatus in ("vetted_clean", "needs_stamp", "quarantined"):
+            if astatus in ("archived", "rejected"):
+                counts["other_status"] += 1
+            elif vstatus in ("vetted_clean", "needs_stamp", "quarantined"):
                 counts[vstatus] += 1
             else:
                 counts["other_status"] += 1
