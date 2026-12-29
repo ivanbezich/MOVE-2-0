@@ -1,4 +1,5 @@
 import { AlertTriangle, CheckCircle2, Compass, Layers, ShieldAlert, Sparkles } from "lucide-react";
+import { CopyBootButton } from "./CopyBootButton";
 import type {
   LiveSessionsResponse,
   OverviewResponse,
@@ -42,11 +43,18 @@ export function MissionBriefPanel({
   const renderRow = (entry: RankedDeckEntry, accent: "mission" | "ops") => {
     const fullItem = itemById.get(entry.item_id);
     return (
-      <button
+      <div
         key={entry.item_id}
-        type="button"
+        role="button"
+        tabIndex={0}
         onClick={() => fullItem && onSelectItem(fullItem)}
-        className="w-full text-left rounded-lg border border-st-border bg-st-card hover:bg-st-muted/70 hover:border-st-border-strong p-3 transition-colors group"
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            if (fullItem) onSelectItem(fullItem);
+          }
+        }}
+        className="w-full text-left rounded-lg border border-st-border bg-st-card hover:bg-st-muted/70 hover:border-st-border-strong p-3 transition-colors group cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-st-mission"
       >
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
@@ -75,6 +83,7 @@ export function MissionBriefPanel({
               </span>
             )}
             <span className="text-[11px] font-mono text-st-muted-fg">{entry.band_label}</span>
+            <CopyBootButton itemId={entry.item_id} />
           </div>
         </div>
         <p className="mt-1.5 text-sm text-st-fg/95 line-clamp-2">{entry.title}</p>
@@ -109,7 +118,7 @@ export function MissionBriefPanel({
             </>
           )}
         </div>
-      </button>
+      </div>
     );
   };
 

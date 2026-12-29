@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { api } from "../api/client";
+import { CopyBootButton } from "./CopyBootButton";
 import type { RoadmapMilestone, RoadmapResponse, SprintEntry, WorkItem } from "../types/mvp";
 
 interface Props {
@@ -505,21 +506,32 @@ export function RoadmapSprintsPanel({ items, refreshNonce, onSelectItem, onOpenA
                         {ms.linked_items.map((li) => {
                           const full = itemById.get(li.item_id);
                           return (
-                            <button
+                            <span
                               key={li.item_id}
-                              type="button"
-                              onClick={() => full && onSelectItem(full)}
-                              disabled={!full}
-                              title={full ? `${full.title} (${li.lane})` : li.lane}
-                              className={`inline-flex items-center gap-1 font-mono text-[11px] px-2 py-0.5 rounded border transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-st-mission disabled:opacity-60 ${getLinkedItemButtonClass(
+                              className={`inline-flex items-center rounded border transition-colors ${getLinkedItemButtonClass(
                                 li.lane
                               )}`}
                             >
-                              {li.lane === "done" && (
-                                <CheckCircle2 className="w-3 h-3 text-st-mission" />
+                              <button
+                                type="button"
+                                onClick={() => full && onSelectItem(full)}
+                                disabled={!full}
+                                title={full ? `${full.title} (${li.lane})` : li.lane}
+                                className="inline-flex items-center gap-1 font-mono text-[11px] px-2 py-0.5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-st-mission disabled:opacity-60"
+                              >
+                                {li.lane === "done" && (
+                                  <CheckCircle2 className="w-3 h-3 text-st-mission" />
+                                )}
+                                <span>{li.item_id}</span>
+                              </button>
+                              {full && (
+                                <CopyBootButton
+                                  itemId={li.item_id}
+                                  compact
+                                  className="border-0 border-l border-st-border/70 rounded-none rounded-r bg-transparent py-0.5 px-1"
+                                />
                               )}
-                              <span>{li.item_id}</span>
-                            </button>
+                            </span>
                           );
                         })}
                       </div>

@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Activity, CheckCircle2, ChevronDown, ChevronUp, Layers, ShieldAlert } from "lucide-react";
+import { CopyBootButton } from "./CopyBootButton";
 import { CANONICAL_LANES, type OperationsGlidepath, type WorkItem } from "../types/mvp";
 
 interface Props {
@@ -182,11 +183,18 @@ export function OperationsBoardPanel({ items, operationsGlidepath, searchQuery, 
                     const prio = shortPriority(it.effective_priority || it.priority);
                     const lead = shortLead(it.domain_lead);
                     return (
-                      <button
+                      <div
                         key={it.item_id}
-                        type="button"
+                        role="button"
+                        tabIndex={0}
                         onClick={() => onSelectItem(it)}
-                        className="w-full text-left rounded-lg border border-st-border bg-st-card hover:border-st-copper-soft hover:bg-st-muted/70 p-2.5 transition-colors space-y-1.5"
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            onSelectItem(it);
+                          }
+                        }}
+                        className="w-full text-left rounded-lg border border-st-border bg-st-card hover:border-st-copper-soft hover:bg-st-muted/70 p-2.5 transition-colors space-y-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-st-copper-soft"
                       >
                         <div className="flex items-start justify-between gap-1.5">
                           <span
@@ -196,16 +204,19 @@ export function OperationsBoardPanel({ items, operationsGlidepath, searchQuery, 
                             {it.rank ? `#${it.rank} ` : ""}
                             {it.item_id}
                           </span>
-                          {prio && (
-                            <span
-                              title={`Priority: ${it.effective_priority || it.priority}`}
-                              className={`text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded shrink-0 ${priorityTone(
-                                it.effective_priority || it.priority
-                              )}`}
-                            >
-                              {prio}
-                            </span>
-                          )}
+                          <div className="flex items-center gap-1 shrink-0">
+                            {prio && (
+                              <span
+                                title={`Priority: ${it.effective_priority || it.priority}`}
+                                className={`text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded shrink-0 ${priorityTone(
+                                  it.effective_priority || it.priority
+                                )}`}
+                              >
+                                {prio}
+                              </span>
+                            )}
+                            <CopyBootButton itemId={it.item_id} compact />
+                          </div>
                         </div>
 
                         <p className="text-xs font-medium text-st-fg/95 leading-snug break-words">
@@ -256,7 +267,7 @@ export function OperationsBoardPanel({ items, operationsGlidepath, searchQuery, 
                             </span>
                           )}
                         </div>
-                      </button>
+                      </div>
                     );
                   })
                 )}

@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { CheckCircle2, Compass, ShieldAlert } from "lucide-react";
+import { CopyBootButton } from "./CopyBootButton";
 import { CANONICAL_LANES, type WorkItem } from "../types/mvp";
 
 interface Props {
@@ -145,11 +146,18 @@ export function MissionControlBoardPanel({ items, wipLimits, searchQuery, onSele
                     const prio = shortPriority(it.effective_priority || it.priority);
                     const lead = shortLead(it.domain_lead);
                     return (
-                      <button
+                      <div
                         key={it.item_id}
-                        type="button"
+                        role="button"
+                        tabIndex={0}
                         onClick={() => onSelectItem(it)}
-                        className="w-full text-left rounded-lg border border-st-border bg-st-card hover:border-st-mission hover:bg-st-muted/70 p-2.5 transition-colors space-y-1.5"
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            onSelectItem(it);
+                          }
+                        }}
+                        className="w-full text-left rounded-lg border border-st-border bg-st-card hover:border-st-mission hover:bg-st-muted/70 p-2.5 transition-colors space-y-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-st-mission"
                       >
                         <div className="flex items-start justify-between gap-1.5">
                           <span
@@ -175,6 +183,7 @@ export function MissionControlBoardPanel({ items, wipLimits, searchQuery, onSele
                                 {it.milestone_id}
                               </span>
                             )}
+                            <CopyBootButton itemId={it.item_id} compact />
                           </div>
                         </div>
 
@@ -232,7 +241,7 @@ export function MissionControlBoardPanel({ items, wipLimits, searchQuery, onSele
                             </span>
                           )}
                         </div>
-                      </button>
+                      </div>
                     );
                   })
                 )}

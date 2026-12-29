@@ -1,4 +1,5 @@
 import { CheckCircle2, FileText, ShieldCheck, ShieldAlert } from "lucide-react";
+import { CopyBootButton } from "./CopyBootButton";
 import type { WorkItem } from "../types/mvp";
 
 interface Props {
@@ -67,9 +68,12 @@ export function GatesQueuePanel({ items, onSelectItem, onOpenArtifact }: Props) 
                   >
                     {it.item_id}
                   </button>
-                  <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-amber-600/20 text-st-copper-soft border border-amber-600/35">
-                    {it.gate_status}
-                  </span>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-amber-600/20 text-st-copper-soft border border-amber-600/35">
+                      {it.gate_status}
+                    </span>
+                    <CopyBootButton itemId={it.item_id} compact />
+                  </div>
                 </div>
                 <p className="text-sm text-st-fg">{it.title}</p>
                 {it.next_action && (
@@ -149,9 +153,12 @@ export function GatesQueuePanel({ items, onSelectItem, onOpenArtifact }: Props) 
               {independentlyReviewed.map((it) => (
                 <tr key={it.item_id} className="hover:bg-st-card/60">
                   <td className="py-2 pr-3 font-mono text-st-mission">
-                    <button type="button" onClick={() => onSelectItem(it)} className="hover:underline">
-                      {it.item_id}
-                    </button>
+                    <div className="inline-flex items-center gap-1.5">
+                      <button type="button" onClick={() => onSelectItem(it)} className="hover:underline">
+                        {it.item_id}
+                      </button>
+                      <CopyBootButton itemId={it.item_id} compact />
+                    </div>
                   </td>
                   <td className="py-2 pr-3 text-st-stone">{it.title}</td>
                   <td className="py-2 pr-3">
