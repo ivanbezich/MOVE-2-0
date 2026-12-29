@@ -85,6 +85,16 @@ export function SeedPanel({ refreshNonce }: SeedPanelProps) {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [sortBy, setSortBy] = useState<SortKey>("priority");
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [selectedSeed, setSelectedSeed] = useState<SeedOverlayItem | null>(null);
+
+  useEffect(() => {
+    if (!selectedSeed) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedSeed(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selectedSeed]);
 
   useEffect(() => {
     let cancelled = false;
@@ -413,14 +423,26 @@ export function SeedPanel({ refreshNonce }: SeedPanelProps) {
               return (
                 <article
                   key={item.id}
-                  className="rounded-lg border border-st-border bg-st-card p-3.5 flex flex-col justify-between gap-2.5 hover:border-st-copper-soft transition-colors"
+                  onClick={() => setSelectedSeed(item)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setSelectedSeed(item);
+                    }
+                  }}
+                  className="cursor-pointer rounded-lg border border-st-border bg-st-card p-3.5 flex flex-col justify-between gap-2.5 hover:border-st-copper-soft transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-st-mission"
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 min-w-0">
                         <button
                           type="button"
-                          onClick={() => copyText(idCopyKey, item.id)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            copyText(idCopyKey, item.id);
+                          }}
                           aria-label={`Copy ${item.id}`}
                           title="Copy SEED ID"
                           className="inline-flex items-center gap-1 text-[11px] font-mono text-st-copper-soft hover:text-st-fg focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-st-mission rounded"
@@ -499,7 +521,10 @@ export function SeedPanel({ refreshNonce }: SeedPanelProps) {
 
                     <button
                       type="button"
-                      onClick={() => copyText(promptCopyKey, shapePrompt)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        copyText(promptCopyKey, shapePrompt);
+                      }}
                       aria-label={`Copy shape prompt for ${item.id}`}
                       title="Copy prompt to shape this idea in chat"
                       className="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded border border-st-border bg-st-surface text-[10px] font-mono text-st-stone hover:border-st-copper-soft hover:text-st-fg focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-st-mission"
@@ -540,6 +565,154 @@ export function SeedPanel({ refreshNonce }: SeedPanelProps) {
           )}
         </>
       )}
+
+      {selectedSeed && (() => {
+        const modeLabel = normalizeWorkMode(selectedSeed.work_mode);
+        const stageLabel =
+          selectedSeed.promoted_to || selectedSeed.resolution === "promoted"
+            ? "promoted"
+            : selectedSeed.resolution === "discarded"
+            ? "discarded"
+            : selectedSeed.stage;
+        const shapePrompt = `Shape ${selectedSeed.id} (${selectedSeed.title}) in S.E.E.D.`;
+        const cliCmd = `py -3 -B C:/src/seed-pipeline/scripts/seed.py --vault $env:SEED_VAULT show ${selectedSeed.id}`;
+        const metaRows: Array<[string, string]> = [
+          ["Stage", stageLabel || "—"],
+          ["Priority", selectedSeed.priority || "medium"],
+          ["Work Mode", modeLabel],
+          ["Spark", selectedSeed.spark || "—"],
+          ["Kind", selectedSeed.kind || "—"],
+          ["Target Holon", selectedSeed.target_holon || "—"],
+          ["Horizon", selectedSeed.horizon || "—"],
+          ["Appetite", selectedSeed.appetite || "—"],
+          ["Roadmap Ref", selectedSeed.roadmap_ref || "—"],
+          ["Resolution", selectedSeed.resolution || "—"],
+          ["Promoted To", selectedSeed.promoted_to || "—"],
+          ["Privacy Tier", selectedSeed.privacy_tier || "tier-1-personal-private"],
+          ["Updated", selectedSeed.updated || "—"],
+        ];
+
+        return (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-xs p-3 sm:p-6"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`S.E.E.D. details for ${selectedSeed.id}`}
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setSelectedSeed(null);
+            }}
+          >
+            <div className="w-full max-w-3xl max-h-[90vh] bg-st-surface border border-st-border rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+              <div className="px-5 py-3.5 border-b border-st-border flex items-start justify-between gap-4 shrink-0">
+                <div className="min-w-0 space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono text-xs font-bold text-st-copper-soft">
+                      {selectedSeed.id}
+                    </span>
+                    <span
+                      className={`text-[10px] font-mono px-1.5 py-0.5 rounded border uppercase ${getPriorityBadgeClass(
+                        selectedSeed.priority
+                      )}`}
+                    >
+                      {selectedSeed.priority || "medium"}
+                    </span>
+                    <span
+                      className={`text-[10px] font-mono px-1.5 py-0.5 rounded border uppercase ${getStageBadgeClass(
+                        selectedSeed
+                      )}`}
+                    >
+                      {stageLabel}
+                    </span>
+                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-st-card border border-st-border text-st-muted-fg">
+                      {selectedSeed.privacy_tier || "tier-1-personal-private"}
+                    </span>
+                  </div>
+                  <h2 className="text-lg font-semibold text-st-fg leading-snug">
+                    {selectedSeed.title}
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedSeed(null)}
+                  aria-label="Close S.E.E.D. detail view"
+                  className="p-1.5 rounded-lg text-st-muted-fg hover:text-st-fg hover:bg-st-muted"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="p-5 overflow-y-auto flex-1 space-y-4 text-xs">
+                <div className="rounded-xl border border-st-border bg-st-card p-4 space-y-1.5">
+                  <div className="font-mono uppercase tracking-wider text-st-muted-fg text-[10px]">
+                    Summary (Frontmatter)
+                  </div>
+                  <p className="text-sm text-st-fg/95 leading-relaxed whitespace-pre-wrap">
+                    {selectedSeed.summary || "No summary recorded in frontmatter."}
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-st-border bg-st-card p-4 space-y-2.5">
+                  <div className="font-mono uppercase tracking-wider text-st-muted-fg text-[10px]">
+                    Metadata Fields
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    {metaRows.map(([label, val]) => (
+                      <div
+                        key={label}
+                        className="rounded-lg border border-st-border/70 bg-st-surface p-2"
+                      >
+                        <div className="text-[10px] font-mono text-st-muted-fg">{label}</div>
+                        <div className="mt-0.5 font-mono text-st-fg break-all">{val}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="rounded-lg border border-dashed border-st-border bg-st-bg/60 px-3 py-2 text-[11px] font-mono text-st-muted-fg">
+                  Frontmatter-only view — Markdown body prose stays strictly local in seed-vault.
+                </div>
+              </div>
+
+              <div className="px-5 py-3 border-t border-st-border flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => copyText(`modal-shape:${selectedSeed.id}`, shapePrompt)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-st-copper/60 bg-st-copper/15 hover:bg-st-copper/25 text-xs font-mono text-st-fg"
+                >
+                  {copiedKey === `modal-shape:${selectedSeed.id}` ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-st-mission" />
+                      Copied Shape Prompt
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="w-3.5 h-3.5 text-st-copper-soft" />
+                      Copy Shape Prompt
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => copyText(`modal-cli:${selectedSeed.id}`, cliCmd)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-st-border bg-st-card hover:border-st-mission text-xs font-mono text-st-stone"
+                >
+                  {copiedKey === `modal-cli:${selectedSeed.id}` ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-st-mission" />
+                      Copied CLI Command
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" />
+                      Copy seed.py Command
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </section>
   );
 }
