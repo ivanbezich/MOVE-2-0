@@ -7,7 +7,7 @@ priority: P3-low
 appetite: m
 consequence_of_waiting: low
 title: MOVE Common periodic system audit, optimization & self-heal playbook (cap-ai-systems-engineer)
-lane: in-progress
+lane: backlog
 phase: ORGANIZE
 gate_status: PENDING
 wip_weight: 0
@@ -21,7 +21,8 @@ blueprint_ref: capabilities/skills/ai-systems-engineer/references/system-audit-a
 receipt_ref: null
 depends_on: []
 settled_framing:
-- Origin traced to S-075 concern 3 and S-082/S-083 5-phase Zero-Waste System Audit & Heal (34/50 -> 43/50).
+- Origin traced to S-075 concern 3 and S-082/S-083 5-phase Zero-Waste System Audit
+  & Heal (34/50 -> 43/50).
 - Decision (S-110, Ivan approved Option A): extend cap-ai-systems-engineer with references/system-audit-and-heal.md
     (zero new skill tax) instead of creating a separate standalone skill.
 - Covers 13 scoped "skeleton & organs" lenses: AI OS context/caching, progressive
@@ -47,8 +48,8 @@ execution_hints:
   autonomy: gated_interactive
   required_capabilities:
   - shell
-updated_at: '2026-12-28T05:39:53Z'
-version: 3
+updated_at: '2026-12-29T02:32:22Z'
+version: 4
 impact_scope: system_wide
 accelerates: []
 domain_lead: cap-ai-systems-engineer

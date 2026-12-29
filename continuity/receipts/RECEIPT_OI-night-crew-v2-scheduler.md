@@ -6,7 +6,13 @@ verdict: ACCEPT
 builder_session_id: 11e6eb76-e77f-4ec7-bec0-0e20023d5d08
 reviewer_session_id: f57da6a8-ba03-4c76-bab0-90bfbf5d64c6
 blueprint_ref: docs/blueprints/BLUEPRINT_OI-night-crew-v2-scheduler.md
-harvest_status: deferred
+harvest_status: "complete"
+harvest_audit:
+  skill_workflow: "No new skill needed; Night Crew v2 and off-hours policy live in docs/operational/off-hours-maintenance.md and scripts/night_crew_*.py."
+  prompt_pattern: "N/A (Delegation Visibility rule already codified in AGENTS.md and docs/operational/delegation-scope.md at 389bfd3 and refined at a07d743)."
+  template_boilerplate: "N/A (reuses existing RECEIPT_* and Sync-Tower NightCrewPanel patterns)."
+  decision_lesson: "Both lessons_learned (frontend TSX plain-language lint and compile_mission_control --format all before git push) are already enforced deterministically by lint_plain_language.py and deployment_gate.py."
+  identity_context: "No profile/ or identity changes; S-122 quarantine seal audited and marked harvested in S-124."
 closed_at: "2026-12-29T02:01:00Z"
 findings_vs_decisions:
   findings:

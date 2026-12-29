@@ -8,7 +8,7 @@ appetite: m
 consequence_of_waiting: moderate
 title: 'Deterministic realignment extensions: unified gate, system_revision tags,
   and routing eval'
-lane: in-progress
+lane: backlog
 phase: CONCEIVE
 gate_status: PENDING
 wip_weight: 0
@@ -47,5 +47,5 @@ open_questions:
   Phase 2 golden intent-routing evals (marked UNVERIFIED — EXTERNAL RESEARCH SKIPPED
   during S-088 triage).
 created_at: '2026-12-27T06:55:00Z'
-updated_at: '2026-12-28T05:47:44Z'
-version: 2
+updated_at: '2026-12-29T02:32:21Z'
+version: 3

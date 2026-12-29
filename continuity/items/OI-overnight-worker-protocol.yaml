@@ -6,16 +6,18 @@ privacy_tier: tier-0-public
 priority: P3-low
 appetite: s
 consequence_of_waiting: low
-title: 'Off-Hours Maintenance Catalog & Night Manager Policy: lightweight policy defining which report-only maintenance tasks can run on manual crons and where morning summaries land'
-lane: backlog
-phase: CONCEIVE
-gate_status: PENDING
+title: 'Off-Hours Maintenance Catalog & Night Manager Policy: lightweight policy defining
+  which report-only maintenance tasks can run on manual crons and where morning summaries
+  land'
+lane: done
+phase: EVOLVE
+gate_status: CLOSED
 wip_weight: 0
 accountable_role: davinci
 track: sprint
-needs_ivan: true
-builder_session_id: null
-reviewer_session_id: null
+needs_ivan: false
+builder_session_id: 11e6eb76-e77f-4ec7-bec0-0e20023d5d08
+reviewer_session_id: f57da6a8-ba03-4c76-bab0-90bfbf5d64c6
 blueprint_ref: null
 receipt_ref: null
 depends_on: []
@@ -34,11 +36,11 @@ settled_framing:
   off-schedule) and (2) Night Manager coordination & morning-review policy (landing
   spot, failure visibility, and hard report-only guardrails respecting Pickup Hold
   and 5 Red Lines).'
-- 'Reuse existing MOVE surfaces (ollama-local cooldown queue, Stage 3.5 Quarantine
-  seals, Sync-Tower Inbox/Alerts, verify_move_contracts.py, docs_staleness.py,
-  ai_bus.py intake-check) instead of adding a parallel task queue.'
-- 'MOVE sets task-class boundaries only; model and endpoint selection stay harness-owned
-  (Rule 5).'
+- Reuse existing MOVE surfaces (ollama-local cooldown queue, Stage 3.5 Quarantine
+  seals, Sync-Tower Inbox/Alerts, verify_move_contracts.py, docs_staleness.py, ai_bus.py
+  intake-check) instead of adding a parallel task queue.
+- MOVE sets task-class boundaries only; model and endpoint selection stay harness-owned
+  (Rule 5).
 - 'All 3 v1 decisions locked 2026-12-28 (S-121) and published to docs/operational/off-hours-maintenance.md:
   5 report-only checks, single overwritten workbench/outputs/MORNING_BRIEF.md landing
   spot, manual / Sync-Tower Artifacts morning review, no new skill.'
@@ -50,8 +52,8 @@ execution_hints:
   autonomy: report_only
   required_capabilities:
   - shell
-updated_at: '2026-12-28T18:19:00Z'
-version: 2
+updated_at: '2026-12-29T02:33:07Z'
+version: 4
 impact_scope: system_wide
 accelerates:
 - OI-system-optimization
