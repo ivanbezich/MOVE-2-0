@@ -260,19 +260,33 @@ export default function App() {
       } else if (e.key === "r") {
         handleRefresh();
       } else if (e.key === "i") {
-        setView("inbox");
+        navigateView("inbox");
       } else if (e.key === "o") {
         setOutboxOpen((prev) => !prev);
       } else if (e.key >= "1" && e.key <= "9") {
         const idx = Number(e.key) - 1;
         if (idx < NAV_ITEMS.length) {
-          setView(NAV_ITEMS[idx].id);
+          navigateView(NAV_ITEMS[idx].id);
         }
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [handleRefresh]);
+
+  const navigateView = useCallback((nextView: ViewId) => {
+    setView(nextView);
+    const url = new URL(window.location.href);
+    if (nextView === "brief") {
+      url.searchParams.delete("view");
+    } else {
+      url.searchParams.set("view", nextView);
+    }
+    if (nextView !== "artifacts") {
+      url.searchParams.delete("path");
+    }
+    window.history.replaceState({}, "", url.toString());
+  }, []);
 
   const handleOpenArtifact = useCallback((path: string) => {
     setArtifactPath(path);
@@ -378,7 +392,7 @@ export default function App() {
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => setView(item.id)}
+                  onClick={() => navigateView(item.id)}
                   className={`flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
                     active
                       ? "bg-st-copper text-st-fg font-semibold shadow-sm"
@@ -461,7 +475,7 @@ export default function App() {
             {liveAlertTotal > 0 && (
               <button
                 type="button"
-                onClick={() => setView("sessions")}
+                onClick={() => navigateView("sessions")}
                 title="View live sessions"
                 className={`inline-flex items-center gap-1.5 font-mono text-xs px-2.5 py-1 rounded-full border transition-colors ${
                   hasActiveLive
@@ -496,7 +510,7 @@ export default function App() {
                 onChange={(e) => {
                   setSearchQuery(e.target.value);
                   if (view !== "mission" && view !== "operations" && e.target.value.trim()) {
-                    setView("mission");
+                    navigateView("mission");
                   }
                 }}
                 placeholder="Search items (/)…"
@@ -564,7 +578,7 @@ export default function App() {
                                 <button
                                   type="button"
                                   onClick={() => {
-                                    if (item.view) setView(item.view);
+                                    if (item.view) navigateView(item.view);
                                     else if (item.artifactPath) handleOpenArtifact(item.artifactPath);
                                     setPromptsOpen(false);
                                   }}
@@ -640,7 +654,7 @@ export default function App() {
                   liveSessions={liveSessions}
                   onSelectItem={setSelectedItem}
                   onOpenArtifact={handleOpenArtifact}
-                  onSwitchView={(v) => setView(v)}
+                  onSwitchView={(v) => navigateView(v)}
                 />
               )}
               {view === "mission" && (

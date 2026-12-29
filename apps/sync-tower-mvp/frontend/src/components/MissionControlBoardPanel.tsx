@@ -151,8 +151,11 @@ export function MissionControlBoardPanel({ items, wipLimits, searchQuery, onSele
                         onClick={() => onSelectItem(it)}
                         className="w-full text-left rounded-lg border border-st-border bg-st-card hover:border-st-mission hover:bg-st-muted/70 p-2.5 transition-colors space-y-1.5"
                       >
-                        <div className="flex items-center justify-between gap-1.5">
-                          <span className="font-mono text-[11px] font-semibold text-st-mission truncate">
+                        <div className="flex items-start justify-between gap-1.5">
+                          <span
+                            title={it.item_id}
+                            className="font-mono text-[11px] font-semibold text-st-mission break-all leading-tight"
+                          >
                             {it.rank ? `#${it.rank} ` : ""}
                             {it.item_id}
                           </span>
@@ -175,7 +178,7 @@ export function MissionControlBoardPanel({ items, wipLimits, searchQuery, onSele
                           </div>
                         </div>
 
-                        <p className="text-xs font-medium text-st-fg/95 line-clamp-2 leading-snug">
+                        <p className="text-xs font-medium text-st-fg/95 leading-snug break-words">
                           {it.title}
                         </p>
 
