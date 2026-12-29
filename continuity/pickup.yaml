@@ -1,9 +1,9 @@
 # Local reading index only. These keys do not register topics or grant authority.
-current: session-s-119
-scope: MOVE Email Bridge SPIKE, Oracle Deployment & Multi-Recipient WhatsApp Alerts
+current: session-s-137
+scope: OI-evolve-feedback-loop Gate 4 closed (DEC-06 ACCEPT S-137)
 decisions_due: &id001 []
-return_point: MOVE Common main @ HEAD (push held); ollama-arm-01 move-email-bridge.service
-  + move-comms-hub.service active
+return_point: MOVE Common main @ ee2309a (4 commits unpushed, push held); OI-evolve-feedback-loop
+  CLOSED.
 supersedes: Supersedes S-110 return point; preserves all default spend/push/profile-write
   holds.
 holds:
@@ -139,8 +139,22 @@ sources:
   session-s-117: workbench/outputs/HANDOFF_S-117_sync_tower_move_logo_operations_first_ui_and_hyb.md
   session-s-120: workbench/outputs/HANDOFF_S-120_interactive_inline_html_move_hud_and_sync_tower_.md
   session-s-119: workbench/outputs/HANDOFF_S-119_move_email_bridge_spike_oracle_deployment_multi_.md
-session_count: 120
-latest_session: S-120
+  session-s-123: workbench/outputs/HANDOFF_S-123_restore_always_on_hybrid_delegation_visibility_r.md
+  session-s-122: workbench/outputs/HANDOFF_S-122_night_crew_v1_fixes_v2_pool_aware_auto_scheduler.md
+  session-s-125: workbench/outputs/HANDOFF_S-125_sync_tower_unified_inbox_blueprint_slices_1_2.md
+  session-s-126: workbench/outputs/HANDOFF_S-126_workbench_inbox_full_triage_10_to_0_and_sort_out.md
+  session-s-127: workbench/outputs/HANDOFF_S-127_oi_workbench_inbox_sortout_and_automation_closed.md
+  session-s-129: workbench/outputs/HANDOFF_S-129_s_e_e_d_vault_vetting_19_to_4_active_seed_019_co.md
+  session-s-128: workbench/outputs/HANDOFF_S-128_ai_bus_attention_fix_sync_tower_seed_roadmap_ux_.md
+  session-s-130: workbench/outputs/HANDOFF_S-130_resources_bridges_hub_slices_1_2_shipped_at_ee66.md
+  session-s-131: workbench/outputs/HANDOFF_S-131_m13_4_oracle_hermes_hmac_v2_webhook_wired_sprint.md
+  session-s-132: workbench/outputs/HANDOFF_S-132_oi_deterministic_realignment_closed_c8c2e5b_oi_s.md
+  session-s-134: workbench/outputs/HANDOFF_S-134_mode_a_vetting_of_headroom_ccr_context_compressi.md
+  session-s-135: workbench/outputs/HANDOFF_S-135_oi_evolve_feedback_loop_slices_1_3_shipped_9d24a.md
+  session-s-136: workbench/outputs/HANDOFF_S-136_promote_oi_artifact_slicer_ccr_add_oi_tracker_en.md
+  session-s-137: workbench/outputs/HANDOFF_S-137_oi_evolve_feedback_loop_gate_4_closed_dec_06_acc.md
+session_count: 137
+latest_session: S-137
 last_harness: antigravity
 streams:
   oi-gdrive-organize-and-bind:
@@ -188,18 +202,18 @@ streams:
     status: closed
     updated_at: '2026-12-22T05:43:08Z'
   default:
-    current: session-s-119
-    topic: MOVE Email Bridge SPIKE, Oracle Deployment & Multi-Recipient WhatsApp Alerts
-    scope: MOVE Email Bridge SPIKE, Oracle Deployment & Multi-Recipient WhatsApp Alerts
+    current: session-s-137
+    topic: OI-evolve-feedback-loop Gate 4 closed (DEC-06 ACCEPT S-137)
+    scope: OI-evolve-feedback-loop Gate 4 closed (DEC-06 ACCEPT S-137)
     decisions_due: *id001
-    return_point: MOVE Common main @ HEAD (push held); ollama-arm-01 move-email-bridge.service
-      + move-comms-hub.service active
+    return_point: MOVE Common main @ ee2309a (4 commits unpushed, push held); OI-evolve-feedback-loop
+      CLOSED.
     supersedes: Supersedes S-110 return point; preserves all default spend/push/profile-write
       holds.
-    latest_session: S-119
+    latest_session: S-137
     last_harness: antigravity
     status: paused
-    updated_at: '2026-12-29T00:23:08Z'
+    updated_at: '2026-12-29T13:47:34Z'
   skill-authoring-and-galileo-research:
     current: session-s-009
     topic: MOVE contract verification extended for top-level related_skills / requires_skills
@@ -300,6 +314,104 @@ streams:
     last_harness: antigravity
     status: closed
     updated_at: '2026-12-28T11:58:58Z'
+  delegation-visibility-rule:
+    current: session-s-123
+    topic: Restore always-on hybrid Delegation Visibility rule in AGENTS.md
+    scope: Restore always-on hybrid Delegation Visibility rule in AGENTS.md
+    decisions_due: []
+    return_point: MOVE Common main @ 389bfd3 (push held)
+    supersedes: Supersedes S-110 return point; preserves all default spend/push/profile-write
+      holds.
+    latest_session: S-123
+    last_harness: antigravity
+    status: closed
+    updated_at: '2026-12-29T01:53:43Z'
+  workbench-inbox-triage:
+    current: session-s-127
+    topic: OI-workbench-inbox-sortout-and-automation closed and pushed (fast-track)
+    scope: OI-workbench-inbox-sortout-and-automation closed and pushed (fast-track)
+    decisions_due: []
+    return_point: 'MOVE Common origin/main @ c7865e1; Sync-Tower live on http://127.0.0.1:8787?view=inbox;
+      workbench/inbox/ at 0 files; next queued items: OI-free-model-priority-order,
+      OI-galileo-facts-not-priors, or S-125 fresh review.'
+    supersedes: Supersedes S-110 return point; preserves all default spend/push/profile-write
+      holds.
+    latest_session: S-127
+    last_harness: antigravity
+    status: closed
+    updated_at: '2026-12-29T03:58:13Z'
+  seed-vault-vetting:
+    current: session-s-129
+    topic: S.E.E.D. vault vetting (19 to 4 active), SEED-019 concept, OI-sync-tower-resources-and-bridges-hub
+    scope: S.E.E.D. vault vetting (19 to 4 active), SEED-019 concept, OI-sync-tower-resources-and-bridges-hub
+    decisions_due: []
+    return_point: MOVE Common main @ 96543f0 (push held); C:/src/seed-vault @ f4fcbc4
+      (4 active concepts, 0 lint warnings); default stream S-125 preserved for fresh
+      review.
+    supersedes: Supersedes S-110 return point; preserves all default spend/push/profile-write
+      holds.
+    latest_session: S-129
+    last_harness: antigravity
+    status: closed
+    updated_at: '2026-12-29T04:37:24Z'
+  resources-and-bridges-hub:
+    current: session-s-130
+    topic: Resources & Bridges Hub Slices 1-2 shipped at ee66cb0
+    scope: Resources & Bridges Hub Slices 1-2 shipped at ee66cb0
+    decisions_due: []
+    return_point: MOVE Common main @ ee66cb0 (push held); Sync-Tower live on http://127.0.0.1:8787?view=resources;
+      fresh Independent Implementation Review pending for ee66cb0.
+    supersedes: Supersedes S-110 return point; preserves all default spend/push/profile-write
+      holds.
+    latest_session: S-130
+    last_harness: antigravity
+    status: closed
+    updated_at: '2026-12-29T05:18:09Z'
+  m13-4-oracle-webhook-and-harvest:
+    current: session-s-131
+    topic: M13.4 Oracle Hermes HMAC V2 webhook wired, SPRINT-M13 closed & pushed (4c41e6f),
+      Harvest S-126/127/129 sealed (e3cafc1)
+    scope: M13.4 Oracle Hermes HMAC V2 webhook wired, SPRINT-M13 closed & pushed (4c41e6f),
+      Harvest S-126/127/129 sealed (e3cafc1)
+    decisions_due: []
+    return_point: MOVE Common main @ e3cafc1 (1 commit ahead of origin/main, push
+      held); SPRINT-M13 CLOSED; workbench/inbox/ at 0 files; 2 quarantine seals remain
+      pending_audit (S-128, S-130).
+    supersedes: Supersedes S-110 return point; preserves all default spend/push/profile-write
+      holds.
+    latest_session: S-131
+    last_harness: antigravity
+    status: closed
+    updated_at: '2026-12-29T12:12:47Z'
+  headroom-ccr-vetting:
+    current: session-s-134
+    topic: Mode A vetting of Headroom CCR context compression & shaped SEED-022 capture
+    scope: Mode A vetting of Headroom CCR context compression & shaped SEED-022 capture
+    decisions_due: []
+    return_point: C:/src/seed-vault @ 07c6dd6 (5/5 active concepts, 0 lint warnings);
+      MOVE Common main @ 46d4a6a (VET_2026-12-28-headroom-context-compression.md staged
+      in workbench/active/).
+    supersedes: Supersedes S-110 return point; preserves all default spend/push/profile-write
+      holds.
+    latest_session: S-134
+    last_harness: antigravity
+    status: closed
+    updated_at: '2026-12-29T12:56:07Z'
+  headroom-ccr-and-tracker-routing:
+    current: session-s-136
+    topic: Promote OI-artifact-slicer-ccr & add OI-tracker-entry-routing-and-continuation-gate
+      to M16 Wave 2
+    scope: Promote OI-artifact-slicer-ccr & add OI-tracker-entry-routing-and-continuation-gate
+      to M16 Wave 2
+    decisions_due: []
+    return_point: MOVE Common main @ d4dcfc9 (push held); C:/src/seed-vault @ 002f097
+      (4 active concepts, 0 lint warnings); Sync-Tower live on http://127.0.0.1:8787.
+    supersedes: Supersedes S-110 return point; preserves all default spend/push/profile-write
+      holds.
+    latest_session: S-136
+    last_harness: antigravity
+    status: closed
+    updated_at: '2026-12-29T13:42:36Z'
 open_items:
 - id: OI-four-pillar-design-core
   priority: P2-medium

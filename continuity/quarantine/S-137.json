@@ -1,0 +1,25 @@
+{
+  "session_id": "S-137",
+  "workspace_id": "move",
+  "harness": "antigravity",
+  "stream": "default",
+  "start_sha": "d4dcfc9",
+  "end_sha": "ee2309a",
+  "touched_paths": [
+    "continuity/current-state.yaml",
+    "continuity/events.jsonl",
+    "continuity/items/OI-evolve-feedback-loop.yaml",
+    "continuity/items/OI-system-optimization.yaml",
+    "continuity/receipts/RECEIPT_OI-evolve-feedback-loop.md",
+    "docs/blueprints/BLUEPRINT_OI-evolve-feedback-loop.md",
+    "docs/blueprints/BLUEPRINT_OI-sync-tower-refactoring.md",
+    "scripts/mc_move.py"
+  ],
+  "execution_mode": "governed",
+  "harvest_status": "none",
+  "candidate_paths": [],
+  "created_at": "2026-12-29T13:47:34Z",
+  "harvested_at": null,
+  "harvest_receipt_ref": null,
+  "lesson_signal": false
+}
