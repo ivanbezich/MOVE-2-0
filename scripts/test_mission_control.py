@@ -936,6 +936,84 @@ sys.exit(mission_control_transition.main())
         self.assertNotEqual(bad_empty.returncode, 0)
         self.assertIn("REVIEW_REQUIRES_OUTPUT", bad_empty.stderr)
 
+    def test_dep_blocked_guard_and_override(self) -> None:
+        self._write_item(
+            item_id="OI-dep-upstream",
+            lane="backlog",
+            phase="CONCEIVE",
+            gate_status="PENDING",
+            builder_session_id=None,
+            blueprint_ref=None,
+            receipt_ref=None,
+            version=1,
+        )
+        self._write_item(
+            item_id="OI-dep-downstream",
+            lane="ready",
+            phase="ORGANIZE",
+            gate_status="GATE_1_APPROVED",
+            depends_on=["OI-dep-upstream"],
+            builder_session_id=None,
+            blueprint_ref=None,
+            receipt_ref=None,
+            version=1,
+        )
+
+        # Claiming downstream while upstream is not done must fail with DEP_BLOCKED
+        blocked_claim = self._run_transition(
+            "claim", "--root", str(self.tmp), "--item-id", "OI-dep-downstream",
+            "--session-id", "sess-d1", "--harness", "antigravity",
+        )
+        self.assertNotEqual(blocked_claim.returncode, 0)
+        self.assertIn("DEP_BLOCKED", blocked_claim.stderr)
+
+        # Override lets claim proceed and logs dep_override_reason
+        override_claim = self._run_transition(
+            "claim", "--root", str(self.tmp), "--item-id", "OI-dep-downstream",
+            "--session-id", "sess-d1", "--harness", "antigravity",
+            "--allow-dep-override", "prep docs only",
+        )
+        self.assertEqual(override_claim.returncode, 0, override_claim.stderr)
+        self.assertIn("DEP_OVERRIDE", override_claim.stderr)
+
+        # Moving downstream to in-progress without override must still fail with DEP_BLOCKED
+        blocked_trans = self._run_transition(
+            "transition", "--root", str(self.tmp), "--item-id", "OI-dep-downstream",
+            "--session-id", "sess-d1", "--harness", "antigravity",
+            "--to-lane", "in-progress", "--expected-version", "1",
+            "--idempotency-key", "k-dep-blocked-trans",
+        )
+        self.assertNotEqual(blocked_trans.returncode, 0)
+        self.assertIn("DEP_BLOCKED", blocked_trans.stderr)
+
+        # Claiming upstream while downstream holds an active lease warns on stderr
+        upstream_claim = self._run_transition(
+            "claim", "--root", str(self.tmp), "--item-id", "OI-dep-upstream",
+            "--session-id", "sess-u1", "--harness", "antigravity",
+        )
+        self.assertEqual(upstream_claim.returncode, 0, upstream_claim.stderr)
+        self.assertIn("DEP_NEIGHBOR_WARNING", upstream_claim.stderr)
+        self.assertIn("OI-dep-downstream", upstream_claim.stderr)
+
+        # Once upstream is done, downstream claim succeeds cleanly with zero DEP_BLOCKED
+        self._run_transition(
+            "release", "--root", str(self.tmp), "--item-id", "OI-dep-downstream",
+            "--session-id", "sess-d1",
+        )
+        self._write_item(
+            item_id="OI-dep-upstream",
+            lane="done",
+            phase="EVOLVE",
+            gate_status="CLOSED",
+            version=2,
+        )
+        ok_claim = self._run_transition(
+            "claim", "--root", str(self.tmp), "--item-id", "OI-dep-downstream",
+            "--session-id", "sess-d2", "--harness", "hermes",
+        )
+        self.assertEqual(ok_claim.returncode, 0, ok_claim.stderr)
+        self.assertNotIn("DEP_BLOCKED", ok_claim.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

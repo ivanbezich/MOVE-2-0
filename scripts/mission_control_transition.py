@@ -45,6 +45,62 @@ DEFAULT_KERNEL_PREFIXES: tuple[str, ...] = (
 )
 
 
+def _find_unfinished_dependencies(root: Path, item: dict[str, Any]) -> list[tuple[str, str]]:
+    """Return (dep_id, lane_or_missing) for any depends_on item that is not done."""
+    items_dir = root / "continuity" / "items"
+    unfinished: list[tuple[str, str]] = []
+    for raw_dep in item.get("depends_on") or []:
+        dep_id = str(raw_dep).strip()
+        if not dep_id:
+            continue
+        dep_path = items_dir / f"{dep_id}.yaml"
+        if not dep_path.is_file():
+            unfinished.append((dep_id, "missing"))
+            continue
+        dep_data = yaml.safe_load(dep_path.read_text(encoding="utf-8")) or {}
+        dep_lane = str(dep_data.get("lane") or "unknown")
+        if dep_lane != "done":
+            unfinished.append((dep_id, dep_lane))
+    return unfinished
+
+
+def _find_active_dependency_neighbors(
+    root: Path,
+    leases_dir: Path,
+    item_id: str,
+    item: dict[str, Any],
+    now: datetime,
+) -> list[str]:
+    """Return warning messages for actively leased upstream/downstream/accelerated neighbors."""
+    if not leases_dir.is_dir():
+        return []
+    items_dir = root / "continuity" / "items"
+    my_deps = {str(d).strip() for d in (item.get("depends_on") or []) if str(d).strip()}
+    my_accel = {str(a).strip() for a in (item.get("accelerates") or []) if str(a).strip()}
+    warnings: list[str] = []
+    for path in sorted(leases_dir.glob("*.lease.json")):
+        other_lease = read_lease(path)
+        if not other_lease or not is_lease_active(other_lease, now):
+            continue
+        other_id = str(other_lease.get("item_id") or "")
+        if not other_id or other_id == item_id:
+            continue
+        other_session = str(other_lease.get("session_id") or "unknown")
+        if other_id in my_deps:
+            warnings.append(f"upstream '{other_id}' is leased by session '{other_session}'")
+            continue
+        if other_id in my_accel:
+            warnings.append(f"accelerated item '{other_id}' is leased by session '{other_session}'")
+            continue
+        other_path = items_dir / f"{other_id}.yaml"
+        if other_path.is_file():
+            other_data = yaml.safe_load(other_path.read_text(encoding="utf-8")) or {}
+            other_deps = {str(d).strip() for d in (other_data.get("depends_on") or []) if str(d).strip()}
+            if item_id in other_deps:
+                warnings.append(f"downstream '{other_id}' (depends on '{item_id}') is leased by session '{other_session}'")
+    return warnings
+
+
 def validate_track_sprint_binding(item: dict[str, Any]) -> tuple[bool, str | None]:
     """Ensure sprint_id is only attached to track=='sprint' (or legacy items without track)."""
     track = item.get("track")
@@ -221,6 +277,26 @@ def _claim(args: argparse.Namespace, state: Path) -> int:
         )
         return 1
 
+    item = yaml.safe_load(item_path.read_text(encoding="utf-8")) or {}
+    dep_override = (getattr(args, "allow_dep_override", None) or "").strip()
+    unfinished_deps = _find_unfinished_dependencies(root, item)
+    if unfinished_deps and not dep_override:
+        dep_summary = ", ".join(f"{dep} ({lane})" for dep, lane in unfinished_deps)
+        print(
+            f"DEP_BLOCKED: Item '{args.item_id}' has unfinished depends_on prerequisite(s): {dep_summary}. "
+            f"Finish upstream first or pass --allow-dep-override \"<reason>\".",
+            file=sys.stderr,
+        )
+        return 1
+    if unfinished_deps and dep_override:
+        dep_summary = ", ".join(f"{dep} ({lane})" for dep, lane in unfinished_deps)
+        print(
+            f"DEP_OVERRIDE: Claiming '{args.item_id}' despite unfinished prerequisite(s) [{dep_summary}]: {dep_override}",
+            file=sys.stderr,
+        )
+    for warn in _find_active_dependency_neighbors(root, leases_dir, args.item_id, item, now):
+        print(f"DEP_NEIGHBOR_WARNING: {warn}", file=sys.stderr)
+
     claimed_paths = _norm_paths(getattr(args, "claim_path", None))
     overlaps = _find_path_conflicts(
         leases_dir,
@@ -261,11 +337,12 @@ def _claim(args: argparse.Namespace, state: Path) -> int:
         lease["base_sha"] = base_sha
     if claimed_paths:
         lease["claimed_paths"] = claimed_paths
+    if unfinished_deps and dep_override:
+        lease["dep_override_reason"] = dep_override
 
     reg_path = getattr(args, "resource_register", None)
     strict_route = bool(getattr(args, "strict_route", False))
     if reg_path or strict_route:
-        item = yaml.safe_load(item_path.read_text(encoding="utf-8"))
         resources = load_resource_register(Path(reg_path)) if reg_path else None
         route_res = evaluate_claim_route(
             item,
@@ -517,6 +594,24 @@ def _transition(args: argparse.Namespace, state: Path) -> int:
         )
         return 1
 
+    if args.to_lane == "in-progress":
+        dep_override = (getattr(args, "allow_dep_override", None) or "").strip()
+        unfinished_deps = _find_unfinished_dependencies(root, item)
+        if unfinished_deps and not dep_override:
+            dep_summary = ", ".join(f"{dep} ({lane})" for dep, lane in unfinished_deps)
+            print(
+                f"DEP_BLOCKED: Cannot move '{args.item_id}' to 'in-progress' with unfinished depends_on: {dep_summary}. "
+                f"Finish upstream first or pass --allow-dep-override \"<reason>\".",
+                file=sys.stderr,
+            )
+            return 1
+        if unfinished_deps and dep_override:
+            dep_summary = ", ".join(f"{dep} ({lane})" for dep, lane in unfinished_deps)
+            print(
+                f"DEP_OVERRIDE: Moving '{args.item_id}' to 'in-progress' despite unfinished [{dep_summary}]: {dep_override}",
+                file=sys.stderr,
+            )
+
     # 5. Human Gate Approval Authority check
     is_gate_approval = args.event_type == "gate_approved" or (
         args.to_gate_status is not None and "APPROVED" in args.to_gate_status
@@ -698,6 +793,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_claim.add_argument("--resource-register", help="Optional explicit resource-register JSON path for claim-time routing")
     p_claim.add_argument("--caller-cap", action="append", default=None, help="Caller capability available locally (repeatable)")
     p_claim.add_argument("--strict-route", action="store_true", help="Exit 2 and refuse claim if router returns hold_for_human")
+    p_claim.add_argument(
+        "--allow-dep-override",
+        default=None,
+        help="Explicit reason to override DEP_BLOCKED when depends_on prerequisites are not yet done",
+    )
 
     p_route = subparsers.add_parser("route", help="Evaluate deterministic claim-time route for an item")
     p_route.add_argument("--root", required=True, help="Path to MOVE workspace root")
@@ -754,6 +854,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_trans.add_argument("--hotfix-file", action="append", default=None, help="Changed file path for hotfix gate")
     p_trans.add_argument("--blocking-live-work", action="store_true", help="Confirm hotfix blocks live work")
     p_trans.add_argument("--zero-scope-creep", action="store_true", help="Confirm hotfix introduces zero scope creep")
+    p_trans.add_argument(
+        "--allow-dep-override",
+        default=None,
+        help="Explicit reason to override DEP_BLOCKED when moving to in-progress with unfinished depends_on",
+    )
 
     return parser
 
