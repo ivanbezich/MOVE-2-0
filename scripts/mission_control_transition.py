@@ -656,9 +656,9 @@ def _transition(args: argparse.Namespace, state: Path) -> int:
             )
             return 1
 
-    # 6b. Independent Implementation Review self-review check on review -> done or CLOSED
+    # 6b. Independent Implementation Review self-review check on closing (including direct in-progress -> done)
     is_closing = (
-        (item.get("lane") == "review" and args.to_lane == "done")
+        args.to_lane == "done"
         or args.to_gate_status == "CLOSED"
         or args.event_type == "closed"
     )

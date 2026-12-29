@@ -105,7 +105,7 @@ def get_changed_files(
         return sorted(set(files)), f"{b}..{h}", None
 
     if mode == "pre-commit":
-        res = _run_git(root, "diff", "--cached", "--name-only", "--diff-filter=ACMR")
+        res = _run_git(root, "diff", "--cached", "--name-only", "--diff-filter=ACMRD")
         if res.returncode != 0:
             return [], "staged", f"git diff --cached failed: {res.stderr.strip()}"
         files = [_norm(l.strip()) for l in res.stdout.splitlines() if l.strip()]
@@ -152,7 +152,13 @@ def extract_commit_acks(
     res = _run_git(root, *cmd)
     if res.returncode != 0:
         return set()
-    return {_norm(m.group(1)) for m in ACK_TRAILER_RE.finditer(res.stdout)}
+    acks: set[str] = set()
+    for m in ACK_TRAILER_RE.finditer(res.stdout):
+        for raw in m.group(1).split(","):
+            tok = raw.strip()
+            if tok:
+                acks.add(_norm(tok))
+    return acks
 
 
 def analyze_manifest_impact(

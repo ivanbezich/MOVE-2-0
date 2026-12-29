@@ -15,6 +15,8 @@ advisory_scan_paths:
   - "config/schema"
   - "capabilities/skills"
   - "apps/sync-tower-mvp/backend/app"
+  - "docs"
+  - "governance"
 
 edges:
   - id: "work-item-schema"
@@ -94,3 +96,57 @@ edges:
         reason: "Wires pre-commit (advisory) and pre-push (blocking) hooks"
       - path: "capabilities/skills/devops-pod/references/stage-handoff-contracts.md"
         reason: "Documents Gate-C deterministic runner"
+
+  - id: "lesson-store-contract"
+    producer_paths:
+      - "scripts/lesson_store.py"
+      - "docs/knowledge/lessons.json"
+    keywords:
+      - "lesson_store.py"
+      - "lessons.json"
+    consumers:
+      - path: "capabilities/skills/harvest/SKILL.md"
+        reason: "Curator CLI workflow for promoting lessons"
+      - path: "capabilities/skills/session-closeout-sync/SKILL.md"
+        reason: "Gate-4 Adoption Check and lesson auto-discovery"
+      - path: "capabilities/skills/davinci/SKILL.md"
+        reason: "Queries active lessons before tagged-domain work"
+      - path: "capabilities/skills/system-evaluator/SKILL.md"
+        reason: "Validates lesson store in Station D checks"
+
+  - id: "mc-tracker-cli-contract"
+    producer_paths:
+      - "scripts/mc_boot.py"
+      - "scripts/mc_intake.py"
+      - "scripts/mc_move.py"
+    keywords:
+      - "mc_boot.py"
+      - "mc_intake.py"
+      - "mc_move.py"
+    consumers:
+      - path: "capabilities/skills/davinci/SKILL.md"
+        reason: "Middleware Captain CLI bindings for intake, boot, and transitions"
+      - path: "capabilities/skills/project-dashboard/SKILL.md"
+        reason: "Read-only dashboard hands off selected items to mc_boot.py"
+
+  - id: "harvest-contract"
+    producer_paths:
+      - "capabilities/skills/harvest/SKILL.md"
+    keywords:
+      - "cap-harvest"
+      - "harvest_status"
+    consumers:
+      - path: "capabilities/skills/galileo/SKILL.md"
+        reason: "GALILEO Stage 3.5 verification must match Harvest trace-first rule (L-002)"
+      - path: "capabilities/skills/session-closeout-sync/SKILL.md"
+        reason: "Closeout stages candidates and writes quarantine seals consumed by Harvest"
+
+  - id: "git-hooks-contract"
+    producer_paths:
+      - "scripts/install_git_hooks.py"
+    keywords:
+      - "install_git_hooks.py"
+      - "Ack-Consumer"
+    consumers:
+      - path: "capabilities/skills/scriba/SKILL.md"
+        reason: "SCRIBA documents pre-push trailer and remote-ban contract (L-003)"

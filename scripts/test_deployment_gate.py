@@ -340,6 +340,58 @@ class TestDeploymentGate(unittest.TestCase):
                 any(f.startswith("[DelegationTelemetry]") for f in report["blocking_failures"])
             )
 
+    def test_comma_separated_ack_trailer_clears_multiple_consumers(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            _init_temp_repo(root)
+            (root / "scripts" / "consumer_b.py").write_text("special_field = 1\n", encoding="utf-8")
+            dep_path = root / "config" / "dependency-map.yaml"
+            dep_data = yaml.safe_load(dep_path.read_text(encoding="utf-8"))
+            dep_data["edges"][0]["consumers"].append(
+                {"path": "scripts/consumer_b.py", "reason": "Second consumer"}
+            )
+            dep_path.write_text(yaml.safe_dump(dep_data), encoding="utf-8")
+            _git(root, "add", "scripts/consumer_b.py", "config/dependency-map.yaml")
+            _git(root, "commit", "-m", "add second consumer")
+
+            (root / "config" / "producer.yaml").write_text("special_field: 5\n", encoding="utf-8")
+            _git(root, "add", "config/producer.yaml")
+            _git(root, "commit", "-m", "update producer\n\nAck-Consumer: scripts/consumer.py, scripts/consumer_b.py")
+
+            code, report = dg.run_gate(
+                root, dep_path, mode="pre-push", base_ref="HEAD~1", head_ref="HEAD"
+            )
+            self.assertEqual(code, 0, report["blocking_failures"])
+            self.assertEqual(len(report["checks"]["impact_sweep"]["acked_consumers"]), 2)
+
+    def test_pre_commit_includes_deleted_files(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            _init_temp_repo(root)
+            _git(root, "rm", "config/producer.yaml")
+            files, label, err = dg.get_changed_files(root, "pre-commit")
+            self.assertIsNone(err)
+            self.assertEqual(label, "staged")
+            self.assertIn("config/producer.yaml", files)
+
+    def test_skill_invariants_no_retired_rules(self) -> None:
+        repo_root = Path(__file__).resolve().parent.parent
+        skills = repo_root / "capabilities" / "skills"
+        galileo = (skills / "galileo" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertNotIn("ground candidate lessons/claims against the session seal's `git diff", galileo)
+        self.assertIn("method_trace", galileo)
+
+        davinci = (skills / "davinci" / "SKILL.md").read_text(encoding="utf-8")
+        for cli in ("mc_boot.py", "mc_intake.py", "mc_move.py", "lesson_store.py"):
+            self.assertIn(cli, davinci)
+
+        scriba = (skills / "scriba" / "SKILL.md").read_text(encoding="utf-8")
+        for trailer in ("Agent", "Item", "Ack-Consumer"):
+            self.assertIn(trailer, scriba)
+
+        evaluator = (skills / "system-evaluator" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("lesson_store.py validate", evaluator)
+
 
 if __name__ == "__main__":
     unittest.main()
