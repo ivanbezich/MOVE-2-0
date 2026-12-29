@@ -3,7 +3,8 @@ id: FOLLOWUP_galileo_facts_not_priors
 created_at: "2026-12-27"
 source_session: "S-104 (provisional)"
 privacy_tier: tier-0-public
-status: open
+status: promoted
+promoted_to: OI-galileo-facts-not-priors (done, S-128)
 origin: "/aside"
 ---
 

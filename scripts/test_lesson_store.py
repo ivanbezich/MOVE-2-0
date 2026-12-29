@@ -60,6 +60,33 @@ class LessonStoreTests(unittest.TestCase):
         updated = lesson_store.record_outcome(self.store, "L-001", helpful=False)
         self.assertEqual(updated["harmful_count"], 1)
 
+    def test_audit_reports_unscored_and_review_candidates(self) -> None:
+        lesson_store.add_lesson(
+            self.store,
+            rule="Unscored active rule.",
+            why="Needs feedback tracking.",
+            tags=["galileo"],
+            source_session="S-145",
+            source_type="method_trace",
+            status="active",
+        )
+        lesson_store.add_lesson(
+            self.store,
+            rule="Noisy rule.",
+            why="Produces false positives.",
+            tags=["galileo", "memory"],
+            source_session="S-145",
+            source_type="correction",
+            status="active",
+        )
+        lesson_store.record_outcome(self.store, "L-002", helpful=False)
+        report = lesson_store.audit_store(lesson_store.load_store(self.store))
+        self.assertEqual(report["total"], 2)
+        self.assertEqual(report["by_status"]["active"], 2)
+        self.assertEqual(report["unscored_active"], ["L-001"])
+        self.assertEqual(report["review_candidates"], ["L-002"])
+        self.assertEqual(report["active_tags"], {"galileo": 2, "memory": 1})
+
     def test_supersede_and_retire(self) -> None:
         lesson_store.add_lesson(
             self.store,

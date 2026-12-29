@@ -304,6 +304,34 @@ def record_outcome(path: Path, lesson_id: str, *, helpful: bool) -> dict[str, An
     return item
 
 
+def audit_store(data: dict[str, Any]) -> dict[str, Any]:
+    by_status: dict[str, int] = {s: 0 for s in VALID_STATUSES}
+    unscored_active: list[str] = []
+    review_candidates: list[str] = []
+    tag_counts: dict[str, int] = {}
+    for item in data.get("lessons", []):
+        st = str(item.get("status") or "")
+        if st in by_status:
+            by_status[st] += 1
+        helpful = int(item.get("helpful_count", 0))
+        harmful = int(item.get("harmful_count", 0))
+        if st == "active":
+            if helpful == 0 and harmful == 0:
+                unscored_active.append(str(item.get("lesson_id")))
+            if harmful > helpful:
+                review_candidates.append(str(item.get("lesson_id")))
+            for t in item.get("scope_tags", []):
+                key = str(t).lower()
+                tag_counts[key] = tag_counts.get(key, 0) + 1
+    return {
+        "total": len(data.get("lessons", [])),
+        "by_status": by_status,
+        "unscored_active": unscored_active,
+        "review_candidates": review_candidates,
+        "active_tags": dict(sorted(tag_counts.items())),
+    }
+
+
 def retire_lesson(path: Path, lesson_id: str, reason: str) -> dict[str, Any]:
     data = load_store(path)
     item = _find_lesson(data, lesson_id)
@@ -359,6 +387,10 @@ def _build_parser() -> argparse.ArgumentParser:
 
     sp_val = sub.add_parser("validate", help="Validate lesson store invariants")
     sp_val.add_argument("--store", required=True, type=Path)
+
+    sp_aud = sub.add_parser("audit", help="Report ACE feedback counts, unscored active lessons, and review candidates")
+    sp_aud.add_argument("--store", required=True, type=Path)
+    sp_aud.add_argument("--json", action="store_true")
 
     return p
 
@@ -427,6 +459,23 @@ def main(argv: list[str] | None = None) -> int:
                     print(f"ERROR: {err}", file=sys.stderr)
                 return 1
             print(f"LESSON STORE VALID ({args.store}, count={len(data.get('lessons', []))})")
+            return 0
+        if args.cmd == "audit":
+            data = load_store(args.store)
+            report = audit_store(data)
+            if args.json:
+                print(json.dumps(report, indent=2, ensure_ascii=False))
+            else:
+                st = report["by_status"]
+                print(
+                    f"LESSON STORE AUDIT ({args.store}): total={report['total']} "
+                    f"(active={st['active']}, candidate={st['candidate']}, "
+                    f"superseded={st['superseded']}, retired={st['retired']})"
+                )
+                unscored = ", ".join(report["unscored_active"]) or "none"
+                review = ", ".join(report["review_candidates"]) or "none"
+                print(f"Unscored active (+0/-0): {unscored}")
+                print(f"Review candidates (harmful > helpful): {review}")
             return 0
     except (FileNotFoundError, KeyError, ValueError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
