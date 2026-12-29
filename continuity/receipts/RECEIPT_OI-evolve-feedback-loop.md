@@ -20,8 +20,8 @@ checkpoint_date: "2026-12-29"
 closed_at: "2026-12-29T13:50:00Z"
 harvest_status: deferred
 adoption:
-  distributed: "pushed to origin/main (0d271ff..b929386) after deployment gate Ack-Consumer for compile_mission_control.py"
-  live_caller: "mission_control_handoff.py sealed S-135 and S-137 under new rules (harvest_status none); lesson_store.py add/query not yet exercised on a real lesson (pending)"
+  distributed: "pushed to origin/main (0d271ff..b929386, plus c999105 and L-001 seed)"
+  live_caller: "mission_control_handoff.py sealed S-135/S-137 (harvest_status none); lesson_store.py add/query/validate exercised on real lesson L-001 (PowerShell 5.1 UTF-8 BOM trap)"
   routing_eval: "re-run at ee2309a: 35/36 exact, 8/8 critical, macro_f1 1.0 (workbench/active/eval-results/intent-routing-v1.0.0-ee2309a.json)"
 findings_vs_decisions:
   findings:
