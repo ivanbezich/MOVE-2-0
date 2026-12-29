@@ -431,6 +431,11 @@ def main() -> int:
     parser.add_argument("--with-strict", action="store_true", help="Include verify_move_contracts --strict in timings")
     parser.add_argument("--check-refs", help="Check live incoming references to a file before archiving")
     parser.add_argument("--json", action="store_true", help="Emit JSON output")
+    parser.add_argument(
+        "--slice",
+        action="store_true",
+        help="Opt-in: skeletonize >16 KB output via scripts/artifact_slicer.py (writes workbench/.cache/raw/)",
+    )
     args = parser.parse_args()
 
     root = Path(args.root).resolve()
@@ -445,10 +450,34 @@ def main() -> int:
         if args.timings or args.with_strict:
             report["timings"] = run_timings(root, include_strict=args.with_strict)
 
-    if args.json:
-        print(json.dumps(report, indent=2))
-    else:
-        print(render_text(report))
+    rendered = json.dumps(report, indent=2) if args.json else render_text(report)
+    if args.slice and len(rendered.encode("utf-8")) > 16 * 1024:
+        slicer = Path(__file__).resolve().parent / "artifact_slicer.py"
+        if slicer.is_file():
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    "-B",
+                    str(slicer),
+                    "skeletonize",
+                    "--input",
+                    "-",
+                    "--format",
+                    "json" if args.json else "text",
+                    "--workspace",
+                    str(root),
+                ],
+                input=rendered,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=5,
+                check=False,
+            )
+            if proc.returncode == 0 and "[ARTIFACT_SKELETON " in proc.stdout:
+                rendered = proc.stdout.strip()
+    print(rendered)
     return 0
 
 

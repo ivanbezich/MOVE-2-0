@@ -34,3 +34,4 @@ Load only when relevant — full text moved verbatim to keep always-on context l
 - **Cross-Harness Clickable Artifact Links (`scripts/artifact_links.py`):** [docs/operational/artifact-links.md](docs/operational/artifact-links.md)
 - **1-Screen Workflow Menu (`Bind / Spike / Define-First`, Experiment Contract, Method Trace):** [docs/operational/workflow-menu.md](docs/operational/workflow-menu.md)
 - **Off-Hours Maintenance Catalog & Night Manager Policy:** [docs/operational/off-hours-maintenance.md](docs/operational/off-hours-maintenance.md)
+- **Oversized artifact slicing (`>16 KB` JSON/logs/Markdown):** Prefer `py -3 -B scripts/artifact_slicer.py skeletonize --input <path> --workspace <active_workspace>` before reading raw blobs, then `peek --hash <id>` for targeted slices.

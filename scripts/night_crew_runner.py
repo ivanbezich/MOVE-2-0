@@ -381,6 +381,43 @@ def is_task_due(task_cfg: dict[str, Any], now: datetime, *, timezone_mode: str =
     return (now.astimezone(timezone.utc) - last_dt) >= timedelta(hours=hours)
 
 
+def _maybe_skeletonize_log(text: str, workspace: Path, threshold: int = 16 * 1024) -> str:
+    if len(text.encode("utf-8")) <= threshold:
+        return text
+    slicer = Path(__file__).resolve().parent / "artifact_slicer.py"
+    if not slicer.is_file():
+        return text
+    try:
+        proc = subprocess.run(
+            [
+                sys.executable,
+                "-B",
+                str(slicer),
+                "skeletonize",
+                "--input",
+                "-",
+                "--format",
+                "log",
+                "--workspace",
+                str(workspace),
+                "--threshold",
+                str(threshold),
+            ],
+            input=text,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=5,
+            check=False,
+        )
+        if proc.returncode == 0 and "[ARTIFACT_SKELETON " in proc.stdout:
+            return proc.stdout.strip()
+    except (subprocess.TimeoutExpired, OSError):
+        pass
+    return text
+
+
 def _run_subprocess(cmd: list[str], cwd: Path, timeout: int = 120) -> tuple[int, str]:
     try:
         proc = subprocess.run(
@@ -393,7 +430,7 @@ def _run_subprocess(cmd: list[str], cwd: Path, timeout: int = 120) -> tuple[int,
             timeout=timeout,
         )
         combined = "\n".join(part for part in (proc.stdout.strip(), proc.stderr.strip()) if part)
-        return proc.returncode, combined
+        return proc.returncode, _maybe_skeletonize_log(combined, cwd)
     except subprocess.TimeoutExpired:
         return 124, f"Timed out after {timeout}s"
     except OSError as exc:
