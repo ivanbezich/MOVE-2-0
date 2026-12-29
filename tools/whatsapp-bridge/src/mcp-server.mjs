@@ -8,7 +8,10 @@
  * - Independently implemented for Google Antigravity; decoupled bridge concept inspired by Nous Research's hermes-agent (MIT).
  * - Disclaimer: Not affiliated with, endorsed by, or sponsored by WhatsApp LLC or Meta Platforms, Inc. See ../NOTICE.md.
  */
+import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
@@ -68,8 +71,60 @@ function withStore(dataDir, fn) {
   }
 }
 
-function textResult(objOrString) {
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+const ARTIFACT_SLICER_SCRIPT = resolve(__dirname, "../../../scripts/artifact_slicer.py");
+export const DEFAULT_SLICE_THRESHOLD_BYTES = 16 * 1024;
+
+export function maybeSkeletonizeOutput(
+  objOrString,
+  {
+    dataDir,
+    format = "auto",
+    threshold = DEFAULT_SLICE_THRESHOLD_BYTES,
+    slicerScript = ARTIFACT_SLICER_SCRIPT,
+  } = {}
+) {
   const text = typeof objOrString === "string" ? objOrString : JSON.stringify(objOrString, null, 2);
+  if (Buffer.byteLength(text, "utf8") <= threshold) return text;
+  if (!existsSync(slicerScript)) return text;
+
+  const workspace = getPaths(dataDir).dataDir;
+  const pyCmd = process.platform === "win32" ? "py" : "python3";
+  const pyPrefix = process.platform === "win32" ? ["-3", "-B"] : ["-B"];
+  const args = [
+    ...pyPrefix,
+    slicerScript,
+    "skeletonize",
+    "--input",
+    "-",
+    "--format",
+    format,
+    "--workspace",
+    workspace,
+    "--threshold",
+    String(threshold),
+  ];
+
+  const res = spawnSync(pyCmd, args, {
+    input: text,
+    encoding: "utf8",
+    timeout: 5000,
+    maxBuffer: 4 * 1024 * 1024,
+  });
+
+  if (res.status === 0 && res.stdout && res.stdout.includes("[ARTIFACT_SKELETON ")) {
+    return `${res.stdout.trimEnd()}\n[Private cache workspace: pass --workspace "${workspace}" to artifact_slicer.py peek]`;
+  }
+  return text;
+}
+
+function textResult(objOrString, sliceOpts) {
+  const text = sliceOpts
+    ? maybeSkeletonizeOutput(objOrString, sliceOpts)
+    : typeof objOrString === "string"
+    ? objOrString
+    : JSON.stringify(objOrString, null, 2);
   return { content: [{ type: "text", text }] };
 }
 
@@ -143,7 +198,7 @@ export function createWhatsAppMcpServer({ dataDir = process.env.WHATSAPP_BRIDGE_
         const chats = withStore(dataDir, (store) =>
           store.listChats({ query, onlyGroups, limit })
         );
-        return textResult({ count: chats.length, chats });
+        return textResult({ count: chats.length, chats }, { dataDir, format: "json" });
       } catch (err) {
         return errorResult(err);
       }
@@ -182,7 +237,7 @@ export function createWhatsAppMcpServer({ dataDir = process.env.WHATSAPP_BRIDGE_
           }
           return store.formatTranscript(resolved.jid, { limit, sinceTs });
         });
-        return textResult(result.transcript);
+        return textResult(result.transcript, { dataDir, format: "markdown" });
       } catch (err) {
         return errorResult(err);
       }
@@ -216,7 +271,7 @@ export function createWhatsAppMcpServer({ dataDir = process.env.WHATSAPP_BRIDGE_
           }
           return store.getMessages({ chatJid, query, mediaOnly, sinceTs, limit });
         });
-        return textResult({ count: messages.length, messages });
+        return textResult({ count: messages.length, messages }, { dataDir, format: "json" });
       } catch (err) {
         return errorResult(err);
       }
@@ -247,7 +302,7 @@ export function createWhatsAppMcpServer({ dataDir = process.env.WHATSAPP_BRIDGE_
           }
           return store.getMessages({ chatJid, query, mediaOnly: true, limit });
         });
-        return textResult({ count: files.length, files });
+        return textResult({ count: files.length, files }, { dataDir, format: "json" });
       } catch (err) {
         return errorResult(err);
       }

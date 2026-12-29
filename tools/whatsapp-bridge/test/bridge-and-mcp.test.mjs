@@ -19,6 +19,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import vm from "node:vm";
 import { WhatsAppBaileysBridge } from "../src/bridge.mjs";
+import { maybeSkeletonizeOutput } from "../src/mcp-server.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = join(__dirname, "..");
@@ -659,4 +660,31 @@ test("v2 brand.json override hook and debounced startup/shutdown check-ins", asy
   ).json();
   assert.equal(chatsRes.ok, true);
   assert.equal(chatsRes.chats[0].human_title, "Ops Launch Group");
+});
+
+test("maybeSkeletonizeOutput passes through <=16 KB and caches >16 KB inside private dataDir", () => {
+  const tempDataDir = mkdtempSync(join(tmpdir(), "move-wa-slice-"));
+  try {
+    const small = { count: 1, messages: [{ id: "m1", text: "hi" }] };
+    const smallOut = maybeSkeletonizeOutput(small, { dataDir: tempDataDir, format: "json" });
+    assert.deepEqual(JSON.parse(smallOut), small);
+    assert.equal(existsSync(join(tempDataDir, "workbench", ".cache", "raw")), false);
+
+    const messages = Array.from({ length: 180 }, (_, i) => ({
+      id: `m-${i}`,
+      sender: `user-${i % 5}`,
+      text: `Message payload ${i} ` + "x".repeat(120),
+    }));
+    const bigOut = maybeSkeletonizeOutput(
+      { count: messages.length, messages },
+      { dataDir: tempDataDir, format: "json" }
+    );
+    assert.match(bigOut, /\[ARTIFACT_SKELETON hash=([0-9a-f]{16})/);
+    assert.match(bigOut, /Private cache workspace: pass --workspace/);
+    const hash = bigOut.match(/hash=([0-9a-f]{16})/)[1];
+    const cachedFile = join(tempDataDir, "workbench", ".cache", "raw", `${hash}.dat`);
+    assert.equal(existsSync(cachedFile), true);
+  } finally {
+    rmSync(tempDataDir, { recursive: true, force: true });
+  }
 });
