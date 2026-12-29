@@ -20,6 +20,7 @@ export type ViewId =
   | "mission"
   | "operations"
   | "inbox"
+  | "resources"
   | "roadmap"
   | "approvals"
   | "sessions"
@@ -643,4 +644,119 @@ export interface InboxStateResponse {
   email_bridge: InboxOracleEmailState;
   whatsapp_bridge: InboxOracleWhatsAppState;
   pickup_tray: InboxPickupTrayState;
+}
+
+export interface ResourcesHubEnvCheck {
+  name: string;
+  env_present: boolean;
+}
+
+export interface ResourcesHubOllamaNode {
+  node_id: string;
+  status: string;
+  model_count: number | null;
+  env_checks: ResourcesHubEnvCheck[];
+}
+
+export interface ResourcesHubResponse {
+  workspace_id: string;
+  privacy_tier: string;
+  checked_at: string;
+  probes_included?: boolean;
+  registries: {
+    resource_catalog: {
+      present: boolean;
+      path_label: string;
+      count: number;
+      error?: string;
+      entries: Array<{
+        id: string;
+        name: string;
+        category: string;
+        status: string;
+        cost_tier: string;
+        privacy_tier: string;
+      }>;
+    };
+    capabilities: {
+      version: string;
+      count: number;
+      artifact_path: string;
+      entries: Array<{
+        id: string;
+        name: string;
+        status: string;
+        path: string;
+        privacy_tier: string;
+      }>;
+    };
+    descriptors: {
+      count: number;
+      entries: Array<{
+        workspace_id: string;
+        display_name: string;
+        workspace_type: string;
+        privacy_tier: string;
+        status: string;
+        artifact_path: string;
+      }>;
+    };
+    manifests: {
+      count: number;
+      entries: Array<{
+        id: string;
+        name: string;
+        routing_owner: string;
+        privacy_tier: string;
+        tool_count: number;
+        artifact_path: string;
+      }>;
+    };
+    docs_catalog: {
+      version: string;
+      count: number;
+      artifact_path: string;
+      entries: Array<{
+        id: string;
+        name: string;
+        owner: string;
+        status: string;
+        watched_paths: string[];
+      }>;
+    };
+    galileo_index: {
+      schema_version: string;
+      count: number;
+      artifact_path: string;
+      entries: Array<{
+        entry_id: string;
+        title: string;
+        source_type: string;
+        status: string;
+        accessed_date: string;
+        tags: string[];
+      }>;
+    };
+  };
+  bridges: {
+    ai_bus: {
+      status: string;
+      pending_remote: number;
+      staged_count: number;
+      artifact_path: string;
+      cli_hint: string;
+    };
+    whatsapp_bridge: {
+      status: string;
+      env_checks: ResourcesHubEnvCheck[];
+      deep_link_url: string | null;
+      cli_hint: string;
+    };
+    email_bridge: {
+      status: string;
+      env_checks: ResourcesHubEnvCheck[];
+      cli_hint: string;
+    };
+    ollama_nodes?: ResourcesHubOllamaNode[];
+  };
 }

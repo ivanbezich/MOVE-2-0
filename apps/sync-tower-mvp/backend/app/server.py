@@ -17,6 +17,7 @@ from .config import MvpSettings, get_anchored_sha
 from .inbox_service import InboxService, OracleBridgeError, WorkbenchMoveError
 from .night_crew_service import NightCrewService
 from .outbox_service import OutboxService
+from .resources_hub_service import ResourcesHubService
 from .roadmap_service import RoadmapService
 from .seed_overlay import read_seed_overlay
 from .session_service import SessionService
@@ -170,6 +171,30 @@ class SyncTowerMvpHandler(BaseHTTPRequestHandler):
                         limit_workbench=limit_workbench,
                         force_refresh=force_refresh,
                     )
+                )
+                return
+
+            if path == "/api/resources-hub":
+                ws_list = self.server.workspace_svc.discover_workspaces()
+                active_id = self.server.workspace_svc.active_workspace_id(ws_list)
+                active_ws = next((w for w in ws_list if w.get("workspace_id") == active_id), None)
+                privacy_tier = str((active_ws or {}).get("privacy_tier") or "tier-0-public")
+                include_probes = qs.get("include_probes", ["0"])[0].lower() in {"1", "true", "yes"}
+                self._send_json(
+                    ResourcesHubService(cfg).get_resources_hub(
+                        workspace_id=active_id,
+                        privacy_tier=privacy_tier,
+                        include_probes=include_probes,
+                    )
+                )
+                return
+
+            if path == "/api/resources-hub/probes":
+                self._send_json(
+                    {
+                        "checked_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                        "bridges": ResourcesHubService(cfg).get_bridge_probes(include_network=True),
+                    }
                 )
                 return
 

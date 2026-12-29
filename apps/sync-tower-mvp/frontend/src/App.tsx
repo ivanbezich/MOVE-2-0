@@ -5,6 +5,7 @@ import {
   Clock,
   Compass,
   Copy,
+  Database,
   FileSearch,
   Inbox,
   KanbanSquare,
@@ -29,6 +30,7 @@ import { MissionControlBoardPanel } from "./components/MissionControlBoardPanel"
 import { NightCrewPanel } from "./components/NightCrewPanel";
 import { OperationsBoardPanel } from "./components/OperationsBoardPanel";
 import { OutboxDrawer } from "./components/OutboxDrawer";
+import { ResourcesHubPanel } from "./components/ResourcesHubPanel";
 import { RoadmapSprintsPanel } from "./components/RoadmapSprintsPanel";
 import { SeedPanel } from "./components/SeedPanel";
 import { SessionHistoryPanel } from "./components/SessionHistoryPanel";
@@ -51,6 +53,7 @@ const NAV_ITEMS: { id: ViewId; label: string; icon: typeof Compass }[] = [
   { id: "approvals", label: "Approvals & Reviews", icon: ShieldCheck },
   { id: "sessions", label: "Sessions", icon: Clock },
   { id: "artifacts", label: "Artifact Inspector", icon: FileSearch },
+  { id: "resources", label: "Resources & Bridges", icon: Database },
   { id: "seed", label: "S.E.E.D.", icon: Sprout },
   { id: "night-crew", label: "Night Crew", icon: Moon },
 ];
@@ -689,6 +692,13 @@ export default function App() {
                 <ArtifactInspectorPanel
                   initialPath={artifactPath}
                   onPathChange={handleArtifactPathChange}
+                />
+              )}
+              {view === "resources" && (
+                <ResourcesHubPanel
+                  refreshNonce={refreshNonce}
+                  searchQuery={searchQuery}
+                  onOpenArtifact={handleOpenArtifact}
                 />
               )}
               {view === "seed" && <SeedPanel refreshNonce={refreshNonce} />}

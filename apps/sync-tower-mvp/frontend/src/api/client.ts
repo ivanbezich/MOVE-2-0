@@ -13,6 +13,7 @@ import type {
   OutboxStateResponse,
   OverviewResponse,
   QuarantineSeal,
+  ResourcesHubResponse,
   RoadmapResponse,
   SeedOverlayResponse,
   SessionHistoryResponse,
@@ -55,6 +56,14 @@ export const api = {
   getInbox: (limitReceipts = 20, limitWorkbench = 50, force = false) =>
     fetchJson<InboxStateResponse>(
       `/api/inbox?limit_receipts=${limitReceipts}&limit_workbench=${limitWorkbench}&force=${force ? "1" : "0"}`
+    ),
+  getResourcesHub: (includeProbes = false) =>
+    fetchJson<ResourcesHubResponse>(
+      `/api/resources-hub?include_probes=${includeProbes ? "1" : "0"}`
+    ),
+  getResourcesHubProbes: () =>
+    fetchJson<{ checked_at: string; bridges: ResourcesHubResponse["bridges"] }>(
+      "/api/resources-hub/probes"
     ),
   moveWorkbenchItem: (
     path: string,
