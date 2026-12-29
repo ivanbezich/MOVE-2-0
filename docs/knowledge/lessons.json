@@ -21,6 +21,46 @@
       "privacy_tier": "tier-0-public",
       "created_at": "2026-12-29T14:34:28Z",
       "updated_at": "2026-12-29T14:34:28Z"
+    },
+    {
+      "lesson_id": "L-002",
+      "rule": "Never push lesson capture async onto git-diff-only Harvest; keep capture synchronous and SCRIBA/Harvest roles separate.",
+      "why": "From S-135 method_trace: paused initial 4-file quick patch after Principal flagged systemic EVOLVE scope; ran GALILEO research and Gate 1/2 first.",
+      "scope_tags": [
+        "harvest",
+        "scriba",
+        "closeout"
+      ],
+      "source_session": "S-135",
+      "source_type": "method_trace",
+      "evidence_ref": "continuity/quarantine/S-135.json",
+      "status": "active",
+      "supersedes": [],
+      "helpful_count": 0,
+      "harmful_count": 0,
+      "privacy_tier": "tier-0-public",
+      "created_at": "2026-12-29T16:16:36Z",
+      "updated_at": "2026-12-29T16:16:36Z"
+    },
+    {
+      "lesson_id": "L-003",
+      "rule": "Pre-push requires Agent, Item, and Ack-Consumer commit trailers, and mc_boot.py must handle dict-shaped summary formatting.",
+      "why": "From S-138 method_trace during DEFINE-FIRST deployment of 2-stage tracker routing, item booter, and Operations Glidepaths Layer A.",
+      "scope_tags": [
+        "git-hooks",
+        "pre-push",
+        "mc-boot"
+      ],
+      "source_session": "S-138",
+      "source_type": "method_trace",
+      "evidence_ref": "continuity/quarantine/S-138.json",
+      "status": "active",
+      "supersedes": [],
+      "helpful_count": 0,
+      "harmful_count": 0,
+      "privacy_tier": "tier-0-public",
+      "created_at": "2026-12-29T16:16:36Z",
+      "updated_at": "2026-12-29T16:16:36Z"
     }
   ]
 }

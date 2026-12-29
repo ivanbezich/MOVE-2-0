@@ -2,7 +2,7 @@
 name: galileo
 capability_id: cap-galileo
 description: "Portable GALILEO Holon v1 for bounded, source-backed research with Google Drive/web indexing, contradiction hunting, and structured writer handoff under the Research Authority Boundary (3-permission model)."
-version: "2.1.1"
+version: "2.1.2"
 status: active
 privacy_tier: tier-0-public
 dependencies: "zero personal-intelligence dependency"
@@ -56,7 +56,7 @@ GALILEO (`cap-galileo`) operates as a portable Holon v1 capability (Antigravity 
 1. **`continuation-receipt`:** YAML frontmatter + structured Markdown body (`receipt_id`, `task_id`, `capability_id`, `permission_executed`, `active_workspace`, `harness`, `builder_session_id`, `reviewer_session_id`, `status`, `sources_checked`, `findings_vs_decisions`: `findings`, `approved_decisions`, `open_items`, `permitted_next`).
 2. **`citation-packet`:** Validated against `config/schema/citation-packet.schema.json` (`packet_id`, `task_id`, `target_role`, `privacy_tier`, `status`, `scriba_cert_required`, `citations[]`, `conflicts[]`, `gaps[]`).
 
-## Deterministic deterministic script Tooling (`scripts/galileo_index.py`)
+## Deterministic Script Tooling (`scripts/galileo_index.py`)
 
 Use `scripts/galileo_index.py` for all index mutations and packet emissions:
 - `validate --index <path>`
@@ -70,7 +70,7 @@ When an available cloud, compute, storage, SaaS, AI model, or hardware resource 
 - `python scripts/resource_register.py stage --register <active_workspace>/resources.json --id <slug> --name "<name>" --category <cat> --provider "<provider>" --cost-tier <tier> --surfaced-by galileo --source-url <https://...> [--notes "..."]`
 
 **Stage 3.5 Quarantine Harvest Verification (`continuity/quarantine/*.json`):**
-During batch Harvest (`cap-harvest`), ground candidate lessons/claims against the session seal's `git diff <start_sha>..<end_sha>` and `touched_paths`. Under `return_report`, `docs/knowledge/galileo-index.json` updates may proceed automatically; durable `capabilities/`, `governance/`, or `profile/` promotions remain HITL-gated (`adopt_as_authoritative`).
+During batch Harvest (`cap-harvest` v0.2.3), start from `candidate_paths` (`workbench/inbox/`) and the seal/handoff `method_trace` — never run git-diff-only audits (`L-002`). Use `git diff <start_sha>..<end_sha>` **only to fact-check specific claims** against code or docs. Under `return_report`, `docs/knowledge/galileo-index.json` updates may proceed automatically; durable `capabilities/`, `governance/`, or `profile/` promotions remain HITL-gated (`adopt_as_authoritative`).
 
 **Web Extraction Handoff (`capabilities/skills/web-extract/SKILL.md`):**
 When `task_envelope.allowed_sources` authorizes `web_reference` URLs, delegate page fetching to the atomic `web-extract` (`cap-web-extract`, depth `<= 2`) skill with `output_path` in `<active_workspace>/workbench/active/web-extract-<slug>.md` (use `mode: verbatim-text` when downstream `grounded-citations` quote verification is required). Read the clean extracted file to capture `verified_excerpt` for `galileo_index.py add-entry`, and record any `status: blocked` URL and `block_reason` directly in `citation-packet.gaps[]` without attempting to bypass access gates.

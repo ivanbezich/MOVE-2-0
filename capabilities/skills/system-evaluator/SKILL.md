@@ -2,7 +2,7 @@
 name: system-evaluator
 capability_id: cap-system-evaluator
 description: "Evaluates MOVE 2.0 or onboarded systems using 5D Scorecard, Cold-Boot Continuation Test, Live Role-Handoff, and deterministic script/workspace checks."
-version: "0.2.1"
+version: "0.2.2"
 author: ivan-bezich
 license: MIT
 platforms: ['windows']
@@ -47,7 +47,7 @@ metadata:
   - Structured evaluation report (`EVAL_<ID>.md`, e.g., `docs/evaluations/EVAL_M07-move-2-0-post-m06.md`) containing:
     - 5-dimension scores (`0–10` each, `0–50` total) with `PASS` / `WARN` / `FAIL` status.
     - `before` vs `after` delta per dimension and total (when a baseline exists).
-    - Cold-Boot Continuation Test Cold-Boot Navigation Test result (`PASS` / `FAIL`) + evidence.
+    - Cold-Boot Continuation Test result (`PASS` / `FAIL`) + evidence.
     - Live Role-Handoff Dry Run result (`PASS` / `FAIL`) + boundary verification.
     - Target-specific deterministic script / workspace check outputs.
     - Ranked `P0` / `P1` / `P2` findings.
@@ -61,13 +61,13 @@ Score each dimension `0–10` (`>= 8` `PASS`, `5–7` `WARN`, `<= 4` `FAIL`) usi
 
 1. **Skill / Role Clarity:** Capability boundaries, `SKILL.md` frontmatter parity with `capabilities/registry.yaml`, non-overlapping ownership.
 2. **Role Handoff & Proportionality Integrity:** Clean `governed` 5-Red-Line flow vs. `fast-track` (`<= 5`-file) governance-tax pruning, Independent Implementation Review isolation (`dec06_waiver` where waived), and Stage 3.5 Quarantine seals (`continuity/quarantine/*.json`).
-3. **deterministic script Governance & Security:** Deterministic contract checks (`verify_move_contracts.py --strict`), secret hygiene, `private-vault` remote bans, and zero `routing.yaml` / `personal-intelligence` drift.
+3. **Deterministic Governance & Security:** Deterministic contract checks (`verify_move_contracts.py --strict`), secret hygiene, `private-vault` remote bans, and zero `routing.yaml` / `personal-intelligence` drift.
 4. **Onboarding & Docs Readiness:** `README.md`, system manuals, `continuity/current-state.yaml`, and cold-boot discoverability for fresh AI participants.
 5. **External & Adapter Readiness:** Adapter-agnostic schemas (`projection-delta.schema.json`), `scriba`/`folio` certification chain, and CI/PR gates.
 
 When a prior baseline exists, compute the `Delta` (`after - before`) for each dimension and the total score.
 
-### Station B — Cold-Boot Continuation Test Cold-Boot Navigation Test
+### Station B — Cold-Boot Continuation Test
 - Invoke a **fresh, read-only `research` subagent** with **zero prior conversation context**.
 - Direct it to read only canonical entrypoints (`README.md`, `docs/architecture/MOVE_2_1_HOLONIC_ARCHITECTURE.md`, `docs/ROADMAP.md`, `continuity/current-state.yaml`, `continuity/views/mission-control-snapshot.json`, `capabilities/registry.yaml` — or the target project/org's `AGENTS.md`, `workspace.yaml`, `SUBSYSTEM_MANAGER.md`, and `continuity/`).
 - Verify it can accurately identify:
@@ -101,13 +101,13 @@ Measure correct routes per observed case, unsupported assumptions, recoveries, u
 
 For an independent review, record the authoritative blueprint, exact artifact identifiers, builder and reviewer identities, isolation evidence, allowed scope, checks run with exit codes, findings and residual risk. Distinguish committed, staged, unstaged and untracked evidence. Recheck the artifact before promotion. Use PASS only for sufficient conforming evidence, BLOCK for demonstrated defects, INCONCLUSIVE for missing evidence or unavailable independence. Only PASS can support acceptance. The receipt grants no release authority and does not replace HARVEST.
 
-### Station D — Target-Specific deterministic script / Workspace Checks
+### Station D — Target-Specific Deterministic / Workspace Checks
 
 For applicable naming changes, separate technical findings and collision counterparts from semantic judgment. Mark absent evidence and unsupported coverage unverified. A clean advisory report cannot certify meaning or grant promotion authority. Preserve existing strict failures.
 - **For MOVE Common (`C:\src\move\`):**
   - Run `python "C:\src\move\scripts\verify_move_contracts.py" --root "C:\src\move" --strict` (must exit `0`).
   - Run `python "C:\src\move\scripts\compile_mission_control.py" --root "C:\src\move" --verify` (must exit `0`) and confirm `continuity/views/mission-control-snapshot.json` is valid.
-  - Verify `capabilities/registry.yaml` ↔ `SKILL.md` parity, `continuity/quarantine/*.json` seal validity, and `continuity/receipts/RECEIPT_*.md` compliance.
+  - Verify `capabilities/registry.yaml` ↔ `SKILL.md` parity, `continuity/quarantine/*.json` seal validity, `docs/knowledge/lessons.json` (`py -3 -B scripts/lesson_store.py validate --store docs/knowledge/lessons.json`), and `continuity/receipts/RECEIPT_*.md` compliance.
 - **For Onboarded Organizations:**
   - Validate `workspace.yaml` against `config/schema/workspace.schema.json`.
   - Verify required org directories (`operations/`, `data-rooms/`, `profile/`, `skills/`, `workbench/`, `continuity/`) and `governance/harvest-protocol.md` alignment.

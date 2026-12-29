@@ -2,7 +2,7 @@
 name: davinci
 capability_id: cap-davinci
 description: "MOVE 2.1 Middleware Captain. Converges Coordination and Orchestration autonomously within the 5 Red Lines."
-version: "0.3.5"
+version: "0.3.6"
 author: ivan-bezich
 license: MIT
 platforms: [windows, linux, macos]
@@ -57,7 +57,7 @@ On any non-trivial task or **newly introduced topic** (skip for quick read-only 
 1. **Lead & Domain:** Match `Design dispatch` above and load the lead's `SKILL.md` before proposing edits.
 2. **Priority:** `Now | Pair | Park | Reject` *(run the weighted matrix `Leverage 30% · Cost of Waiting 25% · Accelerates Others 20% · Speed/Effort 15% · Safety/Reversibility 10%` only when the topic is cross-domain, multi-step, or competes with live backlog)*.
 3. **Method Path:** `BIND:<id>` | `SPIKE` (6-line Experiment Contract, Rule of Three) | `DEFINE-FIRST:<ref>` — pick from [workflow-menu.md](../../../docs/operational/workflow-menu.md).
-4. **Must-Load Inputs:** 2–4 docs/contracts read **before** editing (e.g., `PRODUCT.md`, `DESIGN.md`, Brand Guide, schema).
+4. **Must-Load Inputs:** 2–4 docs/contracts read **before** editing (e.g., `PRODUCT.md`, `DESIGN.md`, Brand Guide, schema); when resuming a tracked `OI-*` item run `scripts/mc_boot.py --item <OI-ID>`, and query `scripts/lesson_store.py query --store docs/knowledge/lessons.json --tags <domain>` for active gotchas.
 5. **Lines Plan:** Delegate `triage`/`compression` (3+ files), `deep_reasoning` risk scans, or 2+ disjoint streams via live supply (`local_owned -> always_free -> free -> paid`; `tier-1-*` local/ZDR only) — **check delegation before starting multi-file prose edits**, not only at triage. Inline only for `<= 2`-file reversible edits or emit a prospective 1-line `cost_justification` *before* running inline.
 - **Default-Safe Intake Router (`cap-seed`):** Unshaped, cross-project, or off-sprint sparks auto-park into S.E.E.D. (`raw`) with a 1-line reversible receipt (`Parked in SEED-XXX · reply to re-route`); concrete workspace work routes through the 5-Line Card above.
 
@@ -107,10 +107,14 @@ The active harness routes each requested output separately. Use `system-naming` 
 3. **Active-Harness Routing — Per-Phase Delegation Pre-Flight & Visibility:** The active harness (`antigravity`, `hermes`, etc.) owns model/provider selection and spend controls (`config/routing.yaml` is prohibited). Privacy and fitness precede price. Before executing each phase, map subtasks to abstract scopes in `config/delegation-scopes.yaml` (`compression`, `triage`, `drafting`, `bulk_synthesis`, `deep_reasoning`, `coding`) and check live supply (`local_owned -> always_free -> free -> payg_always_free -> trial_credit -> paid`). **Do not default to inline paid parent execution** for delegatable scopes (`inline_allowed: false`); use `cap-parallel-teamwork` or isolated subagents for 2+ independent lenses or disjoint slices. Only apply `inline_exemption` (tagged `[UNVERIFIED_INLINE]`) when no delegation tool/supply is reachable. **On every delegation**, emit a compact visibility table/stamp naming **Who/What · Model & Cost Tier · Scope & Mode · Target & Status**.
 4. **In-Session Routing Stamp (3-Question Rule):** On every pulled or pitched topic, emit a 1-line stamp before work starts: `[Workspace: <id> | Deck: <Operations (ops) | Mission Control (sprint|runtime)> | Lead: <slug> | Speed: <Express|Hotfix|Takeover|Governed> | Milestone: <MXX|none>]` — classifying (1) Domain/Workspace, (2) Deck/Track (`Operations` for business deliverables/workflows; `Mission Control` for code/schemas/MOVE core), and (3) Lane (`Express`, `Hotfix`, `Takeover` [Mission Control only], or `Governed` — see [governance/core-lifecycle.md](../../../governance/core-lifecycle.md)).
 
-## Session Wake-Up, Soul Mount & deterministic script Bindings
+## Session Wake-Up, Soul Mount & Deterministic CLI Bindings
 - **Wake-Up Check (Deduplicated):** Reuse the session initialization above. Never repeat intake or promote inbox items on invocation.
 - **Soul & Workspace Mount:** Mount one active workspace per session. Stage candidate lessons in `workbench/inbox/` (`workbench_write: autonomous`) via GALILEO Research Authority Boundary.
-- **deterministic script CLI Tools:**
+- **Deterministic CLI Tools:**
+  - `scripts/mc_intake.py`: 2-stage work-item intake (`--item-id <OI-ID> --title "<title>" --track {sprint,runtime,ops}`; `--pre-workbench` routes exploratory ideas to S.E.E.D.; `ops` feeds Operations Glidepaths Layer A).
+  - `scripts/mc_boot.py`: item-attached Continuation Booter (`--item <OI-ID> [--format {md,json}]`).
+  - `scripts/mc_move.py`: one-command item transition wrapper (`<item-id> <to-lane> ...`, enforces `DEP_BLOCKED` guard).
+  - `scripts/lesson_store.py`: `query --store docs/knowledge/lessons.json --tags <domain>` before working in a tagged domain (`add | supersede | retire | validate` for Harvest/Curator).
   - `scripts/mission_control_transition.py`: `claim | transition | release --root <ROOT> --item-id <ID> --session-id <SID> ...` (`gate_approved` requires `--harness human-ivan` or valid `--receipt`).
   - `scripts/compile_mission_control.py`: `--root <ROOT> [--format all] [--verify] [--pickup]`.
   - `scripts/galileo_index.py`: `validate | query | emit-packet`.

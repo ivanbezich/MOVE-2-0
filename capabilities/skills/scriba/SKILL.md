@@ -2,7 +2,7 @@
 name: scriba
 capability_id: cap-scriba
 description: "SCRIBA enforces Git SoT truth, remote bans, PR separation, and CI hygiene for MOVE 2.0 without external DBs or long docs."
-version: "0.5.0"
+version: "0.5.1"
 author: ivan-bezich
 license: MIT
 platforms: ['windows']
@@ -60,6 +60,8 @@ Run `python "C:\src\move\scripts\verify_move_contracts.py" --root "C:\src\move" 
 4. **Release & Credential Hygiene:**
    - Tag releases as `vX.Y.Z` only after deterministic script passes and `Mode: scriba-folio-ready` is stamped.
    - Never embed tokens (`ghp_`, `github_pat_`, `gho_`, `ghs_`, `ghr_`, or embedded-credential GitHub HTTPS URLs) in remotes, scripts, or workflows. Use `gh auth` / `${VAR_NAME}` environment authentication only.
+5. **Pre-Push Commit Trailers (`L-003`):**
+   - Pre-push hook requires `Agent`, `Item`, and `Ack-Consumer` trailers on commits pushed to shared remotes; keep trailers present and never bypass with `--no-verify`.
 
 ---
 

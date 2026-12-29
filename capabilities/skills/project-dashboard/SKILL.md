@@ -2,7 +2,7 @@
 name: project-dashboard
 capability_id: cap-project-dashboard
 description: "Quick read-only dashboard for MOVE projects showing status, holds, WIP warnings, closure caveats, dependency health, and top next topics."
-version: "0.1.0"
+version: "0.1.1"
 author: ivan-bezich
 license: MIT
 platforms: ['windows', 'linux', 'macos']
@@ -40,7 +40,7 @@ Quick, **strictly read-only** on-screen dashboard for checking current workspace
 - Asking *"What is the best next topic to work on?"* with full upstream eligibility and downstream unblock evaluation.
 - Reviewing a bootstrapped `project`, `organization`, or `user` workspace (`--root <WORKSPACE_ROOT>`) without modifying any file.
 
-## Deterministic deterministic script Command (Zero File Writes)
+## Deterministic Command (Zero File Writes)
 
 Run from `C:\src\move` (Windows) or `python3 -B` on Unix/macOS:
 
@@ -55,7 +55,7 @@ py -3 -B scripts/compile_mission_control.py --root "<WORKSPACE_ROOT>" --dashboar
 py -3 -B scripts/compile_mission_control.py --root "<WORKSPACE_ROOT>" --dashboard --dashboard-format json --top 5
 ```
 
-> **Note:** `--dashboard` evaluates live from local Git SoT (`continuity/items/*.yaml`, `continuity/current-state.yaml`, optional `continuity/pickup.yaml`) and **never writes or compiles files**.
+> **Note:** `--dashboard` evaluates live from local Git SoT (`continuity/items/*.yaml`, `continuity/current-state.yaml`, optional `continuity/pickup.yaml`) and **never writes or compiles files**. After selecting a ranked `OI-*` item to pull, run `py -3 -B scripts/mc_boot.py --item <OI-ID>` for its continuation packet.
 
 ## How Recommendations Are Ranked (`scripts/mission_control_ranker.py`)
 
