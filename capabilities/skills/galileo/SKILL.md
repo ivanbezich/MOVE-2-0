@@ -95,3 +95,4 @@ When investigating **3+ sources**, long extracted files, or a comparison/contrad
 - [writer-handoffs.md](references/writer-handoffs.md): Structured `citation-packet` handoffs to `technical-writer`, `folio` (`scriba_cert_required: true`), and `scriba` without autonomous subagent spawning.
 - [deep-research-fanout.md](references/deep-research-fanout.md): Parallel multi-worker deep-research fan-out protocol (`depth <= 2`) coordinating `web-extract` leaf workers, `grounded-citations` task ledgers, and deterministic `workbench/active/` handoffs.
 - [resource-audit.md](references/resource-audit.md): Scheduled/on-demand Research Authority Boundary (`return_report`) live `/models` & quota drift discovery handoff to `routing-maintenance`.
+- [artifact-slicing.md](references/artifact-slicing.md): On-demand `scripts/artifact_slicer.py` (`skeletonize` / `peek`) guide for `>16 KB` `galileo-index.json`, `web-extract` Markdown, and evidence dumps.
