@@ -1,0 +1,38 @@
+item_id: OI-workbench-inbox-sortout-and-automation
+layer: layer-1
+workspace_id: move-common
+plane: engine
+privacy_tier: tier-0-public
+title: "Workbench Inbox Sort-Out Process, Deterministic Closeout Auto-Sweep, and Sync-Tower 1-Click Actions"
+lane: backlog
+phase: CONCEIVE
+gate_status: PENDING
+wip_weight: 0
+priority: P1-high
+appetite: s
+consequence_of_waiting: moderate
+impact_scope: cluster
+execution_mode: governed
+accountable_role: cap-davinci
+domain_lead: cap-devops-pod
+needs_ivan: true
+builder_session_id: null
+reviewer_session_id: null
+blueprint_ref: null
+receipt_ref: null
+depends_on: []
+created_at: '2026-12-28T21:36:00Z'
+updated_at: '2026-12-28T21:36:00Z'
+version: 1
+provenance:
+  source: principal-request
+summary: >
+  Implement a safe 3-part workbench inbox sort-out workflow: (1) deterministic
+  auto-sweep in scripts/mission_control_handoff.py moving only explicitly
+  status: CLOSED | promoted | superseded files from workbench/inbox/ to
+  workbench/outputs/archive/ on closeout (never auto-archiving open items);
+  (2) Sync-Tower backend endpoint (POST /api/inbox/workbench/move) and UI
+  1-click buttons (Move to Active, Archive) on Workbench Inbox items;
+  (3) end-of-Harvest 4-way disposition prompt (Promote to OI-*, Park in
+  seed-vault, Move to active/, or Archive) so Harvest does not leave orphan
+  files in inbox/.

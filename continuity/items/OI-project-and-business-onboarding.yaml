@@ -30,7 +30,7 @@ provenance:
   source: harvest
   created_by: cap-harvest
   session_id: S-114
-  source_ref: workbench/inbox/HARVEST_S-114_onboarding_chapter.md
+  source_ref: workbench/outputs/archive/HARVEST_S-114_onboarding_chapter.md
 summary:
   chapter_onboarding_projects: >
     Standardizes how new projects enter MOVE via a 7-step onboarding protocol:

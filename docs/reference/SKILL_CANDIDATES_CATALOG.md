@@ -6,10 +6,10 @@ privacy_tier: "tier-0-public"
 created_at: "2026-12-22"
 last_verified_against: "capabilities/registry.yaml (37 active capabilities after M10.3 consolidation of 4 core-organize-* wrappers)"
 source_reports:
-  - "workbench/inbox/skill-candidates-2026-12-15/MOVE-skill-adoption-report.md"
-  - "workbench/inbox/skill-candidates-2026-12-15/skill-catalog.md"
-  - "workbench/inbox/skill-candidates-2026-12-15/precanon-vet-2026-12-15-mattpocock-skills.md"
-  - "workbench/inbox/skill-candidates-2026-12-15/precanon-vet-2026-12-15-obra-superpowers.md"
+  - "workbench/outputs/archive/skill-candidates-2026-12-15/MOVE-skill-adoption-report.md"
+  - "workbench/outputs/archive/skill-candidates-2026-12-15/skill-catalog.md"
+  - "workbench/outputs/archive/skill-candidates-2026-12-15/precanon-vet-2026-12-15-mattpocock-skills.md"
+  - "workbench/outputs/archive/skill-candidates-2026-12-15/precanon-vet-2026-12-15-obra-superpowers.md"
 ---
 
 # MOVE 2.0 Skill Candidate Catalog
