@@ -116,6 +116,16 @@ CATALOG: list[dict[str, Any]] = [
         "default_pool": "cloud_quota",
         "estimated_duration_min": 15,
     },
+    {
+        "task_id": "system-audit-preflight",
+        "title": "System Optimization Pre-Flight",
+        "description": "Run read-only 0-token system_audit_preflight.py to track always-on tax, skill mirror parity, untracked hygiene, and stale worktrees.",
+        "command_display": "py -3 -B scripts/system_audit_preflight.py --root . --json",
+        "kind": "subprocess",
+        "default_lane": "r0_script",
+        "default_pool": "r0_cpu",
+        "estimated_duration_min": 5,
+    },
 ]
 
 CATALOG_BY_ID: dict[str, dict[str, Any]] = {item["task_id"]: item for item in CATALOG}
@@ -536,6 +546,44 @@ def _execute_task(root: Path, task_id: str, ollama_queue_path: Path | None = Non
             else:
                 status = "WARN"
                 summary = f"hermes probe failed ({ver})"
+    elif task_id == "system-audit-preflight":
+        script = root / "scripts" / "system_audit_preflight.py"
+        if not script.is_file():
+            status, summary, out = "WARN", "scripts/system_audit_preflight.py not found", ""
+        else:
+            rc, out = _run_subprocess(
+                [sys.executable, "-B", str(script), "--root", str(root), "--json"],
+                cwd=root,
+            )
+            if rc != 0:
+                status = "FAIL"
+                summary = _first_meaningful_line(out, f"exit={rc}")
+            else:
+                try:
+                    report = json.loads(out)
+                except json.JSONDecodeError:
+                    report = None
+                if isinstance(report, dict):
+                    tax = report.get("always_on_tax") if isinstance(report.get("always_on_tax"), dict) else {}
+                    parity = report.get("skill_parity") if isinstance(report.get("skill_parity"), dict) else {}
+                    hygiene = report.get("repo_hygiene") if isinstance(report.get("repo_hygiene"), dict) else {}
+                    over_250 = len(tax.get("descriptions_over_250_chars") or [])
+                    parity_ok = bool(parity.get("ok", True))
+                    missing_m = len(parity.get("missing_in_agents_skills") or [])
+                    drifted_m = len(parity.get("drifted_mirrors") or [])
+                    skills_n = int(tax.get("skill_count", parity.get("checked_skills", 0)))
+                    untracked_n = int(hygiene.get("untracked_total", 0))
+                    worktrees_n = len(hygiene.get("worktrees") or [])
+                    legacy_bp_n = len(hygiene.get("blueprints_referencing_legacy_sync_tower") or [])
+                    status = "WARN" if (not parity_ok or over_250 > 0) else "PASS"
+                    parity_label = "ok" if parity_ok else f"drift({missing_m}m/{drifted_m}d)"
+                    summary = (
+                        f"skills={skills_n} parity={parity_label} desc>250={over_250} "
+                        f"untracked={untracked_n} worktrees={worktrees_n} legacy_bp={legacy_bp_n}"
+                    )
+                else:
+                    status = "PASS"
+                    summary = _first_meaningful_line(out, "system_audit_preflight passed")
     else:
         raise ValueError(f"Unknown task_id: '{task_id}'")
 

@@ -19,10 +19,10 @@ class TestNightCrewRunner(unittest.TestCase):
         (self.tmp / "continuity" / "quarantine").mkdir(parents=True, exist_ok=True)
         (self.tmp / "workbench" / "outputs").mkdir(parents=True, exist_ok=True)
 
-    def test_default_config_initializes_all_seven_catalog_tasks(self) -> None:
+    def test_default_config_initializes_all_catalog_tasks(self) -> None:
         cfg = ncr.load_config(self.tmp)
         self.assertEqual(set(cfg["tasks"].keys()), {item["task_id"] for item in ncr.CATALOG})
-        self.assertEqual(len(cfg["tasks"]), 7)
+        self.assertEqual(len(cfg["tasks"]), 8)
         self.assertEqual(cfg["schema_version"], "2.0")
         self.assertEqual(cfg["scheduler"]["timezone"], "local")
         for t in cfg["tasks"].values():
@@ -143,6 +143,29 @@ class TestNightCrewRunner(unittest.TestCase):
         rec = ncr.run_night_crew(self.tmp, force=True, task_ids=["docs-staleness"])
         self.assertEqual(rec["results"][0]["status"], "PASS")
         self.assertIn("checked=4 stale=0 fresh=4", rec["results"][0]["summary"])
+
+    def test_system_audit_preflight_pass_and_warn(self) -> None:
+        (self.tmp / "scripts").mkdir(parents=True, exist_ok=True)
+        script = self.tmp / "scripts" / "system_audit_preflight.py"
+        clean = {
+            "always_on_tax": {"skill_count": 52, "descriptions_over_250_chars": []},
+            "skill_parity": {"checked_skills": 52, "missing_in_agents_skills": [], "drifted_mirrors": [], "ok": True},
+            "repo_hygiene": {"untracked_total": 10, "worktrees": [{}], "blueprints_referencing_legacy_sync_tower": []},
+        }
+        script.write_text(f"import json; print(json.dumps({clean!r}))\n", encoding="utf-8")
+        rec_ok = ncr.run_night_crew(self.tmp, force=True, task_ids=["system-audit-preflight"])
+        self.assertEqual(rec_ok["results"][0]["status"], "PASS")
+        self.assertIn("skills=52 parity=ok desc>250=0 untracked=10 worktrees=1 legacy_bp=0", rec_ok["results"][0]["summary"])
+
+        warn = {
+            "always_on_tax": {"skill_count": 52, "descriptions_over_250_chars": ["big-skill"]},
+            "skill_parity": {"checked_skills": 52, "missing_in_agents_skills": ["x"], "drifted_mirrors": [], "ok": False},
+            "repo_hygiene": {"untracked_total": 20, "worktrees": [{}, {}], "blueprints_referencing_legacy_sync_tower": ["a"]},
+        }
+        script.write_text(f"import json; print(json.dumps({warn!r}))\n", encoding="utf-8")
+        rec_warn = ncr.run_night_crew(self.tmp, force=True, task_ids=["system-audit-preflight"])
+        self.assertEqual(rec_warn["results"][0]["status"], "WARN")
+        self.assertIn("parity=drift(1m/0d) desc>250=1", rec_warn["results"][0]["summary"])
 
 
 if __name__ == "__main__":

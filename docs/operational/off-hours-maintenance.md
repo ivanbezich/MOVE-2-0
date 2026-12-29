@@ -12,7 +12,7 @@
 
 ## 2. Off-Hours Maintenance Catalog (Strictly Report-Only)
 
-All 7 checks (5 deterministic scripts + 2 v2 report-only LLM pilots) perform **zero repository mutations**:
+All 8 checks (6 deterministic scripts + 2 v2 report-only LLM pilots) perform **zero repository mutations**:
 
 | # | Check | Lane / Pool | Command / Surface | Purpose |
 | :--- | :--- | :--- | :--- | :--- |
@@ -23,6 +23,7 @@ All 7 checks (5 deterministic scripts + 2 v2 report-only LLM pilots) perform **z
 | 5 | **Quarantine Seal Audit Prep** | `r0_script` / `r0_cpu` | Read-only scan of `continuity/quarantine/` | Prepare pending-seal digest for daytime `harvest` review |
 | 6 | **Ollama Cooldown Batch** | `ollama_local` / `local_vram` | `~/.gemini/ollama-jobs/queue.json` (report-only batch summary) | Pilot `local_vram` job staggered against same-pool runs |
 | 7 | **Hermes Overnight Review** | `harness_hermes` / `cloud_quota` | `hermes --version` / read-only overnight digest | Pilot `cloud_quota` job staggered across quiet hours |
+| 8 | **System Optimization Pre-Flight** | `r0_script` / `r0_cpu` | `py -3 -B scripts/system_audit_preflight.py --root . --json` | Read-only 0-token drift check (surface tax, mirror parity, untracked hygiene, stale worktrees); triggers interactive 13-lens `OI-system-optimization` only on `WARN` or milestone |
 
 ### Auto-Stagger & Clock Registration (v2)
 - Use `py -3 -B scripts/night_crew_scheduler.py --root . --preview` (or Sync-Tower **Auto-Schedule (Preview)**) to distribute enabled tasks across **local machine** quiet hours (`00:00–06:00`) without overlapping tasks in the same concurrency pool.
@@ -45,6 +46,7 @@ Write one overwritten summary to **`workbench/outputs/MORNING_BRIEF.md`** (read 
 | AI Bus Intake Peek | PASS / WARN | ... |
 | Ollama Cooldown Batch Triage | PASS / WARN | done=N fail=N |
 | Quarantine Seal Audit Prep | PASS / WARN | pending=N |
+| System Optimization Pre-Flight | PASS / WARN | skills=N parity=ok desc>250=0 untracked=N worktrees=N legacy_bp=N |
 
 ## Recommended Daytime Follow-ups
 - ...
