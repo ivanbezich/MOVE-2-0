@@ -61,6 +61,29 @@
       "privacy_tier": "tier-0-public",
       "created_at": "2026-12-29T16:16:36Z",
       "updated_at": "2026-12-29T16:16:36Z"
+    },
+    {
+      "lesson_id": "L-004",
+      "rule": "Never auto-downgrade behavioral edits on High-Blast-Radius Surfaces (tokenomics/routing, MCP/entrypoints, privacy/secrets, governance/schemas) to Express based on file count; pause once with the 1-question sizing prompt before proposing fixes, and always run git diff --cached --name-status before SCRIBA L1 commits.",
+      "why": "In S-143, a diagnostic question on free API/model routing led to an Express/L1 commit (f4b7009) without the 5-Line Task-Arrival Card, Rule 12 check, or sizing question, and swept 3 pre-staged archive renames into the commit.",
+      "scope_tags": [
+        "davinci",
+        "routing",
+        "tokenomics",
+        "intake",
+        "delegation",
+        "scriba"
+      ],
+      "source_session": "S-143",
+      "source_type": "correction",
+      "evidence_ref": "95335a8",
+      "status": "active",
+      "supersedes": [],
+      "helpful_count": 0,
+      "harmful_count": 0,
+      "privacy_tier": "tier-0-public",
+      "created_at": "2026-12-29T17:40:25Z",
+      "updated_at": "2026-12-29T17:40:25Z"
     }
   ]
 }
