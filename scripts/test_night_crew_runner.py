@@ -187,6 +187,45 @@ class TestNightCrewRunner(unittest.TestCase):
         self.assertTrue(all(r["status"] == "SKIPPED" for r in second["results"]))
         self.assertEqual(b_path.read_text(encoding="utf-8"), original_brief)
 
+    def test_large_json_stdout_is_not_skeletonized_for_json_tasks(self) -> None:
+        (self.tmp / "scripts").mkdir(parents=True, exist_ok=True)
+        (self.tmp / "docs").mkdir(parents=True, exist_ok=True)
+        (self.tmp / "docs" / "catalog.yaml").write_text("living_system_docs: []\n", encoding="utf-8")
+        # Emit >16 KB valid JSON for docs-staleness
+        big_docs = {
+            "entries_checked": 40,
+            "stale_docs": [],
+            "unverified": [],
+            "summary_counts": {"stale": 0, "unverified": 0, "fresh": 40},
+            "padding": ["x" * 600 for _ in range(35)],
+        }
+        (self.tmp / "scripts" / "docs_staleness.py").write_text(
+            f"import json; print(json.dumps({big_docs!r}))\n",
+            encoding="utf-8",
+        )
+        rec_docs = ncr.run_night_crew(self.tmp, force=True, task_ids=["docs-staleness"])
+        self.assertEqual(rec_docs["results"][0]["status"], "PASS")
+        self.assertIn("checked=40 stale=0 fresh=40", rec_docs["results"][0]["summary"])
+
+        # Emit >16 KB valid JSON for system-audit-preflight (with WARN condition to ensure JSON parsed)
+        big_preflight = {
+            "always_on_tax": {"skill_count": 55, "descriptions_over_250_chars": ["big-skill"]},
+            "skill_parity": {"checked_skills": 55, "missing_in_agents_skills": [], "drifted_mirrors": [], "ok": True},
+            "repo_hygiene": {
+                "untracked_total": 12,
+                "worktrees": [{}],
+                "blueprints_referencing_legacy_sync_tower": [],
+                "padding": ["y" * 600 for _ in range(35)],
+            },
+        }
+        (self.tmp / "scripts" / "system_audit_preflight.py").write_text(
+            f"import json; print(json.dumps({big_preflight!r}))\n",
+            encoding="utf-8",
+        )
+        rec_pf = ncr.run_night_crew(self.tmp, force=True, task_ids=["system-audit-preflight"])
+        self.assertEqual(rec_pf["results"][0]["status"], "WARN")
+        self.assertIn("skills=55 parity=ok desc>250=1", rec_pf["results"][0]["summary"])
+
 
 if __name__ == "__main__":
     unittest.main()

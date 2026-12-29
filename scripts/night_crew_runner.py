@@ -418,7 +418,9 @@ def _maybe_skeletonize_log(text: str, workspace: Path, threshold: int = 16 * 102
     return text
 
 
-def _run_subprocess(cmd: list[str], cwd: Path, timeout: int = 120) -> tuple[int, str]:
+def _run_subprocess(
+    cmd: list[str], cwd: Path, timeout: int = 120, *, skeletonize: bool = True
+) -> tuple[int, str]:
     try:
         proc = subprocess.run(
             cmd,
@@ -430,7 +432,7 @@ def _run_subprocess(cmd: list[str], cwd: Path, timeout: int = 120) -> tuple[int,
             timeout=timeout,
         )
         combined = "\n".join(part for part in (proc.stdout.strip(), proc.stderr.strip()) if part)
-        return proc.returncode, _maybe_skeletonize_log(combined, cwd)
+        return proc.returncode, (_maybe_skeletonize_log(combined, cwd) if skeletonize else combined)
     except subprocess.TimeoutExpired:
         return 124, f"Timed out after {timeout}s"
     except OSError as exc:
@@ -462,6 +464,7 @@ def _execute_task(root: Path, task_id: str, ollama_queue_path: Path | None = Non
             rc, out = _run_subprocess(
                 [sys.executable, "-B", str(script), "--catalog", str(catalog), "--root", str(root)],
                 cwd=root,
+                skeletonize=False,
             )
             if rc == 0:
                 try:
@@ -591,6 +594,7 @@ def _execute_task(root: Path, task_id: str, ollama_queue_path: Path | None = Non
             rc, out = _run_subprocess(
                 [sys.executable, "-B", str(script), "--root", str(root), "--json"],
                 cwd=root,
+                skeletonize=False,
             )
             if rc != 0:
                 status = "FAIL"
