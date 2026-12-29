@@ -107,11 +107,12 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    M13["M13: Cross-Harness<br/>Nervous System<br/>(Active Sprint)"] --> M14["M14: Living Sensory<br/>& Memory Layer"]
+    M13["M13: Cross-Harness<br/>Nervous System<br/>(CLOSED)"] --> M14["M14: Living Sensory<br/>& Memory Layer"]
     M14 --> M15["M15: Dynamic Agent Foundry<br/>& Real Venture Mileage"]
 ```
 
-### Milestone `M13` — Cross-Harness Nervous System *(Active Sprint: `SPRINT-M13-cross-harness-nervous-system`)*
+### Milestone `M13` — Cross-Harness Nervous System *(CLOSED)*
+*Receipt:* `continuity/receipts/RECEIPT_M13-cross-harness-nervous-system.md`
 *Goal:* Eliminate cross-harness CLI/PATH friction, ship a thin Harness-Owned Model Routing (`009`)-compliant cross-harness dispatch bridge, and unify demand-vs-supply resource register routing across harnesses.
 - **`M13.1` — Cross-Harness CLI Parity & Hygiene (`DONE`, `e6dc20d`):** Added `MOVE_GDRIVE_BIN` override in `scripts/ai_bus.py` so every harness resolves the same verified `gdrive` CLI regardless of `PATH` order.
 - **`M13.1b` — DAVINCI Bugfix & Context Hygiene (`DONE`, `032a19c` / `98c3a1d`, Fast-Track):** Honored `dec06_waiver` on `fast-track` closes in `scripts/mission_control_transition.py`, deduplicated wake-up reads and added a reference-selector table + `<=500`-token `S1_FACTS_LOCKED` handoff capsule in `capabilities/skills/davinci/SKILL.md`.
@@ -119,7 +120,7 @@ flowchart LR
 - **`M13.3` — Demand-vs-Supply Resource Register & Dynamic Claim Routing (`P1-high`):**
   - *Supply Side (`DONE`, `810a550` / `69baf60`):* Upgraded `config/schema/resource-register.schema.json` and `scripts/resource_register.py` with `capabilities[]`, `quotas{}`, `plan`, `zdr_status`, and `--include-register` overlay.
   - *`M13.3b` — Deterministic Claim-Time Router (`DONE`, `9dfbe50`):* Added `scripts/mission_control_router.py` (`evaluate_claim_route`) + `mission_control_transition.py route` and `claim --resource-register --strict-route` matching `execution_hints` demand against live supply under Harness-Owned Model Routing (`009`), Human Gate Approval Authority (`LAW-01`), and Data Classification & Per-Plane Isolation (`LAW-06`) (`5/5` `test_mission_control_router.py` + `24/24` `test_mission_control.py`).
-  - *`M13.4` — Cloud Oracle Target (`PARTIAL LIVE`):* Always Free ARM64 VM (`oracle-ollama-arm-01`) is **live** with Oracle Ollama (`https://oracle.opusmorph.com`, `qwen3:30b-a3b`) and `move-comms-hub.service` behind Cloudflare Access (`https://comms.opusmorph.com`). Local Ollama on `127.0.0.1:11434` remains primary; optional remote Linux Hermes webhook/API wiring remains open.
+  - *`M13.4` — Cloud Oracle Target (`DONE`, `S-131`):* Always Free ARM64 VM (`oracle-ollama-arm-01`) is **live** with Oracle Ollama (`https://oracle.opusmorph.com`, `qwen3:30b-a3b`), `move-comms-hub.service` behind Cloudflare Access (`https://comms.opusmorph.com`), and `hermes-gateway.service` webhook (`127.0.0.1:8644/webhooks/move-comms-hub`) wired with HMAC V2 signing (`X-Webhook-Timestamp` + `X-Webhook-Signature-V2`) from `move-comms-hub`. Local Ollama on `127.0.0.1:11434` remains primary.
 
 ### Milestone `M14` — Living Sensory & Memory Layer
 *Goal:* Make knowledge and ideas flow into MOVE automatically instead of sitting in static folders.

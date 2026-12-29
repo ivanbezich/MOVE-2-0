@@ -9,7 +9,7 @@
  * - Only explicitly allowlisted senders may invoke @hermes, @agy, or @davinci.
  * - Zero personal phone numbers, emails, or secrets are hardcoded in this module.
  */
-import { createHash } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -487,33 +487,95 @@ export function enqueueAuthorizedDispatch({
 }
 
 /**
+ * Builds single-family authentication headers for Hermes webhook/gateway requests.
+ * Supports Hermes native V2 (`generic`: X-Webhook-Timestamp + X-Webhook-Signature-V2),
+ * GitHub-style (`github`: X-Hub-Signature-256), and Bearer token fallback (`bearer`).
+ * Never emits multiple signature header families on the same request.
+ */
+export function buildHermesAuthHeaders({
+  rawBody,
+  hermesToken = "",
+  hermesSecret = "",
+  signatureMode = "",
+  nowMs = Date.now(),
+} = {}) {
+  const mode = String(signatureMode || "").trim().toLowerCase();
+  const secret = String(hermesSecret || "");
+  const token = String(hermesToken || "");
+  const effectiveMode = mode || (secret ? "generic" : token ? "bearer" : "");
+
+  if (effectiveMode === "generic") {
+    if (!secret) return {};
+    const timestamp = String(Math.floor(nowMs / 1000));
+    const sig = createHmac("sha256", secret)
+      .update(`${timestamp}.${rawBody}`, "utf8")
+      .digest("hex");
+    return {
+      "X-Webhook-Timestamp": timestamp,
+      "X-Webhook-Signature-V2": sig,
+    };
+  }
+
+  if (effectiveMode === "github") {
+    if (!secret) return {};
+    const sig = createHmac("sha256", secret).update(rawBody, "utf8").digest("hex");
+    return {
+      "X-Hub-Signature-256": `sha256=${sig}`,
+    };
+  }
+
+  if (effectiveMode === "bearer" && token) {
+    return {
+      Authorization: `Bearer ${token}`,
+    };
+  }
+
+  return {};
+}
+
+/**
  * Forwards an allowlisted @hermes / @davinci dispatch event to a configured local
- * Hermes Gateway HTTP/webhook endpoint (e.g. http://127.0.0.1:9119/webhook or API server).
+ * Hermes Gateway HTTP/webhook endpoint (e.g. http://127.0.0.1:9119/webhooks/move-comms-hub).
  * Fail-soft: never throws or blocks WhatsApp ingestion; durable record stays in dispatch-queue.jsonl.
  */
 export async function forwardDispatchToHermes(
   item,
-  { hermesUrl = "", hermesToken = "", timeoutMs = 5000, fetchImpl = globalThis.fetch } = {}
+  {
+    hermesUrl = "",
+    hermesToken = "",
+    hermesSecret = "",
+    signatureMode = "",
+    nowMs = Date.now(),
+    timeoutMs = 5000,
+    fetchImpl = globalThis.fetch,
+  } = {}
 ) {
   const url = String(hermesUrl || "").trim();
   if (!url || typeof fetchImpl !== "function") {
     return { forwarded: false, reason: "not_configured" };
   }
+  const rawBody = JSON.stringify({
+    source: "move-comms-hub",
+    event: "authorized_dispatch",
+    ...item,
+  });
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const headers = { "Content-Type": "application/json" };
-    if (hermesToken) {
-      headers.Authorization = `Bearer ${hermesToken}`;
-    }
+    const headers = {
+      "Content-Type": "application/json",
+      ...buildHermesAuthHeaders({
+        rawBody,
+        hermesToken,
+        hermesSecret,
+        signatureMode,
+        nowMs,
+      }),
+    };
     const res = await fetchImpl(url, {
       method: "POST",
       headers,
-      body: JSON.stringify({
-        source: "move-comms-hub",
-        event: "authorized_dispatch",
-        ...item,
-      }),
+      body: rawBody,
       signal: controller.signal,
     });
     return { forwarded: res.ok, status: res.status };

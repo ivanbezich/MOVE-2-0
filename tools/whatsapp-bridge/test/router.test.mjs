@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
+import { createHmac } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import {
+  buildHermesAuthHeaders,
   buildIntakeSummary,
   canInvokeTarget,
   enqueueAuthorizedDispatch,
@@ -200,6 +202,59 @@ test("Hermes dispatch forwarder posts authorized events and fails soft when unse
   });
   assert.equal(failRes.forwarded, false);
   assert.match(failRes.error, /ECONNREFUSED/);
+});
+
+test("Hermes dispatch forwarder supports generic V2 and github HMAC webhook signatures", async () => {
+  const sampleItem = {
+    id: "dsp-hmac-1",
+    target: "hermes",
+    instruction: "check status",
+    projectSlug: "move-common",
+  };
+  const secret = "whsec_test_secret_123";
+  const nowMs = 1798500000123;
+  const expectedTs = "1798500000";
+
+  // Default when secret is provided -> Hermes generic V2 (X-Webhook-Timestamp + X-Webhook-Signature-V2)
+  let capturedV2 = null;
+  const v2Res = await forwardDispatchToHermes(sampleItem, {
+    hermesUrl: "http://127.0.0.1:9119/webhooks/move-comms-hub",
+    hermesSecret: secret,
+    hermesToken: "ignored-bearer-token",
+    nowMs,
+    fetchImpl: async (url, init) => {
+      capturedV2 = { url, headers: init.headers, body: init.body };
+      return { ok: true, status: 200 };
+    },
+  });
+  assert.equal(v2Res.forwarded, true);
+  assert.equal(v2Res.status, 200);
+  assert.equal(capturedV2.headers["X-Webhook-Timestamp"], expectedTs);
+  const expectedV2Sig = createHmac("sha256", secret)
+    .update(`${expectedTs}.${capturedV2.body}`, "utf8")
+    .digest("hex");
+  assert.equal(capturedV2.headers["X-Webhook-Signature-V2"], expectedV2Sig);
+  assert.equal(capturedV2.headers["X-Hub-Signature-256"], undefined);
+  assert.equal(capturedV2.headers.Authorization, undefined);
+
+  // Explicit github mode -> X-Hub-Signature-256 only
+  const rawBody = JSON.stringify({
+    source: "move-comms-hub",
+    event: "authorized_dispatch",
+    ...sampleItem,
+  });
+  const ghHeaders = buildHermesAuthHeaders({
+    rawBody,
+    hermesSecret: secret,
+    signatureMode: "github",
+    nowMs,
+  });
+  const expectedGhSig =
+    "sha256=" + createHmac("sha256", secret).update(rawBody, "utf8").digest("hex");
+  assert.equal(ghHeaders["X-Hub-Signature-256"], expectedGhSig);
+  assert.equal(ghHeaders["X-Webhook-Signature-V2"], undefined);
+  assert.equal(ghHeaders["X-Webhook-Timestamp"], undefined);
+  assert.equal(ghHeaders.Authorization, undefined);
 });
 
 test("Sender privilege engine resolves WhatsApp @lid senders via Baileys reverse map", () => {

@@ -573,9 +573,15 @@ export class WhatsAppBaileysBridge {
               }
               const hermesUrl = process.env.HERMES_GATEWAY_URL || this.settings.hermesGatewayUrl || "";
               if (hermesUrl) {
+                const hermesToken = process.env.HERMES_GATEWAY_TOKEN || "";
+                const hermesSecret =
+                  process.env.HERMES_WEBHOOK_SECRET || process.env.HERMES_GATEWAY_SECRET || "";
+                const signatureMode = process.env.HERMES_WEBHOOK_SIGNATURE_MODE || "";
                 forwardDispatchToHermes(queuedItem, {
                   hermesUrl,
-                  hermesToken: process.env.HERMES_GATEWAY_TOKEN || "",
+                  hermesToken,
+                  hermesSecret,
+                  signatureMode,
                 }).catch(() => {});
               }
             } catch {
@@ -1120,11 +1126,20 @@ export class WhatsAppBaileysBridge {
 
         if (req.method === "GET" && pathname === "/api/routing") {
           const hermesGatewayUrl = process.env.HERMES_GATEWAY_URL || this.settings.hermesGatewayUrl || "";
+          const hasHermesSecret = Boolean(
+            process.env.HERMES_WEBHOOK_SECRET || process.env.HERMES_GATEWAY_SECRET
+          );
+          const hermesSignatureMode = (
+            process.env.HERMES_WEBHOOK_SIGNATURE_MODE ||
+            (hasHermesSecret ? "generic" : process.env.HERMES_GATEWAY_TOKEN ? "bearer" : "none")
+          ).toLowerCase();
           jsonResponse(res, 200, {
             ok: true,
             presets: PRIVILEGE_PRESETS,
             hermesGatewayUrl,
             hermesGatewayConfigured: Boolean(hermesGatewayUrl),
+            hermesWebhookSigned: hasHermesSecret,
+            hermesSignatureMode,
             groupRoutes: this.settings.groupRoutes || [],
             contactPolicies: this.settings.contactPolicies || [],
             dispatchQueue: readJsonlTail(join(this.paths.dataDir, "dispatch-queue.jsonl"), 30),
