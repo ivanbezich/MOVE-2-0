@@ -56,3 +56,12 @@ Hardened the MOVE delegation router (`C:\src\mcp-delegation-router\`) and MOVE C
 
 ## Manual Principal Follow-Ups (Outside Repo Code)
 - Antigravity Plugins Manager: disable unused/heavy plugins contributing ~6.5k always-on rule tokens/turn (`google-cloud-developer/remote-env-auth.md` ~2.9k tok, `google-home-developer/AGENTS.md` ~908 tok) and remove duplicate MCP servers (`chrome-devtools`/`chrome_devtools`, two `developer-knowledge`, two `whatsapp-baileys`).
+
+## S-147 Independent S4 Confirmation (`3705ac2a-10ab-499b-a0d1-db44da33fb1a`)
+- **Verdict:** **`APPROVE_WITH_NITS`** (builder=`S-143`, reviewer=`3705ac2a-10ab-499b-a0d1-db44da33fb1a`, fresh read-only isolated subagent)
+- **Confirmed:** Zero blockers, zero privacy leaks, `config/delegation-scopes.yaml` contains zero hardcoded model/provider names, `f4b7009` confirmed SAFE TO PUSH.
+- **Nits logged for follow-up:**
+  - `LOW`: `router_core.py:465-473` — dead `half_open` branch; gate concurrent probes after cooldown expiry with `_is_inflight(rid)` or persist `state: "half_open"`.
+  - `NIT`: `router_core.py:366-371` — numeric `Retry-After` only (HTTP-date falls back safely to exponential backoff).
+  - `NIT`: `tests/test_mcp_router.py` — add targeted tests for `429 Retry-After` keeping `quota_state.parked` false, `validate_output` optional constraints, and multi-attempt `budget_exhausted`.
+- **Disposition:** Accepted `APPROVE_WITH_NITS` by Principal (`S-147`). Committed locally across both repos via `SCRIBA L1` (remote push held pending Principal go).
