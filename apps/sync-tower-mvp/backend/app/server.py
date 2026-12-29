@@ -238,8 +238,10 @@ class SyncTowerMvpHandler(BaseHTTPRequestHandler):
             if path == "/api/artifacts/list":
                 root_filter = qs.get("root", [None])[0]
                 limit = max(1, min(int(qs.get("limit", ["200"])[0]), 400))
-                artifacts = ArtifactService(cfg).list_artifacts(root_filter=root_filter, limit=limit)
-                self._send_json({"artifacts": artifacts})
+                artifacts, total_available = ArtifactService(cfg).list_artifacts_with_total(
+                    root_filter=root_filter, limit=limit
+                )
+                self._send_json({"artifacts": artifacts, "total_available": total_available})
                 return
 
             if path == "/api/artifacts/read":

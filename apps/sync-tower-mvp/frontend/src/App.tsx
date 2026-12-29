@@ -142,6 +142,7 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedItem, setSelectedItem] = useState<WorkItem | null>(null);
   const [artifactPath, setArtifactPath] = useState<string | null>(initialArtifact);
+  const [artifactRoot, setArtifactRoot] = useState<string | null>(null);
   const [outboxOpen, setOutboxOpen] = useState(false);
   const [promptsOpen, setPromptsOpen] = useState(false);
   const [copiedPrompt, setCopiedPrompt] = useState<string | null>(null);
@@ -294,6 +295,17 @@ export default function App() {
     const url = new URL(window.location.href);
     url.searchParams.set("view", "artifacts");
     url.searchParams.set("path", path);
+    window.history.replaceState({}, "", url.toString());
+  }, []);
+
+  const handleOpenArtifactRoot = useCallback((root: string) => {
+    setArtifactRoot(root);
+    setArtifactPath(null);
+    setView("artifacts");
+    const url = new URL(window.location.href);
+    url.searchParams.set("view", "artifacts");
+    url.searchParams.set("root", root);
+    url.searchParams.delete("path");
     window.history.replaceState({}, "", url.toString());
   }, []);
 
@@ -678,6 +690,7 @@ export default function App() {
                   refreshNonce={refreshNonce}
                   searchQuery={searchQuery}
                   onOpenArtifact={handleOpenArtifact}
+                  onOpenArtifactRoot={handleOpenArtifactRoot}
                   onOpenOutbox={() => setOutboxOpen(true)}
                 />
               )}
@@ -706,6 +719,7 @@ export default function App() {
               {view === "artifacts" && (
                 <ArtifactInspectorPanel
                   initialPath={artifactPath}
+                  initialRoot={artifactRoot}
                   onPathChange={handleArtifactPathChange}
                 />
               )}

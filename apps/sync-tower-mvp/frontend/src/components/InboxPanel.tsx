@@ -28,6 +28,7 @@ interface Props {
   refreshNonce: number;
   searchQuery: string;
   onOpenArtifact: (path: string) => void;
+  onOpenArtifactRoot?: (root: string) => void;
   onOpenOutbox: () => void;
 }
 
@@ -85,6 +86,7 @@ export function InboxPanel({
   refreshNonce,
   searchQuery,
   onOpenArtifact,
+  onOpenArtifactRoot,
   onOpenOutbox,
 }: Props) {
   const [data, setData] = useState<InboxStateResponse | null>(null);
@@ -462,8 +464,17 @@ export function InboxPanel({
           )}
 
           {filteredWorkbenchItems.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-st-border p-6 text-center text-xs font-mono text-st-muted-fg">
-              {q ? "No Workbench Inbox files match your filter." : "Workbench Inbox is empty."}
+            <div className="rounded-lg border border-dashed border-st-border p-6 text-center space-y-2">
+              <div className="text-xs font-mono text-st-fg/85">
+                {q
+                  ? "No Workbench Inbox files match your filter."
+                  : "All caught up — 0 untriaged drops in workbench/inbox/."}
+              </div>
+              {!q && data?.workbench_summary && (
+                <div className="text-[11px] font-mono text-st-muted-fg">
+                  Other workbench folders remain available in Artifact Inspector.
+                </div>
+              )}
             </div>
           ) : (
             <div className="space-y-2 max-h-96 overflow-y-auto pr-1">
@@ -518,6 +529,31 @@ export function InboxPanel({
                   </div>
                 );
               })}
+            </div>
+          )}
+
+          {data?.workbench_summary && (
+            <div className="pt-2 border-t border-st-border flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-st-muted-fg">
+              <span>Browse workbench:</span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {(
+                  [
+                    ["active", data.workbench_summary.active],
+                    ["outputs", data.workbench_summary.outputs],
+                    ["memory", data.workbench_summary.memory],
+                  ] as const
+                ).map(([sub, count]) => (
+                  <button
+                    key={sub}
+                    type="button"
+                    onClick={() => onOpenArtifactRoot?.(`workbench/${sub}`)}
+                    disabled={!onOpenArtifactRoot}
+                    className="px-2 py-0.5 rounded border border-st-border bg-st-surface hover:border-st-mission hover:text-st-fg transition-colors disabled:opacity-60"
+                  >
+                    {sub}: <span className="text-st-fg">{count}</span>
+                  </button>
+                ))}
+              </div>
             </div>
           )}
         </section>

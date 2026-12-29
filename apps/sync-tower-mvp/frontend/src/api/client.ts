@@ -108,7 +108,9 @@ export const api = {
   },
   listArtifacts: (root?: string) => {
     const qs = root ? `?root=${encodeURIComponent(root)}` : "";
-    return fetchJson<{ artifacts: ArtifactEntry[] }>(`/api/artifacts/list${qs}`);
+    return fetchJson<{ artifacts: ArtifactEntry[]; total_available?: number }>(
+      `/api/artifacts/list${qs}`
+    );
   },
   readArtifact: (path: string) =>
     fetchJson<ArtifactDocument>(`/api/artifacts/read?path=${encodeURIComponent(path)}`),

@@ -6,6 +6,7 @@ import type { ArtifactDocument, ArtifactEntry } from "../types/mvp";
 
 interface Props {
   initialPath: string | null;
+  initialRoot?: string | null;
   onPathChange: (path: string) => void;
 }
 
@@ -17,13 +18,19 @@ const ROOTS = [
   { id: "docs/reference", label: "docs/reference" },
   { id: "docs/knowledge", label: "docs/knowledge" },
   { id: "docs/operational", label: "docs/operational" },
+  { id: "docs/ROADMAP.md", label: "docs/ROADMAP.md" },
   { id: "continuity/receipts", label: "continuity/receipts" },
-  { id: "workbench", label: "workbench" },
+  { id: "workbench", label: "workbench (all)" },
+  { id: "workbench/inbox", label: "workbench/inbox" },
+  { id: "workbench/active", label: "workbench/active" },
+  { id: "workbench/outputs", label: "workbench/outputs" },
+  { id: "workbench/memory", label: "workbench/memory" },
 ];
 
-export function ArtifactInspectorPanel({ initialPath, onPathChange }: Props) {
+export function ArtifactInspectorPanel({ initialPath, initialRoot, onPathChange }: Props) {
   const [artifacts, setArtifacts] = useState<ArtifactEntry[]>([]);
-  const [rootFilter, setRootFilter] = useState("");
+  const [totalAvailable, setTotalAvailable] = useState<number | null>(null);
+  const [rootFilter, setRootFilter] = useState(initialRoot ?? "");
   const [query, setQuery] = useState("");
   const [selectedPath, setSelectedPath] = useState<string | null>(initialPath);
   const [doc, setDoc] = useState<ArtifactDocument | null>(null);
@@ -35,9 +42,20 @@ export function ArtifactInspectorPanel({ initialPath, onPathChange }: Props) {
   }, [initialPath]);
 
   useEffect(() => {
+    if (initialRoot !== undefined && initialRoot !== null) {
+      setRootFilter(initialRoot);
+    }
+  }, [initialRoot]);
+
+  useEffect(() => {
     api
       .listArtifacts(rootFilter || undefined)
-      .then((res) => setArtifacts(res.artifacts))
+      .then((res) => {
+        setArtifacts(res.artifacts);
+        setTotalAvailable(
+          typeof res.total_available === "number" ? res.total_available : res.artifacts.length
+        );
+      })
       .catch((err) => setError(String(err)));
   }, [rootFilter]);
 
@@ -97,6 +115,19 @@ export function ArtifactInspectorPanel({ initialPath, onPathChange }: Props) {
               className="w-full text-xs font-mono bg-st-card border border-st-border rounded-md pl-8 pr-2.5 py-1.5 text-st-fg placeholder:text-st-muted-fg"
             />
           </div>
+          {totalAvailable !== null && (
+            <div
+              className={`text-[10px] font-mono px-1 ${
+                totalAvailable > artifacts.length ? "text-st-copper-soft" : "text-st-muted-fg"
+              }`}
+            >
+              {query.trim()
+                ? `Showing ${filtered.length} matching of ${totalAvailable}`
+                : totalAvailable > artifacts.length
+                  ? `Showing ${artifacts.length} most recent of ${totalAvailable}`
+                  : `Showing ${artifacts.length} of ${totalAvailable}`}
+            </div>
+          )}
         </div>
 
         <div className="mt-2 space-y-1 overflow-y-auto flex-1">

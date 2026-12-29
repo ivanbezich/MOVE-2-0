@@ -70,24 +70,67 @@ class ArtifactService:
         return candidate, cleaned
 
     def list_artifacts(self, root_filter: str | None = None, limit: int = 200) -> list[dict[str, Any]]:
-        entries: list[dict[str, Any]] = []
-        roots_to_scan = [r for r in ALLOWED_ROOTS if not root_filter or r == root_filter]
+        items, _total = self.list_artifacts_with_total(root_filter=root_filter, limit=limit)
+        return items
 
-        for root_prefix in roots_to_scan:
+    def list_artifacts_with_total(
+        self, root_filter: str | None = None, limit: int = 200
+    ) -> tuple[list[dict[str, Any]], int]:
+        entries: list[dict[str, Any]] = []
+        cleaned_filter = root_filter.replace("\\", "/").strip("/") if root_filter else None
+        if cleaned_filter and ".." in Path(cleaned_filter).parts:
+            raise ArtifactAccessError("Path traversal rejected in root_filter.")
+
+        # Support both exact allowed roots and allowed sub-prefixes (e.g., "workbench/active").
+        scan_targets: list[tuple[str, Path, str, int]] = []
+        for root_prefix in ALLOWED_ROOTS:
             if root_prefix == "apps/sync-tower-mvp":
-                scan_dir = self._cfg.app_root
+                base_dir = self._cfg.app_root
                 max_depth = 1
             else:
-                scan_dir = self._cfg.move_root / root_prefix
+                base_dir = self._cfg.move_root / root_prefix
                 max_depth = 3
 
+            if cleaned_filter:
+                if cleaned_filter == root_prefix:
+                    scan_targets.append((root_prefix, base_dir, "", max_depth))
+                elif cleaned_filter.startswith(root_prefix + "/"):
+                    sub = cleaned_filter[len(root_prefix) + 1 :]
+                    sub_dir = (base_dir / sub).resolve()
+                    try:
+                        sub_dir.relative_to(base_dir.resolve())
+                    except ValueError as exc:
+                        raise ArtifactAccessError("Resolved root_filter escaped allowed root.") from exc
+                    scan_targets.append((root_prefix, sub_dir, sub, max_depth))
+            else:
+                scan_targets.append((root_prefix, base_dir, "", max_depth))
+
+        for root_prefix, scan_dir, sub_prefix, max_depth in scan_targets:
             if not scan_dir.exists():
                 continue
 
+            if scan_dir.is_file():
+                try:
+                    stat = scan_dir.stat()
+                except OSError:
+                    continue
+                if scan_dir.suffix.lower() not in ALLOWED_SUFFIXES:
+                    continue
+                rel_path = f"{root_prefix}/{sub_prefix}".rstrip("/")
+                entries.append(
+                    {
+                        "path": rel_path,
+                        "root": root_prefix,
+                        "name": scan_dir.name,
+                        "suffix": scan_dir.suffix.lower(),
+                        "size_bytes": stat.st_size,
+                        "modified_ts": stat.st_mtime,
+                    }
+                )
+                continue
+
             scan_resolved = scan_dir.resolve()
-            for p in sorted(scan_dir.rglob("*")):
-                if len(entries) >= limit:
-                    break
+            for p in scan_dir.rglob("*"):
                 try:
                     if not p.is_file():
                         continue
@@ -96,13 +139,15 @@ class ArtifactService:
                 except (OSError, ValueError):
                     continue
                 rel_to_scan = p.relative_to(scan_dir)
-                if len(rel_to_scan.parts) > max_depth:
+                depth = len(rel_to_scan.parts) + (len(Path(sub_prefix).parts) if sub_prefix else 0)
+                if depth > max_depth:
                     continue
                 if any(part in {"node_modules", ".venv", "__pycache__", "dist", ".git"} for part in rel_to_scan.parts):
                     continue
                 if p.suffix.lower() not in ALLOWED_SUFFIXES:
                     continue
-                rel_path = f"{root_prefix}/{rel_to_scan.as_posix()}"
+                joined = f"{sub_prefix}/{rel_to_scan.as_posix()}" if sub_prefix else rel_to_scan.as_posix()
+                rel_path = f"{root_prefix}/{joined}"
                 entries.append(
                     {
                         "path": rel_path,
@@ -114,8 +159,9 @@ class ArtifactService:
                     }
                 )
 
+        # Sort across all matched roots BEFORE applying limit so newer files aren't starved.
         entries.sort(key=lambda e: (-e["modified_ts"], e["path"]))
-        return entries[:limit]
+        return entries[:limit], len(entries)
 
     def read_artifact(self, rel_path: str) -> dict[str, Any]:
         target, normalized = self._resolve_allowed(rel_path)

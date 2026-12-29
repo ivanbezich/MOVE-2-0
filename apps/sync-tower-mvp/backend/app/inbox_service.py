@@ -467,6 +467,21 @@ class InboxService:
             _ORACLE_CACHE.pop(base_url, None)
         return data
 
+    def get_workbench_summary(self) -> dict[str, int]:
+        """Count files in each workbench/ subfolder without reading file contents."""
+        wb_dir = self.settings.move_root / "workbench"
+        counts: dict[str, int] = {}
+        for sub in ("inbox", "active", "outputs", "memory"):
+            sub_dir = wb_dir / sub
+            if not sub_dir.is_dir():
+                counts[sub] = 0
+                continue
+            try:
+                counts[sub] = sum(1 for p in sub_dir.rglob("*") if p.is_file())
+            except OSError:
+                counts[sub] = 0
+        return counts
+
     def get_inbox_state(
         self,
         limit_receipts: int = 20,
@@ -476,6 +491,7 @@ class InboxService:
         now_iso = self._utc_now_iso()
         ai_bus = OutboxService(self.settings).get_ai_bus_inbox_state(limit_receipts=limit_receipts)
         workbench_inbox = self.list_workbench_inbox(limit=limit_workbench)
+        workbench_summary = self.get_workbench_summary()
         oracle = self._fetch_oracle_channels(force_refresh=force_refresh)
 
         pending_remote_total = int(((ai_bus.get("pending_remote") or {}).get("total")) or 0)
@@ -498,6 +514,7 @@ class InboxService:
             },
             "ai_bus": ai_bus,
             "workbench_inbox": workbench_inbox,
+            "workbench_summary": workbench_summary,
             "email_bridge": oracle["email_bridge"],
             "whatsapp_bridge": oracle["whatsapp_bridge"],
             "pickup_tray": oracle["pickup_tray"],

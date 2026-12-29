@@ -702,6 +702,12 @@ export interface InboxStateResponse {
   };
   ai_bus: AiBusInboxState;
   workbench_inbox: InboxWorkbenchState;
+  workbench_summary?: {
+    inbox: number;
+    active: number;
+    outputs: number;
+    memory: number;
+  };
   email_bridge: InboxOracleEmailState;
   whatsapp_bridge: InboxOracleWhatsAppState;
   pickup_tray: InboxPickupTrayState;
