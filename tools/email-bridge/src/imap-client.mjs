@@ -136,9 +136,22 @@ export function createImapTransport(config) {
       return withClient(async (client) => {
         const lock = await client.getMailboxLock("INBOX");
         try {
-          const range = `${Math.max(1, lastSeenUid + 1)}:*`;
+          const cap = config.maxPerPoll || 10;
+          let targetRange;
+          if (!lastSeenUid || lastSeenUid === 0) {
+            const unseenUids = await client.search({ seen: false }, { uid: true });
+            const sorted = (Array.isArray(unseenUids) ? unseenUids : [])
+              .filter((u) => Number.isInteger(u) && u > 0)
+              .sort((a, b) => a - b);
+            const bounded = sorted.slice(-cap);
+            if (bounded.length === 0) return [];
+            targetRange = bounded;
+          } else {
+            targetRange = `${lastSeenUid + 1}:*`;
+          }
+
           const messages = [];
-          for await (const msg of client.fetch(range, { uid: true, source: true }, { uid: true })) {
+          for await (const msg of client.fetch(targetRange, { uid: true, source: true }, { uid: true })) {
             if (!msg.uid || msg.uid <= lastSeenUid) continue;
             const parsed = await simpleParser(msg.source);
             const authHeader = parsed.headers?.get("authentication-results");
@@ -159,7 +172,7 @@ export function createImapTransport(config) {
                 : String(parsed.references || ""),
             });
           }
-          return messages.sort((a, b) => a.uid - b.uid);
+          return messages.sort((a, b) => a.uid - b.uid).slice(0, cap);
         } finally {
           lock.release();
         }
@@ -204,9 +217,11 @@ export async function processPollCycle({
 } = {}) {
   const state = loadWatermark(config.dataDir);
   const messages = await transport.fetchUnseenSince(state.lastSeenUid);
+  const cap = config.maxPerPoll || 10;
   const unseen = (Array.isArray(messages) ? messages : [])
     .filter((m) => Number.isInteger(m?.uid) && m.uid > state.lastSeenUid)
-    .sort((a, b) => a.uid - b.uid);
+    .sort((a, b) => a.uid - b.uid)
+    .slice(0, cap);
 
   if (unseen.length === 0) {
     return {

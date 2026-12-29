@@ -366,3 +366,43 @@ test("6. Owner-verified command queued to dispatch-queue.jsonl with owner-sot/ u
     rmSync(dataDir, { recursive: true, force: true });
   }
 });
+
+test("7. Max-per-poll cap: bounds burst to maxPerPoll and advances watermark only to processed UID", async () => {
+  const dataDir = makeTempDataDir();
+  try {
+    const config = makeConfig(dataDir, { EMAIL_BRIDGE_MAX_PER_POLL: "2" });
+    const transport = makeMockTransport([
+      { uid: 101, messageId: "<b1@example.org>", from: "a@external.example", subject: "1", date: "2026-12-28T17:00:00Z", text: "hi 1", authenticationResults: [], references: "" },
+      { uid: 102, messageId: "<b2@example.org>", from: "b@external.example", subject: "2", date: "2026-12-28T17:01:00Z", text: "hi 2", authenticationResults: [], references: "" },
+      { uid: 103, messageId: "<b3@example.org>", from: "c@external.example", subject: "3", date: "2026-12-28T17:02:00Z", text: "hi 3", authenticationResults: [], references: "" },
+      { uid: 104, messageId: "<b4@example.org>", from: "d@external.example", subject: "4", date: "2026-12-28T17:03:00Z", text: "hi 4", authenticationResults: [], references: "" },
+    ]);
+
+    const result = await processPollCycle({
+      transport,
+      config,
+      now: new Date("2026-12-28T17:05:00Z"),
+      fetchImpl: async () => ({
+        ok: true,
+        json: async () => ({
+          message: {
+            content: JSON.stringify({
+              category: "fyi",
+              project_slug: "unassigned",
+              summary: "Note",
+              draft_reply: "",
+              needs_whatsapp_alert: false,
+            }),
+          },
+        }),
+      }),
+    });
+
+    assert.equal(result.processed, 2);
+    assert.equal(result.lastSeenUid, 102);
+    const saved = JSON.parse(readFileSync(join(dataDir, "state.json"), "utf8"));
+    assert.equal(saved.lastSeenUid, 102);
+  } finally {
+    rmSync(dataDir, { recursive: true, force: true });
+  }
+});

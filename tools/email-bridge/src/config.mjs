@@ -69,6 +69,11 @@ export function loadConfig(env = process.env, { allowPartial = false } = {}) {
       20,
       "EMAIL_BRIDGE_MAX_DRAFTS_PER_HOUR"
     ),
+    maxPerPoll: parsePositiveInt(
+      env.EMAIL_BRIDGE_MAX_PER_POLL,
+      10,
+      "EMAIL_BRIDGE_MAX_PER_POLL"
+    ),
     enableOwnerSmtp: parseBool(env.EMAIL_BRIDGE_ENABLE_OWNER_SMTP, false),
     ollamaHost: (cleanValue(env.ORACLE_OLLAMA_HOST) || "http://127.0.0.1:11434").replace(/\/+$/, ""),
     ollamaModel: cleanValue(env.ORACLE_OLLAMA_MODEL) || "qwen3:4b",
