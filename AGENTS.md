@@ -4,6 +4,7 @@
 **Privacy Tier:** `tier-0-public` (stateless MOVE Common governance, contracts, schemas, capabilities, and continuity records)
 
 > **Delegation Pre-Flight (Always-On):** For `compression`, `triage`, `drafting`, `bulk_synthesis`, or `deep_reasoning`, call **`mcp-delegation-router:delegate_task`** first (`tier-0-public`: `local_owned -> always_free -> free -> payg_always_free -> paid`; `tier-1-*`: local/ZDR only) — **use free/local models whenever delegating costs less than running inline or spawning a paid worker.** Whenever a `paid` model runs a non-coding scope, record a 1-line `cost_justification` (e.g. `delegation_overhead_higher`, `needs_tool_loop`, `free_supply_offline`).
+> **Delegation Visibility (Always-On):** At the end of every non-trivial turn, always report who/what ran where — **never skip because work ran inline**. Use a **1-line receipt** for inline-only turns (`Delegation: parent (inline) · <model> (<tier>) · <scope> · <target> · done`), and a **4-column table** (`Who/What | Model & Cost Tier | Scope & Mode | Target & Status`) whenever **any** subagent, `delegate_task`, local Ollama, or external worker ran, or at any milestone/closeout.
 
 ## Constitutional Rules
 
@@ -26,7 +27,7 @@
 
 Load only when relevant — full text moved verbatim to keep always-on context lean:
 - **Oracle Cloud Ollama fallback (`oracle-ollama-arm-01`):** [docs/operational/ollama-fallback.md](docs/operational/ollama-fallback.md)
-- **Delegation Scope Policy & Visibility Table (mandatory on every non-trivial task):** [docs/operational/delegation-scope.md](docs/operational/delegation-scope.md)
+- **Delegation Scope Policy & Routing Maintenance (full schema & boot summary):** [docs/operational/delegation-scope.md](docs/operational/delegation-scope.md)
 - **Internal Naming Standard (`1.0.0`):** [docs/operational/internal-naming.md](docs/operational/internal-naming.md)
 - **Lightweight Side-Delegation (`cap-aside` / `/aside`):** [docs/operational/aside.md](docs/operational/aside.md)
 - **Resuming Mission Control (`/session-start`):** [docs/operational/mission-control.md](docs/operational/mission-control.md)
