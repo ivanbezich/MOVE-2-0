@@ -80,6 +80,10 @@ export function loadConfig(env = process.env, { allowPartial = false } = {}) {
     ollamaTimeoutMs: parsePositiveInt(env.ORACLE_OLLAMA_TIMEOUT_MS, 60000, "ORACLE_OLLAMA_TIMEOUT_MS"),
     dataDir: cleanValue(env.EMAIL_BRIDGE_DATA_DIR),
     waAlertUrl: cleanValue(env.COMMS_HUB_WA_ALERT_URL) || "http://127.0.0.1:3847/api/internal/alert",
+    waAlertRecipients: (() => {
+      const list = parseAllowlist(env.COMMS_HUB_WA_ALERT_RECIPIENTS);
+      return list.length > 0 ? list : ["self"];
+    })(),
   };
 
   if (!allowPartial) {

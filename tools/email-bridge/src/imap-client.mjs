@@ -296,6 +296,7 @@ export async function processPollCycle({
         fetchImpl,
         payload: {
           channel: "email-bridge",
+          recipients: config.waAlertRecipients,
           category: triage.category,
           project_slug: triage.project_slug,
           from: auth.email || "unknown",
