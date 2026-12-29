@@ -1,11 +1,10 @@
 # Local reading index only. These keys do not register topics or grant authority.
-current: session-s-108
-scope: S-108 ledger reconcile, b7359b5 review & fixes, intake audit closed, S-105..S-107
-  sealed, pushed 1ea09ac
+current: session-s-119
+scope: MOVE Email Bridge SPIKE, Oracle Deployment & Multi-Recipient WhatsApp Alerts
 decisions_due: &id001 []
-return_point: main @ 1ea09ac (in sync with origin/main); Sync-Tower live on :8787
-  (pid 36392); OI-gdrive-concept-intake-audit CLOSED; S-105..S-107 harvested.
-supersedes: Supersedes S-107 return point; preserves all default spend/push/profile-write
+return_point: MOVE Common main @ HEAD (push held); ollama-arm-01 move-email-bridge.service
+  + move-comms-hub.service active
+supersedes: Supersedes S-110 return point; preserves all default spend/push/profile-write
   holds.
 holds:
 - No unapproved external spending, remote git push without authorization, or unattended
@@ -130,8 +129,18 @@ sources:
   session-s-106: workbench/outputs/HANDOFF_S-106_s106_docs_catalog_7b24903_and_ollama_lock_pid_fi.md
   session-s-107: workbench/outputs/HANDOFF_S-107_sync_tower_ai_bus_inbox_q3_dispatch_fix_scriba_h.md
   session-s-108: workbench/outputs/HANDOFF_S-108_s_108_ledger_reconcile_b7359b5_review_fixes_inta.md
-session_count: 108
-latest_session: S-108
+  session-s-111: workbench/outputs/HANDOFF_S-111_s_111_review_transition_guard_ops_in_flight_bann.md
+  session-s-110: workbench/outputs/HANDOFF_S-110_close_oi_sync_tower_refactoring_add_13_lens_syst.md
+  session-s-114: workbench/outputs/HANDOFF_S-114_run_1_spike_business_holon_onboarding_protocol_d.md
+  session-s-113: workbench/outputs/HANDOFF_S-113_unblock_pre_push_gate_53554ee_ack_ignore_whatsap.md
+  session-s-112: workbench/outputs/HANDOFF_S-112_s_112_push_77217d7_ollama_no_think_fix_determini.md
+  session-s-116: workbench/outputs/HANDOFF_S-116_s_116_independent_review_of_22e2602_minor_fixes_.md
+  session-s-115: workbench/outputs/HANDOFF_S-115_harvest_s_108_s_113_seals_preflight_hygiene_and_.md
+  session-s-117: workbench/outputs/HANDOFF_S-117_sync_tower_move_logo_operations_first_ui_and_hyb.md
+  session-s-120: workbench/outputs/HANDOFF_S-120_interactive_inline_html_move_hud_and_sync_tower_.md
+  session-s-119: workbench/outputs/HANDOFF_S-119_move_email_bridge_spike_oracle_deployment_multi_.md
+session_count: 120
+latest_session: S-120
 last_harness: antigravity
 streams:
   oi-gdrive-organize-and-bind:
@@ -179,20 +188,18 @@ streams:
     status: closed
     updated_at: '2026-12-22T05:43:08Z'
   default:
-    current: session-s-108
-    topic: S-108 ledger reconcile, b7359b5 review & fixes, intake audit closed, S-105..S-107
-      sealed, pushed 1ea09ac
-    scope: S-108 ledger reconcile, b7359b5 review & fixes, intake audit closed, S-105..S-107
-      sealed, pushed 1ea09ac
+    current: session-s-119
+    topic: MOVE Email Bridge SPIKE, Oracle Deployment & Multi-Recipient WhatsApp Alerts
+    scope: MOVE Email Bridge SPIKE, Oracle Deployment & Multi-Recipient WhatsApp Alerts
     decisions_due: *id001
-    return_point: main @ 1ea09ac (in sync with origin/main); Sync-Tower live on :8787
-      (pid 36392); OI-gdrive-concept-intake-audit CLOSED; S-105..S-107 harvested.
-    supersedes: Supersedes S-107 return point; preserves all default spend/push/profile-write
+    return_point: MOVE Common main @ HEAD (push held); ollama-arm-01 move-email-bridge.service
+      + move-comms-hub.service active
+    supersedes: Supersedes S-110 return point; preserves all default spend/push/profile-write
       holds.
-    latest_session: S-108
+    latest_session: S-119
     last_harness: antigravity
     status: paused
-    updated_at: '2026-12-28T05:11:59Z'
+    updated_at: '2026-12-29T00:23:08Z'
   skill-authoring-and-galileo-research:
     current: session-s-009
     topic: MOVE contract verification extended for top-level related_skills / requires_skills
@@ -265,6 +272,34 @@ streams:
     last_harness: antigravity
     status: closed
     updated_at: '2026-12-28T03:11:23Z'
+  business-holon-onboarding-spike:
+    current: session-s-114
+    topic: Run 1 SPIKE Business Holon Onboarding Protocol draft
+    scope: Run 1 SPIKE Business Holon Onboarding Protocol draft
+    decisions_due: []
+    return_point: MOVE Common main @ 04584a5 (default stream S-110 preserved); WORKFLOW_business_holon_onboarding.md
+      staged in workbench/active/
+    supersedes: Supersedes S-108 return point; preserves all default spend/push/profile-write
+      holds.
+    latest_session: S-114
+    last_harness: antigravity
+    status: closed
+    updated_at: '2026-12-28T11:37:10Z'
+  s113-gate-ack-and-gitignore:
+    current: session-s-113
+    topic: Unblock pre-push gate (53554ee ack), ignore whatsapp-bridge node_modules,
+      push origin/main
+    scope: Unblock pre-push gate (53554ee ack), ignore whatsapp-bridge node_modules,
+      push origin/main
+    decisions_due: []
+    return_point: origin/main @ 5157b98 (clean for S-113 scope; unrelated S-114 working-tree
+      files untouched)
+    supersedes: Supersedes S-108 return point; preserves all default spend/push/profile-write
+      holds.
+    latest_session: S-113
+    last_harness: antigravity
+    status: closed
+    updated_at: '2026-12-28T11:58:58Z'
 open_items:
 - id: OI-four-pillar-design-core
   priority: P2-medium
