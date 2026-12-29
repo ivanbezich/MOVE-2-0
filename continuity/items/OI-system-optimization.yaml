@@ -8,12 +8,12 @@ appetite: m
 consequence_of_waiting: low
 title: MOVE Common periodic system audit, optimization & self-heal playbook (cap-ai-systems-engineer)
 summary: Periodic 5-phase / 13-lens MOVE Common system audit, optimization, and self-heal protocol (cap-ai-systems-engineer).
-next_action: Run fresh DEC-06 Independent Implementation Review on 35310c7 and execute the full 13-lens System Optimization Protocol in an isolated worktree.
+next_action: 'Execute the FULL 5-phase / 13-lens System Optimization Protocol (system-audit-and-heal.md) in an isolated worktree: lock cadence/triggers, run Phase 0/4 cap-system-evaluator Before/After scorecards, all 13 lenses (incl. cap-security-audit & 0-token hygiene manifest), and fresh Independent Implementation Review of partial S-132 commit 35310c7.'
 lane: backlog
 phase: ORGANIZE
 gate_status: PENDING
 wip_weight: 0
-accountable_role: davinci
+accountable_role: cap-davinci
 track: runtime
 milestone_id: null
 needs_ivan: true
@@ -56,11 +56,10 @@ open_questions:
   Lenses 1-4 (context/caching, compaction, deterministic-first, CpST/CLEAR routing
   telemetry); Lens 9 (load-bearing dependency health); Lens 10 (deep 52-skill logic,
   contradiction & guardrail audit); Lens 11 (0-token scripted repo hygiene manifest
-  for 244 untracked files, 14 legacy apps/sync-tower/ blueprint refs, and lingering
+  for ~249 untracked files, 14 legacy apps/sync-tower/ blueprint refs, and lingering
   .worktrees/wa-bridge-takeover); Lens 12 (top-3 park-only evolution proposals); and
   Lens 13 (cap-security-audit).'
-- 'Run fresh-session Independent Implementation Review on S-132 commit 35310c7 as part
-  of closing OI-system-optimization.'
+- 'Run fresh-session Independent Implementation Review on S-132 commit 35310c7 (builder_session_id S-110/S-132 != reviewer_session_id) and include Gate-4 adoption block (per c999105) plus enforcement_map/live_smoke_cmd (per 506faf9) if authoring a new Blueprint.'
 execution_hints:
   strength: standard
   locality: local_only
@@ -68,10 +67,10 @@ execution_hints:
   autonomy: gated_interactive
   required_capabilities:
   - shell
-updated_at: '2026-12-29T15:17:30Z'
+updated_at: '2026-12-29T15:58:00Z'
 version: 4
 last_session_id: S-132
-anchored_sha: 35310c7
+anchored_sha: e45f74a
 handoff_ref: workbench/outputs/HANDOFF_S-132_oi_deterministic_realignment_closed_c8c2e5b_oi_s.md
 impact_scope: system_wide
 accelerates: []
