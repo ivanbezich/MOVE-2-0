@@ -722,10 +722,12 @@ def run_night_crew(
         "results": results,
     }
 
-    brief_md = render_morning_brief(run_record)
     b_path = brief_path(root)
-    b_path.parent.mkdir(parents=True, exist_ok=True)
-    b_path.write_text(brief_md, encoding="utf-8")
+    has_executed = any(r["status"] != "SKIPPED" for r in results)
+    if has_executed or not b_path.is_file():
+        brief_md = render_morning_brief(run_record)
+        b_path.parent.mkdir(parents=True, exist_ok=True)
+        b_path.write_text(brief_md, encoding="utf-8")
 
     h_dir = history_dir(root)
     h_dir.mkdir(parents=True, exist_ok=True)

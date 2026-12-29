@@ -167,6 +167,26 @@ class TestNightCrewRunner(unittest.TestCase):
         self.assertEqual(rec_warn["results"][0]["status"], "WARN")
         self.assertIn("parity=drift(1m/0d) desc>250=1", rec_warn["results"][0]["summary"])
 
+    def test_all_skipped_run_preserves_existing_morning_brief(self) -> None:
+        t0 = datetime(2026, 12, 29, 2, 0, 0, tzinfo=timezone.utc)
+        ncr.save_config(
+            self.tmp,
+            {item["task_id"]: {"enabled": item["task_id"] == "quarantine-prep", "frequency": "daily"} for item in ncr.CATALOG},
+            now=t0,
+        )
+        # First run executes quarantine-prep and writes MORNING_BRIEF.md
+        first = ncr.run_night_crew(self.tmp, force=False, now=t0)
+        self.assertEqual(first["run_id"], "20261229-020000Z")
+        b_path = ncr.brief_path(self.tmp)
+        original_brief = b_path.read_text(encoding="utf-8")
+        self.assertIn("20261229-020000Z", original_brief)
+
+        # Next hourly run has 0 due tasks -> all SKIPPED; MORNING_BRIEF.md must be preserved
+        t1 = datetime(2026, 12, 29, 3, 0, 0, tzinfo=timezone.utc)
+        second = ncr.run_night_crew(self.tmp, force=False, now=t1)
+        self.assertTrue(all(r["status"] == "SKIPPED" for r in second["results"]))
+        self.assertEqual(b_path.read_text(encoding="utf-8"), original_brief)
+
 
 if __name__ == "__main__":
     unittest.main()
