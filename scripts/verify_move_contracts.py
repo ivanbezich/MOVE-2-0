@@ -437,6 +437,24 @@ def check_continuity_contracts(root: Path, errors: list[str]) -> None:
                                 errors.append(
                                     f"[Check 6] {receipt_path}: 'harvest_audit.{hkey}' must be a non-empty string"
                                 )
+                # Adoption Check (session-closeout-sync step 5): receipts closed on/after the
+                # cutoff must record distributed / live_caller / routing_eval.
+                closed_at = str(fm.get("closed_at") or "")
+                if closed_at >= "2026-12-29T13:50:00Z" and str(fm.get("gate_status")) == "CLOSED":
+                    adoption = fm.get("adoption")
+                    if not isinstance(adoption, dict):
+                        errors.append(
+                            f"[Check 6/Adoption] {receipt_path}: 'adoption' mapping required "
+                            "(distributed, live_caller, routing_eval)"
+                        )
+                    else:
+                        for akey in ("distributed", "live_caller", "routing_eval"):
+                            aval = adoption.get(akey)
+                            if not isinstance(aval, str) or not aval.strip():
+                                errors.append(
+                                    f"[Check 6/Adoption] {receipt_path}: 'adoption.{akey}' must be a "
+                                    "non-empty string (evidence, 'n/a: <reason>', or 'pending')"
+                                )
         except Exception as exc:
             errors.append(f"[Check 6] Failed to parse {receipt_path}: {exc}")
 

@@ -19,6 +19,10 @@ base_revision: 9d24aaa
 checkpoint_date: "2026-12-29"
 closed_at: "2026-12-29T13:50:00Z"
 harvest_status: deferred
+adoption:
+  distributed: "pushed to origin/main (0d271ff..b929386) after deployment gate Ack-Consumer for compile_mission_control.py"
+  live_caller: "mission_control_handoff.py sealed S-135 and S-137 under new rules (harvest_status none); lesson_store.py add/query not yet exercised on a real lesson (pending)"
+  routing_eval: "re-run at ee2309a: 35/36 exact, 8/8 critical, macro_f1 1.0 (workbench/active/eval-results/intent-routing-v1.0.0-ee2309a.json)"
 findings_vs_decisions:
   findings:
     - "Commits 46d4a6a (Harvest/SCRIBA role separation docs) and 9d24aaa (Slices 1-3) match the Gate-2 touchlist; no unplanned files."
@@ -37,7 +41,7 @@ lessons_learned:
   - "Auto-discovery of staged inbox lessons plus lesson_signal avoids false pending_audit seals while keeping capture synchronous."
 ---
 
-# Closure Receipt — `OI-evolve-feedback-loop`
+# Closure Receipt ??? `OI-evolve-feedback-loop`
 
 - **Verdict:** `ACCEPT` (`governed`, builder `S-133`/`S-135` != reviewer `S-137`).
 - **Scope:** Slices 1-3 (schemas, `scripts/lesson_store.py` + tests, closeout auto-discovery wiring, skill/AGENTS updates, strict-verifier hook). Slice 4 deferred.
