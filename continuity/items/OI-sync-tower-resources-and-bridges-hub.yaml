@@ -1,0 +1,39 @@
+item_id: OI-sync-tower-resources-and-bridges-hub
+layer: layer-1
+workspace_id: move-common
+plane: engine
+privacy_tier: tier-0-public
+title: "Sync-Tower Resources, Registries & Bridges Hub (Resource Catalog + WhatsApp/Email Bridge Links & Config)"
+lane: backlog
+phase: CONCEIVE
+gate_status: PENDING
+wip_weight: 0
+priority: P2-medium
+appetite: m
+consequence_of_waiting: low
+impact_scope: local
+execution_mode: governed
+accountable_role: cap-davinci
+domain_lead: cap-devops-pod
+needs_ivan: false
+builder_session_id: null
+reviewer_session_id: null
+blueprint_ref: null
+receipt_ref: null
+depends_on: []
+created_at: '2026-12-29T04:28:00Z'
+updated_at: '2026-12-29T04:28:00Z'
+version: 1
+provenance:
+  source: seed-vault-vetting
+  source_ref: SEED-017
+summary: >
+  Add a unified Resources, Registries & Bridges Hub view to Sync-Tower exposing
+  read-only visibility into the workspace Resource Catalog (resources.json),
+  Capabilities Registry (capabilities/registry.yaml), Workspace/Holon
+  Descriptors (workspaces/descriptors/*.yaml), Harness Manifests
+  (config/manifests/*.yaml), Docs Staleness Catalog (docs/catalog.yaml), and
+  GALILEO Knowledge Index (docs/knowledge/galileo-index.json), plus a Bridges &
+  Channels panel with live status, safe deep-links (or controlled local
+  loopback embeds where applicable), and non-secret config entrypoints for
+  WhatsApp Baileys Bridge, Email Bridge, and AI Bus lanes.
