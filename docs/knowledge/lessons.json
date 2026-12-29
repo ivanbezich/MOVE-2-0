@@ -56,11 +56,11 @@
       "evidence_ref": "continuity/quarantine/S-138.json",
       "status": "active",
       "supersedes": [],
-      "helpful_count": 0,
+      "helpful_count": 1,
       "harmful_count": 0,
       "privacy_tier": "tier-0-public",
       "created_at": "2026-12-29T16:16:36Z",
-      "updated_at": "2026-12-29T16:16:36Z"
+      "updated_at": "2026-12-29T17:42:26Z"
     },
     {
       "lesson_id": "L-004",
@@ -84,6 +84,46 @@
       "privacy_tier": "tier-0-public",
       "created_at": "2026-12-29T17:40:25Z",
       "updated_at": "2026-12-29T17:40:25Z"
+    },
+    {
+      "lesson_id": "L-005",
+      "rule": "Apply Rule 12 external research to UX/IA design proposals even when the companion backend bug is deterministic.",
+      "why": "In S-141, Rule 12 web research was initially skipped on a UX/IA proposal alongside a deterministic backend fix until Principal callout.",
+      "scope_tags": [
+        "ux-ui",
+        "rule-12",
+        "galileo"
+      ],
+      "source_session": "S-141",
+      "source_type": "method_trace",
+      "evidence_ref": "continuity/quarantine/S-141.json",
+      "status": "active",
+      "supersedes": [],
+      "helpful_count": 0,
+      "harmful_count": 0,
+      "privacy_tier": "tier-0-public",
+      "created_at": "2026-12-29T17:42:26Z",
+      "updated_at": "2026-12-29T17:42:26Z"
+    },
+    {
+      "lesson_id": "L-006",
+      "rule": "Always read the target CLI before proposing new subcommands, and periodically triage active GALILEO/research reports against done items.",
+      "why": "In S-145, reading scripts/lesson_store.py revealed record-outcome already existed (avoiding duplication), and 10 of 15 active GALILEO/research reports belonged to done items.",
+      "scope_tags": [
+        "cli",
+        "galileo",
+        "workbench-hygiene"
+      ],
+      "source_session": "S-145",
+      "source_type": "method_trace",
+      "evidence_ref": "continuity/quarantine/S-145.json",
+      "status": "active",
+      "supersedes": [],
+      "helpful_count": 0,
+      "harmful_count": 0,
+      "privacy_tier": "tier-0-public",
+      "created_at": "2026-12-29T17:42:26Z",
+      "updated_at": "2026-12-29T17:42:26Z"
     }
   ]
 }
