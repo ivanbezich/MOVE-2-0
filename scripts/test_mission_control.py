@@ -14,6 +14,8 @@ from pathlib import Path
 import yaml
 
 MOVE_ROOT = Path(__file__).resolve().parent.parent
+if str(MOVE_ROOT) not in sys.path:
+    sys.path.insert(0, str(MOVE_ROOT))
 COMPILE_SCRIPT = MOVE_ROOT / "scripts" / "compile_mission_control.py"
 TRANSITION_SCRIPT = MOVE_ROOT / "scripts" / "mission_control_transition.py"
 
@@ -421,6 +423,36 @@ sys.exit(mission_control_transition.main())
             "1",
             "--idempotency-key",
             "k-review-self",
+            "--harness",
+            "antigravity",
+        )
+        self.assertNotEqual(res.returncode, 0)
+        self.assertIn("SELF_REVIEW_FORBIDDEN", res.stderr)
+
+    def test_dec06_direct_in_progress_to_done_self_review_rejected(self) -> None:
+        self._write_item(
+            item_id="M99-direct-done",
+            lane="in-progress",
+            phase="RENDER",
+            gate_status="GATE_2_APPROVED",
+            builder_session_id="builder-sess-001",
+            reviewer_session_id=None,
+        )
+        self.assertEqual(self._claim_item("M99-direct-done", "builder-sess-001").returncode, 0)
+        res = self._run_transition(
+            "transition",
+            "--root",
+            str(self.tmp),
+            "--item-id",
+            "M99-direct-done",
+            "--session-id",
+            "builder-sess-001",
+            "--to-lane",
+            "done",
+            "--expected-version",
+            "1",
+            "--idempotency-key",
+            "k-review-direct-done",
             "--harness",
             "antigravity",
         )

@@ -96,6 +96,8 @@ edges:
         reason: "Wires pre-commit (advisory) and pre-push (blocking) hooks"
       - path: "capabilities/skills/devops-pod/references/stage-handoff-contracts.md"
         reason: "Documents Gate-C deterministic runner"
+      - path: "capabilities/skills/session-closeout-sync/SKILL.md"
+        reason: "References deployment_gate.py in closeout verification workflow"
 
   - id: "lesson-store-contract"
     producer_paths:
