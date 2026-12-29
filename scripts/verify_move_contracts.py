@@ -994,6 +994,52 @@ def check_rule12_research_gate(root: Path, target: list[str]) -> None:
             )
 
 
+ENFORCEMENT_GATE_CUTOFF = "2026-12-29T15:00:00Z"
+ENFORCEMENT_LAYERS = ("script", "hook", "verifier", "prose-only")
+
+
+def check_blueprint_enforcement_gate(root: Path, target: list[str]) -> None:
+    """Enforce enforcement_map and live_smoke_cmd on Blueprints created at/after cutoff."""
+    blueprints_dir = root / "docs" / "blueprints"
+    if not blueprints_dir.is_dir():
+        return
+
+    for bp_path in sorted(blueprints_dir.glob("BLUEPRINT_*.md")):
+        try:
+            fm = parse_frontmatter(bp_path)
+        except Exception:
+            continue
+        cs = fm.get("corestream_state", {}) if isinstance(fm.get("corestream_state"), dict) else {}
+        created_at = str(_lookup_blueprint_field(fm, cs, "created_at") or "")
+        if not created_at or created_at < ENFORCEMENT_GATE_CUTOFF:
+            continue
+
+        emap = _lookup_blueprint_field(fm, cs, "enforcement_map")
+        if not isinstance(emap, dict) or not emap:
+            target.append(
+                f"[Strict/BlueprintGate2] {bp_path}: 'enforcement_map' mapping required "
+                "(label each invariant: script | hook | verifier | prose-only)"
+            )
+        else:
+            for k, v in emap.items():
+                val_s = str(v or "").strip().lower()
+                if not val_s or not any(
+                    val_s == layer or val_s.startswith(f"{layer}:") or val_s.startswith(f"{layer} ")
+                    for layer in ENFORCEMENT_LAYERS
+                ):
+                    target.append(
+                        f"[Strict/BlueprintGate2] {bp_path}: 'enforcement_map.{k}' must start with "
+                        "script | hook | verifier | prose-only"
+                    )
+
+        smoke = _lookup_blueprint_field(fm, cs, "live_smoke_cmd")
+        if not isinstance(smoke, str) or not smoke.strip() or smoke.strip().lower() in RULE12_PLACEHOLDER_VALUES:
+            target.append(
+                f"[Strict/BlueprintGate2] {bp_path}: 'live_smoke_cmd' must be a non-empty command string "
+                "(exact live-caller check before Gate 4)"
+            )
+
+
 def check_strict_skill_and_quarantine(root: Path, target: list[str]) -> None:
     """Enforce <150-line SKILL.md budget, clean skill root layout, and quarantine seal schemas."""
     legacy_over_150: set[str] = set()
@@ -1084,6 +1130,7 @@ def main() -> int:
     check_ipc_contracts(root, errors)
     check_strict_skill_and_quarantine(root, errors if args.strict else warnings)
     check_rule12_research_gate(root, errors if args.strict else warnings)
+    check_blueprint_enforcement_gate(root, errors if args.strict else warnings)
 
     lessons_path = root / "docs" / "knowledge" / "lessons.json"
     if lessons_path.is_file():
