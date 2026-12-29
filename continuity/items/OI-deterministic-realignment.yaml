@@ -8,19 +8,19 @@ appetite: m
 consequence_of_waiting: moderate
 title: 'Deterministic realignment extensions: unified gate, system_revision tags,
   and routing eval'
-lane: backlog
-phase: CONCEIVE
-gate_status: PENDING
+lane: done
+phase: EVOLVE
+gate_status: CLOSED
 wip_weight: 0
 accountable_role: davinci
 domain_lead: cap-ai-systems-engineer
 track: sprint
 milestone_id: M16
 needs_ivan: false
-builder_session_id: null
-reviewer_session_id: null
-blueprint_ref: null
-receipt_ref: null
+builder_session_id: S-112
+reviewer_session_id: S-116
+blueprint_ref: docs/blueprints/BLUEPRINT_OI-deterministic-realignment-phase-2.md
+receipt_ref: continuity/receipts/RECEIPT_OI-deterministic-realignment.md
 depends_on: []
 execution_mode: governed
 impact_scope: system_wide
@@ -47,5 +47,5 @@ open_questions:
   Phase 2 golden intent-routing evals (marked UNVERIFIED — EXTERNAL RESEARCH SKIPPED
   during S-088 triage).
 created_at: '2026-12-27T06:55:00Z'
-updated_at: '2026-12-29T02:32:21Z'
-version: 3
+updated_at: '2026-12-29T05:00:17Z'
+version: 4
