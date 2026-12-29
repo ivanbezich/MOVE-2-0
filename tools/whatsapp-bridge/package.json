@@ -1,0 +1,24 @@
+{
+  "name": "move-whatsapp-bridge",
+  "version": "1.0.0",
+  "description": "MOVE WhatsApp Bridge for Antigravity: Baileys multi-device bridge, SQLite WAL archive, MCP server, Aux Pane UI, and Inbox Watcher",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node src/bridge.mjs",
+    "pair": "node src/bridge.mjs --terminal-qr",
+    "mcp": "node src/mcp-server.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "latest",
+    "@whiskeysockets/baileys": "latest",
+    "pino": "latest",
+    "qrcode": "latest",
+    "zod": "latest"
+  }
+}
