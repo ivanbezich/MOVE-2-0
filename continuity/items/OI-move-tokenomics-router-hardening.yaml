@@ -1,0 +1,41 @@
+item_id: OI-move-tokenomics-router-hardening
+layer: layer-1
+workspace_id: move-common
+plane: engine
+privacy_tier: tier-0-public
+title: MOVE Tokenomics & Delegation Router Hardening
+summary: 'Harden mcp-delegation-router for Cost-Per-Solved-Task: 3-state FSM (429
+  TTL, 402 quota park, 5xx circuit), global timeout budget, tokens_in/tokens_out telemetry,
+  interactive_fast vs async_batch pools, and R0 verifiers.'
+next_action: None — closed at Gate 4 (DEC-06 ACCEPT_WITH_NOTES).
+lane: done
+phase: EVOLVE
+gate_status: CLOSED
+wip_weight: 0
+priority: P1-high
+appetite: m
+consequence_of_waiting: high
+impact_scope: system_wide
+track: sprint
+milestone_id: null
+sprint_id: null
+execution_mode: governed
+accountable_role: cap-davinci
+domain_lead: cap-ai-systems-engineer
+needs_ivan: false
+builder_session_id: S-143
+reviewer_session_id: 0b5fd230-4e5f-4fc0-8779-fecd686f7387
+blueprint_ref: docs/blueprints/BLUEPRINT_OI-move-tokenomics-router-hardening.md
+receipt_ref: continuity/receipts/RECEIPT_OI-move-tokenomics-router-hardening.md
+last_session_id: S-143
+anchored_sha: 8b33832
+handoff_ref: null
+depends_on: []
+settled_framing: []
+open_questions: []
+created_at: '2026-12-29T17:41:22Z'
+updated_at: '2026-12-29T17:50:09Z'
+version: 4
+provenance:
+  source: mc_intake
+  session_id: S-143

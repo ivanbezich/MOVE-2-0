@@ -295,19 +295,40 @@ def compute_telemetry_digest(runtime_dir: Path, *, min_proposal_runs: int = 3) -
             rec = json.loads(s)
             rid = str(rec.get("resource_id") or "unknown")
             bucket = by_resource.setdefault(
-                rid, {"calls": 0, "ok": 0, "fail": 0, "errors_404": 0, "errors_429": 0, "timeouts": 0}
+                rid,
+                {
+                    "calls": 0,
+                    "ok": 0,
+                    "fail": 0,
+                    "errors_402": 0,
+                    "errors_404": 0,
+                    "errors_429": 0,
+                    "timeouts": 0,
+                    "tokens_in": 0,
+                    "tokens_out": 0,
+                    "cached_tokens": 0,
+                },
             )
             bucket["calls"] += 1
+            if isinstance(rec.get("tokens_in"), (int, float)):
+                bucket["tokens_in"] += int(rec["tokens_in"])
+            if isinstance(rec.get("tokens_out"), (int, float)):
+                bucket["tokens_out"] += int(rec["tokens_out"])
+            if isinstance(rec.get("cached_tokens"), (int, float)):
+                bucket["cached_tokens"] += int(rec["cached_tokens"])
             if rec.get("valid"):
                 bucket["ok"] += 1
             else:
                 bucket["fail"] += 1
                 err = str(rec.get("error") or "")
+                err_class = str(rec.get("error_class") or "")
+                if err_class == "quota" or "402" in err:
+                    bucket["errors_402"] += 1
                 if "404" in err:
                     bucket["errors_404"] += 1
-                if "429" in err:
+                if err_class == "rate_limit" or "429" in err:
                     bucket["errors_429"] += 1
-                if "Timeout" in err or "timed out" in err.lower():
+                if err_class == "timeout" or "Timeout" in err or "timed out" in err.lower():
                     bucket["timeouts"] += 1
 
     stats = json.loads(stats_path.read_text(encoding="utf-8")) if stats_path.is_file() else {}
@@ -315,7 +336,26 @@ def compute_telemetry_digest(runtime_dir: Path, *, min_proposal_runs: int = 3) -
     now = time.time()
     active_cooldowns = [
         rid for rid, q in quota.items()
-        if isinstance(q, dict) and (q.get("exhausted") or float(q.get("cooldown_until") or 0) > now)
+        if isinstance(q, dict)
+        and (
+            q.get("exhausted")
+            or float((q.get("rate_limit_state") or {}).get("cooldown_until") or q.get("cooldown_until") or 0) > now
+        )
+    ]
+    quota_parked = [
+        rid for rid, q in quota.items()
+        if isinstance(q, dict)
+        and bool((q.get("quota_state") or {}).get("parked"))
+        and (
+            float((q.get("quota_state") or {}).get("parked_until") or 0) == 0.0
+            or float((q.get("quota_state") or {}).get("parked_until") or 0) > now
+        )
+    ]
+    circuit_open = [
+        rid for rid, q in quota.items()
+        if isinstance(q, dict)
+        and (q.get("circuit_state") or {}).get("state") == "open"
+        and now < float((q.get("circuit_state") or {}).get("opened_at") or 0) + float((q.get("circuit_state") or {}).get("cooldown_secs") or 120)
     ]
 
     ready_proposals: list[dict[str, Any]] = []
@@ -331,6 +371,8 @@ def compute_telemetry_digest(runtime_dir: Path, *, min_proposal_runs: int = 3) -
         "telemetry_by_resource": by_resource,
         "stats_entries": len(stats),
         "active_cooldowns_or_exhausted": sorted(active_cooldowns),
+        "quota_parked": sorted(quota_parked),
+        "circuit_open": sorted(circuit_open),
         "proposals_ready_for_hitl": ready_proposals,
     }
 

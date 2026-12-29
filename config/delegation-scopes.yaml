@@ -29,6 +29,7 @@ scopes:
   compression:
     required_capability: "summarize"
     min_strength: "light"
+    default_pool: "interactive_fast"
     allow_paid_escalation: false
     inline_allowed: false
     requires_delegation_receipt: true
@@ -36,6 +37,7 @@ scopes:
   triage:
     required_capability: "summarize"
     min_strength: "light"
+    default_pool: "interactive_fast"
     allow_paid_escalation: false
     inline_allowed: false
     requires_delegation_receipt: true
@@ -43,6 +45,7 @@ scopes:
   drafting:
     required_capability: "drafting"
     min_strength: "standard"
+    default_pool: "interactive_fast"
     allow_paid_escalation: false
     inline_allowed: false
     requires_delegation_receipt: true
@@ -50,6 +53,7 @@ scopes:
   bulk_synthesis:
     required_capability: "research"
     min_strength: "standard"
+    default_pool: "interactive_fast"
     allow_paid_escalation: true
     inline_allowed: false
     requires_delegation_receipt: true
@@ -57,6 +61,7 @@ scopes:
   deep_reasoning:
     required_capability: "deep_reasoning"
     min_strength: "deep"
+    default_pool: "async_batch"
     allow_paid_escalation: true
     inline_allowed: false
     requires_delegation_receipt: true

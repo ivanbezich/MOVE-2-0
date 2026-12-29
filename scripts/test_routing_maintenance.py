@@ -164,6 +164,64 @@ class TestRoutingMaintenance(unittest.TestCase):
             self.assertEqual(digest["active_cooldowns_or_exhausted"], ["ep-1"])
             self.assertEqual([p["scope"] for p in digest["proposals_ready_for_hitl"]], ["ready_scope"])
 
+    def test_telemetry_digest_tracks_402_tokens_and_circuit_states(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            rt = Path(td)
+            now = time.time()
+            (rt / "routing_telemetry.jsonl").write_text(
+                "\n".join(
+                    [
+                        json.dumps(
+                            {
+                                "resource_id": "ep-ok",
+                                "valid": True,
+                                "tokens_in": 150,
+                                "tokens_out": 40,
+                                "cached_tokens": 90,
+                            }
+                        ),
+                        json.dumps(
+                            {
+                                "resource_id": "ep-402",
+                                "valid": False,
+                                "error_class": "quota",
+                                "error": "Payment Required",
+                            }
+                        ),
+                    ]
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            (rt / "quota_ledger.json").write_text(
+                json.dumps(
+                    {
+                        "ep-402": {
+                            "quota_state": {
+                                "parked": True,
+                                "parked_until": now + 3600,
+                                "status_code": 402,
+                            }
+                        },
+                        "ep-5xx": {
+                            "circuit_state": {
+                                "state": "open",
+                                "opened_at": now,
+                                "cooldown_secs": 120,
+                            }
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+            digest = compute_telemetry_digest(rt)
+            self.assertEqual(digest["telemetry_by_resource"]["ep-ok"]["tokens_in"], 150)
+            self.assertEqual(digest["telemetry_by_resource"]["ep-ok"]["tokens_out"], 40)
+            self.assertEqual(digest["telemetry_by_resource"]["ep-ok"]["cached_tokens"], 90)
+            self.assertEqual(digest["telemetry_by_resource"]["ep-402"]["errors_402"], 1)
+            self.assertEqual(digest["quota_parked"], ["ep-402"])
+            self.assertEqual(digest["circuit_open"], ["ep-5xx"])
+
 
 if __name__ == "__main__":
     unittest.main()
