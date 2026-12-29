@@ -1,19 +1,26 @@
-"""Read-only Unified Inbox service for Sync-Tower MVP (Slice 1: Local Tier-0).
+"""Read-only Unified Inbox service for Sync-Tower MVP (Slice 1 + Slice 2).
 
-Aggregates local tier-0-public intake channels:
+Aggregates:
   - MOVE Async AI Bus (continuity/views/ai-bus-intake-status.json + staged receipts)
   - Workbench Inbox (workbench/inbox/)
-
-Slice-2 Oracle channels (email_bridge, whatsapp_bridge, pickup_tray) return
-explicit 'unconfigured' / 'slice2_pending' placeholders without any outbound
-network calls or tier-1-personal-private persistence.
+  - Ephemeral Oracle Comms Hub summaries (email_bridge, whatsapp_bridge, pickup_tray)
+    fetched via COMMS_HUB_BASE_URL with 3s timeout, 15s RAM-only TTL cache, and
+    two-layer PII scrubbing (zero tier-1 persistence on C:\\src\\move).
 """
 
 from __future__ import annotations
 
+import json
+import os
+import re
+import threading
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+from urllib.error import HTTPError, URLError
+from urllib.parse import quote
+from urllib.request import Request, urlopen
 
 from .config import MvpSettings
 from .outbox_service import OutboxService
@@ -21,6 +28,32 @@ from .outbox_service import OutboxService
 ALLOWED_SUFFIXES = (".md", ".yaml", ".yml", ".json")
 EXCLUDED_PARTS = {".git", "node_modules", "__pycache__", ".venv", "dist"}
 MAX_DEPTH = 3
+
+_EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
+_JID_RE = re.compile(r"\b\d{5,}@(?:s\.whatsapp\.net|lid|g\.us)\b", re.IGNORECASE)
+_PHONE_RE = re.compile(r"(?:\+?\d[\d\s().-]{6,}\d)")
+
+_CACHE_TTL_SECONDS = 15.0
+_CACHE_LOCK = threading.Lock()
+_ORACLE_CACHE: dict[str, tuple[float, dict[str, Any]]] = {}
+
+
+class OracleBridgeError(RuntimeError):
+    """Raised when proxying an action to the Oracle Comms Hub fails."""
+
+    def __init__(self, message: str, status_code: int = 503) -> None:
+        super().__init__(message)
+        self.status_code = status_code
+
+
+def _scrub_pii(text: Any, max_len: int = 240) -> str:
+    cleaned = _JID_RE.sub("[redacted-jid]", str(text or ""))
+    cleaned = _EMAIL_RE.sub("[redacted-email]", cleaned)
+    cleaned = _PHONE_RE.sub("[redacted-phone]", cleaned)
+    cleaned = " ".join(cleaned.split()).strip()
+    if max_len > 0 and len(cleaned) > max_len:
+        return cleaned[: max_len - 1].rstrip() + "…"
+    return cleaned
 
 
 class InboxService:
@@ -30,6 +63,30 @@ class InboxService:
     @staticmethod
     def _utc_now_iso() -> str:
         return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+    @staticmethod
+    def _oracle_config() -> tuple[str, dict[str, str], float]:
+        base_url = os.environ.get("COMMS_HUB_BASE_URL", "").strip().rstrip("/")
+        headers: dict[str, str] = {"Accept": "application/json"}
+        api_token = os.environ.get("COMMS_HUB_API_TOKEN", "").strip()
+        if api_token:
+            headers["Authorization"] = f"Bearer {api_token}"
+        cf_id = os.environ.get("COMMS_HUB_CF_CLIENT_ID", "").strip()
+        cf_secret = os.environ.get("COMMS_HUB_CF_CLIENT_SECRET", "").strip()
+        if cf_id and cf_secret:
+            headers["CF-Access-Client-Id"] = cf_id
+            headers["CF-Access-Client-Secret"] = cf_secret
+        try:
+            timeout_ms = int(os.environ.get("SYNC_TOWER_ORACLE_TIMEOUT_MS", "3000"))
+        except ValueError:
+            timeout_ms = 3000
+        timeout_sec = max(0.2, min(timeout_ms / 1000.0, 15.0))
+        return base_url, headers, timeout_sec
+
+    @staticmethod
+    def clear_cache() -> None:
+        with _CACHE_LOCK:
+            _ORACLE_CACHE.clear()
 
     @staticmethod
     def _extract_title(path: Path) -> str:
@@ -113,10 +170,219 @@ class InboxService:
             "items": items[:limit],
         }
 
-    def get_inbox_state(self, limit_receipts: int = 20, limit_workbench: int = 50) -> dict[str, Any]:
+    @staticmethod
+    def _empty_oracle_channels(now_iso: str, status: str = "unconfigured", error_summary: str | None = None) -> dict[str, Any]:
+        return {
+            "email_bridge": {
+                "status": status,
+                "checked_at": now_iso,
+                "cached": False,
+                "error_summary": error_summary,
+                "last_poll_at": None,
+                "actionable_count": 0,
+                "drafts_this_hour": 0,
+                "recent_summaries": [],
+            },
+            "whatsapp_bridge": {
+                "status": status,
+                "checked_at": now_iso,
+                "cached": False,
+                "error_summary": error_summary,
+                "connection_state": status,
+                "stale_command_count": 0,
+                "unread_routed_count": 0,
+                "recent_drops_summary": [],
+            },
+            "pickup_tray": {
+                "status": status,
+                "checked_at": now_iso,
+                "cached": False,
+                "error_summary": error_summary,
+                "queued_count": 0,
+                "items": [],
+            },
+        }
+
+    @staticmethod
+    def _sanitize_oracle_payload(raw: dict[str, Any], now_iso: str, cached: bool = False) -> dict[str, Any]:
+        eb = raw.get("email_bridge") if isinstance(raw.get("email_bridge"), dict) else {}
+        wb = raw.get("whatsapp_bridge") if isinstance(raw.get("whatsapp_bridge"), dict) else {}
+        pt = raw.get("pickup_tray") if isinstance(raw.get("pickup_tray"), dict) else {}
+
+        email_summaries = []
+        for entry in (eb.get("recent_summaries") or [])[:30]:
+            if not isinstance(entry, dict):
+                continue
+            email_summaries.append(
+                {
+                    "id": str(entry.get("id") or ""),
+                    "timestamp": str(entry.get("timestamp") or ""),
+                    "category": str(entry.get("category") or "fyi"),
+                    "project_slug": str(entry.get("project_slug") or "unassigned"),
+                    "sender_domain": _scrub_pii(entry.get("sender_domain") or "unknown", 80),
+                    "subject_redacted": _scrub_pii(entry.get("subject_redacted") or "(no subject)", 140),
+                    "summary": _scrub_pii(entry.get("summary") or "", 240),
+                    "draft_ready": bool(entry.get("draft_ready", False)),
+                    "owner_verified": bool(entry.get("owner_verified", False)),
+                }
+            )
+
+        wa_drops = []
+        for drop in (wb.get("recent_drops_summary") or [])[:30]:
+            if not isinstance(drop, dict):
+                continue
+            wa_drops.append(
+                {
+                    "id": str(drop.get("id") or ""),
+                    "timestamp": str(drop.get("timestamp") or ""),
+                    "project_slug": str(drop.get("project_slug") or "unassigned"),
+                    "category": str(drop.get("category") or "message"),
+                    "summary": _scrub_pii(drop.get("summary") or "", 240),
+                }
+            )
+
+        pickup_items = []
+        for item in (pt.get("items") or [])[:50]:
+            if not isinstance(item, dict):
+                continue
+            pickup_items.append(
+                {
+                    "pickup_id": str(item.get("pickup_id") or ""),
+                    "source": str(item.get("source") or ""),
+                    "command": str(item.get("command") or ""),
+                    "project_slug": str(item.get("project_slug") or "unassigned"),
+                    "title_redacted": _scrub_pii(item.get("title_redacted") or "", 120),
+                    "instruction_preview": _scrub_pii(item.get("instruction_preview") or "", 240),
+                    "created_at": str(item.get("created_at") or ""),
+                    "status": str(item.get("status") or "queued"),
+                    "claimed_by": _scrub_pii(item.get("claimed_by"), 64) if item.get("claimed_by") else None,
+                    "claimed_at": item.get("claimed_at"),
+                    "handled_at": item.get("handled_at"),
+                    "resolution_note": _scrub_pii(item.get("resolution_note"), 240) if item.get("resolution_note") else None,
+                }
+            )
+
+        return {
+            "email_bridge": {
+                "status": str(eb.get("status") or "ok"),
+                "checked_at": now_iso,
+                "cached": cached,
+                "error_summary": None,
+                "last_poll_at": eb.get("last_poll_at"),
+                "actionable_count": int(eb.get("actionable_count") or 0),
+                "drafts_this_hour": int(eb.get("drafts_this_hour") or 0),
+                "recent_summaries": email_summaries,
+            },
+            "whatsapp_bridge": {
+                "status": str(wb.get("status") or "ok"),
+                "checked_at": now_iso,
+                "cached": cached,
+                "error_summary": None,
+                "connection_state": str(wb.get("connection_state") or "unknown"),
+                "stale_command_count": int(wb.get("stale_command_count") or 0),
+                "unread_routed_count": int(wb.get("unread_routed_count") or 0),
+                "recent_drops_summary": wa_drops,
+            },
+            "pickup_tray": {
+                "status": str(pt.get("status") or "ok"),
+                "checked_at": now_iso,
+                "cached": cached,
+                "error_summary": None,
+                "queued_count": int(pt.get("queued_count") or 0),
+                "items": pickup_items,
+            },
+        }
+
+    def _fetch_oracle_channels(self, *, force_refresh: bool = False) -> dict[str, Any]:
+        now_iso = self._utc_now_iso()
+        base_url, headers, timeout_sec = self._oracle_config()
+        if not base_url:
+            return self._empty_oracle_channels(now_iso, status="unconfigured")
+
+        now_mono = time.monotonic()
+        with _CACHE_LOCK:
+            cached_entry = _ORACLE_CACHE.get(base_url)
+            if not force_refresh and cached_entry is not None:
+                ts_mono, cached_data = cached_entry
+                if (now_mono - ts_mono) < _CACHE_TTL_SECONDS:
+                    return self._sanitize_oracle_payload(cached_data, now_iso, cached=True)
+
+        req = Request(f"{base_url}/api/intake/summary?limit=25", headers=headers, method="GET")
+        try:
+            with urlopen(req, timeout=timeout_sec) as resp:
+                raw = json.loads(resp.read().decode("utf-8"))
+            if not isinstance(raw, dict):
+                raise ValueError("Oracle intake summary must be a JSON object.")
+            with _CACHE_LOCK:
+                _ORACLE_CACHE[base_url] = (time.monotonic(), raw)
+            return self._sanitize_oracle_payload(raw, now_iso, cached=False)
+        except HTTPError as exc:
+            if exc.code in (401, 403):
+                return self._empty_oracle_channels(
+                    now_iso,
+                    status="auth_error",
+                    error_summary=f"Oracle authentication rejected (HTTP {exc.code}).",
+                )
+            err_msg = f"Oracle HTTP {exc.code}"
+        except (URLError, TimeoutError, OSError, ValueError, json.JSONDecodeError) as exc:
+            err_msg = f"Oracle unreachable: {exc}"
+
+        # Fall back to last RAM cache if available (degraded), else offline
+        with _CACHE_LOCK:
+            stale_entry = _ORACLE_CACHE.get(base_url)
+        if stale_entry is not None:
+            degraded = self._sanitize_oracle_payload(stale_entry[1], now_iso, cached=True)
+            for key in ("email_bridge", "whatsapp_bridge", "pickup_tray"):
+                degraded[key]["status"] = "degraded"
+                degraded[key]["error_summary"] = err_msg
+            return degraded
+
+        return self._empty_oracle_channels(now_iso, status="offline", error_summary=err_msg)
+
+    def transition_pickup_item(self, pickup_id: str, payload: dict[str, Any]) -> dict[str, Any]:
+        pid = str(pickup_id or "").strip()
+        if not pid:
+            raise ValueError("pickup_id is required.")
+        base_url, headers, timeout_sec = self._oracle_config()
+        if not base_url:
+            raise OracleBridgeError("Oracle Comms Hub is not configured (COMMS_HUB_BASE_URL unset).", 503)
+
+        body = json.dumps(payload or {}, ensure_ascii=False).encode("utf-8")
+        req_headers = {**headers, "Content-Type": "application/json"}
+        req = Request(
+            f"{base_url}/api/intake/pickup/{quote(pid, safe='')}/transition",
+            data=body,
+            headers=req_headers,
+            method="POST",
+        )
+        try:
+            with urlopen(req, timeout=timeout_sec) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+        except HTTPError as exc:
+            err_body = exc.read().decode("utf-8", errors="replace")
+            try:
+                parsed = json.loads(err_body)
+                msg = str(parsed.get("error") or f"Oracle HTTP {exc.code}")
+            except Exception:
+                msg = f"Oracle HTTP {exc.code}"
+            raise OracleBridgeError(msg, exc.code) from exc
+        except (URLError, TimeoutError, OSError, json.JSONDecodeError) as exc:
+            raise OracleBridgeError(f"Oracle unreachable: {exc}", 503) from exc
+
+        with _CACHE_LOCK:
+            _ORACLE_CACHE.pop(base_url, None)
+        return data
+
+    def get_inbox_state(
+        self,
+        limit_receipts: int = 20,
+        limit_workbench: int = 50,
+        force_refresh: bool = False,
+    ) -> dict[str, Any]:
         now_iso = self._utc_now_iso()
         ai_bus = OutboxService(self.settings).get_ai_bus_inbox_state(limit_receipts=limit_receipts)
         workbench_inbox = self.list_workbench_inbox(limit=limit_workbench)
+        oracle = self._fetch_oracle_channels(force_refresh=force_refresh)
 
         pending_remote_total = int(((ai_bus.get("pending_remote") or {}).get("total")) or 0)
         staged = ai_bus.get("staged") or {}
@@ -124,40 +390,21 @@ class InboxService:
         quarantined = int(staged.get("quarantined") or 0)
         ai_bus_attention = pending_remote_total + needs_stamp + quarantined
         workbench_count = int(workbench_inbox.get("total") or 0)
+        pickup_queued = int((oracle["pickup_tray"]).get("queued_count") or 0)
+        has_oracle = oracle["pickup_tray"]["status"] not in ("unconfigured",)
 
         return {
-            "privacy_mode": "tier-0-local-only",
+            "privacy_mode": "hybrid-ephemeral" if has_oracle else "tier-0-local-only",
             "generated_at": now_iso,
             "summary": {
-                "actionable_total": ai_bus_attention + workbench_count,
+                "actionable_total": ai_bus_attention + workbench_count + pickup_queued,
                 "ai_bus_attention": ai_bus_attention,
                 "workbench_count": workbench_count,
-                "pickup_queued": 0,
+                "pickup_queued": pickup_queued,
             },
             "ai_bus": ai_bus,
             "workbench_inbox": workbench_inbox,
-            "email_bridge": {
-                "status": "unconfigured",
-                "mode": "slice2_pending",
-                "checked_at": now_iso,
-                "actionable_count": 0,
-                "drafts_this_hour": 0,
-                "recent_summaries": [],
-            },
-            "whatsapp_bridge": {
-                "status": "unconfigured",
-                "mode": "slice2_pending",
-                "checked_at": now_iso,
-                "connection_state": "unconfigured",
-                "stale_command_count": 0,
-                "unread_routed_count": 0,
-                "recent_drops_summary": [],
-            },
-            "pickup_tray": {
-                "status": "unconfigured",
-                "mode": "slice2_pending",
-                "checked_at": now_iso,
-                "queued_count": 0,
-                "items": [],
-            },
+            "email_bridge": oracle["email_bridge"],
+            "whatsapp_bridge": oracle["whatsapp_bridge"],
+            "pickup_tray": oracle["pickup_tray"],
         }

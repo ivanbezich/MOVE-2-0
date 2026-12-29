@@ -16,7 +16,12 @@ import { simpleParser } from "mailparser";
 import { verifyOwnerSender } from "./auth-check.mjs";
 import { loadSotForTier, matchRoute } from "./sot-loader.mjs";
 import { triageEmail } from "./triage.mjs";
-import { detectOwnerCommand, enqueueOwnerCommand, sendWhatsAppAlert } from "./dispatcher.mjs";
+import {
+  appendRedactedTriageSummary,
+  detectOwnerCommand,
+  enqueueOwnerCommand,
+  sendWhatsAppAlert,
+} from "./dispatcher.mjs";
 
 const STATE_FILE = "state.json";
 const DRAFTS_MAILBOX = "[Gmail]/Drafts";
@@ -268,6 +273,7 @@ export async function processPollCycle({
       fetchImpl,
     });
 
+    let draftCreatedThisEmail = false;
     if (triage.draft_reply && budget.remaining > 0) {
       const rfc822 = buildDraftRfc822({
         fromAddress: config.emailAddress,
@@ -280,12 +286,22 @@ export async function processPollCycle({
       });
       await transport.appendDraft(rfc822);
       draftsAppended += 1;
+      draftCreatedThisEmail = true;
       budget = {
         ...budget,
         draftsThisHour: budget.draftsThisHour + 1,
         remaining: budget.remaining - 1,
       };
     }
+
+    appendRedactedTriageSummary({
+      dataDir: config.dataDir,
+      email,
+      auth,
+      triage,
+      draftCreated: draftCreatedThisEmail,
+      now,
+    });
 
     const labels = selectLabelsForCategory(triage.category);
     await transport.addLabels(email.uid, labels);

@@ -548,31 +548,75 @@ export interface InboxWorkbenchState {
   items: WorkbenchInboxItem[];
 }
 
+export interface InboxEmailSummaryItem {
+  id: string;
+  timestamp: string;
+  category: string;
+  project_slug: string;
+  sender_domain: string;
+  subject_redacted: string;
+  summary: string;
+  draft_ready: boolean;
+  owner_verified: boolean;
+}
+
 export interface InboxOracleEmailState {
   status: InboxChannelStatus;
   mode?: string;
   checked_at: string;
+  cached?: boolean;
+  error_summary?: string | null;
+  last_poll_at?: string | null;
   actionable_count: number;
   drafts_this_hour: number;
-  recent_summaries: Array<Record<string, unknown>>;
+  recent_summaries: InboxEmailSummaryItem[];
+}
+
+export interface InboxWhatsAppDropItem {
+  id: string;
+  timestamp: string;
+  project_slug: string;
+  category: string;
+  summary: string;
 }
 
 export interface InboxOracleWhatsAppState {
   status: InboxChannelStatus;
   mode?: string;
   checked_at: string;
+  cached?: boolean;
+  error_summary?: string | null;
   connection_state: string;
   stale_command_count: number;
   unread_routed_count: number;
-  recent_drops_summary: Array<Record<string, unknown>>;
+  recent_drops_summary: InboxWhatsAppDropItem[];
+}
+
+export type PickupTrayStatus = "queued" | "claimed" | "handled" | "archived";
+
+export interface InboxPickupTrayItem {
+  pickup_id: string;
+  source: "email-bridge" | "whatsapp-bridge" | string;
+  command: string;
+  project_slug: string;
+  title_redacted: string;
+  instruction_preview: string;
+  created_at: string;
+  status: PickupTrayStatus;
+  claimed_by?: string | null;
+  claimed_at?: string | null;
+  handled_at?: string | null;
+  resolution_note?: string | null;
 }
 
 export interface InboxPickupTrayState {
   status: InboxChannelStatus;
   mode?: string;
   checked_at: string;
+  cached?: boolean;
+  error_summary?: string | null;
   queued_count: number;
-  items: Array<Record<string, unknown>>;
+  items: InboxPickupTrayItem[];
 }
 
 export interface InboxStateResponse {

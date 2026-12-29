@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  Check,
+  Copy,
   FileText,
   FolderOpen,
   Inbox,
@@ -12,7 +14,12 @@ import {
   Terminal,
 } from "lucide-react";
 import { api } from "../api/client";
-import type { InboxChannelStatus, InboxStateResponse } from "../types/mvp";
+import type {
+  InboxChannelStatus,
+  InboxPickupTrayItem,
+  InboxStateResponse,
+  PickupTrayStatus,
+} from "../types/mvp";
 
 interface Props {
   refreshNonce: number;
@@ -80,12 +87,14 @@ export function InboxPanel({
   const [data, setData] = useState<InboxStateResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [busyPickupId, setBusyPickupId] = useState<string | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const loadInbox = useCallback(async (isManual = false) => {
     if (isManual) setRefreshing(true);
     try {
-      const res = await api.getInbox();
+      const res = await api.getInbox(20, 50, isManual);
       setData(res);
       setError(null);
     } catch (err) {
@@ -99,6 +108,40 @@ export function InboxPanel({
   useEffect(() => {
     loadInbox(false);
   }, [loadInbox, refreshNonce]);
+
+  const handleCopyPickup = async (item: InboxPickupTrayItem) => {
+    const text = `${item.command} [${item.project_slug}] ${item.instruction_preview || item.title_redacted}`.trim();
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedId(item.pickup_id);
+      window.setTimeout(() => {
+        setCopiedId((curr) => (curr === item.pickup_id ? null : curr));
+      }, 1500);
+    } catch {
+      // Clipboard may be unavailable in headless contexts
+    }
+  };
+
+  const handleTransitionPickup = async (
+    item: InboxPickupTrayItem,
+    nextStatus: PickupTrayStatus
+  ) => {
+    setBusyPickupId(item.pickup_id);
+    setError(null);
+    try {
+      await api.transitionPickupItem(item.pickup_id, {
+        expected_status: item.status,
+        next_status: nextStatus,
+        actor: "principal",
+        idempotency_key: `${item.pickup_id}-${nextStatus}-${Date.now()}`,
+      });
+      await loadInbox(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusyPickupId(null);
+    }
+  };
 
   const q = searchQuery.trim().toLowerCase();
 
@@ -125,6 +168,30 @@ export function InboxPanel({
     );
   }, [data, q]);
 
+  const filteredPickupItems = useMemo(() => {
+    const items = data?.pickup_tray.items ?? [];
+    if (!q) return items;
+    return items.filter(
+      (i) =>
+        i.command.toLowerCase().includes(q) ||
+        i.project_slug.toLowerCase().includes(q) ||
+        i.title_redacted.toLowerCase().includes(q) ||
+        i.instruction_preview.toLowerCase().includes(q)
+    );
+  }, [data, q]);
+
+  const filteredEmailSummaries = useMemo(() => {
+    const items = data?.email_bridge.recent_summaries ?? [];
+    if (!q) return items;
+    return items.filter(
+      (e) =>
+        e.subject_redacted.toLowerCase().includes(q) ||
+        e.summary.toLowerCase().includes(q) ||
+        e.sender_domain.toLowerCase().includes(q) ||
+        e.project_slug.toLowerCase().includes(q)
+    );
+  }, [data, q]);
+
   if (loading && !data) {
     return (
       <div className="py-16 text-center text-sm font-mono text-st-muted-fg">
@@ -132,6 +199,8 @@ export function InboxPanel({
       </div>
     );
   }
+
+  const isHybrid = data?.privacy_mode === "hybrid-ephemeral";
 
   return (
     <div className="space-y-5">
@@ -142,11 +211,11 @@ export function InboxPanel({
             <Inbox className="w-5 h-5 text-st-copper-soft" />
             <h1 className="st-heading text-2xl text-st-fg">Unified Inbox</h1>
             <span className="text-[11px] font-mono px-2 py-0.5 rounded-full border border-st-border bg-st-card text-st-muted-fg">
-              Local Tier-0 Active
+              {isHybrid ? "Hybrid Ephemeral (RAM Only)" : "Local Tier-0 Active"}
             </span>
           </div>
           <p className="mt-1 text-xs text-st-muted-fg">
-            Read-only triage across MOVE Async AI Bus and Workbench Inbox. Open native Gmail or WhatsApp to read full threads or send replies.
+            Read-only triage across AI Bus, Workbench Inbox, and Oracle comms. Open native Gmail or WhatsApp to read full threads or send replies.
           </p>
         </div>
 
@@ -216,32 +285,48 @@ export function InboxPanel({
         <div className="rounded-xl border border-st-border bg-st-card p-3.5">
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-xs font-mono text-st-muted-fg">
-              <Mail className="w-3.5 h-3.5 text-st-muted-fg" />
+              <Mail className="w-3.5 h-3.5 text-st-mission" />
               Email Bridge
             </span>
             <ChannelPill status={data?.email_bridge.status} />
           </div>
-          <div className="mt-2 font-mono text-lg font-bold text-st-muted-fg">
-            —
+          <div className="mt-2 font-mono text-lg font-bold text-st-fg">
+            {data?.email_bridge.status === "unconfigured"
+              ? "—"
+              : data?.email_bridge.actionable_count ?? 0}{" "}
+            {data?.email_bridge.status !== "unconfigured" && (
+              <span className="text-xs font-normal text-st-muted-fg">actionable</span>
+            )}
           </div>
-          <div className="mt-0.5 text-[11px] font-mono text-st-muted-fg">
-            Oracle summary connects in Slice 2
+          <div className="mt-0.5 text-[11px] font-mono text-st-muted-fg truncate">
+            {data?.email_bridge.error_summary ||
+              (data?.email_bridge.status === "unconfigured"
+                ? "Set COMMS_HUB_BASE_URL to connect"
+                : `${data?.email_bridge.drafts_this_hour ?? 0} drafts this hour`)}
           </div>
         </div>
 
         <div className="rounded-xl border border-st-border bg-st-card p-3.5">
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-xs font-mono text-st-muted-fg">
-              <MessageSquare className="w-3.5 h-3.5 text-st-muted-fg" />
+              <MessageSquare className="w-3.5 h-3.5 text-st-copper-soft" />
               WhatsApp Bridge
             </span>
             <ChannelPill status={data?.whatsapp_bridge.status} />
           </div>
-          <div className="mt-2 font-mono text-lg font-bold text-st-muted-fg">
-            —
+          <div className="mt-2 font-mono text-lg font-bold text-st-fg">
+            {data?.whatsapp_bridge.status === "unconfigured"
+              ? "—"
+              : data?.whatsapp_bridge.unread_routed_count ?? 0}{" "}
+            {data?.whatsapp_bridge.status !== "unconfigured" && (
+              <span className="text-xs font-normal text-st-muted-fg">routed</span>
+            )}
           </div>
-          <div className="mt-0.5 text-[11px] font-mono text-st-muted-fg">
-            Oracle summary connects in Slice 2
+          <div className="mt-0.5 text-[11px] font-mono text-st-muted-fg truncate">
+            {data?.whatsapp_bridge.error_summary ||
+              (data?.whatsapp_bridge.status === "unconfigured"
+                ? "Set COMMS_HUB_BASE_URL to connect"
+                : `state: ${data?.whatsapp_bridge.connection_state ?? "unknown"}`)}
           </div>
         </div>
       </div>
@@ -286,7 +371,7 @@ export function InboxPanel({
               {q ? "No staged AI Bus receipts match your filter." : "No staged AI Bus receipts."}
             </div>
           ) : (
-            <div className="space-y-2 max-h-96 overflow-y-auto pr-1">
+            <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
               {filteredReceipts.map((r) => {
                 const isRedacted = r.lane.toLowerCase() === "tier1";
                 return (
@@ -348,7 +433,7 @@ export function InboxPanel({
               {q ? "No Workbench Inbox files match your filter." : "Workbench Inbox is empty."}
             </div>
           ) : (
-            <div className="space-y-2 max-h-[27rem] overflow-y-auto pr-1">
+            <div className="space-y-2 max-h-96 overflow-y-auto pr-1">
               {filteredWorkbenchItems.map((item) => (
                 <div
                   key={item.path}
@@ -381,21 +466,177 @@ export function InboxPanel({
         </section>
       </div>
 
-      {/* Slice 2 Ready Placeholder: Pickup Tray & Oracle Comms */}
-      <section className="rounded-xl border border-st-border bg-st-card p-4 space-y-2">
+      {/* Pickup Tray (Unified Owner Commands) */}
+      <section className="rounded-xl border border-st-border bg-st-card p-4 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Terminal className="w-4 h-4 text-st-muted-fg" />
+            <Terminal className="w-4 h-4 text-st-copper-soft" />
             <h2 className="text-sm font-semibold text-st-fg">
-              Pickup Tray &amp; Oracle Comms (Slice 2)
+              Pickup Tray (<code>dispatch-queue.jsonl</code>)
             </h2>
           </div>
-          <ChannelPill status={data?.pickup_tray.status} />
+          <div className="flex items-center gap-2">
+            <span className="text-[11px] font-mono text-st-muted-fg">
+              Clipboard handoff only (zero local disk writes)
+            </span>
+            <ChannelPill status={data?.pickup_tray.status} />
+          </div>
         </div>
-        <p className="text-xs text-st-muted-fg">
-          Owner-verified commands from Email Bridge and WhatsApp Bridge (<code>dispatch-queue.jsonl</code>) and ephemeral read-only triage summaries will appear here once Oracle intake endpoints are connected in Slice 2.
-        </p>
+
+        {data?.pickup_tray.status === "unconfigured" ? (
+          <p className="text-xs text-st-muted-fg">
+            Set <code>COMMS_HUB_BASE_URL</code> (and Cloudflare Access / API tokens) in your local environment to stream owner-verified commands and redacted Email/WhatsApp summaries in RAM.
+          </p>
+        ) : filteredPickupItems.length === 0 ? (
+          <div className="rounded-lg border border-dashed border-st-border p-5 text-center text-xs font-mono text-st-muted-fg">
+            No Pickup Tray commands queued.
+          </div>
+        ) : (
+          <div className="space-y-2">
+            {filteredPickupItems.map((item) => {
+              const busy = busyPickupId === item.pickup_id;
+              return (
+                <div
+                  key={item.pickup_id}
+                  className="rounded-lg border border-st-border bg-st-surface p-3 flex flex-wrap items-start justify-between gap-3"
+                >
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <span className="font-mono font-semibold text-st-copper-soft">
+                        {item.command}
+                      </span>
+                      <span className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-st-card border border-st-border text-st-fg">
+                        {item.project_slug}
+                      </span>
+                      <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-st-card border border-st-border text-st-muted-fg uppercase">
+                        {item.status}
+                      </span>
+                      <span className="font-mono text-[10px] text-st-muted-fg">
+                        {item.source} · {item.created_at}
+                      </span>
+                    </div>
+                    <div className="text-xs font-semibold text-st-fg">
+                      {item.title_redacted}
+                    </div>
+                    {item.instruction_preview && (
+                      <div className="text-xs text-st-muted-fg">
+                        {item.instruction_preview}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => handleCopyPickup(item)}
+                      className="inline-flex items-center gap-1 text-[11px] font-mono px-2.5 py-1 rounded-md border border-st-border bg-st-card hover:border-st-mission text-st-fg"
+                    >
+                      {copiedId === item.pickup_id ? (
+                        <Check className="w-3 h-3 text-emerald-300" />
+                      ) : (
+                        <Copy className="w-3 h-3" />
+                      )}
+                      {copiedId === item.pickup_id ? "Copied" : "Copy Command"}
+                    </button>
+                    {item.status === "queued" && (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => handleTransitionPickup(item, "claimed")}
+                        className="text-[11px] font-mono px-2.5 py-1 rounded-md border border-st-border bg-st-card hover:border-st-copper-soft text-st-fg disabled:opacity-50"
+                      >
+                        Claim
+                      </button>
+                    )}
+                    {item.status === "claimed" && (
+                      <>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => handleTransitionPickup(item, "handled")}
+                          className="text-[11px] font-mono px-2.5 py-1 rounded-md border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 disabled:opacity-50"
+                        >
+                          Mark Handled
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => handleTransitionPickup(item, "queued")}
+                          className="text-[11px] font-mono px-2.5 py-1 rounded-md border border-st-border bg-st-card text-st-muted-fg disabled:opacity-50"
+                        >
+                          Release
+                        </button>
+                      </>
+                    )}
+                    {(item.status === "queued" || item.status === "claimed" || item.status === "handled") && (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => handleTransitionPickup(item, "archived")}
+                        className="text-[11px] font-mono px-2.5 py-1 rounded-md border border-st-border bg-st-card text-st-muted-fg disabled:opacity-50"
+                      >
+                        Archive
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </section>
+
+      {/* Oracle Email Triage Summaries (when configured) */}
+      {data?.email_bridge.status !== "unconfigured" && (
+        <section className="rounded-xl border border-st-border bg-st-card p-4 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Mail className="w-4 h-4 text-st-mission" />
+              <h2 className="text-sm font-semibold text-st-fg">
+                Email Bridge — Redacted Triage Summaries
+              </h2>
+            </div>
+            <span className="text-[11px] font-mono text-st-muted-fg">
+              {data?.email_bridge.last_poll_at
+                ? `last poll: ${data.email_bridge.last_poll_at}`
+                : "hourly IMAP triage"}
+            </span>
+          </div>
+
+          {filteredEmailSummaries.length === 0 ? (
+            <div className="rounded-lg border border-dashed border-st-border p-5 text-center text-xs font-mono text-st-muted-fg">
+              No recent redacted email summaries.
+            </div>
+          ) : (
+            <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
+              {filteredEmailSummaries.map((entry) => (
+                <div
+                  key={`${entry.id}-${entry.timestamp}`}
+                  className="rounded-lg border border-st-border bg-st-surface p-3 text-xs space-y-1"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-semibold text-st-fg">{entry.subject_redacted}</span>
+                    <div className="flex items-center gap-1.5 font-mono text-[10px]">
+                      <span className="px-1.5 py-0.5 rounded bg-st-card border border-st-border text-st-muted-fg">
+                        {entry.sender_domain}
+                      </span>
+                      <span className="px-1.5 py-0.5 rounded bg-st-card border border-st-border text-st-copper-soft">
+                        {entry.category}
+                      </span>
+                      {entry.draft_ready && (
+                        <span className="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/40 text-emerald-300">
+                          Draft Ready
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  {entry.summary && <p className="text-st-muted-fg">{entry.summary}</p>}
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
     </div>
   );
 }

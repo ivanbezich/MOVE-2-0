@@ -50,9 +50,28 @@ export const api = {
     fetchJson<OutboxStateResponse>(`/api/outbox?limit=${limit}`),
   getAiBusInbox: (limit = 20) =>
     fetchJson<AiBusInboxState>(`/api/ai-bus/inbox?limit=${limit}`),
-  getInbox: (limitReceipts = 20, limitWorkbench = 50) =>
+  getInbox: (limitReceipts = 20, limitWorkbench = 50, force = false) =>
     fetchJson<InboxStateResponse>(
-      `/api/inbox?limit_receipts=${limitReceipts}&limit_workbench=${limitWorkbench}`
+      `/api/inbox?limit_receipts=${limitReceipts}&limit_workbench=${limitWorkbench}&force=${force ? "1" : "0"}`
+    ),
+  transitionPickupItem: (
+    pickupId: string,
+    payload: {
+      expected_status: string;
+      next_status: string;
+      actor?: string;
+      session_id?: string;
+      idempotency_key?: string;
+      resolution_note?: string;
+    }
+  ) =>
+    fetchJson<{ ok: boolean; item: Record<string, unknown> }>(
+      `/api/inbox/pickup/${encodeURIComponent(pickupId)}/transition`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      }
     ),
   dispatchOutbox: (payload: OutboxDispatchRequest) =>
     fetchJson<{ message: OutboxMessage } & OutboxStateResponse>("/api/outbox/dispatch", {

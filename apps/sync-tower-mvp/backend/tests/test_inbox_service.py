@@ -3,18 +3,22 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 import tempfile
 import threading
 import unittest
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
-from urllib.request import urlopen
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
 
 BACKEND_ROOT = Path(__file__).resolve().parents[1]
 if str(BACKEND_ROOT) not in sys.path:
     sys.path.insert(0, str(BACKEND_ROOT))
 
 from app.config import MvpSettings  # noqa: E402
+from app.inbox_service import InboxService  # noqa: E402
 from app.server import SyncTowerMvpServer  # noqa: E402
 
 
@@ -113,6 +117,149 @@ class SyncTowerInboxTests(unittest.TestCase):
         self.assertEqual(tier1["remote_name"], "[redacted-tier1]")
         self.assertNotIn("secret-client-name", json.dumps(payload))
         self.assertNotIn("private-tax-doc", json.dumps(payload))
+
+    def test_oracle_intake_scrubs_pii_caches_in_ram_and_handles_errors(self) -> None:
+        InboxService.clear_cache()
+        mock_state = {"auth_fail": False, "conflict": False}
+
+        class MockOracleHandler(BaseHTTPRequestHandler):
+            def log_message(self, fmt, *args):
+                pass
+
+            def do_GET(self):
+                if mock_state["auth_fail"]:
+                    self.send_response(401)
+                    self.end_headers()
+                    self.wfile.write(b'{"error":"unauthorized"}')
+                    return
+                payload = {
+                    "ok": True,
+                    "email_bridge": {
+                        "status": "ok",
+                        "last_poll_at": "2026-12-28T20:00:00Z",
+                        "actionable_count": 1,
+                        "drafts_this_hour": 1,
+                        "recent_summaries": [
+                            {
+                                "id": "eml-1-aaa11111",
+                                "timestamp": "2026-12-28T20:00:00Z",
+                                "category": "actionable",
+                                "project_slug": "alpha",
+                                "sender_domain": "client.org",
+                                "subject_redacted": "Email alice@client.org",
+                                "summary": "Call +1 555 888 9999",
+                                "draft_ready": True,
+                                "owner_verified": False,
+                            }
+                        ],
+                    },
+                    "whatsapp_bridge": {
+                        "status": "ok",
+                        "connection_state": "connected",
+                        "stale_command_count": 0,
+                        "unread_routed_count": 1,
+                        "recent_drops_summary": [
+                            {
+                                "id": "w1",
+                                "timestamp": "2026-12-28T20:01:00Z",
+                                "project_slug": "alpha",
+                                "category": "@davinci",
+                                "summary": "Ping 15551234567@s.whatsapp.net",
+                            }
+                        ],
+                    },
+                    "pickup_tray": {
+                        "status": "ok",
+                        "queued_count": 1,
+                        "items": [
+                            {
+                                "pickup_id": "eml-1-aaa11111",
+                                "source": "email-bridge",
+                                "command": "@hermes",
+                                "project_slug": "alpha",
+                                "title_redacted": "Task",
+                                "instruction_preview": "Check alice@client.org",
+                                "created_at": "2026-12-28T20:00:00Z",
+                                "status": "queued",
+                            }
+                        ],
+                    },
+                }
+                body = json.dumps(payload).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def do_POST(self):
+                if mock_state["conflict"]:
+                    body = b'{"ok":false,"error":"Conflict"}'
+                    self.send_response(409)
+                else:
+                    body = b'{"ok":true,"item":{"pickup_id":"eml-1-aaa11111","status":"claimed"}}'
+                    self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+        oracle = HTTPServer(("127.0.0.1", 0), MockOracleHandler)
+        oracle_port = oracle.server_address[1]
+        oracle_thread = threading.Thread(target=oracle.serve_forever, daemon=True)
+        oracle_thread.start()
+
+        prev_url = os.environ.get("COMMS_HUB_BASE_URL")
+        os.environ["COMMS_HUB_BASE_URL"] = f"http://127.0.0.1:{oracle_port}"
+        try:
+            with urlopen(f"http://127.0.0.1:{self.port}/api/inbox?force=1", timeout=5) as resp:
+                self.assertEqual(resp.status, 200)
+                self.assertEqual(resp.headers.get("Cache-Control"), "no-store")
+                data = json.loads(resp.read().decode("utf-8"))
+
+            self.assertEqual(data["privacy_mode"], "hybrid-ephemeral")
+            self.assertEqual(data["email_bridge"]["status"], "ok")
+            raw_json = json.dumps(data)
+            self.assertNotIn("alice@client.org", raw_json)
+            self.assertNotIn("15551234567", raw_json)
+            self.assertNotIn("888", raw_json)
+
+            # Transition 200 OK
+            req = Request(
+                f"http://127.0.0.1:{self.port}/api/inbox/pickup/eml-1-aaa11111/transition",
+                data=json.dumps({"expected_status": "queued", "next_status": "claimed"}).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urlopen(req, timeout=5) as tresp:
+                self.assertEqual(tresp.status, 200)
+
+            # Transition 409 Conflict
+            mock_state["conflict"] = True
+            req2 = Request(
+                f"http://127.0.0.1:{self.port}/api/inbox/pickup/eml-1-aaa11111/transition",
+                data=json.dumps({"expected_status": "queued", "next_status": "claimed"}).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with self.assertRaises(HTTPError) as ctx:
+                urlopen(req2, timeout=5)
+            self.assertEqual(ctx.exception.code, 409)
+
+            # Auth error (401 -> auth_error)
+            InboxService.clear_cache()
+            mock_state["auth_fail"] = True
+            with urlopen(f"http://127.0.0.1:{self.port}/api/inbox?force=1", timeout=5) as aresp:
+                adata = json.loads(aresp.read().decode("utf-8"))
+            self.assertEqual(adata["email_bridge"]["status"], "auth_error")
+        finally:
+            if prev_url is None:
+                os.environ.pop("COMMS_HUB_BASE_URL", None)
+            else:
+                os.environ["COMMS_HUB_BASE_URL"] = prev_url
+            InboxService.clear_cache()
+            oracle.shutdown()
+            oracle.server_close()
 
 
 if __name__ == "__main__":

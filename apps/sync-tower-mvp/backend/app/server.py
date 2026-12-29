@@ -14,7 +14,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 
 from .artifact_service import ArtifactAccessError, ArtifactService
 from .config import MvpSettings, get_anchored_sha
-from .inbox_service import InboxService
+from .inbox_service import InboxService, OracleBridgeError
 from .night_crew_service import NightCrewService
 from .outbox_service import OutboxService
 from .roadmap_service import RoadmapService
@@ -163,10 +163,12 @@ class SyncTowerMvpHandler(BaseHTTPRequestHandler):
             if path == "/api/inbox":
                 limit_receipts = max(1, min(int(qs.get("limit_receipts", ["20"])[0]), 100))
                 limit_workbench = max(1, min(int(qs.get("limit_workbench", ["50"])[0]), 200))
+                force_refresh = qs.get("force", ["0"])[0].lower() in {"1", "true", "yes"}
                 self._send_json(
                     InboxService(cfg).get_inbox_state(
                         limit_receipts=limit_receipts,
                         limit_workbench=limit_workbench,
+                        force_refresh=force_refresh,
                     )
                 )
                 return
@@ -287,7 +289,16 @@ class SyncTowerMvpHandler(BaseHTTPRequestHandler):
                 self._send_json({"transition": result, "overview": snap_svc.get_overview(active_id)})
                 return
 
+            if path.startswith("/api/inbox/pickup/") and path.endswith("/transition"):
+                pickup_id = unquote(path[len("/api/inbox/pickup/") : -len("/transition")]).strip("/")
+                if not pickup_id:
+                    raise ValueError("pickup_id is required.")
+                self._send_json(InboxService(cfg).transition_pickup_item(pickup_id, body))
+                return
+
             self._send_json({"error": f"Unknown POST endpoint: {path}"}, HTTPStatus.NOT_FOUND)
+        except OracleBridgeError as exc:
+            self._send_json({"error": str(exc)}, exc.status_code)
         except KeyError as exc:
             self._send_json({"error": str(exc)}, HTTPStatus.NOT_FOUND)
         except ValueError as exc:

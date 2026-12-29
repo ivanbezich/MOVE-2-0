@@ -362,6 +362,7 @@ test("6. Owner-verified command queued to dispatch-queue.jsonl with owner-sot/ u
     assert.equal(queued.command, "@hermes");
     assert.equal(queued.project_slug, "alpha-internal");
     assert.equal(queued.status, "queued");
+    assert.match(queued.id, /^eml-50-[a-f0-9]{8}$/);
   } finally {
     rmSync(dataDir, { recursive: true, force: true });
   }
@@ -402,6 +403,58 @@ test("7. Max-per-poll cap: bounds burst to maxPerPoll and advances watermark onl
     assert.equal(result.lastSeenUid, 102);
     const saved = JSON.parse(readFileSync(join(dataDir, "state.json"), "utf8"));
     assert.equal(saved.lastSeenUid, 102);
+  } finally {
+    rmSync(dataDir, { recursive: true, force: true });
+  }
+});
+
+test("8. Redacted triage-summary.jsonl: scrubs PII, logs domain only, and caps at 50 entries", async () => {
+  const dataDir = makeTempDataDir();
+  try {
+    const config = makeConfig(dataDir, { EMAIL_BRIDGE_MAX_PER_POLL: "10" });
+    const seedTransport = makeMockTransport([
+      {
+        uid: 201,
+        messageId: "<pii@external.example>",
+        from: "Alice Example <alice@secret-client.org>",
+        subject: "Call alice@secret-client.org or +1 (555) 234-5678",
+        date: "2026-12-28T17:00:00Z",
+        text: "Reach me at +1 555 234 5678",
+        authenticationResults: [],
+        references: "",
+      },
+    ]);
+
+    await processPollCycle({
+      transport: seedTransport,
+      config,
+      now: new Date("2026-12-28T17:10:00Z"),
+      fetchImpl: async () => ({
+        ok: true,
+        json: async () => ({
+          message: {
+            content: JSON.stringify({
+              category: "actionable",
+              project_slug: "unassigned",
+              summary: "Reply to alice@secret-client.org at +1-555-234-5678",
+              draft_reply: "",
+              needs_whatsapp_alert: false,
+            }),
+          },
+        }),
+      }),
+    });
+
+    const summaryPath = join(dataDir, "triage-summary.jsonl");
+    assert.equal(existsSync(summaryPath), true);
+    const raw = readFileSync(summaryPath, "utf8");
+    assert.equal(raw.includes("alice@secret-client.org"), false);
+    assert.equal(raw.includes("555"), false);
+    const entry = JSON.parse(raw.trim().split("\n")[0]);
+    assert.equal(entry.sender_domain, "secret-client.org");
+    assert.match(entry.id, /^eml-201-[a-f0-9]{8}$/);
+    assert.equal(entry.subject_redacted.includes("[redacted-email]"), true);
+    assert.equal(entry.summary.includes("[redacted-phone]"), true);
   } finally {
     rmSync(dataDir, { recursive: true, force: true });
   }
