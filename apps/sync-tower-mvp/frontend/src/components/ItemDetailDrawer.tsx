@@ -1,7 +1,12 @@
 import { useEffect, useState } from "react";
-import { CheckCircle2, FileText, Send, ShieldAlert, X } from "lucide-react";
+import { Check, CheckCircle2, Copy, FileText, Send, ShieldAlert, X } from "lucide-react";
 import { api } from "../api/client";
-import { CANONICAL_LANES, type OverviewResponse, type WorkItem } from "../types/mvp";
+import {
+  CANONICAL_LANES,
+  type ItemBootResponse,
+  type OverviewResponse,
+  type WorkItem,
+} from "../types/mvp";
 
 interface Props {
   item: WorkItem | null;
@@ -21,10 +26,25 @@ export function ItemDetailDrawer({
   const [toLane, setToLane] = useState<string>("");
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [bootData, setBootData] = useState<ItemBootResponse | null>(null);
+  const [bootCopied, setBootCopied] = useState(false);
 
   useEffect(() => {
     setToLane("");
     setFeedback(null);
+    setBootData(null);
+    setBootCopied(false);
+    if (!item?.item_id) return;
+    let cancelled = false;
+    api
+      .getItemBoot(item.item_id)
+      .then((res) => {
+        if (!cancelled) setBootData(res);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
   }, [item?.item_id]);
 
   if (!item) return null;
@@ -115,6 +135,81 @@ export function ItemDetailDrawer({
                 {item.effective_priority || item.priority || "—"} {item.rank ? `· #${item.rank}` : ""}
               </div>
             </div>
+          </div>
+
+          {/* Continuation Packet & Boot */}
+          <div className="rounded-xl border border-st-border bg-st-card p-3.5 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="font-mono uppercase tracking-wider text-st-muted-fg">
+                Continuation Packet &amp; Boot
+              </div>
+              <div className="flex items-center gap-2">
+                {bootData && (
+                  <span
+                    className={`text-[10px] font-mono px-1.5 py-0.5 rounded border ${
+                      bootData.packet.traffic_control.parallel_conflicts.length > 0
+                        ? "border-rose-500/50 bg-rose-500/15 text-rose-300"
+                        : bootData.packet.traffic_control.sha_drift
+                        ? "border-amber-500/50 bg-amber-500/15 text-st-copper-soft"
+                        : "border-st-mission/40 bg-st-mission/10 text-st-mission"
+                    }`}
+                  >
+                    {bootData.packet.traffic_control.parallel_conflicts.length > 0
+                      ? `Parallel Claim (${bootData.packet.traffic_control.parallel_conflicts.length})`
+                      : bootData.packet.traffic_control.sha_drift
+                      ? `Drift: +${bootData.packet.traffic_control.commits_since_anchor} commits`
+                      : "In Sync"}
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      const res = bootData ?? (await api.getItemBoot(item.item_id));
+                      setBootData(res);
+                      await navigator.clipboard?.writeText(res.markdown);
+                      setBootCopied(true);
+                      setTimeout(() => setBootCopied(false), 1800);
+                    } catch (err) {
+                      setFeedback(err instanceof Error ? err.message : String(err));
+                    }
+                  }}
+                  className="inline-flex items-center gap-1 font-mono text-[11px] px-2 py-1 rounded-md border border-st-mission/50 bg-st-mission/15 hover:bg-st-mission/25 text-st-mission"
+                >
+                  {bootCopied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                  {bootCopied ? "Copied" : "Copy Boot Prompt"}
+                </button>
+              </div>
+            </div>
+
+            {item.summary && (
+              <div className="text-st-fg/90 leading-relaxed">
+                {typeof item.summary === "string"
+                  ? item.summary
+                  : Object.entries(item.summary).map(([k, v]) => (
+                      <div key={k} className="mb-1">
+                        <span className="font-mono text-st-muted-fg">{k}: </span>
+                        {v}
+                      </div>
+                    ))}
+              </div>
+            )}
+
+            {item.next_action && (
+              <div className="rounded-lg border border-st-border/70 bg-st-surface p-2 text-st-fg">
+                <span className="font-mono text-[10px] uppercase text-st-copper-soft block mb-0.5">
+                  Immediate Next Action
+                </span>
+                {item.next_action}
+              </div>
+            )}
+
+            {(item.last_session_id || item.anchored_sha) && (
+              <div className="flex flex-wrap gap-3 font-mono text-[11px] text-st-muted-fg">
+                {item.last_session_id && <span>Last Session: {item.last_session_id}</span>}
+                {item.anchored_sha && <span>Anchored SHA: {item.anchored_sha}</span>}
+              </div>
+            )}
           </div>
 
           {/* Linked Artifacts & Dispatch */}

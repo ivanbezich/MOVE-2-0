@@ -4,6 +4,7 @@ import type {
   ArtifactEntry,
   ContinuityEvent,
   InboxStateResponse,
+  ItemBootResponse,
   LiveSessionsResponse,
   NightCrewAutoSchedulePreview,
   NightCrewRun,
@@ -189,4 +190,6 @@ export const api = {
     }),
   getNightCrewHistoryRun: (runId: string) =>
     fetchJson<NightCrewRun>(`/api/night-crew/history/${encodeURIComponent(runId)}`),
+  getItemBoot: (itemId: string) =>
+    fetchJson<ItemBootResponse>(`/api/items/${encodeURIComponent(itemId)}/boot`),
 };

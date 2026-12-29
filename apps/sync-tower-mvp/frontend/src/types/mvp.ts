@@ -52,6 +52,11 @@ export interface PickupInfo {
 export interface WorkItem {
   item_id: string;
   title: string;
+  summary?: string | Record<string, string> | null;
+  next_action?: string | null;
+  last_session_id?: string | null;
+  anchored_sha?: string | null;
+  handoff_ref?: string | null;
   lane: CanonicalLane;
   phase: string;
   gate_status: string;
@@ -105,6 +110,50 @@ export interface QuarantineSummary {
   advisory?: string | null;
 }
 
+export interface OperationsGlidepath {
+  total_ops: number;
+  active_wip: number;
+  backlog_count: number;
+  blocked_count: number;
+  done_count: number;
+  completion_ratio: number;
+  aging_over_14d: Array<{
+    item_id: string;
+    title: string;
+    lane: string;
+    age_days: number;
+  }>;
+  health_status: "idle" | "healthy" | "watch" | "attention" | string;
+}
+
+export interface ItemBootResponse {
+  packet: {
+    item_id: string;
+    title: string;
+    summary: string;
+    next_action: string;
+    continuation: {
+      last_session_id?: string | null;
+      anchored_sha?: string | null;
+      updated_at?: string | null;
+    };
+    traffic_control: {
+      current_sha?: string | null;
+      sha_drift: boolean;
+      commits_since_anchor: number;
+      recent_commits: string[];
+      parallel_conflicts: Array<{
+        session_id: string;
+        harness: string;
+        live_status: string;
+      }>;
+      unfinished_dependencies: Array<{ item_id: string; lane: string }>;
+      holds: string[];
+    };
+  };
+  markdown: string;
+}
+
 export interface OverviewResponse {
   workspace_id: string;
   move_root: string;
@@ -117,6 +166,7 @@ export interface OverviewResponse {
   wip_summary: Record<string, number>;
   wip_warnings: string[];
   track_summary: Record<string, number>;
+  operations_glidepath?: OperationsGlidepath;
   active_leases: Array<Record<string, unknown>>;
   needs_ivan_queue: Array<Record<string, unknown>>;
   quarantine_summary: QuarantineSummary;
@@ -228,6 +278,7 @@ export interface ArtifactDocument {
 export interface SeedOverlayItem {
   id: string;
   title: string;
+  summary?: string;
   stage: string;
   priority: string;
   spark: string;

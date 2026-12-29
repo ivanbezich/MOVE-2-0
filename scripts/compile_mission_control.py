@@ -231,6 +231,12 @@ def _build_snapshot(
     track_summary: dict[str, int] = {"ops": 0, "sprint": 0, "runtime": 0, "unassigned": 0}
     review_violations: list[str] = []
     needs_ivan_queue: list[dict[str, Any]] = []
+    ops_total = 0
+    ops_active_wip = 0
+    ops_backlog = 0
+    ops_blocked = 0
+    ops_done = 0
+    ops_aging_over_14d: list[dict[str, Any]] = []
 
     for item in items:
         track = item.get("track")
@@ -239,6 +245,35 @@ def _build_snapshot(
         else:
             track_summary["unassigned"] += 1
         lane = str(item.get("lane", "backlog"))
+        if track == "ops":
+            ops_total += 1
+            if lane in ("in-progress", "review"):
+                ops_active_wip += 1
+            elif lane in ("backlog", "ready"):
+                ops_backlog += 1
+            elif lane == "blocked":
+                ops_blocked += 1
+            elif lane == "done":
+                ops_done += 1
+            if lane != "done":
+                ts_raw = item.get("updated_at") or item.get("created_at")
+                if isinstance(ts_raw, str) and ts_raw.strip():
+                    try:
+                        ts_dt = datetime.fromisoformat(ts_raw.strip().replace("Z", "+00:00"))
+                        if ts_dt.tzinfo is None:
+                            ts_dt = ts_dt.replace(tzinfo=timezone.utc)
+                        age_days = max(0, (now_dt - ts_dt).days)
+                        if age_days > 14:
+                            ops_aging_over_14d.append(
+                                {
+                                    "item_id": str(item.get("item_id", "")),
+                                    "title": str(item.get("title", "")),
+                                    "lane": lane,
+                                    "age_days": age_days,
+                                }
+                            )
+                    except ValueError:
+                        pass
         weight = int(item.get("wip_weight", 0))
         if lane in wip_summary:
             wip_summary[lane] += weight if weight > 0 else (1 if lane in ("in-progress", "review") else 0)
@@ -291,6 +326,27 @@ def _build_snapshot(
                                               sprints=sprints, pickup=pickup,
                                               quarantine_seals=seals or None)
 
+    ops_completion_ratio = round(ops_done / ops_total, 3) if ops_total > 0 else 0.0
+    if ops_total == 0 or (ops_active_wip == 0 and ops_backlog == 0 and ops_blocked == 0):
+        ops_health_status = "idle"
+    elif ops_blocked > 0 or len(ops_aging_over_14d) > 0:
+        ops_health_status = "attention"
+    elif ops_active_wip > 3:
+        ops_health_status = "watch"
+    else:
+        ops_health_status = "healthy"
+
+    operations_glidepath: dict[str, Any] = {
+        "total_ops": ops_total,
+        "active_wip": ops_active_wip,
+        "backlog_count": ops_backlog,
+        "blocked_count": ops_blocked,
+        "done_count": ops_done,
+        "completion_ratio": ops_completion_ratio,
+        "aging_over_14d": ops_aging_over_14d,
+        "health_status": ops_health_status,
+    }
+
     snapshot: dict[str, Any] = {
         "schema_version": "1.0",
         "compiled_at": now_dt.strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -301,6 +357,7 @@ def _build_snapshot(
         "wip_limits": dict(DEFAULT_WIP_LIMITS),
         "wip_summary": wip_summary,
         "track_summary": track_summary,
+        "operations_glidepath": operations_glidepath,
         "wip_warnings": wip_warnings,
         "items": items,
         "sprints": sprints,

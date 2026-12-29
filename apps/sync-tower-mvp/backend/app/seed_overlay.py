@@ -19,6 +19,7 @@ _CACHE: dict[str, tuple[tuple[int, int], dict[str, Any]]] = {}
 _ALLOWED_KEYS = {
     "id",
     "title",
+    "summary",
     "stage",
     "priority",
     "spark",
@@ -128,6 +129,7 @@ def read_seed_overlay(vault_override: str | Path | None = None) -> dict[str, Any
             {
                 "id": cid,
                 "title": meta.get("title", cid),
+                "summary": meta.get("summary", ""),
                 "stage": stage,
                 "priority": meta.get("priority", "medium") or "medium",
                 "spark": meta.get("spark", "sporadic") or "sporadic",

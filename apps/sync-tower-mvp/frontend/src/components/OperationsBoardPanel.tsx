@@ -1,15 +1,17 @@
 import { useMemo, useState } from "react";
-import { CheckCircle2, Layers, ShieldAlert } from "lucide-react";
-import { CANONICAL_LANES, type WorkItem } from "../types/mvp";
+import { Activity, CheckCircle2, ChevronDown, ChevronUp, Layers, ShieldAlert } from "lucide-react";
+import { CANONICAL_LANES, type OperationsGlidepath, type WorkItem } from "../types/mvp";
 
 interface Props {
   items: WorkItem[];
+  operationsGlidepath?: OperationsGlidepath;
   searchQuery: string;
   onSelectItem: (item: WorkItem) => void;
 }
 
-export function OperationsBoardPanel({ items, searchQuery, onSelectItem }: Props) {
+export function OperationsBoardPanel({ items, operationsGlidepath, searchQuery, onSelectItem }: Props) {
   const [hideDone, setHideDone] = useState(false);
+  const [glidepathExpanded, setGlidepathExpanded] = useState(true);
 
   const opsItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -58,6 +60,78 @@ export function OperationsBoardPanel({ items, searchQuery, onSelectItem }: Props
           Hide Completed ({totalDone})
         </label>
       </div>
+
+      {operationsGlidepath && (
+        <div className="rounded-xl border border-st-border bg-st-surface/80 px-4 py-2.5 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Activity className="w-3.5 h-3.5 text-st-copper-soft" />
+              <span className="font-mono text-xs font-semibold text-st-fg">
+                Operations Glidepath (Layer A)
+              </span>
+              <span
+                className={`text-[10px] font-mono uppercase px-1.5 py-0.5 rounded border ${
+                  operationsGlidepath.health_status === "attention"
+                    ? "border-rose-500/50 bg-rose-500/15 text-rose-300"
+                    : operationsGlidepath.health_status === "watch"
+                    ? "border-amber-500/50 bg-amber-500/15 text-st-copper-soft"
+                    : operationsGlidepath.health_status === "healthy"
+                    ? "border-st-mission/50 bg-st-mission/15 text-st-mission"
+                    : "border-st-border bg-st-card text-st-muted-fg"
+                }`}
+              >
+                {operationsGlidepath.health_status}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setGlidepathExpanded((v) => !v)}
+              className="inline-flex items-center gap-1 text-[11px] font-mono text-st-muted-fg hover:text-st-fg"
+            >
+              {glidepathExpanded ? (
+                <>
+                  Collapse <ChevronUp className="w-3.5 h-3.5" />
+                </>
+              ) : (
+                <>
+                  Expand <ChevronDown className="w-3.5 h-3.5" />
+                </>
+              )}
+            </button>
+          </div>
+
+          {glidepathExpanded && (
+            <div className="grid grid-cols-2 sm:grid-cols-6 gap-2 text-xs font-mono">
+              <div className="rounded-lg border border-st-border bg-st-card px-2.5 py-1.5">
+                <div className="text-[10px] text-st-muted-fg">Total Ops</div>
+                <div className="text-st-fg font-semibold">{operationsGlidepath.total_ops}</div>
+              </div>
+              <div className="rounded-lg border border-st-border bg-st-card px-2.5 py-1.5">
+                <div className="text-[10px] text-st-muted-fg">Active WIP</div>
+                <div className="text-st-fg font-semibold">{operationsGlidepath.active_wip}</div>
+              </div>
+              <div className="rounded-lg border border-st-border bg-st-card px-2.5 py-1.5">
+                <div className="text-[10px] text-st-muted-fg">Backlog</div>
+                <div className="text-st-fg font-semibold">{operationsGlidepath.backlog_count}</div>
+              </div>
+              <div className="rounded-lg border border-st-border bg-st-card px-2.5 py-1.5">
+                <div className="text-[10px] text-st-muted-fg">Blocked</div>
+                <div className="text-st-fg font-semibold">{operationsGlidepath.blocked_count}</div>
+              </div>
+              <div className="rounded-lg border border-st-border bg-st-card px-2.5 py-1.5">
+                <div className="text-[10px] text-st-muted-fg">Aging &gt;14d</div>
+                <div className="text-st-fg font-semibold">{operationsGlidepath.aging_over_14d.length}</div>
+              </div>
+              <div className="rounded-lg border border-st-border bg-st-card px-2.5 py-1.5">
+                <div className="text-[10px] text-st-muted-fg">Completion</div>
+                <div className="text-st-fg font-semibold">
+                  {Math.round((operationsGlidepath.completion_ratio || 0) * 100)}%
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-6 gap-3">
         {CANONICAL_LANES.map((lane) => {

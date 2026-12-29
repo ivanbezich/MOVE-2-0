@@ -452,6 +452,11 @@ export function SeedPanel({ refreshNonce }: SeedPanelProps) {
                     </div>
 
                     <h2 className="text-sm font-medium text-st-fg leading-snug">{item.title}</h2>
+                    {item.summary && (
+                      <p className="text-xs text-st-muted-fg line-clamp-2 leading-snug">
+                        {item.summary}
+                      </p>
+                    )}
                   </div>
 
                   <div className="pt-2 border-t border-st-border/60 flex items-end justify-between gap-2">

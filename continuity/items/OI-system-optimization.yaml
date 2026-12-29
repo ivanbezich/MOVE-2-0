@@ -7,6 +7,8 @@ priority: P3-low
 appetite: m
 consequence_of_waiting: low
 title: MOVE Common periodic system audit, optimization & self-heal playbook (cap-ai-systems-engineer)
+summary: Periodic 5-phase / 13-lens MOVE Common system audit, optimization, and self-heal protocol (cap-ai-systems-engineer).
+next_action: Run fresh DEC-06 Independent Implementation Review on 35310c7 and execute the full 13-lens System Optimization Protocol in an isolated worktree.
 lane: backlog
 phase: ORGANIZE
 gate_status: PENDING
@@ -35,12 +37,30 @@ settled_framing:
 - Baseline timings recorded in S-110 (main @ 7524ccc): verify_move_contracts --strict
     9,037 ms, ai_bus intake-check (cached) 2,686 ms, /api/health 628 ms, compile --format
     all --verify 1,957 ms.
+- 'Partial S-132 pass landed on origin/main @ 35310c7 (builder_session_id=S-132, awaiting
+    fresh Independent Implementation Review): hot-path runtime speedups (/api/health
+    15.5ms, ai_bus cached 290ms, verify_move_contracts --strict 4,436ms, compile --verify
+    969ms, session_banner 378ms), 6 oversized SKILL.md files progressive-disclosed
+    <=112L (52/52 parity OK, 0 legacy exemptions), dependency-map.yaml normalized
+    to apps/sync-tower-mvp/, and missing pre-commit [LedgerParity] check restored.'
+- 'NOTE (Principal directive, S-132): Do NOT treat 35310c7 as completion of OI-system-optimization.
+    The goal is to complete the FULL 5-phase / 13-lens System Optimization Protocol
+    (system-audit-and-heal.md) — not a partial speedup/trim subset.'
+- 'Pre-flight scanner scripts/system_audit_preflight.py already exists (read-only,
+    0 tokens).'
 open_questions:
-- Confirm cadence/triggers for running the next Full Periodic Audit (milestone boundary,
-  token-budget threshold, or quarterly).
-- Decide whether to add a 0-token Phase 0 pre-flight script (token tax + skill mirror
-  parity + runtime timings + stale worktrees in one command).
-- Decide when to run the next full audit pass (and whether Phase 3 runs via OI-overnight-worker-protocol).
+- 'Confirm and lock recurring audit cadence/triggers for the System Optimization Protocol
+  (milestone boundary, token-budget threshold, or quarterly).'
+- 'Run the FULL 5-phase / 13-lens System Optimization Protocol in an isolated worktree:
+  Phase 0 & Phase 4 cap-system-evaluator Before/After 5D Scorecard + Cold-Boot + Role-Handoff;
+  Lenses 1-4 (context/caching, compaction, deterministic-first, CpST/CLEAR routing
+  telemetry); Lens 9 (load-bearing dependency health); Lens 10 (deep 52-skill logic,
+  contradiction & guardrail audit); Lens 11 (0-token scripted repo hygiene manifest
+  for 244 untracked files, 14 legacy apps/sync-tower/ blueprint refs, and lingering
+  .worktrees/wa-bridge-takeover); Lens 12 (top-3 park-only evolution proposals); and
+  Lens 13 (cap-security-audit).'
+- 'Run fresh-session Independent Implementation Review on S-132 commit 35310c7 as part
+  of closing OI-system-optimization.'
 execution_hints:
   strength: standard
   locality: local_only

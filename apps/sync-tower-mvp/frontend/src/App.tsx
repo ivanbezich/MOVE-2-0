@@ -654,6 +654,7 @@ export default function App() {
               {view === "operations" && (
                 <OperationsBoardPanel
                   items={overview.items}
+                  operationsGlidepath={overview.operations_glidepath}
                   searchQuery={searchQuery}
                   onSelectItem={setSelectedItem}
                 />

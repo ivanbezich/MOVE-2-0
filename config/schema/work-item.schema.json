@@ -50,6 +50,41 @@
       "type": "string",
       "minLength": 1
     },
+    "summary": {
+      "type": ["string", "object", "null"],
+      "description": "Plain-language 1-3 sentence summary of scope and goal."
+    },
+    "next_action": {
+      "type": ["string", "null"],
+      "description": "Concrete immediate next step for the next session picking up this item."
+    },
+    "settled_framing": {
+      "type": ["array", "null"],
+      "items": {
+        "type": ["string", "object"]
+      },
+      "description": "Locked decisions and settled framing carried on the item."
+    },
+    "open_questions": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "string"
+      },
+      "description": "Remaining open questions or verification items."
+    },
+    "last_session_id": {
+      "type": ["string", "null"],
+      "pattern": "^S-[0-9]+$",
+      "description": "Last session ID that touched or updated this item."
+    },
+    "anchored_sha": {
+      "type": ["string", "null"],
+      "description": "Git short SHA where the item's continuation state was last anchored."
+    },
+    "handoff_ref": {
+      "type": ["string", "null"],
+      "description": "Relative path to the latest handoff document referencing this item."
+    },
     "lane": {
       "type": "string",
       "enum": ["backlog", "ready", "in-progress", "review", "done", "blocked"]

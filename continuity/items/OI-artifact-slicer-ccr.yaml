@@ -23,6 +23,7 @@ reviewer_session_id: null
 blueprint_ref: workbench/active/VET_2026-12-28-headroom-context-compression.md
 receipt_ref: null
 depends_on: []
+next_action: Run a 2-3h sandbox SPIKE implementing scripts/artifact_slicer.py and scripts/test_artifact_slicer.py, then benchmark >16 KB payloads.
 execution_hints:
   strength: r0_deterministic
   locality: local_only

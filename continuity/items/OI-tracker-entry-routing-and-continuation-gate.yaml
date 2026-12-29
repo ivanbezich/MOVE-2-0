@@ -4,9 +4,9 @@ workspace_id: move-common
 plane: engine
 privacy_tier: tier-0-public
 title: "Unified Pre-Workbench vs. Active Tracker Routing & Continuation Gate (S.E.E.D. Incubator vs. Mission Control Scrumban vs. Operations Kanban)"
-lane: backlog
-phase: CONCEIVE
-gate_status: PENDING
+lane: review
+phase: EVOLVE
+gate_status: AWAITING_GATE_3
 wip_weight: 0
 priority: P2-medium
 appetite: m
@@ -17,11 +17,12 @@ milestone_id: M16
 execution_mode: governed
 accountable_role: cap-davinci
 domain_lead: cap-ai-systems-engineer
-needs_ivan: false
-builder_session_id: null
+needs_ivan: true
+builder_session_id: S-138
 reviewer_session_id: null
-blueprint_ref: null
+blueprint_ref: docs/blueprints/BLUEPRINT_OI-tracker-entry-routing-and-continuation-gate.md
 receipt_ref: null
+next_action: Run fresh-session DEC-06 Independent Implementation Review of Slice 1 + Slice 2 against BLUEPRINT_OI-tracker-entry-routing-and-continuation-gate.md, then close Gate 4 and authorize git push if desired.
 depends_on: []
 created_at: '2026-12-29T13:09:00Z'
 updated_at: '2026-12-29T13:33:00Z'

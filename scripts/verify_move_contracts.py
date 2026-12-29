@@ -508,10 +508,23 @@ def check_continuity_contracts(root: Path, errors: list[str]) -> None:
                     "impact_scope",
                     "appetite",
                     "consequence_of_waiting",
+                    "track",
+                    "summary",
+                    "next_action",
                 ):
-                    if not item_data.get(req_key):
+                    val = item_data.get(req_key)
+                    if not val or (isinstance(val, str) and not val.strip()):
                         errors.append(
                             f"[Check 6/Intake] {item_yaml}: active (non-done) work item requires non-empty '{req_key}'"
+                        )
+                if item_data.get("track") == "ops":
+                    if item_data.get("sprint_id"):
+                        errors.append(
+                            f"[Check 6/Track] {item_yaml}: track='ops' cannot have sprint_id={item_data.get('sprint_id')!r}"
+                        )
+                    if item_data.get("milestone_id"):
+                        errors.append(
+                            f"[Check 6/Track] {item_yaml}: track='ops' cannot have milestone_id={item_data.get('milestone_id')!r}"
                         )
             item_has_waiver = bool(item_data.get("review_waiver") or item_data.get("dec06_waiver"))  # plain-language: allow-code
             if str(item_data.get("gate_status", "")).upper() == "CLOSED" and not item_has_waiver:

@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import mimetypes
+import sys
 import time
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -149,6 +150,24 @@ class SyncTowerMvpHandler(BaseHTTPRequestHandler):
 
             if path == "/api/seed-overlay":
                 self._send_json(read_seed_overlay())
+                return
+
+            if path.startswith("/api/items/") and path.endswith("/boot"):
+                item_id = unquote(path[len("/api/items/") : -len("/boot")]).strip("/")
+                if not item_id:
+                    raise ValueError("item_id is required.")
+                scripts_dir = cfg.engine_root / "scripts"
+                if not (scripts_dir / "mc_boot.py").is_file():
+                    scripts_dir = cfg.move_root / "scripts"
+                if not (scripts_dir / "mc_boot.py").is_file():
+                    scripts_dir = Path(__file__).resolve().parents[4] / "scripts"
+                if str(scripts_dir) not in sys.path:
+                    sys.path.insert(0, str(scripts_dir))
+                import mc_boot  # type: ignore[import-not-found]
+
+                packet = mc_boot.build_item_boot_packet(cfg.move_root, item_id)
+                markdown = mc_boot.render_boot_markdown(packet)
+                self._send_json({"packet": packet, "markdown": markdown})
                 return
 
             if path == "/api/outbox":

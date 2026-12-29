@@ -984,6 +984,23 @@ class SyncTowerMvpBackendTests(unittest.TestCase):
             refreshed = {w["workspace_id"]: w for w in svc.discover_workspaces()}
             self.assertEqual(refreshed["alpha"]["display_name"], "Alpha v2")
 
+    def test_item_boot_endpoint_and_glidepath_in_overview(self) -> None:
+        (self.root / "continuity" / "items").mkdir(parents=True, exist_ok=True)
+        (self.root / "continuity" / "items" / "OI-boot-test.yaml").write_text(
+            "item_id: OI-boot-test\ntitle: Boot Test\nsummary: Verify boot endpoint.\n"
+            "next_action: Run boot check.\nlane: backlog\nphase: CONCEIVE\ngate_status: PENDING\n"
+            "track: sprint\n",
+            encoding="utf-8",
+        )
+        code_ov, ov = self._get_json("/api/overview")
+        self.assertEqual(code_ov, 200)
+        self.assertIn("operations_glidepath", ov)
+
+        code_boot, boot = self._get_json("/api/items/OI-boot-test/boot")
+        self.assertEqual(code_boot, 200)
+        self.assertEqual(boot["packet"]["item_id"], "OI-boot-test")
+        self.assertIn("# Boot Primer — OI-boot-test", boot["markdown"])
+
 
 if __name__ == "__main__":
     unittest.main()

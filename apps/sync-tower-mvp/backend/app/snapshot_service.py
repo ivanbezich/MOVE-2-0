@@ -154,6 +154,7 @@ class SnapshotService:
             "wip_summary": snap.get("wip_summary") or {},
             "wip_warnings": snap.get("wip_warnings") or [],
             "track_summary": snap.get("track_summary") or {},
+            "operations_glidepath": snap.get("operations_glidepath") or {},
             "active_leases": snap.get("active_leases") or [],
             "needs_ivan_queue": snap.get("needs_ivan_queue") or [],
             "quarantine_summary": snap.get("quarantine_summary") or {},

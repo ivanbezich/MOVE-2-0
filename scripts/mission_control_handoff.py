@@ -863,6 +863,8 @@ def create_handoff(
     write_seal: bool = True,
     compile_snapshot: bool = True,
     sweep_inbox: bool = True,
+    item_ids: list[str] | None = None,
+    item_next_action: str | None = None,
     dry_run: bool = False,
 ) -> dict[str, Any]:
     root = root.resolve()
@@ -1092,6 +1094,31 @@ def create_handoff(
             yaml_body = yaml.safe_dump(new_index, sort_keys=False, allow_unicode=True)
             replace_bytes(state, pickup_path, (header + yaml_body).encode("utf-8"))
 
+            eff_item_ids: list[str] = list(item_ids or [])
+            if not eff_item_ids and active_session_data is not None:
+                sess_items = active_session_data.get("active_items")
+                if isinstance(sess_items, list):
+                    eff_item_ids = [str(x) for x in sess_items if x]
+            for raw_iid in eff_item_ids:
+                iid = str(raw_iid).strip()
+                if not iid:
+                    continue
+                item_yaml = root / "continuity" / "items" / f"{iid}.yaml"
+                if not item_yaml.is_file():
+                    continue
+                item_doc = yaml.safe_load(item_yaml.read_text(encoding="utf-8")) or {}
+                item_doc["last_session_id"] = eff_session_id
+                item_doc["anchored_sha"] = anchored_sha
+                item_doc["handoff_ref"] = rel_handoff
+                item_doc["updated_at"] = created_at
+                if item_next_action is not None and item_next_action.strip():
+                    item_doc["next_action"] = item_next_action.strip()
+                replace_bytes(
+                    state,
+                    item_yaml,
+                    yaml.safe_dump(item_doc, sort_keys=False, allow_unicode=True).encode("utf-8"),
+                )
+
         delegation_compliance = check_delegation_compliance(
             default_runtime_dir(root),
             touched_paths=touched_paths,
@@ -1205,6 +1232,18 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Exit non-zero (1) when delegation_compliance is advisory_missing or advisory_paid_unjustified.",
     )
+    parser.add_argument(
+        "--item",
+        action="append",
+        dest="item_ids",
+        default=None,
+        help="Work item ID(s) touched in this session (repeatable or comma-separated) to attach continuation state",
+    )
+    parser.add_argument(
+        "--item-next-action",
+        default=None,
+        help="Optional immediate next_action to attach to the touched --item(s)",
+    )
     parser.add_argument("--dry-run", action="store_true", help="Preview without writing files")
     args = parser.parse_args(argv)
 
@@ -1289,6 +1328,12 @@ def main(argv: list[str] | None = None) -> int:
         if not isinstance(parsed_method_trace, dict):
             parser.error("--method-trace must be a JSON object")
 
+    parsed_item_ids: list[str] = []
+    for raw_i in args.item_ids or []:
+        for part in str(raw_i).split(","):
+            if part.strip():
+                parsed_item_ids.append(part.strip())
+
     result = create_handoff(
         root=Path(args.root),
         topic=args.topic,
@@ -1318,6 +1363,8 @@ def main(argv: list[str] | None = None) -> int:
         write_seal=not args.no_seal,
         compile_snapshot=not args.no_compile,
         sweep_inbox=not args.no_sweep,
+        item_ids=parsed_item_ids or None,
+        item_next_action=args.item_next_action,
         dry_run=args.dry_run,
     )
     prefix = "DRY-RUN " if result["dry_run"] else ""

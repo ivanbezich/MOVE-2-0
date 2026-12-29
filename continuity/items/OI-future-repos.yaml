@@ -8,12 +8,14 @@ appetite: m
 consequence_of_waiting: low
 title: Provision mariangeles-bezich sibling repository (opusmorph & move-infra provisioned
   in M12)
+summary: Provision the remaining mariangeles-bezich personal sibling repository once Ivan authorizes the separate personal mandate.
+next_action: Await Ivan authorization for the mariangeles-bezich personal mandate, then run provision_workspace.py.
 lane: blocked
 phase: CONCEIVE
 gate_status: PENDING
 wip_weight: 0
 accountable_role: davinci
-track: ops
+track: sprint
 milestone_id: null
 needs_ivan: true
 builder_session_id: null

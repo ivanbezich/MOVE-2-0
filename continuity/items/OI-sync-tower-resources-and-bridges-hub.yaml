@@ -12,6 +12,7 @@ priority: P2-medium
 appetite: m
 consequence_of_waiting: low
 impact_scope: local
+track: sprint
 execution_mode: governed
 accountable_role: cap-davinci
 domain_lead: cap-devops-pod
@@ -19,6 +20,7 @@ needs_ivan: false
 builder_session_id: null
 reviewer_session_id: null
 blueprint_ref: null
+next_action: Run fresh DEC-06 Independent Implementation Review on ee66cb0 (Slices 1-2) and wire remaining bridge config entrypoints.
 receipt_ref: null
 depends_on: []
 created_at: '2026-12-29T04:28:00Z'
