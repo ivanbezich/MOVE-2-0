@@ -404,6 +404,14 @@ export interface LiveSessionsResponse {
 
 export type NightCrewFrequency = "every_6h" | "daily" | "weekly" | "manual";
 export type NightCrewWeekday = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
+export type NightCrewLane =
+  | "r0_script"
+  | "ollama_local"
+  | "ollama_oracle"
+  | "harness_hermes"
+  | "harness_codex"
+  | "harness_antigravity";
+export type NightCrewPool = "r0_cpu" | "local_vram" | "oracle_cpu" | "cloud_quota";
 
 export interface NightCrewCatalogItem {
   task_id: string;
@@ -411,6 +419,16 @@ export interface NightCrewCatalogItem {
   description: string;
   command_display: string;
   kind: string;
+  default_lane?: NightCrewLane;
+  default_pool?: NightCrewPool;
+  estimated_duration_min?: number;
+}
+
+export interface NightCrewSchedulerConfig {
+  timezone: "local" | "utc";
+  quiet_hours_start: string;
+  quiet_hours_end: string;
+  min_cooldown_gap_min: number;
 }
 
 export interface NightCrewTaskConfig {
@@ -418,8 +436,45 @@ export interface NightCrewTaskConfig {
   frequency: NightCrewFrequency;
   preferred_time: string | null;
   days_of_week: NightCrewWeekday[];
+  lane: NightCrewLane;
+  pool: NightCrewPool;
+  estimated_duration_min: number;
+  local_profile_hint?: string | null;
   last_run_at: string | null;
   last_status: string | null;
+}
+
+export interface NightCrewAutoScheduleDiff {
+  task_id: string;
+  title: string;
+  old_time: string | null;
+  new_time: string;
+  old_days: NightCrewWeekday[];
+  new_days: NightCrewWeekday[];
+  lane: NightCrewLane;
+  pool: NightCrewPool;
+  estimated_duration_min: number;
+  changed: boolean;
+}
+
+export interface NightCrewTimelineSlot {
+  task_id: string;
+  title: string;
+  start_time: string;
+  end_time: string;
+  lane: NightCrewLane;
+  pool: NightCrewPool;
+  duration_min: number;
+}
+
+export interface NightCrewAutoSchedulePreview {
+  applied?: boolean;
+  scheduler: NightCrewSchedulerConfig;
+  proposed_tasks: Record<string, Partial<NightCrewTaskConfig>>;
+  diff: NightCrewAutoScheduleDiff[];
+  timeline: Record<NightCrewWeekday, NightCrewTimelineSlot[]>;
+  conflicts: string[];
+  schtasks_command: string;
 }
 
 export interface NightCrewCheckResult {
@@ -450,9 +505,12 @@ export interface NightCrewHistorySummary {
 export interface NightCrewStateResponse {
   catalog: NightCrewCatalogItem[];
   frequencies: NightCrewFrequency[];
+  lanes?: NightCrewLane[];
+  lane_pools?: Record<string, NightCrewPool>;
   config: {
     schema_version: string;
     updated_at: string;
+    scheduler?: NightCrewSchedulerConfig;
     tasks: Record<string, NightCrewTaskConfig>;
   };
   latest_brief_path: string;
@@ -460,4 +518,5 @@ export interface NightCrewStateResponse {
   latest_run: NightCrewRun | null;
   history: NightCrewHistorySummary[];
   cron_command: string;
+  schtasks_command?: string;
 }

@@ -19,13 +19,16 @@ class TestNightCrewRunner(unittest.TestCase):
         (self.tmp / "continuity" / "quarantine").mkdir(parents=True, exist_ok=True)
         (self.tmp / "workbench" / "outputs").mkdir(parents=True, exist_ok=True)
 
-    def test_default_config_initializes_all_five_catalog_tasks(self) -> None:
+    def test_default_config_initializes_all_seven_catalog_tasks(self) -> None:
         cfg = ncr.load_config(self.tmp)
         self.assertEqual(set(cfg["tasks"].keys()), {item["task_id"] for item in ncr.CATALOG})
-        self.assertEqual(len(cfg["tasks"]), 5)
+        self.assertEqual(len(cfg["tasks"]), 7)
+        self.assertEqual(cfg["schema_version"], "2.0")
+        self.assertEqual(cfg["scheduler"]["timezone"], "local")
         for t in cfg["tasks"].values():
             self.assertTrue(t["enabled"])
             self.assertEqual(t["frequency"], "daily")
+            self.assertIn(t["lane"], ncr.LANE_TO_POOL)
 
     def test_save_config_rejects_unknown_task_and_invalid_frequency(self) -> None:
         with self.assertRaises(ValueError):
@@ -103,9 +106,21 @@ class TestNightCrewRunner(unittest.TestCase):
             "days_of_week": ["mon", "wed"],
             "last_run_at": None,
         }
-        self.assertFalse(ncr.is_task_due(cfg, mon_early))
-        self.assertTrue(ncr.is_task_due(cfg, mon_after))
-        self.assertFalse(ncr.is_task_due(cfg, tue_after))
+        self.assertFalse(ncr.is_task_due(cfg, mon_early, timezone_mode="utc"))
+        self.assertTrue(ncr.is_task_due(cfg, mon_after, timezone_mode="utc"))
+        self.assertFalse(ncr.is_task_due(cfg, tue_after, timezone_mode="utc"))
+
+    def test_save_config_validates_lane_and_scheduler(self) -> None:
+        updated = ncr.save_config(
+            self.tmp,
+            {"ollama-cooldown-batch": {"lane": "ollama_oracle", "estimated_duration_min": 30}},
+            scheduler_update={"timezone": "local", "quiet_hours_start": "01:00", "quiet_hours_end": "05:00"},
+        )
+        self.assertEqual(updated["tasks"]["ollama-cooldown-batch"]["pool"], "oracle_cpu")
+        self.assertEqual(updated["tasks"]["ollama-cooldown-batch"]["estimated_duration_min"], 30)
+        self.assertEqual(updated["scheduler"]["quiet_hours_start"], "01:00")
+        with self.assertRaises(ValueError):
+            ncr.save_config(self.tmp, {"ollama-cooldown-batch": {"lane": "unknown_lane"}})
 
     def test_quarantine_prep_reads_harvest_status(self) -> None:
         for sid in ("S-201", "S-202", "S-203"):

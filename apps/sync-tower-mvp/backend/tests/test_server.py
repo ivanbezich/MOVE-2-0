@@ -853,8 +853,9 @@ class SyncTowerMvpBackendTests(unittest.TestCase):
     def test_night_crew_endpoints(self) -> None:
         code, state = self._get_json("/api/night-crew")
         self.assertEqual(code, 200)
-        self.assertEqual(len(state["catalog"]), 5)
+        self.assertEqual(len(state["catalog"]), 7)
         self.assertIn("night_crew_runner.py", state["cron_command"])
+        self.assertIn("--install-schtasks", state["schtasks_command"])
 
         # Valid config update
         req = Request(
@@ -899,6 +900,31 @@ class SyncTowerMvpBackendTests(unittest.TestCase):
         code, hist_run = self._get_json(f"/api/night-crew/history/{run_id}")
         self.assertEqual(code, 200)
         self.assertEqual(hist_run["run_id"], run_id)
+
+        # Auto-schedule preview & apply
+        prev_req = Request(
+            f"{self.base}/api/night-crew/auto-schedule/preview",
+            data=json.dumps({"quiet_hours_start": "01:00", "quiet_hours_end": "05:00"}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urlopen(prev_req) as resp:
+            self.assertEqual(resp.status, 200)
+            prev_data = json.loads(resp.read().decode("utf-8"))
+        self.assertIn("timeline", prev_data)
+        self.assertIn("diff", prev_data)
+
+        apply_req = Request(
+            f"{self.base}/api/night-crew/auto-schedule/apply",
+            data=json.dumps({"quiet_hours_start": "01:00", "quiet_hours_end": "05:00"}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urlopen(apply_req) as resp:
+            self.assertEqual(resp.status, 200)
+            apply_data = json.loads(resp.read().decode("utf-8"))
+        self.assertTrue(apply_data["schedule"]["applied"])
+        self.assertEqual(apply_data["config"]["scheduler"]["quiet_hours_start"], "01:00")
 
 
 if __name__ == "__main__":

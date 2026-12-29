@@ -241,6 +241,14 @@ class SyncTowerMvpHandler(BaseHTTPRequestHandler):
                 self._send_json(NightCrewService(cfg).run_now(body))
                 return
 
+            if path == "/api/night-crew/auto-schedule/preview":
+                self._send_json(NightCrewService(cfg).preview_auto_schedule(body))
+                return
+
+            if path == "/api/night-crew/auto-schedule/apply":
+                self._send_json(NightCrewService(cfg).apply_auto_schedule(body))
+                return
+
             if path == "/api/outbox/dispatch":
                 msg = OutboxService(cfg).dispatch(body)
                 state = OutboxService(cfg).get_outbox_state(limit=50)

@@ -10,17 +10,23 @@
 - **No dedicated skill or parallel queue:** Do not create `cap-overnight-sync`, `OVERNIGHT_TASKS.md`, or `.worktrees/overnight-worker` code-edit daemons.
 - **Harness-owned routing (`Rule 5`):** MOVE defines *which task classes* are safe off-schedule; cron timing, model, and endpoint selection stay with the active harness / Principal.
 
-## 2. v1 Off-Hours Maintenance Catalog (Strictly Report-Only)
+## 2. Off-Hours Maintenance Catalog (Strictly Report-Only)
 
-All 5 v1 checks reuse existing MOVE deterministic scripts or local queues and perform **zero repository mutations**:
+All 7 checks (5 deterministic scripts + 2 v2 report-only LLM pilots) perform **zero repository mutations**:
 
-| # | Check | Command / Surface | Purpose |
-| :--- | :--- | :--- | :--- |
-| 1 | **Contract & Hygiene Check** | `py -3 -B scripts/verify_move_contracts.py --root . --strict` | Catch schema, registry parity, or secret-scan regressions |
-| 2 | **Docs Staleness Audit** | `py -3 -B scripts/docs_staleness.py --catalog docs/catalog.yaml --root .` | Flag stale living docs against `docs/catalog.yaml` |
-| 3 | **AI Bus Intake Peek** | `py -3 -B scripts/ai_bus.py intake-check --workspace-descriptor workspaces/descriptors/ivan-bezich.yaml --allow-unconfigured` | Surface pending remote or staged AI Bus items |
-| 4 | **Ollama Cooldown Batch Triage** | Summarize `~/.gemini/ollama-jobs/queue.json` (`RUN_SUMMARY.md`) | Surface `done` / `failed` counts so failed jobs never go silent |
-| 5 | **Quarantine Seal Audit Prep** | Read-only scan of `continuity/quarantine/` | Prepare pending-seal digest for daytime `harvest` review |
+| # | Check | Lane / Pool | Command / Surface | Purpose |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | **Contract & Hygiene Check** | `r0_script` / `r0_cpu` | `py -3 -B scripts/verify_move_contracts.py --root . --strict` | Catch schema, registry parity, or secret-scan regressions |
+| 2 | **Docs Staleness Audit** | `r0_script` / `r0_cpu` | `py -3 -B scripts/docs_staleness.py --catalog docs/catalog.yaml --root .` | Flag stale living docs against `docs/catalog.yaml` |
+| 3 | **AI Bus Intake Peek** | `r0_script` / `r0_cpu` | `py -3 -B scripts/ai_bus.py intake-check --workspace-descriptor workspaces/descriptors/ivan-bezich.yaml --allow-unconfigured` | Surface pending remote or staged AI Bus items |
+| 4 | **Ollama Cooldown Batch Triage** | `r0_script` / `r0_cpu` | Summarize `~/.gemini/ollama-jobs/queue.json` (`RUN_SUMMARY.md`) | Surface `done` / `failed` counts so failed jobs never go silent |
+| 5 | **Quarantine Seal Audit Prep** | `r0_script` / `r0_cpu` | Read-only scan of `continuity/quarantine/` | Prepare pending-seal digest for daytime `harvest` review |
+| 6 | **Ollama Cooldown Batch** | `ollama_local` / `local_vram` | `~/.gemini/ollama-jobs/queue.json` (report-only batch summary) | Pilot `local_vram` job staggered against same-pool runs |
+| 7 | **Hermes Overnight Review** | `harness_hermes` / `cloud_quota` | `hermes --version` / read-only overnight digest | Pilot `cloud_quota` job staggered across quiet hours |
+
+### Auto-Stagger & Clock Registration (v2)
+- Use `py -3 -B scripts/night_crew_scheduler.py --root . --preview` (or Sync-Tower **Auto-Schedule (Preview)**) to distribute enabled tasks across **local machine** quiet hours (`00:00–06:00`) without overlapping tasks in the same concurrency pool.
+- Register the hourly Windows Task Scheduler trigger explicitly from a terminal via `py -3 -B scripts/night_crew_scheduler.py --root . --install-schtasks` (never executed over HTTP).
 
 ## 3. Morning Landing Spot & Template
 

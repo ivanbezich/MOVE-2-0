@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import {
   AlertTriangle,
+  CalendarClock,
   Check,
   CheckCircle2,
   Clock,
@@ -11,11 +12,14 @@ import {
   Moon,
   Play,
   RefreshCw,
+  Sparkles,
   XCircle,
 } from "lucide-react";
 import { api } from "../api/client";
 import type {
+  NightCrewAutoSchedulePreview,
   NightCrewFrequency,
+  NightCrewLane,
   NightCrewRun,
   NightCrewStateResponse,
   NightCrewWeekday,
@@ -26,6 +30,15 @@ const FREQUENCY_LABELS: Record<NightCrewFrequency, string> = {
   daily: "Daily",
   weekly: "Weekly",
   manual: "Manual Only",
+};
+
+const LANE_LABELS: Record<NightCrewLane, string> = {
+  r0_script: "Deterministic Script",
+  ollama_local: "Local Ollama",
+  ollama_oracle: "Oracle Ollama",
+  harness_hermes: "Hermes",
+  harness_codex: "Codex",
+  harness_antigravity: "Antigravity",
 };
 
 const WEEKDAYS: { id: NightCrewWeekday; short: string; label: string }[] = [
@@ -87,8 +100,13 @@ export function NightCrewPanel({
   const [savedBanner, setSavedBanner] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copiedCron, setCopiedCron] = useState(false);
+  const [copiedSchtasks, setCopiedSchtasks] = useState(false);
   const [reportTab, setReportTab] = useState<"brief" | "history">("brief");
   const [selectedRun, setSelectedRun] = useState<NightCrewRun | null>(null);
+  const [quietStart, setQuietStart] = useState("00:00");
+  const [quietEnd, setQuietEnd] = useState("06:00");
+  const [autoPreview, setAutoPreview] = useState<NightCrewAutoSchedulePreview | null>(null);
+  const [autoBusy, setAutoBusy] = useState(false);
 
   const loadState = useCallback(async () => {
     try {
@@ -96,6 +114,10 @@ export function NightCrewPanel({
       const data = await api.getNightCrew();
       setState(data);
       setSelectedRun((prev) => prev || data.latest_run);
+      if (data.config.scheduler) {
+        setQuietStart(data.config.scheduler.quiet_hours_start || "00:00");
+        setQuietEnd(data.config.scheduler.quiet_hours_end || "06:00");
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load Night Crew state");
     } finally {
@@ -152,12 +174,77 @@ export function NightCrewPanel({
         [taskId]: { preferred_time: preferredTime },
       });
       setState(updated);
-      setSavedBanner(preferredTime ? `${taskId} @ ${preferredTime} UTC` : `${taskId} time cleared`);
+      const tzLabel = updated.config.scheduler?.timezone === "utc" ? "UTC" : "Local";
+      setSavedBanner(preferredTime ? `${taskId} @ ${preferredTime} ${tzLabel}` : `${taskId} time cleared`);
       setTimeout(() => setSavedBanner(null), 2000);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to update preferred time");
     } finally {
       setSavingTaskId(null);
+    }
+  };
+
+  const handleChangeLane = async (taskId: string, lane: NightCrewLane) => {
+    if (!state) return;
+    setSavingTaskId(taskId);
+    setError(null);
+    try {
+      const updated = await api.updateNightCrewConfig({
+        [taskId]: { lane },
+      });
+      setState(updated);
+      setSavedBanner(`${taskId} → ${LANE_LABELS[lane]}`);
+      setTimeout(() => setSavedBanner(null), 2000);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to update execution lane");
+    } finally {
+      setSavingTaskId(null);
+    }
+  };
+
+  const handlePreviewAutoSchedule = async () => {
+    setAutoBusy(true);
+    setError(null);
+    try {
+      const prev = await api.previewNightCrewAutoSchedule({
+        quiet_hours_start: quietStart,
+        quiet_hours_end: quietEnd,
+      });
+      setAutoPreview(prev);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to preview auto-schedule");
+    } finally {
+      setAutoBusy(false);
+    }
+  };
+
+  const handleApplyAutoSchedule = async () => {
+    setAutoBusy(true);
+    setError(null);
+    try {
+      const res = await api.applyNightCrewAutoSchedule({
+        quiet_hours_start: quietStart,
+        quiet_hours_end: quietEnd,
+      });
+      setState(res);
+      setAutoPreview(null);
+      setSavedBanner("Auto-schedule applied (pool-staggered)");
+      setTimeout(() => setSavedBanner(null), 3000);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to apply auto-schedule");
+    } finally {
+      setAutoBusy(false);
+    }
+  };
+
+  const handleCopySchtasks = async () => {
+    if (!state?.schtasks_command) return;
+    try {
+      await navigator.clipboard.writeText(state.schtasks_command);
+      setCopiedSchtasks(true);
+      setTimeout(() => setCopiedSchtasks(false), 1800);
+    } catch {
+      // ignore clipboard errors
     }
   };
 
@@ -298,21 +385,140 @@ export function NightCrewPanel({
         </div>
       </div>
 
-      {/* Scheduler Command */}
-      <div className="rounded-lg border border-st-border bg-st-bg/70 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
-        <div className="text-xs font-mono text-st-muted-fg truncate">
-          <span className="text-st-stone font-semibold mr-2">Cron Command:</span>
-          <code className="text-st-fg">{state.cron_command}</code>
+      {/* Scheduler & Auto-Stagger Bar */}
+      <div className="rounded-lg border border-st-border bg-st-bg/70 px-3.5 py-2.5 space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="text-xs font-mono text-st-muted-fg truncate">
+            <span className="text-st-stone font-semibold mr-2">Cron Command:</span>
+            <code className="text-st-fg">{state.cron_command}</code>
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={handleCopyCron}
+              className="inline-flex items-center gap-1 text-[11px] font-mono px-2.5 py-1 rounded border border-st-border bg-st-card hover:border-st-copper-soft text-st-stone"
+            >
+              {copiedCron ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+              {copiedCron ? "Copied" : "Copy Cron Cmd"}
+            </button>
+            {state.schtasks_command && (
+              <button
+                type="button"
+                onClick={handleCopySchtasks}
+                title="Copy CLI command to register hourly Windows Task Scheduler job"
+                className="inline-flex items-center gap-1 text-[11px] font-mono px-2.5 py-1 rounded border border-st-border bg-st-card hover:border-st-copper-soft text-st-stone"
+              >
+                {copiedSchtasks ? <Check className="w-3 h-3 text-emerald-400" /> : <CalendarClock className="w-3 h-3" />}
+                {copiedSchtasks ? "Copied CLI" : "Copy --install-schtasks"}
+              </button>
+            )}
+          </div>
         </div>
-        <button
-          type="button"
-          onClick={handleCopyCron}
-          className="inline-flex items-center gap-1 text-[11px] font-mono px-2.5 py-1 rounded border border-st-border bg-st-card hover:border-st-copper-soft text-st-stone shrink-0"
-        >
-          {copiedCron ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
-          {copiedCron ? "Copied" : "Copy Cron Cmd"}
-        </button>
+
+        <div className="pt-2 border-t border-st-border/50 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-st-muted-fg">
+            <span className="text-st-stone font-semibold">
+              Quiet Hours ({state.config.scheduler?.timezone === "utc" ? "UTC" : "Local"}):
+            </span>
+            <input
+              type="time"
+              aria-label="Quiet hours start"
+              value={quietStart}
+              onChange={(e) => setQuietStart(e.target.value)}
+              className="text-[11px] font-mono px-1.5 py-0.5 rounded border border-st-border bg-st-card text-st-stone"
+            />
+            <span>to</span>
+            <input
+              type="time"
+              aria-label="Quiet hours end"
+              value={quietEnd}
+              onChange={(e) => setQuietEnd(e.target.value)}
+              className="text-[11px] font-mono px-1.5 py-0.5 rounded border border-st-border bg-st-card text-st-stone"
+            />
+          </div>
+          <button
+            type="button"
+            disabled={autoBusy}
+            onClick={handlePreviewAutoSchedule}
+            className="inline-flex items-center gap-1.5 text-xs font-mono px-3 py-1 rounded border border-st-copper/60 bg-st-copper/15 hover:bg-st-copper/25 text-st-copper-soft disabled:opacity-50"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            {autoBusy ? "Planning…" : "Auto-Schedule (Preview)"}
+          </button>
+        </div>
       </div>
+
+      {autoPreview && (
+        <div className="rounded-xl border border-st-copper/50 bg-st-card/90 p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="text-sm font-semibold text-st-fg">
+                Auto-Schedule Preview (Pool-Staggered · {autoPreview.scheduler.timezone.toUpperCase()})
+              </h3>
+              <p className="text-xs text-st-muted-fg">
+                Quiet hours {autoPreview.scheduler.quiet_hours_start}–{autoPreview.scheduler.quiet_hours_end} with{" "}
+                {autoPreview.scheduler.min_cooldown_gap_min}m cooldown gap between same-pool jobs.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={autoBusy}
+                onClick={handleApplyAutoSchedule}
+                className="text-xs font-mono px-3 py-1.5 rounded border border-emerald-500/50 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 disabled:opacity-50"
+              >
+                Apply Schedule
+              </button>
+              <button
+                type="button"
+                disabled={autoBusy}
+                onClick={() => setAutoPreview(null)}
+                className="text-xs font-mono px-2.5 py-1.5 rounded border border-st-border bg-st-bg text-st-muted-fg hover:text-st-fg"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+
+          {autoPreview.conflicts.length > 0 && (
+            <div className="rounded border border-amber-500/40 bg-amber-500/10 p-2.5 text-xs font-mono text-amber-300 space-y-1">
+              {autoPreview.conflicts.map((c, idx) => (
+                <div key={idx}>⚠ {c}</div>
+              ))}
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 md:grid-cols-7 gap-2">
+            {WEEKDAYS.map((day) => {
+              const slots = autoPreview.timeline[day.id] || [];
+              return (
+                <div key={day.id} className="rounded border border-st-border/70 bg-st-bg/60 p-2 space-y-1.5">
+                  <div className="text-[11px] font-mono font-semibold uppercase text-st-stone border-b border-st-border/40 pb-1">
+                    {day.label.slice(0, 3)}
+                  </div>
+                  {slots.length === 0 ? (
+                    <div className="text-[10px] font-mono text-st-muted-fg">No tasks</div>
+                  ) : (
+                    slots.map((s) => (
+                      <div key={`${day.id}-${s.task_id}`} className="rounded bg-st-card/90 border border-st-border/60 p-1.5 space-y-0.5">
+                        <div className="text-[10px] font-mono text-st-copper-soft">
+                          {s.start_time}–{s.end_time}
+                        </div>
+                        <div className="text-[11px] font-medium text-st-fg truncate" title={s.title}>
+                          {s.task_id}
+                        </div>
+                        <div className="text-[10px] font-mono text-st-muted-fg">
+                          {s.pool}
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {error && (
         <div className="rounded-lg border border-st-danger/50 bg-st-danger/10 p-3 text-xs font-mono text-st-danger">
@@ -339,11 +545,16 @@ export function NightCrewPanel({
                 frequency: "daily" as NightCrewFrequency,
                 preferred_time: null,
                 days_of_week: ALL_WEEKDAYS,
+                lane: (item.default_lane || "r0_script") as NightCrewLane,
+                pool: item.default_pool || "r0_cpu",
+                estimated_duration_min: item.estimated_duration_min || 5,
                 last_run_at: null,
                 last_status: null,
               };
               const activeDays =
                 tCfg.days_of_week && tCfg.days_of_week.length > 0 ? tCfg.days_of_week : ALL_WEEKDAYS;
+              const laneChoices = (state.lanes || Object.keys(LANE_LABELS)) as NightCrewLane[];
+              const tzLabel = state.config.scheduler?.timezone === "utc" ? "UTC" : "Local";
               const isSaving = savingTaskId === item.task_id;
               const isRunning = runningTaskId === item.task_id;
 
@@ -417,10 +628,10 @@ export function NightCrewPanel({
                   <div className="mt-2.5 pt-2 border-t border-st-border/40 flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <label className="inline-flex items-center gap-1.5 text-[11px] font-mono text-st-muted-fg">
-                        <span>Time (UTC)</span>
+                        <span>Time ({tzLabel})</span>
                         <input
                           type="time"
-                          aria-label={`Preferred UTC time for ${item.title}`}
+                          aria-label={`Preferred ${tzLabel} time for ${item.title}`}
                           disabled={isSaving}
                           value={tCfg.preferred_time || ""}
                           onChange={(e) =>
@@ -439,6 +650,26 @@ export function NightCrewPanel({
                           Clear
                         </button>
                       )}
+
+                      <select
+                        aria-label={`Execution lane for ${item.title}`}
+                        disabled={isSaving}
+                        value={tCfg.lane}
+                        onChange={(e) =>
+                          handleChangeLane(item.task_id, e.target.value as NightCrewLane)
+                        }
+                        className="text-[11px] font-mono px-1.5 py-0.5 rounded border border-st-border bg-st-bg text-st-stone"
+                      >
+                        {laneChoices.map((ln) => (
+                          <option key={ln} value={ln}>
+                            {LANE_LABELS[ln] || ln}
+                          </option>
+                        ))}
+                      </select>
+
+                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded border border-st-border/60 bg-st-bg text-st-muted-fg">
+                        {tCfg.pool} · {tCfg.estimated_duration_min}m
+                      </span>
                     </div>
 
                     <div className="flex items-center gap-1" role="group" aria-label={`Days for ${item.title}`}>

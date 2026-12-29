@@ -4,6 +4,7 @@ import type {
   ArtifactEntry,
   ContinuityEvent,
   LiveSessionsResponse,
+  NightCrewAutoSchedulePreview,
   NightCrewRun,
   NightCrewStateResponse,
   OutboxDispatchRequest,
@@ -93,14 +94,48 @@ export const api = {
         frequency?: string;
         preferred_time?: string | null;
         days_of_week?: string[];
+        lane?: string;
+        estimated_duration_min?: number;
+        local_profile_hint?: string | null;
       }
-    >
+    >,
+    scheduler?: {
+      timezone?: "local" | "utc";
+      quiet_hours_start?: string;
+      quiet_hours_end?: string;
+      min_cooldown_gap_min?: number;
+    }
   ) =>
     fetchJson<NightCrewStateResponse>("/api/night-crew/config", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ tasks }),
+      body: JSON.stringify(scheduler ? { tasks, scheduler } : { tasks }),
     }),
+  previewNightCrewAutoSchedule: (payload?: {
+    quiet_hours_start?: string;
+    quiet_hours_end?: string;
+    min_cooldown_gap_min?: number;
+    timezone?: "local" | "utc";
+  }) =>
+    fetchJson<NightCrewAutoSchedulePreview>("/api/night-crew/auto-schedule/preview", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload || {}),
+    }),
+  applyNightCrewAutoSchedule: (payload?: {
+    quiet_hours_start?: string;
+    quiet_hours_end?: string;
+    min_cooldown_gap_min?: number;
+    timezone?: "local" | "utc";
+  }) =>
+    fetchJson<{ schedule: NightCrewAutoSchedulePreview } & NightCrewStateResponse>(
+      "/api/night-crew/auto-schedule/apply",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload || {}),
+      }
+    ),
   runNightCrewNow: (taskIds?: string[]) =>
     fetchJson<{ run: NightCrewRun } & NightCrewStateResponse>("/api/night-crew/run", {
       method: "POST",

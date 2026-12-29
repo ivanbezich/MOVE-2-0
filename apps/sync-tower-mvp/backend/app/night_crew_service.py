@@ -9,15 +9,15 @@ from typing import Any
 from .config import MvpSettings
 
 
-def _load_runner_module(engine_root: Path):
-    runner_path = engine_root / "scripts" / "night_crew_runner.py"
-    if not runner_path.is_file():
-        runner_path = Path(__file__).resolve().parents[4] / "scripts" / "night_crew_runner.py"
-    if not runner_path.is_file():
-        raise FileNotFoundError(f"night_crew_runner.py not found at {runner_path}")
-    spec = importlib.util.spec_from_file_location("move_night_crew_runner", runner_path)
+def _load_script_module(engine_root: Path, script_name: str, mod_name: str):
+    script_path = engine_root / "scripts" / script_name
+    if not script_path.is_file():
+        script_path = Path(__file__).resolve().parents[4] / "scripts" / script_name
+    if not script_path.is_file():
+        raise FileNotFoundError(f"{script_name} not found at {script_path}")
+    spec = importlib.util.spec_from_file_location(mod_name, script_path)
     if spec is None or spec.loader is None:
-        raise RuntimeError(f"Unable to load {runner_path}")
+        raise RuntimeError(f"Unable to load {script_path}")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -26,7 +26,8 @@ def _load_runner_module(engine_root: Path):
 class NightCrewService:
     def __init__(self, settings: MvpSettings) -> None:
         self.cfg = settings
-        self.runner = _load_runner_module(settings.engine_root)
+        self.runner = _load_script_module(settings.engine_root, "night_crew_runner.py", "move_night_crew_runner")
+        self.scheduler = _load_script_module(settings.engine_root, "night_crew_scheduler.py", "move_night_crew_scheduler")
 
     def _cron_command(self) -> str:
         runner_script = self.cfg.engine_root / "scripts" / "night_crew_runner.py"
@@ -42,6 +43,8 @@ class NightCrewService:
         return {
             "catalog": list(ncr.CATALOG),
             "frequencies": list(ncr.FREQUENCY_HOURS.keys()),
+            "lanes": list(ncr.LANE_TO_POOL.keys()),
+            "lane_pools": dict(ncr.LANE_TO_POOL),
             "config": config,
             "latest_brief_path": "workbench/outputs/MORNING_BRIEF.md",
             "latest_brief_markdown": brief_md,
@@ -57,14 +60,39 @@ class NightCrewService:
                 for h in history
             ],
             "cron_command": self._cron_command(),
+            "schtasks_command": self.scheduler.schtasks_cli_command(self.cfg.move_root),
         }
 
     def update_config(self, body: dict[str, Any]) -> dict[str, Any]:
         tasks = body.get("tasks")
-        if not isinstance(tasks, dict):
-            raise ValueError("Request body must include a 'tasks' object.")
-        self.runner.save_config(self.cfg.move_root, tasks)
+        scheduler_patch = body.get("scheduler")
+        if tasks is None and scheduler_patch is None:
+            raise ValueError("Request body must include 'tasks' and/or 'scheduler'.")
+        self.runner.save_config(
+            self.cfg.move_root,
+            tasks if tasks is not None else {},
+            scheduler_update=scheduler_patch,
+        )
         return self.get_state()
+
+    def preview_auto_schedule(self, body: dict[str, Any]) -> dict[str, Any]:
+        return self.scheduler.compute_auto_schedule(
+            self.cfg.move_root,
+            quiet_hours_start=body.get("quiet_hours_start"),
+            quiet_hours_end=body.get("quiet_hours_end"),
+            min_cooldown_gap_min=body.get("min_cooldown_gap_min"),
+            timezone_mode=body.get("timezone"),
+        )
+
+    def apply_auto_schedule(self, body: dict[str, Any]) -> dict[str, Any]:
+        res = self.scheduler.apply_auto_schedule(
+            self.cfg.move_root,
+            quiet_hours_start=body.get("quiet_hours_start"),
+            quiet_hours_end=body.get("quiet_hours_end"),
+            min_cooldown_gap_min=body.get("min_cooldown_gap_min"),
+            timezone_mode=body.get("timezone"),
+        )
+        return {"schedule": res, **self.get_state()}
 
     def run_now(self, body: dict[str, Any]) -> dict[str, Any]:
         raw_ids = body.get("task_ids")

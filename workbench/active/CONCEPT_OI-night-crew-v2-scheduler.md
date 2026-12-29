@@ -1,10 +1,11 @@
 # Night Crew v2 — LLM Job Scheduler & Auto-Stagger (Gate-1 Concept Brief)
 
 - **Item:** `OI-night-crew-v2-scheduler`
-- **Phase:** `CONCEIVE` (Gate-1 Proposal)
+- **Phase:** `CONCEIVE` -> `Gate-1 Approved` (`2026-12-28`, `S-122`)
 - **Leads:** `cap-ai-systems-engineer` + `cap-ux-ui-engineer` (under `cap-davinci`)
 - **Privacy Tier:** `tier-0-public`
 - **Authored:** `2026-12-28` (`S-122`)
+- **Blueprint:** `docs/blueprints/BLUEPRINT_OI-night-crew-v2-scheduler.md`
 
 ---
 

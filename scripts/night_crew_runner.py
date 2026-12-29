@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import shutil
 import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
@@ -21,6 +22,22 @@ RUN_ID_RE = re.compile(r"^[0-9]{8}-[0-9]{6}Z$")
 DAYS_OF_WEEK: tuple[str, ...] = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
 TIME_HHMM_RE = re.compile(r"^([01]\d|2[0-3]):([0-5]\d)$")
 
+LANE_TO_POOL: dict[str, str] = {
+    "r0_script": "r0_cpu",
+    "ollama_local": "local_vram",
+    "ollama_oracle": "oracle_cpu",
+    "harness_hermes": "cloud_quota",
+    "harness_codex": "cloud_quota",
+    "harness_antigravity": "cloud_quota",
+}
+
+DEFAULT_SCHEDULER: dict[str, Any] = {
+    "timezone": "local",
+    "quiet_hours_start": "00:00",
+    "quiet_hours_end": "06:00",
+    "min_cooldown_gap_min": 15,
+}
+
 FREQUENCY_HOURS: dict[str, int | None] = {
     "every_6h": 6,
     "daily": 24,
@@ -28,13 +45,16 @@ FREQUENCY_HOURS: dict[str, int | None] = {
     "manual": None,
 }
 
-CATALOG: list[dict[str, str]] = [
+CATALOG: list[dict[str, Any]] = [
     {
         "task_id": "contracts-strict",
         "title": "Contract & Hygiene Check",
         "description": "Run verify_move_contracts.py --strict to catch schema, registry parity, or secret-scan regressions.",
         "command_display": "py -3 -B scripts/verify_move_contracts.py --root . --strict",
         "kind": "subprocess",
+        "default_lane": "r0_script",
+        "default_pool": "r0_cpu",
+        "estimated_duration_min": 5,
     },
     {
         "task_id": "docs-staleness",
@@ -42,6 +62,9 @@ CATALOG: list[dict[str, str]] = [
         "description": "Run docs_staleness.py to flag stale living docs against docs/catalog.yaml.",
         "command_display": "py -3 -B scripts/docs_staleness.py --catalog docs/catalog.yaml --root .",
         "kind": "subprocess",
+        "default_lane": "r0_script",
+        "default_pool": "r0_cpu",
+        "estimated_duration_min": 5,
     },
     {
         "task_id": "ai-bus-peek",
@@ -49,6 +72,9 @@ CATALOG: list[dict[str, str]] = [
         "description": "Run ai_bus.py intake-check to surface pending remote or staged AI Bus items.",
         "command_display": "py -3 -B scripts/ai_bus.py intake-check --workspace-descriptor workspaces/descriptors/ivan-bezich.yaml --allow-unconfigured",
         "kind": "subprocess",
+        "default_lane": "r0_script",
+        "default_pool": "r0_cpu",
+        "estimated_duration_min": 5,
     },
     {
         "task_id": "ollama-triage",
@@ -56,6 +82,9 @@ CATALOG: list[dict[str, str]] = [
         "description": "Summarize done/failed/queued jobs from ~/.gemini/ollama-jobs/queue.json so failed jobs never go silent.",
         "command_display": "~/.gemini/ollama-jobs/queue.json (read-only)",
         "kind": "builtin",
+        "default_lane": "r0_script",
+        "default_pool": "r0_cpu",
+        "estimated_duration_min": 5,
     },
     {
         "task_id": "quarantine-prep",
@@ -63,10 +92,33 @@ CATALOG: list[dict[str, str]] = [
         "description": "Read-only scan of continuity/quarantine/*.json for pending_audit seals awaiting daytime harvest.",
         "command_display": "continuity/quarantine/*.json (read-only)",
         "kind": "builtin",
+        "default_lane": "r0_script",
+        "default_pool": "r0_cpu",
+        "estimated_duration_min": 5,
+    },
+    {
+        "task_id": "ollama-cooldown-batch",
+        "title": "Ollama Cooldown Batch",
+        "description": "Report-only inspect local Ollama cooldown queue & RUN_SUMMARY.md readiness (local_vram pool).",
+        "command_display": "~/.gemini/ollama-jobs/queue.json (report-only batch summary)",
+        "kind": "llm",
+        "default_lane": "ollama_local",
+        "default_pool": "local_vram",
+        "estimated_duration_min": 20,
+    },
+    {
+        "task_id": "hermes-overnight-review",
+        "title": "Hermes Overnight Review",
+        "description": "Report-only Hermes CLI readiness & overnight continuity/brief digest (cloud_quota pool; graceful WARN if offline).",
+        "command_display": "hermes --version / read-only overnight digest",
+        "kind": "llm",
+        "default_lane": "harness_hermes",
+        "default_pool": "cloud_quota",
+        "estimated_duration_min": 15,
     },
 ]
 
-CATALOG_BY_ID: dict[str, dict[str, str]] = {item["task_id"]: item for item in CATALOG}
+CATALOG_BY_ID: dict[str, dict[str, Any]] = {item["task_id"]: item for item in CATALOG}
 
 
 def utc_now() -> datetime:
@@ -105,14 +157,19 @@ def brief_path(root: Path) -> Path:
 def default_config(now: datetime | None = None) -> dict[str, Any]:
     ts = utc_iso(now or utc_now())
     return {
-        "schema_version": "1.0",
+        "schema_version": "2.0",
         "updated_at": ts,
+        "scheduler": dict(DEFAULT_SCHEDULER),
         "tasks": {
             item["task_id"]: {
                 "enabled": True,
                 "frequency": "daily",
                 "preferred_time": None,
                 "days_of_week": list(DAYS_OF_WEEK),
+                "lane": item["default_lane"],
+                "pool": item["default_pool"],
+                "estimated_duration_min": int(item["estimated_duration_min"]),
+                "local_profile_hint": None,
                 "last_run_at": None,
                 "last_status": None,
             }
@@ -128,6 +185,23 @@ def _normalize_days(raw: Any) -> list[str] | None:
     if not seen.issubset(DAYS_OF_WEEK):
         return None
     return [d for d in DAYS_OF_WEEK if d in seen]
+
+
+def _merge_scheduler(raw_sched: Any) -> dict[str, Any]:
+    sched = dict(DEFAULT_SCHEDULER)
+    if not isinstance(raw_sched, dict):
+        return sched
+    tz = raw_sched.get("timezone")
+    if tz in ("local", "utc"):
+        sched["timezone"] = tz
+    for key in ("quiet_hours_start", "quiet_hours_end"):
+        val = raw_sched.get(key)
+        if isinstance(val, str) and TIME_HHMM_RE.match(val):
+            sched[key] = val
+    gap = raw_sched.get("min_cooldown_gap_min")
+    if isinstance(gap, int) and not isinstance(gap, bool) and 0 <= gap <= 120:
+        sched["min_cooldown_gap_min"] = gap
+    return sched
 
 
 def load_config(root: Path) -> dict[str, Any]:
@@ -154,25 +228,69 @@ def load_config(root: Path) -> dict[str, Any]:
         if not isinstance(pref_time, str) or not TIME_HHMM_RE.match(pref_time):
             pref_time = None
         days = _normalize_days(entry.get("days_of_week")) or list(DAYS_OF_WEEK)
+        lane = entry.get("lane", item["default_lane"])
+        if not isinstance(lane, str) or lane not in LANE_TO_POOL:
+            lane = str(item["default_lane"])
+        pool = LANE_TO_POOL[lane]
+        dur = entry.get("estimated_duration_min", item["estimated_duration_min"])
+        if not isinstance(dur, int) or isinstance(dur, bool) or not (1 <= dur <= 180):
+            dur = int(item["estimated_duration_min"])
+        hint = entry.get("local_profile_hint")
+        if not isinstance(hint, str) or not hint.strip() or len(hint.strip()) > 64:
+            hint = None
+        else:
+            hint = hint.strip()
         merged_tasks[tid] = {
             "enabled": bool(entry.get("enabled", True)),
             "frequency": freq,
             "preferred_time": pref_time,
             "days_of_week": days,
+            "lane": lane,
+            "pool": pool,
+            "estimated_duration_min": dur,
+            "local_profile_hint": hint,
             "last_run_at": entry.get("last_run_at") if isinstance(entry.get("last_run_at"), str) else None,
             "last_status": entry.get("last_status") if isinstance(entry.get("last_status"), str) else None,
         }
     return {
-        "schema_version": "1.0",
+        "schema_version": "2.0",
         "updated_at": raw.get("updated_at") if isinstance(raw.get("updated_at"), str) else base["updated_at"],
+        "scheduler": _merge_scheduler(raw.get("scheduler")),
         "tasks": merged_tasks,
     }
 
 
-def save_config(root: Path, tasks_update: dict[str, Any], now: datetime | None = None) -> dict[str, Any]:
+def save_config(
+    root: Path,
+    tasks_update: dict[str, Any],
+    now: datetime | None = None,
+    *,
+    scheduler_update: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     if not isinstance(tasks_update, dict):
         raise ValueError("tasks must be an object.")
     current = load_config(root)
+    if scheduler_update is not None:
+        if not isinstance(scheduler_update, dict):
+            raise ValueError("scheduler must be an object.")
+        sched = current["scheduler"]
+        if "timezone" in scheduler_update:
+            tz = str(scheduler_update["timezone"]).strip().lower()
+            if tz not in ("local", "utc"):
+                raise ValueError(f"Invalid timezone '{tz}'. Allowed: local, utc.")
+            sched["timezone"] = tz
+        for key in ("quiet_hours_start", "quiet_hours_end"):
+            if key in scheduler_update:
+                val = str(scheduler_update[key]).strip()
+                if not TIME_HHMM_RE.match(val):
+                    raise ValueError(f"Invalid {key} '{val}'. Expected HH:MM.")
+                sched[key] = val
+        if "min_cooldown_gap_min" in scheduler_update:
+            gap = scheduler_update["min_cooldown_gap_min"]
+            if not isinstance(gap, int) or isinstance(gap, bool) or not (0 <= gap <= 120):
+                raise ValueError("min_cooldown_gap_min must be an integer between 0 and 120.")
+            sched["min_cooldown_gap_min"] = gap
+
     tasks = current["tasks"]
     for tid, patch in tasks_update.items():
         if tid not in CATALOG_BY_ID:
@@ -193,12 +311,31 @@ def save_config(root: Path, tasks_update: dict[str, Any], now: datetime | None =
             elif isinstance(pref, str) and TIME_HHMM_RE.match(pref.strip()):
                 tasks[tid]["preferred_time"] = pref.strip()
             else:
-                raise ValueError(f"Invalid preferred_time '{pref}' for '{tid}'. Expected HH:MM (UTC) or null.")
+                raise ValueError(f"Invalid preferred_time '{pref}' for '{tid}'. Expected HH:MM or null.")
         if "days_of_week" in patch:
             norm_days = _normalize_days(patch["days_of_week"])
             if norm_days is None:
                 raise ValueError(f"Invalid days_of_week for '{tid}'. Expected non-empty subset of {list(DAYS_OF_WEEK)}.")
             tasks[tid]["days_of_week"] = norm_days
+        if "lane" in patch:
+            lane = str(patch["lane"]).strip()
+            if lane not in LANE_TO_POOL:
+                raise ValueError(f"Invalid lane '{lane}' for '{tid}'. Allowed: {list(LANE_TO_POOL)}")
+            tasks[tid]["lane"] = lane
+            tasks[tid]["pool"] = LANE_TO_POOL[lane]
+        if "estimated_duration_min" in patch:
+            dur = patch["estimated_duration_min"]
+            if not isinstance(dur, int) or isinstance(dur, bool) or not (1 <= dur <= 180):
+                raise ValueError(f"Invalid estimated_duration_min '{dur}' for '{tid}'. Expected 1..180.")
+            tasks[tid]["estimated_duration_min"] = dur
+        if "local_profile_hint" in patch:
+            hint = patch["local_profile_hint"]
+            if hint is None or hint == "":
+                tasks[tid]["local_profile_hint"] = None
+            elif isinstance(hint, str) and len(hint.strip()) <= 64:
+                tasks[tid]["local_profile_hint"] = hint.strip()
+            else:
+                raise ValueError(f"Invalid local_profile_hint for '{tid}'. Expected string <= 64 chars or null.")
 
     current["updated_at"] = utc_iso(now or utc_now())
     _write_config_raw(root, current)
@@ -211,27 +348,27 @@ def _write_config_raw(root: Path, cfg: dict[str, Any]) -> None:
     cfg_file.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
 
 
-def is_task_due(task_cfg: dict[str, Any], now: datetime) -> bool:
+def is_task_due(task_cfg: dict[str, Any], now: datetime, *, timezone_mode: str = "local") -> bool:
     if not task_cfg.get("enabled"):
         return False
     freq = str(task_cfg.get("frequency") or "daily")
     hours = FREQUENCY_HOURS.get(freq)
     if hours is None:
         return False
-    now_utc = now.astimezone(timezone.utc)
+    now_ref = now.astimezone(timezone.utc) if timezone_mode == "utc" else now.astimezone()
     days = task_cfg.get("days_of_week")
     if isinstance(days, list) and days:
-        if DAYS_OF_WEEK[now_utc.weekday()] not in days:
+        if DAYS_OF_WEEK[now_ref.weekday()] not in days:
             return False
     pref_time = task_cfg.get("preferred_time")
     if isinstance(pref_time, str):
         m = TIME_HHMM_RE.match(pref_time)
-        if m and (now_utc.hour, now_utc.minute) < (int(m.group(1)), int(m.group(2))):
+        if m and (now_ref.hour, now_ref.minute) < (int(m.group(1)), int(m.group(2))):
             return False
     last_dt = parse_iso(task_cfg.get("last_run_at"))
     if last_dt is None:
         return True
-    return (now_utc - last_dt) >= timedelta(hours=hours)
+    return (now.astimezone(timezone.utc) - last_dt) >= timedelta(hours=hours)
 
 
 def _run_subprocess(cmd: list[str], cwd: Path, timeout: int = 120) -> tuple[int, str]:
@@ -361,6 +498,44 @@ def _execute_task(root: Path, task_id: str, ollama_queue_path: Path | None = Non
             status = "WARN" if len(pending) >= 3 else "PASS"
             sessions_str = ", ".join(pending[:6]) + ("..." if len(pending) > 6 else "")
             summary = f"pending={len(pending)}" + (f" ({sessions_str})" if pending else "")
+    elif task_id == "ollama-cooldown-batch":
+        q_path = ollama_queue_path or (Path.home() / ".gemini" / "ollama-jobs" / "queue.json")
+        run_summary = q_path.parent / "RUN_SUMMARY.md"
+        out = ""
+        if not q_path.is_file():
+            status = "WARN"
+            summary = f"No cooldown queue at {q_path}"
+        else:
+            try:
+                data = json.loads(q_path.read_text(encoding="utf-8"))
+                jobs = data.get("jobs", []) if isinstance(data, dict) else (data if isinstance(data, list) else [])
+                counts = {"done": 0, "failed": 0, "queued": 0, "running": 0}
+                for job in jobs:
+                    if isinstance(job, dict):
+                        st = str(job.get("status", "")).lower()
+                        if st in counts:
+                            counts[st] += 1
+                has_summary = "yes" if run_summary.is_file() else "no"
+                status = "WARN" if counts["failed"] > 0 or counts["queued"] > 0 else "PASS"
+                summary = f"queued={counts['queued']} done={counts['done']} fail={counts['failed']} summary={has_summary}"
+            except (OSError, json.JSONDecodeError) as exc:
+                status = "FAIL"
+                summary = f"Failed reading cooldown batch queue: {exc}"
+    elif task_id == "hermes-overnight-review":
+        hermes_bin = shutil.which("hermes")
+        out = ""
+        if not hermes_bin:
+            status = "WARN"
+            summary = "hermes CLI not on PATH (skipped)"
+        else:
+            rc, out = _run_subprocess([hermes_bin, "--version"], cwd=root, timeout=15)
+            ver = _first_meaningful_line(out, f"exit={rc}")
+            if rc == 0:
+                status = "PASS"
+                summary = f"hermes reachable ({ver}); report-only overnight lane ready"
+            else:
+                status = "WARN"
+                summary = f"hermes probe failed ({ver})"
     else:
         raise ValueError(f"Unknown task_id: '{task_id}'")
 
@@ -469,9 +644,10 @@ def run_night_crew(
         target_ids = [item["task_id"] for item in CATALOG]
 
     results: list[dict[str, Any]] = []
+    tz_mode = str((cfg.get("scheduler") or {}).get("timezone") or "local")
     for tid in target_ids:
         t_cfg = tasks_cfg[tid]
-        should_run = force or (task_ids is not None) or is_task_due(t_cfg, run_dt)
+        should_run = force or (task_ids is not None) or is_task_due(t_cfg, run_dt, timezone_mode=tz_mode)
         if not should_run:
             results.append(
                 {
