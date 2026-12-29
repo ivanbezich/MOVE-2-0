@@ -1088,5 +1088,43 @@ class MoveAiBusTests(unittest.TestCase):
         self.assertEqual(receipt["vetting_status"], "vetted_clean")
         self.assertIsNotNone(receipt["stamp"])
 
+    def test_intake_check_ttl_reads_default_status_cache_readonly_when_write_status_omitted(self) -> None:
+        fake_root = self.base / "fake_move_root"
+        default_status = fake_root / "continuity" / "views" / "ai-bus-intake-status.json"
+        default_status.parent.mkdir(parents=True, exist_ok=True)
+        (self.tier0 / "03_Inbox").mkdir(parents=True, exist_ok=True)
+        (self.tier0 / "03_Inbox" / "drop1.md").write_text("# hi\n", encoding="utf-8")
+
+        # First call writes status cache
+        rc1, _ = self._run_cli([
+            "intake-check",
+            "--root", str(fake_root),
+            "--transport", "local",
+            "--tier0-ref", str(self.tier0),
+            "--staging-root", str(self.staging),
+            "--write-status", str(default_status),
+            "--ttl-seconds", "300",
+            "--json",
+        ])
+        self.assertEqual(rc1, 0)
+        saved_bytes = default_status.read_bytes()
+
+        # Second call omits --write-status; should still reuse fresh default status cache read-only without calling transport
+        with mock.patch.object(ai_bus.LocalTransport, "list_folder", side_effect=AssertionError("Should not hit transport on TTL cache hit")):
+            rc2, out2 = self._run_cli([
+                "intake-check",
+                "--root", str(fake_root),
+                "--transport", "local",
+                "--tier0-ref", str(self.tier0),
+                "--staging-root", str(self.staging),
+                "--ttl-seconds", "300",
+                "--json",
+            ])
+        self.assertEqual(rc2, 0, out2)
+        parsed2 = json.loads(out2)
+        self.assertTrue(parsed2.get("cached"))
+        self.assertEqual(parsed2["pending_remote"]["tier0"], 1)
+        self.assertEqual(default_status.read_bytes(), saved_bytes)
+
 if __name__ == "__main__":
     unittest.main()

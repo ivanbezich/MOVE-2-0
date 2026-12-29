@@ -276,6 +276,27 @@ class SessionBannerTests(unittest.TestCase):
             self.assertNotIn("h-screen", html_out)
             self.assertNotIn("100vh", html_out)
 
+    def test_git_tree_status_uses_single_porcelain_v2_call(self) -> None:
+        from unittest import mock
+
+        sample_out = (
+            "# branch.oid 783882e082adbdb97e77e2d447347f09a5232677\n"
+            "# branch.head feat/opt\n"
+            "# branch.upstream origin/feat/opt\n"
+            "# branch.ab +3 -1\n"
+            "1 .M N... 100644 100644 100644 aaa bbb scripts/foo.py\n"
+            "? workbench/new.md\n"
+        )
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(
+            session_banner.subprocess, "check_output", return_value=sample_out
+        ) as mock_co:
+            info = session_banner._git_tree_status(Path(tmp))
+            self.assertEqual(mock_co.call_count, 1)
+            self.assertEqual(info["branch"], "feat/opt")
+            self.assertEqual(info["sha"], "783882e")
+            self.assertEqual(info["dirty_count"], 2)
+            self.assertEqual(info["ahead"], 3)
+
 
 if __name__ == "__main__":
     unittest.main()

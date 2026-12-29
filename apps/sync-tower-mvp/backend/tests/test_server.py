@@ -926,6 +926,64 @@ class SyncTowerMvpBackendTests(unittest.TestCase):
         self.assertTrue(apply_data["schedule"]["applied"])
         self.assertEqual(apply_data["config"]["scheduler"]["quiet_hours_start"], "01:00")
 
+    def test_get_anchored_sha_and_workspace_discovery_cache_invalidation(self) -> None:
+        import os
+        from unittest.mock import MagicMock, patch
+
+        from app.config import get_anchored_sha
+        from app.workspace_service import WorkspaceService
+
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            git_dir = repo / ".git"
+            refs_dir = git_dir / "refs" / "heads"
+            refs_dir.mkdir(parents=True)
+            head_file = git_dir / "HEAD"
+            main_ref = refs_dir / "main"
+            head_file.write_text("ref: refs/heads/main\n", encoding="utf-8")
+            main_ref.write_text("1111111111111111111111111111111111111111\n", encoding="utf-8")
+
+            res1 = MagicMock(returncode=0, stdout="1111111\n")
+            res2 = MagicMock(returncode=0, stdout="2222222\n")
+            with patch("app.config.subprocess.run", side_effect=[res1, res2]) as mock_git:
+                self.assertEqual(get_anchored_sha(repo), "1111111")
+                # Second call with unchanged HEAD/ref mtime uses cache (no git spawn)
+                self.assertEqual(get_anchored_sha(repo), "1111111")
+                self.assertEqual(mock_git.call_count, 1)
+
+                # Advance ref mtime -> cache invalidates and re-runs git once
+                st = main_ref.stat()
+                main_ref.write_text("2222222222222222222222222222222222222222\n", encoding="utf-8")
+                os.utime(main_ref, ns=(st.st_atime_ns, st.st_mtime_ns + 10_000_000))
+                self.assertEqual(get_anchored_sha(repo), "2222222")
+                self.assertEqual(mock_git.call_count, 2)
+
+            # WorkspaceService mtime cache skips re-reading unchanged YAML descriptors
+            desc_dir = repo / "workspaces" / "descriptors"
+            desc_dir.mkdir(parents=True)
+            desc_file = desc_dir / "alpha.yaml"
+            desc_file.write_text("workspace_id: alpha\ndisplay_name: Alpha v1\n", encoding="utf-8")
+            settings = MvpSettings(
+                move_root=repo,
+                engine_root=repo,
+                app_root=BACKEND_ROOT.parent,
+                frontend_dist=repo / "dist_missing",
+                host="127.0.0.1",
+                port=0,
+            )
+            svc = WorkspaceService(settings)
+            first = {w["workspace_id"]: w for w in svc.discover_workspaces()}
+            self.assertEqual(first["alpha"]["display_name"], "Alpha v1")
+            with patch.object(Path, "read_text", side_effect=AssertionError("Should hit mtime cache")):
+                cached = {w["workspace_id"]: w for w in svc.discover_workspaces()}
+                self.assertEqual(cached["alpha"]["display_name"], "Alpha v1")
+
+            st_d = desc_file.stat()
+            desc_file.write_text("workspace_id: alpha\ndisplay_name: Alpha v2\n", encoding="utf-8")
+            os.utime(desc_file, ns=(st_d.st_atime_ns, st_d.st_mtime_ns + 10_000_000))
+            refreshed = {w["workspace_id"]: w for w in svc.discover_workspaces()}
+            self.assertEqual(refreshed["alpha"]["display_name"], "Alpha v2")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -112,6 +112,19 @@ class TestLintPlainLanguage(unittest.TestCase):
             self.assertEqual(res["total_findings"], 1)
             self.assertEqual(res["findings"][0]["match"], "DEC_06_VIOLATION")  # plain-language: allow-code
 
+    def test_skips_worktrees_and_node_modules_dirs(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _seed_glossary(root)
+            wt_file = root / ".worktrees" / "sub" / "AGENTS.md"
+            wt_file.parent.mkdir(parents=True, exist_ok=True)
+            wt_file.write_text("DEC-06 in linked worktree\n", encoding="utf-8")  # plain-language: allow-code
+            nm_file = root / "apps" / "node_modules" / "pkg" / "index.js"
+            nm_file.parent.mkdir(parents=True, exist_ok=True)
+            nm_file.write_text("// LAW-01\n", encoding="utf-8")  # plain-language: allow-code
+            res = lpl.scan_workspace(root, [".worktrees", "apps"])
+            self.assertEqual(res["total_findings"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

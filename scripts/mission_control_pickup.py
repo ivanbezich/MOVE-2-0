@@ -5,6 +5,12 @@ from pathlib import Path
 
 import yaml
 
+_YAML_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+
+
+def _yaml_load(raw: str | bytes) -> object:
+    return yaml.load(raw, Loader=_YAML_LOADER)
+
 
 ALLOWED_RECEIPT_DIRS = ("continuity/receipts", "workbench/inbox", "workbench/outputs")
 
@@ -29,7 +35,7 @@ def receipt_gap(data, item_id):
         text = data.decode("utf-8-sig").replace("\r\n", "\n")
         if not text.startswith("---\n") or "\n---\n" not in text[4:] + "\n":
             return "No readable front matter. Check for staged or escaped text."
-        fields = yaml.safe_load((text[4:] + "\n").split("\n---\n", 1)[0])
+        fields = _yaml_load((text[4:] + "\n").split("\n---\n", 1)[0])
     except (UnicodeError, yaml.YAMLError):
         return "Unreadable receipt metadata."
     if not isinstance(fields, dict):
@@ -81,7 +87,7 @@ def pickup_inputs(root: Path, state, items, events):
     root = root.resolve()
     index_path = root / "continuity/pickup.yaml"
     raw = index_path.read_bytes() if index_path.is_file() else b""
-    index = yaml.safe_load(raw) or {}
+    index = _yaml_load(raw) or {}
     if not isinstance(index, dict) or not isinstance(index.get("sources", {}), dict):
         raise ValueError("Invalid pickup index")
     versions = {"index": digest(raw), "state": digest(json.dumps(

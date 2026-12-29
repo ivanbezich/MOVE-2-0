@@ -74,9 +74,74 @@ class MvpSettings:
         )
 
 
+_ANCHORED_SHA_CACHE: dict[Path, tuple[tuple[int | None, ...], str]] = {}
+
+
+def _git_head_mtime_signature(repo_root: Path) -> tuple[int | None, ...] | None:
+    dot_git = repo_root / ".git"
+    if dot_git.is_dir():
+        git_dir = dot_git
+        common_dir = dot_git
+    elif dot_git.is_file():
+        try:
+            raw = dot_git.read_text(encoding="utf-8", errors="replace").strip()
+        except OSError:
+            return None
+        if not raw.lower().startswith("gitdir:"):
+            return None
+        rel = raw.split(":", 1)[1].strip()
+        git_dir = (Path(rel) if Path(rel).is_absolute() else (repo_root / rel)).resolve()
+        commondir_file = git_dir / "commondir"
+        if commondir_file.is_file():
+            try:
+                cd_rel = commondir_file.read_text(encoding="utf-8", errors="replace").strip()
+                common_dir = (git_dir / cd_rel).resolve()
+            except OSError:
+                common_dir = git_dir
+        else:
+            common_dir = git_dir
+    else:
+        return None
+
+    head_file = git_dir / "HEAD"
+    try:
+        head_st = head_file.stat()
+        head_text = head_file.read_text(encoding="utf-8", errors="replace").strip()
+    except OSError:
+        return None
+
+    ref_mtime: int | None = None
+    if head_text.startswith("ref:"):
+        ref_rel = head_text[4:].strip()
+        for base_dir in (git_dir, common_dir):
+            ref_path = base_dir / ref_rel
+            if ref_path.is_file():
+                try:
+                    ref_mtime = ref_path.stat().st_mtime_ns
+                except OSError:
+                    ref_mtime = None
+                break
+
+    packed_mtime: int | None = None
+    packed_refs = common_dir / "packed-refs"
+    if packed_refs.is_file():
+        try:
+            packed_mtime = packed_refs.stat().st_mtime_ns
+        except OSError:
+            packed_mtime = None
+
+    return (head_st.st_mtime_ns, ref_mtime, packed_mtime)
+
+
 def get_anchored_sha(repo_root: Path) -> str:
     if not (repo_root / ".git").exists():
         return "0000000"
+    resolved = repo_root.resolve()
+    sig = _git_head_mtime_signature(resolved)
+    if sig is not None:
+        cached = _ANCHORED_SHA_CACHE.get(resolved)
+        if cached is not None and cached[0] == sig:
+            return cached[1]
     res = subprocess.run(
         ["git", "-C", str(repo_root), "rev-parse", "--short", "HEAD"],
         capture_output=True,
@@ -84,4 +149,7 @@ def get_anchored_sha(repo_root: Path) -> str:
         check=False,
     )
     sha = res.stdout.strip()
-    return sha if res.returncode == 0 and sha else "0000000"
+    result = sha if res.returncode == 0 and sha else "0000000"
+    if sig is not None:
+        _ANCHORED_SHA_CACHE[resolved] = (sig, result)
+    return result

@@ -22,6 +22,18 @@ from typing import Any
 
 import yaml
 
+_YAML_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+
+
+def _yaml_load(text: str) -> Any:
+    return yaml.load(text, Loader=_YAML_LOADER)
+
+
+def _make_validator(jsonschema_mod: Any, schema: dict[str, Any]) -> Any:
+    cls = jsonschema_mod.validators.validator_for(schema)
+    cls.check_schema(schema)
+    return cls(schema)
+
 if __package__:
     from . import mission_control_pickup
     from .mission_control_storage import replace_bytes, shared_leases_dir, workspace_lock
@@ -73,7 +85,7 @@ def load_items(root: Path) -> list[dict[str, Any]]:
         return []
     items: list[dict[str, Any]] = []
     for path in sorted(items_dir.glob("*.yaml")):
-        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        data = _yaml_load(path.read_text(encoding="utf-8"))
         if isinstance(data, dict):
             items.append(data)
     return items
@@ -85,7 +97,7 @@ def load_sprints(root: Path) -> list[dict[str, Any]]:
         return []
     sprints: list[dict[str, Any]] = []
     for path in sorted(sprints_dir.glob("*.yaml")):
-        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        data = _yaml_load(path.read_text(encoding="utf-8"))
         if isinstance(data, dict):
             sprints.append(data)
     return sprints
@@ -190,21 +202,25 @@ def _build_snapshot(
     *,
     ranking_as_of: datetime | None = None,
     context=None,
+    _preloaded: tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]] | None = None,
 ) -> dict[str, Any]:
     now_dt = now or datetime.now(timezone.utc)
     if now_dt.tzinfo is None:
         now_dt = now_dt.replace(tzinfo=timezone.utc)
     ranking_dt = ranking_as_of or now_dt
-    items = load_items(root)
-    sprints = load_sprints(root)
-    events = load_events(root)
-    seals = load_quarantine_seals(root)
+    if _preloaded is not None:
+        items, sprints, events, seals = _preloaded
+    else:
+        items = load_items(root)
+        sprints = load_sprints(root)
+        events = load_events(root)
+        seals = load_quarantine_seals(root)
     active_leases, stale_leases = load_leases(root, now_dt)
 
     state_path = root / "continuity" / "current-state.yaml"
     current_state: dict[str, Any] = {}
     if state_path.is_file():
-        loaded = yaml.safe_load(state_path.read_text(encoding="utf-8"))
+        loaded = _yaml_load(state_path.read_text(encoding="utf-8"))
         if isinstance(loaded, dict):
             current_state = loaded
 
@@ -412,9 +428,14 @@ def _verify_mission_control(root: Path) -> tuple[bool, list[str]]:
     event_schema = json.loads((schema_dir / "continuity-event.schema.json").read_text(encoding="utf-8"))
     snapshot_schema = json.loads((schema_dir / "mission-control-snapshot.schema.json").read_text(encoding="utf-8"))
 
-    for item in load_items(root):
+    work_item_validator = _make_validator(jsonschema, work_item_schema)
+    event_validator = _make_validator(jsonschema, event_schema)
+    snapshot_validator = _make_validator(jsonschema, snapshot_schema)
+
+    items = load_items(root)
+    for item in items:
         try:
-            jsonschema.validate(instance=item, schema=work_item_schema)
+            work_item_validator.validate(item)
         except jsonschema.ValidationError as exc:
             errors.append(f"Item '{item.get('item_id')}' schema invalid: {exc.message}")
         if item.get("sprint_id") and item.get("track") in ("ops", "runtime"):
@@ -427,37 +448,46 @@ def _verify_mission_control(root: Path) -> tuple[bool, list[str]]:
     if policy_schema_path.is_file() and policy_path.is_file():
         policy_schema = json.loads(policy_schema_path.read_text(encoding="utf-8"))
         try:
-            policy_data = yaml.safe_load(policy_path.read_text(encoding="utf-8"))
-            jsonschema.validate(instance=policy_data, schema=policy_schema)
+            policy_data = _yaml_load(policy_path.read_text(encoding="utf-8"))
+            _make_validator(jsonschema, policy_schema).validate(policy_data)
         except (yaml.YAMLError, jsonschema.ValidationError) as exc:
             errors.append(f"Governance policy invalid: {getattr(exc, 'message', exc)}")
 
-    for evt in load_events(root):
+    events = load_events(root)
+    for evt in events:
         try:
-            jsonschema.validate(instance=evt, schema=event_schema)
+            event_validator.validate(evt)
         except jsonschema.ValidationError as exc:
             errors.append(f"Event '{evt.get('event_id')}' schema invalid: {exc.message}")
 
+    sprints = load_sprints(root)
     sprint_schema_path = schema_dir / "sprint.schema.json"
     if sprint_schema_path.is_file():
         sprint_schema = json.loads(sprint_schema_path.read_text(encoding="utf-8"))
-        for sprint in load_sprints(root):
+        sprint_validator = _make_validator(jsonschema, sprint_schema)
+        for sprint in sprints:
             try:
-                jsonschema.validate(instance=sprint, schema=sprint_schema)
+                sprint_validator.validate(sprint)
             except jsonschema.ValidationError as exc:
                 errors.append(f"Sprint '{sprint.get('sprint_id')}' schema invalid: {exc.message}")
 
+    seals: list[dict[str, Any]] = []
     seal_schema_path = schema_dir / "quarantine-seal.schema.json"
     if seal_schema_path.is_file():
         seal_schema = json.loads(seal_schema_path.read_text(encoding="utf-8"))
+        seal_validator = _make_validator(jsonschema, seal_schema)
         q_dir = root / "continuity" / "quarantine"
         if q_dir.is_dir():
             for seal_path in sorted(q_dir.glob("*.json")):
                 try:
                     seal_data = json.loads(seal_path.read_text(encoding="utf-8"))
-                    jsonschema.validate(instance=seal_data, schema=seal_schema)
+                    seal_validator.validate(seal_data)
+                    if isinstance(seal_data, dict):
+                        seals.append(seal_data)
                 except (ValueError, jsonschema.ValidationError) as exc:
                     errors.append(f"Quarantine seal '{seal_path.name}' invalid: {getattr(exc, 'message', exc)}")
+    else:
+        seals = load_quarantine_seals(root)
 
     snapshot_path = root / "continuity" / "views" / "mission-control-snapshot.json"
     if not snapshot_path.is_file():
@@ -466,12 +496,12 @@ def _verify_mission_control(root: Path) -> tuple[bool, list[str]]:
 
     existing_snapshot = json.loads(snapshot_path.read_text(encoding="utf-8"))
     try:
-        jsonschema.validate(instance=existing_snapshot, schema=snapshot_schema)
+        snapshot_validator.validate(existing_snapshot)
     except jsonschema.ValidationError as exc:
         errors.append(f"Snapshot schema invalid: {exc.message}")
 
     saved_as_of = _parse_optional_utc(existing_snapshot.get("compiled_at"))
-    fresh_snapshot = _build_snapshot(root, ranking_as_of=saved_as_of)
+    fresh_snapshot = _build_snapshot(root, ranking_as_of=saved_as_of, _preloaded=(items, sprints, events, seals))
     changed = mission_control_pickup.differences(existing_snapshot, fresh_snapshot)
     if changed:
         errors.append(f"Snapshot mismatch in fields: {', '.join(changed)}")

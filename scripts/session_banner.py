@@ -29,6 +29,8 @@ except ImportError:
 
 import yaml
 
+_YAML_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+
 if __package__:
     from .mission_control_storage import shared_leases_dir, shared_mc_local_dir
 else:
@@ -268,7 +270,7 @@ def load_yaml(path: Path) -> dict[str, Any] | None:
     if not path.is_file():
         return None
     try:
-        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        data = yaml.load(path.read_text(encoding="utf-8"), Loader=_YAML_LOADER)
         return data if isinstance(data, dict) else None
     except (OSError, ValueError, yaml.YAMLError):
         return None
@@ -766,41 +768,38 @@ def build_banner(
 
 
 def _git_tree_status(root: Path) -> dict[str, Any]:
-    """Return branch, short SHA, dirty file count, and ahead commit count."""
+    """Return branch, short SHA, dirty file count, and ahead commit count via one git call."""
     branch = "detached"
     sha = "unknown"
     dirty_count = 0
     ahead = 0
     try:
         out = subprocess.check_output(
-            ["git", "-C", str(root), "rev-parse", "--abbrev-ref", "HEAD"],
-            stderr=subprocess.DEVNULL,
-            text=True,
-        ).strip()
-        if out:
-            branch = out
-    except (OSError, subprocess.CalledProcessError):
-        pass
-    sha = _git_short_sha(root) or "unknown"
-    try:
-        porcelain = subprocess.check_output(
-            ["git", "-C", str(root), "status", "--porcelain"],
+            ["git", "-C", str(root), "status", "--porcelain=v2", "--branch"],
             stderr=subprocess.DEVNULL,
             text=True,
         )
-        dirty_count = sum(1 for line in porcelain.splitlines() if line.strip())
     except (OSError, subprocess.CalledProcessError):
-        pass
-    try:
-        ahead_out = subprocess.check_output(
-            ["git", "-C", str(root), "rev-list", "--count", "@{u}..HEAD"],
-            stderr=subprocess.DEVNULL,
-            text=True,
-        ).strip()
-        if ahead_out.isdigit():
-            ahead = int(ahead_out)
-    except (OSError, subprocess.CalledProcessError):
-        pass
+        return {"branch": branch, "sha": sha, "dirty_count": dirty_count, "ahead": ahead}
+
+    for line in out.splitlines():
+        if not line:
+            continue
+        if line.startswith("# "):
+            if line.startswith("# branch.oid "):
+                oid = line[len("# branch.oid ") :].strip()
+                if oid and oid != "(initial)":
+                    sha = oid[:7]
+            elif line.startswith("# branch.head "):
+                head = line[len("# branch.head ") :].strip()
+                if head and head != "(detached)":
+                    branch = head
+            elif line.startswith("# branch.ab "):
+                parts = line[len("# branch.ab ") :].split()
+                if parts and parts[0].startswith("+") and parts[0][1:].isdigit():
+                    ahead = int(parts[0][1:])
+        else:
+            dirty_count += 1
     return {"branch": branch, "sha": sha, "dirty_count": dirty_count, "ahead": ahead}
 
 

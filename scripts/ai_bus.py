@@ -11,6 +11,7 @@ zero-trust deterministic intake vetting into <workspace>/workbench/inbox/ai-bus/
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import hashlib
 import json
 import os
@@ -25,15 +26,33 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Protocol
 
-import jsonschema
 import yaml
 
-SCRIPT_DIR = Path(__file__).resolve().parent
-if str(SCRIPT_DIR) not in sys.path:
-    sys.path.insert(0, str(SCRIPT_DIR))
+_YAML_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 
-import compile_mission_control  # noqa: E402
-import verify_move_contracts  # noqa: E402
+
+def _yaml_load(text: str) -> Any:
+    return yaml.load(text, Loader=_YAML_LOADER)
+
+
+_VALIDATOR_CACHE: dict[Path, Any] = {}
+
+
+def _get_validator(schema_path: Path) -> Any:
+    import jsonschema
+
+    cached = _VALIDATOR_CACHE.get(schema_path)
+    if cached is not None:
+        return cached
+    schema = json.loads(schema_path.read_text(encoding="utf-8"))
+    cls = jsonschema.validators.validator_for(schema)
+    cls.check_schema(schema)
+    validator = cls(schema)
+    _VALIDATOR_CACHE[schema_path] = validator
+    return validator
+
+
+SCRIPT_DIR = Path(__file__).resolve().parent
 
 REPO_ROOT = SCRIPT_DIR.parent
 ENVELOPE_SCHEMA_PATH = REPO_ROOT / "config" / "schema" / "ai-bus-envelope.schema.json"
@@ -52,8 +71,22 @@ PROHIBITED_AUTO_TARGETS = ["profile/", "continuity/", "governance/"]
 PLACEHOLDER_RE = re.compile(r"^\$\{([A-Z0-9_]+)\}$")
 RATE_LIMIT_RE = re.compile(r"rateLimitExceeded|RATE_LIMIT_EXCEEDED|Too Many Requests", re.IGNORECASE)
 
+_REPO_SECRET_PATTERNS = [
+    re.compile(r"sk-[A-Za-z0-9\-_]{20,}"),
+    re.compile(r"ghp_[A-Za-z0-9]{20,}"),
+    re.compile(r"github_pat_[A-Za-z0-9_]{20,}"),
+    re.compile(r"gho_[A-Za-z0-9]{20,}"),
+    re.compile(r"ghs_[A-Za-z0-9]{20,}"),
+    re.compile(r"ghr_[A-Za-z0-9]{20,}"),
+    re.compile(r"https://[^@\s]+@github\.com"),
+    re.compile(r"AIza[0-9A-Za-z\-_]{20,}"),
+    re.compile(r"AKIA[0-9A-Z]{16}"),
+    re.compile(r"xox[baprs]-[A-Za-z0-9\-]{10,}"),
+    re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
+]
+
 EXTENDED_SECRET_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
-    ("REPO_SECRET_PATTERN", pat) for pat in verify_move_contracts.SECRET_PATTERNS
+    ("REPO_SECRET_PATTERN", pat) for pat in _REPO_SECRET_PATTERNS
 ] + [
     ("GCP_BILLING_ID", re.compile(r"\b[0-9A-F]{6}-[0-9A-F]{6}-[0-9A-F]{6}\b")),
     ("GENERIC_TOKEN_ASSIGN", re.compile(r"(?i)\b(?:bearer|api[_-]?key|secret[_-]?key|access[_-]?token)\b\s*[:=]\s*[\"']?[A-Za-z0-9\-_.]{16,}")),
@@ -319,7 +352,7 @@ def resolve_runtime_context(args: argparse.Namespace) -> dict[str, Any]:
     if descriptor_path:
         if not descriptor_path.is_file():
             raise ValueError(f"Workspace descriptor not found: {descriptor_path}")
-        loaded = yaml.safe_load(descriptor_path.read_text(encoding="utf-8"))
+        loaded = _yaml_load(descriptor_path.read_text(encoding="utf-8"))
         if not isinstance(loaded, dict):
             raise ValueError(f"Workspace descriptor must be a YAML mapping: {descriptor_path}")
         descriptor = loaded
@@ -442,7 +475,7 @@ def parse_markdown_frontmatter(text: str) -> tuple[dict[str, Any] | None, str | 
     if len(parts) < 3:
         return None, "Malformed YAML frontmatter"
     try:
-        loaded = yaml.safe_load(parts[1])
+        loaded = _yaml_load(parts[1])
     except Exception as exc:
         return None, f"YAML frontmatter parse error: {exc}"
     if not isinstance(loaded, dict):
@@ -452,9 +485,9 @@ def parse_markdown_frontmatter(text: str) -> tuple[dict[str, Any] | None, str | 
 
 def build_core_digest(root: Path) -> str:
     manifest_path = root / "manifest.yaml"
-    manifest = yaml.safe_load(manifest_path.read_text(encoding="utf-8")) if manifest_path.is_file() else {}
+    manifest = _yaml_load(manifest_path.read_text(encoding="utf-8")) if manifest_path.is_file() else {}
     reg_path = root / "capabilities" / "registry.yaml"
-    reg = yaml.safe_load(reg_path.read_text(encoding="utf-8")) if reg_path.is_file() else {}
+    reg = _yaml_load(reg_path.read_text(encoding="utf-8")) if reg_path.is_file() else {}
     caps = [c for c in reg.get("capabilities", []) if isinstance(c, dict) and c.get("status") == "active"]
 
     lines = [
@@ -482,6 +515,8 @@ def build_core_digest(root: Path) -> str:
 
 
 def build_mission_control_summary(root: Path) -> str:
+    import compile_mission_control
+
     snapshot = compile_mission_control.build_snapshot(root)
     board_md = compile_mission_control.render_board_md(snapshot)
     header = (
@@ -508,7 +543,7 @@ def build_outbox_index(transport: BusTransport, outbox_ref: str) -> str:
             if item.name.endswith(".claim.yaml"):
                 local_claim = transport.download_file(item, Path(tmpdir) / item.name)
                 try:
-                    data = yaml.safe_load(local_claim.read_text(encoding="utf-8"))
+                    data = _yaml_load(local_claim.read_text(encoding="utf-8"))
                     if isinstance(data, dict) and data.get("envelope_id"):
                         claims_by_env[str(data["envelope_id"])] = data
                 except Exception:
@@ -688,8 +723,7 @@ def cmd_dispatch(args: argparse.Namespace) -> int:
         "digest_refs": ["01_Digests/MOVE_CORE_DIGEST.md", "01_Digests/MISSION_CONTROL_SUMMARY.md"],
         "due_by": None,
     }
-    schema = load_json(ENVELOPE_SCHEMA_PATH)
-    jsonschema.validate(instance=envelope_meta, schema=schema)
+    _get_validator(ENVELOPE_SCHEMA_PATH).validate(envelope_meta)
 
     frontmatter_yaml = yaml.safe_dump(envelope_meta, sort_keys=False).strip()
     stamp_snippet = yaml.safe_dump(
@@ -773,7 +807,7 @@ def cmd_claim(args: argparse.Namespace) -> int:
     if existing_claim and not args.force:
         with tempfile.TemporaryDirectory() as tmpdir:
             local_claim = transport.download_file(existing_claim, Path(tmpdir) / claim_filename)
-            prev = yaml.safe_load(local_claim.read_text(encoding="utf-8"))
+            prev = _yaml_load(local_claim.read_text(encoding="utf-8"))
             if isinstance(prev, dict) and prev.get("claimed_at") and prev.get("ttl_minutes"):
                 try:
                     exp = parse_iso_utc(str(prev["claimed_at"])) + timedelta(minutes=int(prev["ttl_minutes"]))
@@ -797,8 +831,7 @@ def cmd_claim(args: argparse.Namespace) -> int:
     if args.note:
         claim_data["note"] = args.note
 
-    schema = load_json(ENVELOPE_SCHEMA_PATH)
-    jsonschema.validate(instance=claim_data, schema=schema)
+    _get_validator(ENVELOPE_SCHEMA_PATH).validate(claim_data)
 
     if not args.dry_run:
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -860,7 +893,7 @@ def count_local_staged(staging_root: Path) -> dict[str, int]:
         return counts
     for receipt_path in staging_root.rglob("INTAKE_RECEIPT.yaml"):
         try:
-            data = yaml.safe_load(receipt_path.read_text(encoding="utf-8"))
+            data = _yaml_load(receipt_path.read_text(encoding="utf-8"))
             astatus = str(data.get("approval_status", "pending_human_review"))
             vstatus = str(data.get("vetting_status", ""))
             if astatus in ("archived", "rejected"):
@@ -912,25 +945,47 @@ def collect_intake_status(ctx: dict[str, Any], lane_filter: str = "all") -> dict
         }
 
     transport: BusTransport = ctx["transport"]
-    folders = resolve_intake_folders_readonly(ctx)
-    pending_counts = {"tier0": 0, "tier1": 0, "total": 0}
 
-    for lane in ("tier0", "tier1"):
-        if lane_filter != "all" and lane_filter != lane:
-            continue
-        folder_ref = folders.get(lane)
-        if not folder_ref:
-            if ctx.get(f"{lane}_ref"):
-                raise RuntimeError(f"Configured {lane} inbox could not be resolved")
-            continue
+    def _check_lane(lane: str) -> int:
+        if lane == "tier0":
+            t0_ref = ctx.get("tier0_ref")
+            if not t0_ref:
+                return 0
+            folder_ref = None
+            for item in transport.list_folder(t0_ref):
+                if item.mime_type == GOOGLE_FOLDER_MIME and item.name == "03_Inbox":
+                    folder_ref = item.id
+                    break
+            if not folder_ref:
+                raise RuntimeError("Configured tier0 inbox could not be resolved")
+        else:
+            folder_ref = ctx.get("tier1_ref")
+            if not folder_ref:
+                return 0
         if transport.mode == "local" and not Path(folder_ref).is_dir():
             raise RuntimeError(f"Configured {lane} inbox is unavailable")
         drops, _ = partition_inbox_items(transport.list_folder(folder_ref))
+        cnt = 0
         for drop in drops:
             key = f"{lane}:{drop.id}:{drop.modified_time}"
             if key not in processed:
-                pending_counts[lane] += 1
-                pending_counts["total"] += 1
+                cnt += 1
+        return cnt
+
+    active_lanes = [l for l in ("tier0", "tier1") if (lane_filter == "all" or lane_filter == l) and ctx.get(f"{l}_ref")]
+    pending_counts = {"tier0": 0, "tier1": 0, "total": 0}
+    if len(active_lanes) == 2 and transport.mode == "gdrive":
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+            f0 = pool.submit(_check_lane, "tier0")
+            f1 = pool.submit(_check_lane, "tier1")
+            pending_counts["tier0"] = f0.result()
+            pending_counts["tier1"] = f1.result()
+    else:
+        for lane in ("tier0", "tier1"):
+            if lane_filter != "all" and lane_filter != lane:
+                continue
+            pending_counts[lane] = _check_lane(lane)
+    pending_counts["total"] = pending_counts["tier0"] + pending_counts["tier1"]
 
     return {
         "status": "ok",
@@ -1005,9 +1060,14 @@ def cmd_intake_check(args: argparse.Namespace) -> int:
     ttl_seconds = getattr(args, "ttl_seconds", 0) or 0
     force = bool(getattr(args, "force", False))
 
-    if ttl_seconds > 0 and args.write_status and not force:
+    if ttl_seconds > 0 and not force:
+        cache_path = (
+            Path(args.write_status)
+            if args.write_status
+            else (Path(ctx.get("root") or REPO_ROOT) / "continuity" / "views" / "ai-bus-intake-status.json")
+        )
         cache_bindings = _compute_cache_bindings(ctx)
-        cached = _load_cached_intake_status(Path(args.write_status), ttl_seconds, cache_bindings)
+        cached = _load_cached_intake_status(cache_path, ttl_seconds, cache_bindings)
         if cached is not None:
             summary = dict(cached)
             summary["staged"] = count_local_staged(ctx["staging_root"])
@@ -1058,6 +1118,8 @@ def find_sidecar_for_drop(drop_name: str, sidecars: dict[str, RemoteItem]) -> Re
 
 
 def cmd_ingest(args: argparse.Namespace) -> int:
+    import jsonschema
+
     ctx = resolve_runtime_context(args)
     if not ctx["transport"] or (not ctx["tier0_ref"] and not ctx["tier1_ref"]):
         print("ERROR: AI Bus transport/folder references are not configured.", file=sys.stderr)
@@ -1067,7 +1129,7 @@ def cmd_ingest(args: argparse.Namespace) -> int:
     staging_root: Path = ctx["staging_root"]
     state = load_intake_state(staging_root)
     processed: dict[str, Any] = state.setdefault("processed", {})
-    stamp_schema = load_json(STAMP_SCHEMA_PATH)
+    stamp_validator = _get_validator(STAMP_SCHEMA_PATH)
     folders = resolve_intake_folders_readonly(ctx)
     max_bytes = int(args.max_bytes)
 
@@ -1152,7 +1214,7 @@ def cmd_ingest(args: argparse.Namespace) -> int:
                             parse_err: str | None = None
                             if sidecar_text is not None:
                                 try:
-                                    loaded_sc = yaml.safe_load(sidecar_text)
+                                    loaded_sc = _yaml_load(sidecar_text)
                                     if isinstance(loaded_sc, dict):
                                         if "ai_bus_stamp" in loaded_sc:
                                             if isinstance(loaded_sc["ai_bus_stamp"], dict):
@@ -1184,7 +1246,7 @@ def cmd_ingest(args: argparse.Namespace) -> int:
                                     violations.append("INVALID_STAMP:kind must be 'ai_bus_stamp'")
                                 else:
                                     try:
-                                        jsonschema.validate(instance=stamp_obj, schema=stamp_schema)
+                                        stamp_validator.validate(stamp_obj)
                                         if lane == "tier0" and stamp_obj.get("privacy_tier") != "tier-0-public":
                                             vetting_status = "quarantined"
                                             violations.append(
@@ -1244,7 +1306,7 @@ def cmd_ingest(args: argparse.Namespace) -> int:
             }
             if duplicate_of is not None:
                 pass  # duplicate_of captured in violations only; not a schema field
-            jsonschema.validate(instance=receipt, schema=stamp_schema)
+            stamp_validator.validate(receipt)
 
             if not args.dry_run:
                 drop_dir.mkdir(parents=True, exist_ok=True)
@@ -1289,7 +1351,7 @@ def _load_receipt(staging_root: Path, lane: str, drop_id: str) -> dict[str, Any]
     if not receipt_path.is_file():
         return None
     try:
-        data = yaml.safe_load(receipt_path.read_text(encoding="utf-8"))
+        data = _yaml_load(receipt_path.read_text(encoding="utf-8"))
         if isinstance(data, dict):
             return data
     except Exception:
@@ -1346,8 +1408,7 @@ def cmd_dispose(args: argparse.Namespace) -> int:
     if disposition_dest:
         receipt["disposition_dest"] = disposition_dest
 
-    schema = load_json(STAMP_SCHEMA_PATH)
-    jsonschema.validate(instance=receipt, schema=schema)
+    _get_validator(STAMP_SCHEMA_PATH).validate(receipt)
 
     if not args.dry_run:
         _save_receipt(staging_root, lane, drop_id, receipt)
@@ -1386,7 +1447,7 @@ def cmd_reconcile(args: argparse.Namespace) -> int:
 
     state = load_intake_state(staging_root)
     processed = state.setdefault("processed", {})
-    stamp_schema = load_json(STAMP_SCHEMA_PATH)
+    stamp_validator = _get_validator(STAMP_SCHEMA_PATH)
 
     reconciled = 0
     for lane in ("tier0", "tier1"):
@@ -1426,7 +1487,7 @@ def cmd_reconcile(args: argparse.Namespace) -> int:
                     sc_path = transport.download_file(sidecar_item, dest_sc)
                     sidecar_text = sc_path.read_text(encoding="utf-8", errors="ignore")
                     try:
-                        loaded_sc = yaml.safe_load(sidecar_text)
+                        loaded_sc = _yaml_load(sidecar_text)
                         stamp_obj = None
                         if isinstance(loaded_sc, dict):
                             if "ai_bus_stamp" in loaded_sc and isinstance(loaded_sc["ai_bus_stamp"], dict):
@@ -1434,7 +1495,7 @@ def cmd_reconcile(args: argparse.Namespace) -> int:
                             elif loaded_sc.get("kind") == "ai_bus_stamp":
                                 stamp_obj = loaded_sc
                         if stamp_obj and stamp_obj.get("kind") == "ai_bus_stamp":
-                            jsonschema.validate(instance=stamp_obj, schema=stamp_schema)
+                            stamp_validator.validate(stamp_obj)
                             receipt["stamp"] = stamp_obj
                             receipt["vetting_status"] = "vetted_clean"
                             receipt["violations"] = []

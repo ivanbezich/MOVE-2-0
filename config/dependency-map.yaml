@@ -5,7 +5,7 @@ live_probe:
   url: "http://127.0.0.1:8787/api/health"
   timeout_seconds: 3
   trigger_paths:
-    - "apps/sync-tower/**"
+    - "apps/sync-tower-mvp/**"
     - "scripts/sync_tower.py"
     - "scripts/start_sync_tower.ps1"
 
@@ -14,7 +14,7 @@ advisory_scan_paths:
   - "scripts"
   - "config/schema"
   - "capabilities/skills"
-  - "apps/sync-tower/backend/app"
+  - "apps/sync-tower-mvp/backend/app"
 
 edges:
   - id: "work-item-schema"
@@ -38,8 +38,8 @@ edges:
         reason: "Mirrors execution_mode enum values"
       - path: "capabilities/skills/harvest/SKILL.md"
         reason: "Harvest/intake alignment guidance"
-      - path: "apps/sync-tower/backend/app/models.py"
-        reason: "Sync-Tower API response model"
+      - path: "apps/sync-tower-mvp/backend/app/snapshot_service.py"
+        reason: "Sync-Tower API snapshot and work-item response enrichment"
 
   - id: "mission-control-snapshot-schema"
     producer_paths:
@@ -53,7 +53,7 @@ edges:
         reason: "Compiled snapshot view (check freshness with compile_mission_control.py --verify)"
       - path: "scripts/session_banner.py"
         reason: "Reads compiled snapshot for ranked topics"
-      - path: "apps/sync-tower/backend/app/models.py"
+      - path: "apps/sync-tower-mvp/backend/app/snapshot_service.py"
         reason: "Sync-Tower backend snapshot ingestion"
 
   - id: "delegation-scopes"

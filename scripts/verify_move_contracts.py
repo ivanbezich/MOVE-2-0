@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import json
 import os
 import re
@@ -14,6 +15,18 @@ from typing import Any, Iterator
 
 import jsonschema
 import yaml
+
+_YAML_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+
+
+def _yaml_load(text: str) -> Any:
+    return yaml.load(text, Loader=_YAML_LOADER)
+
+
+def _make_validator(schema: dict[str, Any]) -> Any:
+    cls = jsonschema.validators.validator_for(schema)
+    cls.check_schema(schema)
+    return cls(schema)
 
 
 REQUIRED_FILES = [
@@ -71,6 +84,8 @@ SECRET_PATTERNS = [
     re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
 ]
 
+COMBINED_SECRET_RE = re.compile("|".join(f"(?:{pat.pattern})" for pat in SECRET_PATTERNS))
+
 
 def parse_frontmatter(md_path: Path) -> dict[str, Any]:
     text = md_path.read_text(encoding="utf-8")
@@ -79,7 +94,7 @@ def parse_frontmatter(md_path: Path) -> dict[str, Any]:
     parts = text.split("---", 2)
     if len(parts) < 3:
         raise ValueError(f"{md_path}: malformed YAML frontmatter")
-    data = yaml.safe_load(parts[1])
+    data = _yaml_load(parts[1])
     if not isinstance(data, dict):
         raise ValueError(f"{md_path}: frontmatter did not parse to a mapping")
     return data
@@ -106,7 +121,7 @@ def check_forbidden_files(root: Path, errors: list[str]) -> None:
     scopes_yaml = root / "config" / "delegation-scopes.yaml"
     if scopes_yaml.is_file():
         try:
-            scopes_data = yaml.safe_load(scopes_yaml.read_text(encoding="utf-8")) or {}
+            scopes_data = _yaml_load(scopes_yaml.read_text(encoding="utf-8")) or {}
             if not isinstance(scopes_data, dict):
                 errors.append(f"[Check 2] Invalid delegation-scopes.yaml (expected mapping): {scopes_yaml}")
             else:
@@ -129,6 +144,80 @@ SCAN_SKIP_DIRS = {
     ".pytest_cache",
     ".worktrees",
 }
+
+BINARY_SKIP_SUFFIXES = frozenset({
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".gif",
+    ".webp",
+    ".ico",
+    ".bmp",
+    ".woff",
+    ".woff2",
+    ".ttf",
+    ".eot",
+    ".otf",
+    ".pdf",
+    ".zip",
+    ".gz",
+    ".tar",
+    ".7z",
+    ".pyc",
+    ".pyd",
+    ".so",
+    ".dll",
+    ".exe",
+    ".db",
+    ".sqlite",
+    ".sqlite3",
+})
+
+
+def _read_utf8_if_text(path: Path) -> tuple[Path, str | None]:
+    if path.suffix.lower() in BINARY_SKIP_SUFFIXES:
+        return path, None
+    try:
+        return path, path.read_text(encoding="utf-8")
+    except (UnicodeDecodeError, OSError):
+        return path, None
+
+
+def _scan_pi_in_text(path: Path, text: str, errors: list[str]) -> None:
+    if "personal" not in text.lower():
+        return
+    for idx, line in enumerate(text.splitlines(), start=1):
+        if "personal" not in line.lower():
+            continue
+        is_active_ref = (
+            PI_ACTIVE_PATH_RE.search(line)
+            or PI_IMPORT_RE.search(line)
+            or PI_DEP_RE.search(line)
+        )
+        if is_active_ref:
+            if NEGATED_POLICY_RE.search(line):
+                continue
+            errors.append(
+                f"[Check 4] Active personal-intelligence reference at {path}:{idx}: {line.strip()}"
+            )
+
+
+def _scan_secrets_in_text(path: Path, text: str, errors: list[str]) -> None:
+    if not COMBINED_SECRET_RE.search(text):
+        return
+    for pat in SECRET_PATTERNS:
+        if pat.search(text):
+            errors.append(f"[Check 5/SecretScan] Potential literal secret in {path}")
+
+
+def _read_repo_texts_parallel(base: Path, self_path: Path) -> list[tuple[Path, str]]:
+    if not base.exists():
+        return []
+    candidates = [p for p in _iter_repo_files(base) if p.resolve() != self_path and p.suffix.lower() not in BINARY_SKIP_SUFFIXES]
+    if not candidates:
+        return []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+        return [(p, txt) for p, txt in pool.map(_read_utf8_if_text, candidates) if txt is not None]
 
 
 def _iter_repo_files(base: Path) -> Iterator[Path]:
@@ -153,28 +242,15 @@ def check_nested_git(dirs_to_check: list[Path], errors: list[str]) -> None:
             dirnames[:] = sorted(d for d in dirnames if d != ".git" and d not in skip_non_git)
 
 
-def check_personal_intelligence_refs(root: Path, errors: list[str]) -> None:
+def check_personal_intelligence_refs(
+    root: Path,
+    errors: list[str],
+    _preloaded_texts: list[tuple[Path, str]] | None = None,
+) -> None:
     self_path = Path(__file__).resolve()
-    for path in _iter_repo_files(root):
-        if path.resolve() == self_path:
-            continue
-        try:
-            text = path.read_text(encoding="utf-8")
-        except UnicodeDecodeError:
-            continue
-        for idx, line in enumerate(text.splitlines(), start=1):
-            is_active_ref = (
-                PI_ACTIVE_PATH_RE.search(line)
-                or PI_IMPORT_RE.search(line)
-                or PI_DEP_RE.search(line)
-            )
-            if is_active_ref:
-                # Exclude negated policy statements (e.g., "zero personal-intelligence dependency")
-                if NEGATED_POLICY_RE.search(line):
-                    continue
-                errors.append(
-                    f"[Check 4] Active personal-intelligence reference at {path}:{idx}: {line.strip()}"
-                )
+    entries = _preloaded_texts if _preloaded_texts is not None else _read_repo_texts_parallel(root, self_path)
+    for path, text in entries:
+        _scan_pi_in_text(path, text, errors)
 
 
 def check_workspace_schemas(root: Path, sibling_users_root: Path, errors: list[str]) -> None:
@@ -183,6 +259,7 @@ def check_workspace_schemas(root: Path, sibling_users_root: Path, errors: list[s
         errors.append(f"[Check 5] Missing schema: {schema_path}")
         return
     schema = json.loads(schema_path.read_text(encoding="utf-8"))
+    ws_validator = _make_validator(schema)
 
     targets: list[Path] = [
         root / "workspaces" / "_template" / "workspace.yaml",
@@ -206,7 +283,7 @@ def check_workspace_schemas(root: Path, sibling_users_root: Path, errors: list[s
     engine_version = "2.1.0"
     if manifest_path.is_file():
         try:
-            mdata = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
+            mdata = _yaml_load(manifest_path.read_text(encoding="utf-8"))
             if isinstance(mdata, dict) and isinstance(mdata.get("move_version"), str):
                 engine_version = mdata["move_version"].strip()
         except Exception:
@@ -225,9 +302,9 @@ def check_workspace_schemas(root: Path, sibling_users_root: Path, errors: list[s
         if not target.is_file():
             errors.append(f"[Check 5] Missing workspace manifest/descriptor: {target}")
             continue
-        data = yaml.safe_load(target.read_text(encoding="utf-8"))
+        data = _yaml_load(target.read_text(encoding="utf-8"))
         try:
-            jsonschema.validate(instance=data, schema=schema)
+            ws_validator.validate(data)
         except jsonschema.ValidationError as exc:
             errors.append(f"[Check 5] Schema validation failed for {target}: {exc.message}")
             continue
@@ -248,21 +325,22 @@ def check_workspace_schemas(root: Path, sibling_users_root: Path, errors: list[s
                     )
 
 
-def check_secret_scan(dirs_to_check: list[Path], errors: list[str]) -> None:
+def check_secret_scan(
+    dirs_to_check: list[Path],
+    errors: list[str],
+    _preloaded_by_base: dict[Path, list[tuple[Path, str]]] | None = None,
+) -> None:
     self_path = Path(__file__).resolve()
     for base in dirs_to_check:
         if not base.exists():
             continue
-        for path in _iter_repo_files(base):
-            if path.resolve() == self_path:
-                continue
-            try:
-                text = path.read_text(encoding="utf-8")
-            except UnicodeDecodeError:
-                continue
-            for pat in SECRET_PATTERNS:
-                if pat.search(text):
-                    errors.append(f"[Check 5/SecretScan] Potential literal secret in {path}")
+        entries = (
+            _preloaded_by_base[base]
+            if (_preloaded_by_base is not None and base in _preloaded_by_base)
+            else _read_repo_texts_parallel(base, self_path)
+        )
+        for path, text in entries:
+            _scan_secrets_in_text(path, text, errors)
 
 
 def check_private_vault_remotes(root: Path, sibling_users_root: Path, errors: list[str]) -> None:
@@ -281,7 +359,7 @@ def check_private_vault_remotes(root: Path, sibling_users_root: Path, errors: li
         if not manifest_path.is_file():
             continue
         try:
-            manifest = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
+            manifest = _yaml_load(manifest_path.read_text(encoding="utf-8"))
         except Exception:
             continue
         if not isinstance(manifest, dict) or manifest.get("mode") != "private-vault":
@@ -304,7 +382,7 @@ def check_private_vault_remotes(root: Path, sibling_users_root: Path, errors: li
 def check_continuity_contracts(root: Path, errors: list[str]) -> None:
     state_path = root / "continuity" / "current-state.yaml"
     if state_path.is_file():
-        state = yaml.safe_load(state_path.read_text(encoding="utf-8"))
+        state = _yaml_load(state_path.read_text(encoding="utf-8"))
         if not isinstance(state, dict):
             errors.append(f"[Check 6] {state_path} must be a YAML mapping")
         else:
@@ -392,11 +470,16 @@ def check_continuity_contracts(root: Path, errors: list[str]) -> None:
     event_schema_path = root / "config" / "schema" / "continuity-event.schema.json"
     items_dir = root / "continuity" / "items"
     if items_dir.is_dir() and work_item_schema_path.is_file():
+        if __package__:
+            from .mission_control_pickup import validate_receipt_ref
+        else:
+            from mission_control_pickup import validate_receipt_ref
         work_item_schema = json.loads(work_item_schema_path.read_text(encoding="utf-8"))
+        work_item_validator = _make_validator(work_item_schema)
         for item_yaml in sorted(items_dir.glob("*.yaml")):
             try:
-                item_data = yaml.safe_load(item_yaml.read_text(encoding="utf-8"))
-                jsonschema.validate(instance=item_data, schema=work_item_schema)
+                item_data = _yaml_load(item_yaml.read_text(encoding="utf-8"))
+                work_item_validator.validate(item_data)
             except Exception as exc:
                 errors.append(f"[Check 6/MC] Invalid work item {item_yaml}: {exc}")
                 continue
@@ -421,10 +504,6 @@ def check_continuity_contracts(root: Path, errors: list[str]) -> None:
                         f"[Check 6/IndependentReview] {item_yaml}: CLOSED work item requires distinct builder_session_id != reviewer_session_id"
                     )
             if item_data.get("lane") == "done" and item_data.get("receipt_ref"):
-                if __package__:
-                    from .mission_control_pickup import validate_receipt_ref
-                else:
-                    from mission_control_pickup import validate_receipt_ref
                 _, receipt_err = validate_receipt_ref(
                     root,
                     item_data.get("receipt_ref"),
@@ -437,6 +516,7 @@ def check_continuity_contracts(root: Path, errors: list[str]) -> None:
     events_path = root / "continuity" / "events.jsonl"
     if events_path.is_file() and event_schema_path.is_file():
         event_schema = json.loads(event_schema_path.read_text(encoding="utf-8"))
+        event_validator = _make_validator(event_schema)
         last_version_by_item: dict[str, int] = {}
         seen_keys: set[str] = set()
         for line_no, raw in enumerate(events_path.read_text(encoding="utf-8").splitlines(), start=1):
@@ -445,7 +525,7 @@ def check_continuity_contracts(root: Path, errors: list[str]) -> None:
                 continue
             try:
                 evt = json.loads(stripped)
-                jsonschema.validate(instance=evt, schema=event_schema)
+                event_validator.validate(evt)
             except Exception as exc:
                 errors.append(f"[Check 6/MC] Invalid event at {events_path}:{line_no}: {exc}")
                 continue
@@ -468,7 +548,7 @@ def check_registry_parity(root: Path, errors: list[str]) -> None:
     reg_path = root / "capabilities" / "registry.yaml"
     if not reg_path.is_file():
         return
-    reg = yaml.safe_load(reg_path.read_text(encoding="utf-8"))
+    reg = _yaml_load(reg_path.read_text(encoding="utf-8"))
     caps = reg.get("capabilities", []) if isinstance(reg, dict) else []
     active_names = {
         c.get("name") for c in caps if isinstance(c, dict) and c.get("status") == "active" and c.get("name")
@@ -520,7 +600,7 @@ def check_top_level_skill_references(root: Path, errors: list[str]) -> None:
     if not reg_path.is_file():
         return
     try:
-        reg = yaml.safe_load(reg_path.read_text(encoding="utf-8"))
+        reg = _yaml_load(reg_path.read_text(encoding="utf-8"))
     except Exception:
         return
     caps = reg.get("capabilities", []) if isinstance(reg, dict) else []
@@ -603,7 +683,7 @@ def check_galileo_knowledge_index(root: Path, errors: list[str]) -> None:
     try:
         schema = json.loads(schema_path.read_text(encoding="utf-8"))
         data = json.loads(index_path.read_text(encoding="utf-8"))
-        jsonschema.validate(instance=data, schema=schema)
+        _make_validator(schema).validate(data)
     except Exception as exc:
         errors.append(f"[Check 10/GALILEO] Invalid {index_path}: {exc}")
         return
@@ -857,13 +937,7 @@ def check_rule12_research_gate(root: Path, target: list[str]) -> None:
 
 def check_strict_skill_and_quarantine(root: Path, target: list[str]) -> None:
     """Enforce <150-line SKILL.md budget, clean skill root layout, and quarantine seal schemas."""
-    legacy_over_150 = {
-        "systematic-debugging",
-        "test-driven-development",
-        "completion-verifier",
-        "git-worktree-isolation",
-        "grounded-citations",
-    }
+    legacy_over_150: set[str] = set()
     legacy_layout = {
         "systematic-debugging",
         "test-driven-development",
@@ -901,10 +975,11 @@ def check_strict_skill_and_quarantine(root: Path, target: list[str]) -> None:
             target.append(f"[Strict/Quarantine] Missing schema: {q_schema_path}")
         else:
             q_schema = json.loads(q_schema_path.read_text(encoding="utf-8"))
+            q_validator = _make_validator(q_schema)
             for seal_path in sorted(quarantine_dir.glob("*.json")):
                 try:
                     seal_data = json.loads(seal_path.read_text(encoding="utf-8"))
-                    jsonschema.validate(instance=seal_data, schema=q_schema)
+                    q_validator.validate(seal_data)
                 except Exception as exc:
                     target.append(f"[Strict/Quarantine] Invalid quarantine seal {seal_path}: {exc}")
 
@@ -926,14 +1001,20 @@ def main() -> int:
     sibling_users_root = root.parent / "users"
     sibling_ivan = sibling_users_root / "ivan-bezich"
 
+    self_path = Path(__file__).resolve()
+    root_texts = _read_repo_texts_parallel(root, self_path)
+    preloaded_map: dict[Path, list[tuple[Path, str]]] = {root: root_texts}
+    if sibling_ivan.exists():
+        preloaded_map[sibling_ivan] = _read_repo_texts_parallel(sibling_ivan, self_path)
+
     errors: list[str] = []
     warnings: list[str] = []
     check_required_files(root, errors)
     check_forbidden_files(root, errors)
     check_nested_git([root, sibling_ivan], errors)
-    check_personal_intelligence_refs(root, errors)
+    check_personal_intelligence_refs(root, errors, _preloaded_texts=root_texts)
     check_workspace_schemas(root, sibling_users_root, errors)
-    check_secret_scan([root, sibling_ivan], errors)
+    check_secret_scan([root, sibling_ivan], errors, _preloaded_by_base=preloaded_map)
     check_private_vault_remotes(root, sibling_users_root, errors)
     check_continuity_contracts(root, errors)
     check_registry_parity(root, errors)

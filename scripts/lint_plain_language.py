@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -17,9 +18,12 @@ from typing import Any
 
 import yaml
 
+_YAML_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+
 DEFAULT_ROOTS = ("AGENTS.md", "apps", "capabilities", "governance", "scripts", "config", "templates")
 SKIP_PARTS = frozenset({
     ".git",
+    ".worktrees",
     ".venv",
     "venv",
     "__pycache__",
@@ -69,7 +73,7 @@ def load_glossary_rules(root: Path) -> list[tuple[str, re.Pattern[str], str]]:
     glossary_path = root / "governance" / "plain-language-glossary.yaml"
     if not glossary_path.is_file():
         raise FileNotFoundError(f"Missing glossary file: {glossary_path}")
-    data = yaml.safe_load(glossary_path.read_text(encoding="utf-8")) or {}
+    data = yaml.load(glossary_path.read_text(encoding="utf-8"), Loader=_YAML_LOADER) or {}
     entries = data.get("entries", [])
     rules: list[tuple[str, re.Pattern[str], str]] = []
     for entry in entries:
@@ -91,6 +95,12 @@ def _should_skip(path: Path) -> bool:
     return path.suffix not in SCAN_EXTS
 
 
+def _compile_prefilter(rules: list[tuple[str, re.Pattern[str], str]]) -> re.Pattern[str] | None:
+    if not rules:
+        return None
+    return re.compile("|".join(f"(?:{regex.pattern})" for _, regex, _ in rules))
+
+
 def iter_target_files(root: Path, rel_paths: list[str] | None = None) -> list[Path]:
     targets = rel_paths if rel_paths else list(DEFAULT_ROOTS)
     files: list[Path] = []
@@ -102,10 +112,16 @@ def iter_target_files(root: Path, rel_paths: list[str] | None = None) -> list[Pa
                 seen.add(p)
                 files.append(p)
         elif p.is_dir():
-            for child in sorted(p.rglob("*")):
-                if child.is_file() and not _should_skip(child) and child not in seen:
-                    seen.add(child)
-                    files.append(child)
+            if any(part in SKIP_PARTS for part in p.relative_to(root).parts):
+                continue
+            for dirpath, dirnames, filenames in os.walk(p):
+                dirnames[:] = sorted(d for d in dirnames if d not in SKIP_PARTS)
+                dpath = Path(dirpath)
+                for fname in sorted(filenames):
+                    child = dpath / fname
+                    if not _should_skip(child) and child not in seen:
+                        seen.add(child)
+                        files.append(child)
     return files
 
 
@@ -137,7 +153,12 @@ def _deprecated_schema_keys(path: Path, rel: str) -> set[str]:
     return deprecated
 
 
-def scan_file(path: Path, root: Path, rules: list[tuple[str, re.Pattern[str], str]]) -> list[dict[str, Any]]:
+def scan_file(
+    path: Path,
+    root: Path,
+    rules: list[tuple[str, re.Pattern[str], str]],
+    prefilter: re.Pattern[str] | None = None,
+) -> list[dict[str, Any]]:
     findings: list[dict[str, Any]] = []
     is_md = path.suffix == ".md"
     in_fence = False
@@ -158,10 +179,12 @@ def scan_file(path: Path, root: Path, rules: list[tuple[str, re.Pattern[str], st
             continue
         if deprecated_keys and any(f'"{k}"' in raw_line for k in deprecated_keys):
             continue
-        scrubbed = URL_RE.sub("", raw_line)
-        if is_md:
+        scrubbed = URL_RE.sub("", raw_line) if "http" in raw_line else raw_line
+        if is_md and "`" in scrubbed:
             # Skip inline code tokens in Markdown prose unless they are bare UI labels.
             scrubbed = INLINE_CODE_RE.sub("", scrubbed)
+        if prefilter is not None and not prefilter.search(scrubbed):
+            continue
         for code, regex, plain_name in rules:
             for match in regex.finditer(scrubbed):
                 findings.append({
@@ -179,10 +202,11 @@ def scan_workspace(
     rel_paths: list[str] | None = None,
 ) -> dict[str, Any]:
     rules = load_glossary_rules(root)
+    prefilter = _compile_prefilter(rules)
     files = iter_target_files(root, rel_paths)
     findings: list[dict[str, Any]] = []
     for f in files:
-        findings.extend(scan_file(f, root, rules))
+        findings.extend(scan_file(f, root, rules, prefilter=prefilter))
     affected_files = sorted({item["file"] for item in findings})
     by_code: dict[str, int] = {}
     for item in findings:

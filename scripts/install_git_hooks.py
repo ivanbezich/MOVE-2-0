@@ -12,15 +12,11 @@ from pathlib import Path
 
 import yaml
 
+_YAML_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+
 HOOK_MARKER = "# MOVE-MANAGED-HOOK"
 
-LEGACY_OVER_150_SKILLS = {
-    "systematic-debugging",
-    "test-driven-development",
-    "completion-verifier",
-    "git-worktree-isolation",
-    "grounded-citations",
-}
+LEGACY_OVER_150_SKILLS: set[str] = set()
 
 SECRET_PATTERNS = (
     ("OpenAI-style key", re.compile(r"\bsk-[A-Za-z0-9_-]{20,}\b")),
@@ -96,6 +92,37 @@ def check_pre_commit(repo_root: Path) -> tuple[bool, list[str]]:
                         f"[SkillBudget] '{norm}' has {line_count} lines (max 150 for entry SKILL.md)."
                     )
 
+    # Blocking continuity ledger parity check when items or events.jsonl are staged (<2s)
+    compiler_script = repo_root / "scripts" / "compile_mission_control.py"
+    touches_ledger = any(
+        p.replace("\\", "/") == "continuity/events.jsonl"
+        or (p.replace("\\", "/").startswith("continuity/items/") and p.endswith((".yaml", ".yml")))
+        for p in staged_paths
+    )
+    if touches_ledger and compiler_script.is_file():
+        c_res = subprocess.run(
+            [sys.executable, "-B", str(compiler_script), "--root", str(repo_root), "--verify"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            check=False,
+        )
+        if c_res.returncode != 0:
+            raw_lines = [
+                ln.strip().lstrip("- ").strip()
+                for ln in (c_res.stdout + "\n" + c_res.stderr).splitlines()
+                if ln.strip() and not ln.strip().startswith("MISSION CONTROL VERIFY FAILED")
+            ]
+            blocking_lines = [
+                ln
+                for ln in raw_lines
+                if not ln.startswith("Missing compiled snapshot:")
+                and not ln.startswith("Snapshot mismatch in fields:")
+            ]
+            for ln in blocking_lines:
+                errors.append(f"[LedgerParity] {ln}")
+
     # Advisory downstream impact sweep (<2s; never blocks pre-commit)
     gate_script = repo_root / "scripts" / "deployment_gate.py"
     dep_map = repo_root / "config" / "dependency-map.yaml"
@@ -119,7 +146,7 @@ def check_pre_push(repo_root: Path) -> tuple[bool, list[str]]:
     manifest_path = repo_root / "manifest.yaml"
     if manifest_path.is_file():
         try:
-            manifest = yaml.safe_load(manifest_path.read_text(encoding="utf-8"))
+            manifest = yaml.load(manifest_path.read_text(encoding="utf-8"), Loader=_YAML_LOADER)
         except Exception as exc:
             errors.append(f"[PrivateVault] Failed to parse {manifest_path}: {exc}")
             manifest = None

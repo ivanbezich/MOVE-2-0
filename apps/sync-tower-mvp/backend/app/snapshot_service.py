@@ -12,6 +12,8 @@ import yaml
 
 from .config import MvpSettings, get_anchored_sha
 
+_YAML_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+
 CANONICAL_LANES = ("backlog", "ready", "in-progress", "review", "blocked", "done")
 AWAITING_GATE_STATUSES = {
     "AWAITING_GATE_1",
@@ -54,7 +56,7 @@ class SnapshotService:
         if not pickup_path.exists():
             return {}
         try:
-            raw = yaml.safe_load(pickup_path.read_text(encoding="utf-8")) or {}
+            raw = yaml.load(pickup_path.read_text(encoding="utf-8"), Loader=_YAML_LOADER) or {}
             if not isinstance(raw, dict):
                 return {}
             return {
