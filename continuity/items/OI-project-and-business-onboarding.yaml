@@ -26,8 +26,11 @@ next_action: Review WORKFLOW_business_holon_onboarding.md and run Gate-2 bluepri
 receipt_ref: null
 depends_on: []
 created_at: '2026-12-28T11:42:00Z'
-updated_at: '2026-12-28T11:42:00Z'
-version: 1
+updated_at: '2026-12-29T15:17:30Z'
+version: 2
+last_session_id: S-114
+anchored_sha: 89ebb6f
+handoff_ref: workbench/outputs/HANDOFF_S-114_run_1_spike_business_holon_onboarding_protocol_d.md
 provenance:
   source: harvest
   created_by: cap-harvest

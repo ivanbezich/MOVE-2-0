@@ -30,8 +30,10 @@ execution_hints:
   autonomy: gated_interactive
   required_capabilities:
   - shell
-updated_at: '2026-12-28T05:12:56Z'
+updated_at: '2026-12-29T15:17:30Z'
 version: 4
+last_session_id: null
+anchored_sha: 7524ccc
 impact_scope: local
 accelerates: []
 domain_lead: cap-business-org-architect
