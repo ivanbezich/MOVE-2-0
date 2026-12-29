@@ -1026,6 +1026,19 @@ def main() -> int:
     check_strict_skill_and_quarantine(root, errors if args.strict else warnings)
     check_rule12_research_gate(root, errors if args.strict else warnings)
 
+    lessons_path = root / "docs" / "knowledge" / "lessons.json"
+    if lessons_path.is_file():
+        try:
+            if __package__:
+                from . import lesson_store as ls_mod
+            else:
+                import lesson_store as ls_mod
+            ls_data = ls_mod.load_store(lessons_path)
+            for ls_err in ls_mod.validate_store(ls_data):
+                errors.append(f"[Lessons] {lessons_path}: {ls_err}")
+        except Exception as exc:
+            errors.append(f"[Lessons] {lessons_path}: {type(exc).__name__}: {exc}")
+
     # Plain-language governance check (promoted to --strict error in Wave 3).
     try:
         if __package__:

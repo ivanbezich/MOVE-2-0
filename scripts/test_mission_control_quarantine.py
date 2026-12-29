@@ -16,6 +16,7 @@ import jsonschema
 import yaml
 
 MOVE_ROOT = Path(__file__).resolve().parent.parent
+SEAL_SCHEMA_PATH = MOVE_ROOT / "config" / "schema" / "quarantine-seal.schema.json"
 sys.path.insert(0, str(MOVE_ROOT / "scripts"))
 
 import compile_mission_control  # noqa: E402
@@ -137,6 +138,56 @@ class TestMcQuarantine(unittest.TestCase):
             )
             seal_cand = json.loads(Path(r_cand["seal_path"]).read_text(encoding="utf-8"))
             self.assertEqual(seal_cand["harvest_status"], "pending_audit")
+
+    def test_diff_only_without_candidates_is_none_and_auto_discovers_lesson(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._seed_workspace(root, with_git=True)
+            seal_schema = json.loads(SEAL_SCHEMA_PATH.read_text(encoding="utf-8"))
+            mission_control_handoff.init_session(root=root, harness="antigravity")
+            (root / "changed.txt").write_text("v2\n", encoding="utf-8")
+            subprocess.run(["git", "-C", str(root), "add", "changed.txt"], check=True)
+            subprocess.run(["git", "-C", str(root), "commit", "-m", "change"], check=True, stdout=subprocess.DEVNULL)
+
+            # No candidate notes and no lesson_signal -> "none" (no false pending_audit)
+            r_clean = mission_control_handoff.create_handoff(
+                root=root,
+                topic="Routine diff without lessons",
+                harness="antigravity",
+                goal="G",
+                decision="D",
+                checkpoint="C",
+                return_point="RP",
+                next_action="NA",
+                compile_snapshot=False,
+            )
+            seal_clean = json.loads(Path(r_clean["seal_path"]).read_text(encoding="utf-8"))
+            jsonschema.validate(instance=seal_clean, schema=seal_schema)
+            self.assertEqual(seal_clean["harvest_status"], "none")
+            self.assertFalse(seal_clean["lesson_signal"])
+
+            # Stage a lesson note in workbench/inbox/ -> auto-discovered & pending_audit
+            inbox = root / "workbench" / "inbox"
+            inbox.mkdir(parents=True, exist_ok=True)
+            (inbox / "2026-12-29-lesson-quoting.md").write_text("trap: powershell quoting\n", encoding="utf-8")
+            r_auto = mission_control_handoff.create_handoff(
+                root=root,
+                topic="Session with staged lesson",
+                harness="antigravity",
+                goal="G",
+                decision="D",
+                checkpoint="C",
+                return_point="RP",
+                next_action="NA",
+                method_trace={"method": "BIND", "deviations": "none", "lesson": "quote with here-string"},
+                compile_snapshot=False,
+            )
+            seal_auto = json.loads(Path(r_auto["seal_path"]).read_text(encoding="utf-8"))
+            jsonschema.validate(instance=seal_auto, schema=seal_schema)
+            self.assertEqual(seal_auto["harvest_status"], "pending_audit")
+            self.assertTrue(seal_auto["lesson_signal"])
+            self.assertIn("workbench/inbox/2026-12-29-lesson-quoting.md", seal_auto["candidate_paths"])
+            self.assertEqual(seal_auto["method_trace"]["lesson"], "quote with here-string")
 
     def test_dashboard_and_pickup_quarantine_advisory_threshold(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -266,7 +317,7 @@ class TestMcQuarantine(unittest.TestCase):
             seal2 = json.loads(Path(r2["seal_path"]).read_text(encoding="utf-8"))
             self.assertEqual(seal2["start_sha"], prev_end_sha)
             self.assertIn("docs/committed.md", seal2["touched_paths"])
-            self.assertEqual(seal2["harvest_status"], "pending_audit")
+            self.assertEqual(seal2["harvest_status"], "none")
 
     def test_seal_detects_uncommitted_tracked_and_governed_untracked_changes(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -292,7 +343,7 @@ class TestMcQuarantine(unittest.TestCase):
             )
             seal = json.loads(Path(res["seal_path"]).read_text(encoding="utf-8"))
             self.assertEqual(seal["touched_paths"], ["capabilities/skills/demo/SKILL.md", "docs/note.md"])
-            self.assertEqual(seal["harvest_status"], "pending_audit")
+            self.assertEqual(seal["harvest_status"], "none")
 
     def test_seal_ignores_workbench_untracked_and_continuity_bookkeeping(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

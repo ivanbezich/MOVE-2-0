@@ -42,6 +42,20 @@
     },
     "created_at": { "type": "string", "minLength": 1 },
     "harvested_at": { "type": ["string", "null"] },
-    "harvest_receipt_ref": { "type": ["string", "null"] }
+    "harvest_receipt_ref": { "type": ["string", "null"] },
+    "lesson_signal": {
+      "type": "boolean",
+      "default": false,
+      "description": "True when a correction, repeated failure, non-obvious trap, or candidate lesson occurred in-session."
+    },
+    "method_trace": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "method": { "type": "string" },
+        "deviations": { "type": "string" },
+        "lesson": { "type": "string" }
+      }
+    }
   }
 }

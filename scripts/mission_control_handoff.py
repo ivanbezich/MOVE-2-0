@@ -858,6 +858,8 @@ def create_handoff(
     execution_mode: str = "governed",
     harvest_status: str | None = None,
     candidate_paths: list[str] | None = None,
+    lesson_signal: bool = False,
+    method_trace: dict[str, str] | None = None,
     write_seal: bool = True,
     compile_snapshot: bool = True,
     sweep_inbox: bool = True,
@@ -931,17 +933,27 @@ def create_handoff(
             eff_start_sha = eff_start_sha.ljust(7, "0")
         eff_end_sha = anchored_sha if len(anchored_sha) >= 7 else anchored_sha.ljust(7, "0")
 
-        eff_candidates = list(candidate_paths) if candidate_paths else []
+        eff_candidates_set: set[str] = {str(p).replace("\\", "/") for p in (candidate_paths or []) if str(p).strip()}
+        inbox_dir = root / "workbench" / "inbox"
+        if inbox_dir.is_dir():
+            for entry in sorted(inbox_dir.iterdir()):
+                if not entry.is_file():
+                    continue
+                low = entry.name.lower()
+                if ("lesson" in low or low.startswith("candidate_")) and entry.suffix.lower() in {".md", ".yaml", ".yml", ".json"}:
+                    eff_candidates_set.add(f"workbench/inbox/{entry.name}")
+        eff_candidates = sorted(eff_candidates_set)
         touched_paths = sorted(
             set(_git_touched_paths(root, eff_start_sha, eff_end_sha))
             | set(_git_working_tree_touched_paths(root))
         )
+        eff_lesson_signal = bool(lesson_signal or eff_candidates)
         eff_harvest_status = harvest_status
         if eff_harvest_status is None:
             eff_harvest_status = (
-                "none"
-                if (eff_start_sha == eff_end_sha and not touched_paths and not eff_candidates)
-                else "pending_audit"
+                "pending_audit"
+                if (eff_candidates or eff_lesson_signal)
+                else "none"
             )
 
         created_at = _utc_iso()
@@ -1035,7 +1047,16 @@ def create_handoff(
             "created_at": created_at,
             "harvested_at": None,
             "harvest_receipt_ref": None,
+            "lesson_signal": eff_lesson_signal,
         }
+        if method_trace:
+            clean_trace = {
+                k: str(method_trace[k])
+                for k in ("method", "deviations", "lesson")
+                if k in method_trace and method_trace[k] is not None
+            }
+            if clean_trace:
+                seal_payload["method_trace"] = clean_trace
 
         if not dry_run:
             assert state is not None
@@ -1170,6 +1191,8 @@ def main(argv: list[str] | None = None) -> int:
         help="Override auto-computed harvest_status in the Stage 3.5 quarantine seal",
     )
     parser.add_argument("--candidate", action="append", dest="candidate_paths", default=None, help="Unconfirmed candidate path staged in workbench/inbox/ (repeatable)")
+    parser.add_argument("--lesson-signal", action="store_true", help="Flag that a correction, repeated failure, or lesson occurred in-session")
+    parser.add_argument("--method-trace", default=None, help="Optional JSON object with method/deviations/lesson keys")
     parser.add_argument("--no-seal", action="store_true", help="Skip writing continuity/quarantine/<session-id>.json")
     parser.add_argument("--no-compile", action="store_true", help="Skip recompiling continuity/views snapshot")
     parser.add_argument(
@@ -1260,6 +1283,12 @@ def main(argv: list[str] | None = None) -> int:
     if missing:
         parser.error(f"the following arguments are required: {', '.join(missing)}")
 
+    parsed_method_trace = None
+    if args.method_trace:
+        parsed_method_trace = json.loads(args.method_trace)
+        if not isinstance(parsed_method_trace, dict):
+            parser.error("--method-trace must be a JSON object")
+
     result = create_handoff(
         root=Path(args.root),
         topic=args.topic,
@@ -1284,6 +1313,8 @@ def main(argv: list[str] | None = None) -> int:
         execution_mode=args.execution_mode,
         harvest_status=args.harvest_status,
         candidate_paths=args.candidate_paths,
+        lesson_signal=args.lesson_signal,
+        method_trace=parsed_method_trace,
         write_seal=not args.no_seal,
         compile_snapshot=not args.no_compile,
         sweep_inbox=not args.no_sweep,
