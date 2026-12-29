@@ -3,10 +3,11 @@ layer: layer-1
 workspace_id: move-common
 plane: engine
 privacy_tier: tier-0-public
-title: "Sync-Tower Resources, Registries & Bridges Hub (Resource Catalog + WhatsApp/Email Bridge Links & Config)"
-lane: backlog
-phase: CONCEIVE
-gate_status: PENDING
+title: Sync-Tower Resources, Registries & Bridges Hub (Resource Catalog + WhatsApp/Email
+  Bridge Links & Config)
+lane: review
+phase: EVOLVE
+gate_status: AWAITING_GATE_3
 wip_weight: 0
 priority: P2-medium
 appetite: m
@@ -20,28 +21,30 @@ needs_ivan: false
 builder_session_id: null
 reviewer_session_id: null
 blueprint_ref: workbench/active/BLUEPRINT_sync_tower_resources_and_bridges_hub.md
-next_action: Run fresh DEC-06 Independent Implementation Review on ee66cb0 (Slices 1-2) and wire remaining bridge config entrypoints.
+next_action: Run fresh DEC-06 Independent Implementation Review on ee66cb0 (Slices
+  1-2) and wire remaining bridge config entrypoints.
 receipt_ref: null
 depends_on: []
 accelerates: []
 settled_framing:
-- "Slices 1-2 shipped at ee66cb0 (S-130); fresh DEC-06 Independent Implementation Review pending."
+- Slices 1-2 shipped at ee66cb0 (S-130); fresh DEC-06 Independent Implementation Review
+  pending.
 created_at: '2026-12-29T04:28:00Z'
-updated_at: '2026-12-29T15:17:30Z'
-version: 2
+updated_at: '2026-12-29T15:28:24Z'
+version: 4
 last_session_id: S-130
 anchored_sha: ee66cb0
 handoff_ref: workbench/outputs/HANDOFF_S-130_resources_bridges_hub_slices_1_2_shipped_at_ee66.md
 provenance:
   source: seed-vault-vetting
   source_ref: SEED-017
-summary: >
-  Add a unified Resources, Registries & Bridges Hub view to Sync-Tower exposing
-  read-only visibility into the workspace Resource Catalog (resources.json),
-  Capabilities Registry (capabilities/registry.yaml), Workspace/Holon
-  Descriptors (workspaces/descriptors/*.yaml), Harness Manifests
-  (config/manifests/*.yaml), Docs Staleness Catalog (docs/catalog.yaml), and
-  GALILEO Knowledge Index (docs/knowledge/galileo-index.json), plus a Bridges &
-  Channels panel with live status, safe deep-links (or controlled local
-  loopback embeds where applicable), and non-secret config entrypoints for
-  WhatsApp Baileys Bridge, Email Bridge, and AI Bus lanes.
+summary: 'Add a unified Resources, Registries & Bridges Hub view to Sync-Tower exposing
+  read-only visibility into the workspace Resource Catalog (resources.json), Capabilities
+  Registry (capabilities/registry.yaml), Workspace/Holon Descriptors (workspaces/descriptors/*.yaml),
+  Harness Manifests (config/manifests/*.yaml), Docs Staleness Catalog (docs/catalog.yaml),
+  and GALILEO Knowledge Index (docs/knowledge/galileo-index.json), plus a Bridges
+  & Channels panel with live status, safe deep-links (or controlled local loopback
+  embeds where applicable), and non-secret config entrypoints for WhatsApp Baileys
+  Bridge, Email Bridge, and AI Bus lanes.
+
+  '
