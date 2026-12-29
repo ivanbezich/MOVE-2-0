@@ -1,0 +1,32 @@
+{
+  "session_id": "S-125",
+  "workspace_id": "move",
+  "harness": "antigravity",
+  "stream": "default",
+  "start_sha": "ebf09c4",
+  "end_sha": "5e85ca6",
+  "touched_paths": [
+    "AGENTS.md",
+    "apps/sync-tower-mvp/application-naming.yaml",
+    "apps/sync-tower-mvp/backend/app/inbox_service.py",
+    "apps/sync-tower-mvp/backend/app/server.py",
+    "apps/sync-tower-mvp/backend/tests/test_inbox_service.py",
+    "apps/sync-tower-mvp/frontend/src/App.tsx",
+    "apps/sync-tower-mvp/frontend/src/api/client.ts",
+    "apps/sync-tower-mvp/frontend/src/components/InboxPanel.tsx",
+    "apps/sync-tower-mvp/frontend/src/types/mvp.ts",
+    "docs/blueprints/BLUEPRINT_OI-sync-tower-refactoring.md",
+    "docs/operational/delegation-scope.md",
+    "scripts/mc_move.py",
+    "tools/email-bridge/src/dispatcher.mjs",
+    "tools/email-bridge/src/imap-client.mjs",
+    "tools/email-bridge/test/email-bridge.test.mjs",
+    "workbench/active/BLUEPRINT_sync_tower_unified_inbox.md"
+  ],
+  "execution_mode": "governed",
+  "harvest_status": "harvested",
+  "candidate_paths": [],
+  "created_at": "2026-12-29T02:29:20Z",
+  "harvested_at": "2026-12-29T02:53:00Z",
+  "harvest_receipt_ref": "continuity/receipts/RECEIPT_OI-sync-tower-unified-inbox.md"
+}

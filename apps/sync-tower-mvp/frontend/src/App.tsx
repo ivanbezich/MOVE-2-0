@@ -167,20 +167,22 @@ export default function App() {
   }, []);
 
   const loadAll = useCallback(async () => {
+    api
+      .getInbox()
+      .then((ib) => setInboxActionCount(ib.summary.actionable_total))
+      .catch(() => {});
     try {
-      const [ov, ws, ob, ls, ib] = await Promise.all([
+      const [ov, ws, ob, ls] = await Promise.all([
         api.getOverview(),
         api.getWorkspaces(),
         api.getOutbox().catch(() => null),
         api.getLiveSessions().catch(() => null),
-        api.getInbox().catch(() => null),
       ]);
       setOverview(ov);
       setWorkspaces(ws.workspaces);
       setActiveWs(ws.active_workspace_id);
       if (ob) setOutboxState(ob);
       if (ls) setLiveSessions(ls);
-      if (ib) setInboxActionCount(ib.summary.actionable_total);
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
