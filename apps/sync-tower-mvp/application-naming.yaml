@@ -18,6 +18,8 @@ sources:
     path: apps/sync-tower-mvp/backend/app/session_service.py
   - type: service
     path: apps/sync-tower-mvp/backend/app/night_crew_service.py
+  - type: service
+    path: apps/sync-tower-mvp/backend/app/inbox_service.py
   - type: panel
     path: apps/sync-tower-mvp/frontend/src/components/MissionBriefPanel.tsx
   - type: panel
@@ -36,6 +38,8 @@ sources:
     path: apps/sync-tower-mvp/frontend/src/components/ItemDetailDrawer.tsx
   - type: panel
     path: apps/sync-tower-mvp/frontend/src/components/NightCrewPanel.tsx
+  - type: panel
+    path: apps/sync-tower-mvp/frontend/src/components/InboxPanel.tsx
 representations:
   folder: kebab-case
   service: snake_case Python module

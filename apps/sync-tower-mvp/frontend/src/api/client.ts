@@ -3,6 +3,7 @@ import type {
   ArtifactDocument,
   ArtifactEntry,
   ContinuityEvent,
+  InboxStateResponse,
   LiveSessionsResponse,
   NightCrewAutoSchedulePreview,
   NightCrewRun,
@@ -49,6 +50,10 @@ export const api = {
     fetchJson<OutboxStateResponse>(`/api/outbox?limit=${limit}`),
   getAiBusInbox: (limit = 20) =>
     fetchJson<AiBusInboxState>(`/api/ai-bus/inbox?limit=${limit}`),
+  getInbox: (limitReceipts = 20, limitWorkbench = 50) =>
+    fetchJson<InboxStateResponse>(
+      `/api/inbox?limit_receipts=${limitReceipts}&limit_workbench=${limitWorkbench}`
+    ),
   dispatchOutbox: (payload: OutboxDispatchRequest) =>
     fetchJson<{ message: OutboxMessage } & OutboxStateResponse>("/api/outbox/dispatch", {
       method: "POST",

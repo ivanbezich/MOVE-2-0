@@ -6,6 +6,7 @@ import {
   Compass,
   Copy,
   FileSearch,
+  Inbox,
   KanbanSquare,
   Layers,
   Map as MapIcon,
@@ -21,6 +22,7 @@ import {
 import { api } from "./api/client";
 import { ArtifactInspectorPanel } from "./components/ArtifactInspectorPanel";
 import { GatesQueuePanel } from "./components/GatesQueuePanel";
+import { InboxPanel } from "./components/InboxPanel";
 import { ItemDetailDrawer } from "./components/ItemDetailDrawer";
 import { MissionBriefPanel } from "./components/MissionBriefPanel";
 import { MissionControlBoardPanel } from "./components/MissionControlBoardPanel";
@@ -43,6 +45,7 @@ import type {
 const NAV_ITEMS: { id: ViewId; label: string; icon: typeof Compass }[] = [
   { id: "brief", label: "Mission Brief", icon: Compass },
   { id: "operations", label: "Operations", icon: Layers },
+  { id: "inbox", label: "Inbox", icon: Inbox },
   { id: "mission", label: "Mission Control", icon: KanbanSquare },
   { id: "roadmap", label: "Roadmap & Sprints", icon: MapIcon },
   { id: "approvals", label: "Approvals & Reviews", icon: ShieldCheck },
@@ -147,6 +150,7 @@ export default function App() {
   });
   const [outboxInitialItemId, setOutboxInitialItemId] = useState<string | null>(null);
   const [outboxInitialPrompt, setOutboxInitialPrompt] = useState<string | null>(null);
+  const [inboxActionCount, setInboxActionCount] = useState<number>(0);
   const [sseConnected, setSseConnected] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [refreshNonce, setRefreshNonce] = useState(0);
@@ -164,17 +168,19 @@ export default function App() {
 
   const loadAll = useCallback(async () => {
     try {
-      const [ov, ws, ob, ls] = await Promise.all([
+      const [ov, ws, ob, ls, ib] = await Promise.all([
         api.getOverview(),
         api.getWorkspaces(),
         api.getOutbox().catch(() => null),
         api.getLiveSessions().catch(() => null),
+        api.getInbox().catch(() => null),
       ]);
       setOverview(ov);
       setWorkspaces(ws.workspaces);
       setActiveWs(ws.active_workspace_id);
       if (ob) setOutboxState(ob);
       if (ls) setLiveSessions(ls);
+      if (ib) setInboxActionCount(ib.summary.actionable_total);
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -248,11 +254,15 @@ export default function App() {
         searchRef.current?.focus();
       } else if (e.key === "r") {
         handleRefresh();
+      } else if (e.key === "i") {
+        setView("inbox");
       } else if (e.key === "o") {
         setOutboxOpen((prev) => !prev);
-      } else if (e.key >= "1" && e.key <= "8") {
+      } else if (e.key >= "1" && e.key <= "9") {
         const idx = Number(e.key) - 1;
-        setView(NAV_ITEMS[idx].id);
+        if (idx < NAV_ITEMS.length) {
+          setView(NAV_ITEMS[idx].id);
+        }
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -374,6 +384,11 @@ export default function App() {
                     <Icon className="w-4 h-4 shrink-0" />
                     {item.label}
                   </span>
+                  {item.id === "inbox" && inboxActionCount > 0 && (
+                    <span className="px-1.5 py-0.5 rounded-full font-mono text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/40">
+                      {inboxActionCount}
+                    </span>
+                  )}
                   {item.id === "sessions" && liveAlertTotal > 0 && (
                     <span className="inline-flex items-center gap-1.5 shrink-0">
                       <span
@@ -412,7 +427,7 @@ export default function App() {
             <Radio className={`w-3.5 h-3.5 ${sseConnected ? "text-st-mission" : "text-st-copper-soft"}`} />
             <span>{sseConnected ? "Live Sync Connected" : "Reconnecting…"}</span>
           </div>
-          <div>Keys: o · / · r · Esc</div>
+          <div>Keys: i · o · / · r · Esc</div>
         </div>
       </nav>
 
@@ -636,6 +651,14 @@ export default function App() {
                   items={overview.items}
                   searchQuery={searchQuery}
                   onSelectItem={setSelectedItem}
+                />
+              )}
+              {view === "inbox" && (
+                <InboxPanel
+                  refreshNonce={refreshNonce}
+                  searchQuery={searchQuery}
+                  onOpenArtifact={handleOpenArtifact}
+                  onOpenOutbox={() => setOutboxOpen(true)}
                 />
               )}
               {view === "roadmap" && (

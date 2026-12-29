@@ -14,6 +14,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 
 from .artifact_service import ArtifactAccessError, ArtifactService
 from .config import MvpSettings, get_anchored_sha
+from .inbox_service import InboxService
 from .night_crew_service import NightCrewService
 from .outbox_service import OutboxService
 from .roadmap_service import RoadmapService
@@ -157,6 +158,17 @@ class SyncTowerMvpHandler(BaseHTTPRequestHandler):
             if path == "/api/ai-bus/inbox":
                 limit = max(1, min(int(qs.get("limit", ["20"])[0]), 100))
                 self._send_json(OutboxService(cfg).get_ai_bus_inbox_state(limit_receipts=limit))
+                return
+
+            if path == "/api/inbox":
+                limit_receipts = max(1, min(int(qs.get("limit_receipts", ["20"])[0]), 100))
+                limit_workbench = max(1, min(int(qs.get("limit_workbench", ["50"])[0]), 200))
+                self._send_json(
+                    InboxService(cfg).get_inbox_state(
+                        limit_receipts=limit_receipts,
+                        limit_workbench=limit_workbench,
+                    )
+                )
                 return
 
             if path == "/api/night-crew":

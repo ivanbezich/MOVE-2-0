@@ -19,6 +19,7 @@ export type ViewId =
   | "brief"
   | "mission"
   | "operations"
+  | "inbox"
   | "roadmap"
   | "approvals"
   | "sessions"
@@ -519,4 +520,73 @@ export interface NightCrewStateResponse {
   history: NightCrewHistorySummary[];
   cron_command: string;
   schtasks_command?: string;
+}
+
+export type InboxChannelStatus =
+  | "ok"
+  | "degraded"
+  | "offline"
+  | "auth_error"
+  | "unconfigured"
+  | "error";
+
+export interface WorkbenchInboxItem {
+  path: string;
+  name: string;
+  folder: string;
+  suffix: string;
+  title: string;
+  size_bytes: number;
+  modified_ts: number;
+  modified_at: string;
+}
+
+export interface InboxWorkbenchState {
+  status: InboxChannelStatus;
+  checked_at: string;
+  total: number;
+  items: WorkbenchInboxItem[];
+}
+
+export interface InboxOracleEmailState {
+  status: InboxChannelStatus;
+  mode?: string;
+  checked_at: string;
+  actionable_count: number;
+  drafts_this_hour: number;
+  recent_summaries: Array<Record<string, unknown>>;
+}
+
+export interface InboxOracleWhatsAppState {
+  status: InboxChannelStatus;
+  mode?: string;
+  checked_at: string;
+  connection_state: string;
+  stale_command_count: number;
+  unread_routed_count: number;
+  recent_drops_summary: Array<Record<string, unknown>>;
+}
+
+export interface InboxPickupTrayState {
+  status: InboxChannelStatus;
+  mode?: string;
+  checked_at: string;
+  queued_count: number;
+  items: Array<Record<string, unknown>>;
+}
+
+export interface InboxStateResponse {
+  privacy_mode: "tier-0-local-only" | "hybrid-ephemeral";
+  generated_at: string;
+  summary: {
+    actionable_total: number;
+    ai_bus_attention: number;
+    workbench_count: number;
+    pickup_queued: number;
+  };
+  ai_bus: AiBusInboxState;
+  workbench_inbox: InboxWorkbenchState;
+  email_bridge: InboxOracleEmailState;
+  whatsapp_bridge: InboxOracleWhatsAppState;
+  pickup_tray: InboxPickupTrayState;
 }
