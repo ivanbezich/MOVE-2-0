@@ -413,7 +413,50 @@ export function ItemDetailDrawer({
                     <div className="text-st-muted-fg font-mono text-[10px]">Priority / Rank</div>
                     <div className="mt-0.5 font-mono text-st-fg">
                       {item.effective_priority || item.priority || "—"}
-                      {item.rank ? ` · #${item.rank}` : ""}
+                      {item.rank ? ` · #${item.rank}` : " · unranked"}
+                    </div>
+                  </div>
+                  <div className="rounded-lg border border-st-border/70 bg-st-surface p-2">
+                    <div className="text-st-muted-fg font-mono text-[10px]">Band / Score</div>
+                    <div className="mt-0.5 font-mono text-st-fg">
+                      {item.band_label || "—"}
+                      {item.leverage_score != null ? ` · ${item.leverage_score}` : ""}
+                    </div>
+                  </div>
+                  <div className="rounded-lg border border-st-border/70 bg-st-surface p-2">
+                    <div className="text-st-muted-fg font-mono text-[10px]">Appetite / Scope</div>
+                    <div className="mt-0.5 font-mono text-st-fg">
+                      {item.appetite || "—"} · {item.impact_scope || "—"}
+                    </div>
+                  </div>
+                  <div className="rounded-lg border border-st-border/70 bg-st-surface p-2">
+                    <div className="text-st-muted-fg font-mono text-[10px]">Consequence</div>
+                    <div className="mt-0.5 font-mono text-st-fg">
+                      {item.consequence_of_waiting || "—"}
+                    </div>
+                  </div>
+                  <div className="rounded-lg border border-st-border/70 bg-st-surface p-2">
+                    <div className="text-st-muted-fg font-mono text-[10px]">Needs Ivan</div>
+                    <div className="mt-0.5 font-mono text-st-fg">
+                      {item.needs_ivan ? "Yes" : "No"}
+                    </div>
+                  </div>
+                  <div className="rounded-lg border border-st-border/70 bg-st-surface p-2">
+                    <div className="text-st-muted-fg font-mono text-[10px]">Accountable</div>
+                    <div className="mt-0.5 font-mono text-st-fg truncate" title={item.accountable_role}>
+                      {item.accountable_role || "—"}
+                    </div>
+                  </div>
+                  <div className="rounded-lg border border-st-border/70 bg-st-surface p-2">
+                    <div className="text-st-muted-fg font-mono text-[10px]">Privacy / Plane</div>
+                    <div className="mt-0.5 font-mono text-st-fg truncate">
+                      {item.privacy_tier || "—"} · {item.plane || "—"}
+                    </div>
+                  </div>
+                  <div className="rounded-lg border border-st-border/70 bg-st-surface p-2">
+                    <div className="text-st-muted-fg font-mono text-[10px]">Workspace / WIP</div>
+                    <div className="mt-0.5 font-mono text-st-fg truncate">
+                      {item.workspace_id || "—"} · w:{item.wip_weight ?? 0}
                     </div>
                   </div>
                   <div className="rounded-lg border border-st-border/70 bg-st-surface p-2">
@@ -439,6 +482,25 @@ export function ItemDetailDrawer({
                     </div>
                   </div>
                 </div>
+                {(item.created_at || item.updated_at) && (
+                  <div className="flex flex-wrap justify-between gap-2 pt-1 border-t border-st-border/60 font-mono text-[10px] text-st-muted-fg">
+                    <span>Created: {item.created_at ? item.created_at.slice(0, 10) : "—"}</span>
+                    <span>Updated: {item.updated_at ? item.updated_at.slice(0, 10) : "—"}</span>
+                    <span>v{item.version ?? 1}</span>
+                  </div>
+                )}
+                {item.provenance && Object.keys(item.provenance).length > 0 && (
+                  <div className="pt-1 border-t border-st-border/60 font-mono text-[10px] text-st-muted-fg space-y-0.5">
+                    <div className="uppercase">Provenance</div>
+                    <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-st-stone">
+                      {Object.entries(item.provenance).map(([k, v]) => (
+                        <span key={k}>
+                          {k}: {String(v)}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
                 {item.rank_reasons && item.rank_reasons.length > 0 && (
                   <div className="pt-1 border-t border-st-border/60">
                     <div className="text-[10px] font-mono uppercase text-st-muted-fg mb-1">
@@ -458,38 +520,47 @@ export function ItemDetailDrawer({
                 )}
               </div>
 
-              {/* Dependencies & Traffic Warnings */}
-              {(unfinishedDeps.length > 0 ||
-                parallelConflicts.length > 0 ||
-                holds.length > 0 ||
-                (item.depends_on && item.depends_on.length > 0)) && (
-                <div className="rounded-xl border border-st-border bg-st-card p-3.5 space-y-2">
-                  <div className="font-mono uppercase tracking-wider text-st-muted-fg">
-                    Traffic &amp; Holds
+              {/* Dependencies, Reach & Traffic (always visible) */}
+              <div className="rounded-xl border border-st-border bg-st-card p-3.5 space-y-2">
+                <div className="font-mono uppercase tracking-wider text-st-muted-fg">
+                  Dependencies, Reach &amp; Traffic
+                </div>
+                <div className="space-y-1 font-mono text-[11px]">
+                  <div>
+                    <span className="text-st-muted-fg">Depends on (hard): </span>
+                    {item.depends_on && item.depends_on.length > 0 ? (
+                      <span className="text-st-fg">{item.depends_on.join(", ")}</span>
+                    ) : (
+                      <span className="text-st-muted-fg/80">None</span>
+                    )}
+                  </div>
+                  <div>
+                    <span className="text-st-muted-fg">Accelerates (soft): </span>
+                    {item.accelerates && item.accelerates.length > 0 ? (
+                      <span className="text-st-mission">{item.accelerates.join(", ")}</span>
+                    ) : (
+                      <span className="text-st-muted-fg/80">None</span>
+                    )}
                   </div>
                   {parallelConflicts.length > 0 && (
-                    <div className="text-[11px] font-mono text-rose-300">
+                    <div className="text-rose-300">
                       Parallel claim: {parallelConflicts.map((p) => `${p.session_id} (${p.harness})`).join(", ")}
                     </div>
                   )}
-                  {unfinishedDeps.length > 0 ? (
-                    <div className="text-[11px] font-mono text-st-warning">
+                  {unfinishedDeps.length > 0 && (
+                    <div className="text-st-warning">
                       Unfinished deps: {unfinishedDeps.map((d) => `${d.item_id} (${d.lane})`).join(", ")}
                     </div>
-                  ) : item.depends_on && item.depends_on.length > 0 ? (
-                    <div className="text-[11px] font-mono text-st-muted-fg">
-                      Depends on: {item.depends_on.join(", ")}
-                    </div>
-                  ) : null}
-                  {holds.length > 0 && (
-                    <ul className="space-y-1 text-[11px] text-st-warning">
-                      {holds.map((h, i) => (
-                        <li key={i}>• {h}</li>
-                      ))}
-                    </ul>
                   )}
                 </div>
-              )}
+                {holds.length > 0 && (
+                  <ul className="space-y-1 text-[11px] text-st-warning pt-1 border-t border-st-border/60">
+                    {holds.map((h, i) => (
+                      <li key={i}>• {h}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
 
               {/* Governed Transition Form */}
               <div className="rounded-xl border border-st-border bg-st-card p-3.5 space-y-2.5">

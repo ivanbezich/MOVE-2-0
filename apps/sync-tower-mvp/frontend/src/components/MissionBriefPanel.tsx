@@ -78,6 +78,11 @@ export function MissionBriefPanel({
           </div>
         </div>
         <p className="mt-1.5 text-sm text-st-fg/95 line-clamp-2">{entry.title}</p>
+        {fullItem?.next_action && entry.lane !== "done" && (
+          <p title={fullItem.next_action} className="mt-1 text-xs text-st-muted-fg line-clamp-1">
+            → {fullItem.next_action}
+          </p>
+        )}
         <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] font-mono text-st-muted-fg">
           <span className="px-1.5 py-0.5 rounded bg-st-muted">{entry.lane}</span>
           <span>{entry.phase}</span>
@@ -85,6 +90,24 @@ export function MissionBriefPanel({
           <span>{entry.effective_priority}</span>
           <span>·</span>
           <span>score {entry.leverage_score}</span>
+          {fullItem?.execution_mode && (
+            <>
+              <span>·</span>
+              <span className="text-st-stone">{fullItem.execution_mode}</span>
+            </>
+          )}
+          {fullItem?.domain_lead && (
+            <>
+              <span>·</span>
+              <span>{fullItem.domain_lead.replace(/^cap-/, "")}</span>
+            </>
+          )}
+          {fullItem?.anchored_sha && (
+            <>
+              <span>·</span>
+              <span>@{fullItem.anchored_sha.slice(0, 7)}</span>
+            </>
+          )}
         </div>
       </button>
     );
@@ -167,8 +190,9 @@ export function MissionBriefPanel({
           <div className="mt-1 flex items-baseline gap-2">
             <span className="font-mono text-lg font-bold text-st-fg">{overview.items.length}</span>
             <span className="text-xs text-st-muted-fg">
-              ({overview.lane_counts.backlog} backlog · {overview.lane_counts["in-progress"]} WIP ·{" "}
-              {overview.lane_counts.done} done)
+              ({overview.lane_counts.backlog} backlog · {overview.lane_counts.ready} ready ·{" "}
+              {overview.lane_counts["in-progress"]} active · {overview.lane_counts.review} review ·{" "}
+              {overview.lane_counts.blocked} blocked · {overview.lane_counts.done} done)
             </span>
           </div>
           <div className="mt-1 text-xs text-st-mission font-mono">Open Mission Control →</div>
@@ -303,7 +327,7 @@ export function MissionBriefPanel({
         <div className="flex items-center gap-2 text-xs text-st-muted-fg">
           <Sparkles className="w-4 h-4 text-st-copper-soft" />
           <span>
-            Sync-Tower MVP v0.2 (<code className="font-mono text-st-stone">exp/sync-tower-mvp</code>) · Inspect docs:
+            Sync-Tower (<code className="font-mono text-st-stone">main@{overview.anchored_sha}</code>) · Inspect docs:
           </span>
         </div>
         <div className="flex flex-wrap items-center gap-2">

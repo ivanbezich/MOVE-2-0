@@ -42,7 +42,7 @@ function getLinkedItemButtonClass(lane: string): string {
   if (lane === "blocked") {
     return "border-st-danger/50 bg-st-danger/10 text-st-danger hover:border-st-danger";
   }
-  if (lane === "in_progress" || lane === "review") {
+  if (lane === "in-progress" || lane === "review") {
     return "border-st-copper/60 bg-st-copper/15 text-st-fg hover:border-st-copper-soft";
   }
   return "border-st-border bg-st-bg text-st-stone hover:border-st-copper-soft";

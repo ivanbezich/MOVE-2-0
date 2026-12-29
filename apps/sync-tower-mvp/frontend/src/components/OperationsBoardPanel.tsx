@@ -9,8 +9,27 @@ interface Props {
   onSelectItem: (item: WorkItem) => void;
 }
 
+function shortPriority(prio?: string | null): string | null {
+  if (!prio) return null;
+  const m = prio.match(/^(P[0-3])/i);
+  return m ? m[1].toUpperCase() : prio;
+}
+
+function priorityTone(prio?: string | null): string {
+  const code = shortPriority(prio);
+  if (code === "P0") return "bg-rose-500/20 text-rose-300";
+  if (code === "P1") return "bg-amber-600/20 text-st-copper-soft";
+  if (code === "P2") return "bg-cyan-500/15 text-st-mission";
+  return "bg-st-muted text-st-muted-fg";
+}
+
+function shortLead(lead?: string | null): string | null {
+  if (!lead) return null;
+  return lead.replace(/^cap-/, "");
+}
+
 export function OperationsBoardPanel({ items, operationsGlidepath, searchQuery, onSelectItem }: Props) {
-  const [hideDone, setHideDone] = useState(false);
+  const [hideDone, setHideDone] = useState(true);
   const [glidepathExpanded, setGlidepathExpanded] = useState(true);
 
   const opsItems = useMemo(() => {
@@ -155,43 +174,88 @@ export function OperationsBoardPanel({ items, operationsGlidepath, searchQuery, 
 
               <div className="p-2 space-y-2 overflow-y-auto flex-1">
                 {laneItems.length === 0 ? (
-                  <div className="text-[11px] text-st-muted-fg text-center py-6 opacity-70">Empty</div>
+                  <div className="rounded-lg border border-dashed border-st-border/70 text-[11px] text-st-muted-fg text-center py-5 opacity-70">
+                    None
+                  </div>
                 ) : (
-                  laneItems.map((it) => (
-                    <button
-                      key={it.item_id}
-                      type="button"
-                      onClick={() => onSelectItem(it)}
-                      className="w-full text-left rounded-lg border border-st-border bg-st-card hover:border-st-copper-soft hover:bg-st-muted/70 p-2.5 transition-colors space-y-1.5"
-                    >
-                      <div className="flex items-center justify-between gap-1">
-                        <span className="font-mono text-[11px] font-semibold text-st-copper-soft truncate">
-                          {it.rank ? `#${it.rank} ` : ""}
-                          {it.item_id}
-                        </span>
-                        <span className="text-[10px] font-mono text-st-muted-fg shrink-0">
-                          {it.effective_priority || it.priority || ""}
-                        </span>
-                      </div>
-
-                      <p className="text-xs text-st-fg/95 line-clamp-2 leading-snug">{it.title}</p>
-
-                      <div className="flex flex-wrap items-center gap-1 pt-0.5">
-                        {it.dec06_ready && (
-                          <span className="inline-flex items-center gap-0.5 text-[10px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/15 text-st-mission">
-                            <CheckCircle2 className="w-2.5 h-2.5" />
-                            Reviewed
+                  laneItems.map((it) => {
+                    const prio = shortPriority(it.effective_priority || it.priority);
+                    const lead = shortLead(it.domain_lead);
+                    return (
+                      <button
+                        key={it.item_id}
+                        type="button"
+                        onClick={() => onSelectItem(it)}
+                        className="w-full text-left rounded-lg border border-st-border bg-st-card hover:border-st-copper-soft hover:bg-st-muted/70 p-2.5 transition-colors space-y-1.5"
+                      >
+                        <div className="flex items-center justify-between gap-1.5">
+                          <span className="font-mono text-[11px] font-semibold text-st-copper-soft truncate">
+                            {it.rank ? `#${it.rank} ` : ""}
+                            {it.item_id}
                           </span>
+                          {prio && (
+                            <span
+                              title={`Priority: ${it.effective_priority || it.priority}`}
+                              className={`text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded shrink-0 ${priorityTone(
+                                it.effective_priority || it.priority
+                              )}`}
+                            >
+                              {prio}
+                            </span>
+                          )}
+                        </div>
+
+                        <p className="text-xs font-medium text-st-fg/95 line-clamp-2 leading-snug">
+                          {it.title}
+                        </p>
+
+                        {it.next_action && it.lane !== "done" && (
+                          <p
+                            title={it.next_action}
+                            className="text-[11px] text-st-muted-fg line-clamp-1 leading-snug"
+                          >
+                            → {it.next_action}
+                          </p>
                         )}
-                        {it.awaiting_gate && it.lane !== "done" && (
-                          <span className="inline-flex items-center gap-0.5 text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-600/20 text-st-copper-soft">
-                            <ShieldAlert className="w-2.5 h-2.5" />
-                            Approval
-                          </span>
-                        )}
-                      </div>
-                    </button>
-                  ))
+
+                        <div className="flex flex-wrap items-center gap-1 pt-0.5">
+                          {it.execution_mode && (
+                            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-st-surface border border-st-border text-st-stone">
+                              {it.execution_mode}
+                            </span>
+                          )}
+                          {lead && (
+                            <span
+                              title={`Domain Lead: ${it.domain_lead}`}
+                              className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-st-surface text-st-muted-fg truncate max-w-[130px]"
+                            >
+                              {lead}
+                            </span>
+                          )}
+                          {it.anchored_sha && (
+                            <span
+                              title={`Anchored at ${it.anchored_sha}${it.last_session_id ? ` (${it.last_session_id})` : ""}`}
+                              className="text-[10px] font-mono px-1 py-0.5 rounded bg-st-surface text-st-muted-fg"
+                            >
+                              @{it.anchored_sha.slice(0, 7)}
+                            </span>
+                          )}
+                          {it.dec06_ready && (
+                            <span className="inline-flex items-center gap-0.5 text-[10px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/15 text-st-mission">
+                              <CheckCircle2 className="w-2.5 h-2.5" />
+                              Reviewed
+                            </span>
+                          )}
+                          {it.awaiting_gate && it.lane !== "done" && (
+                            <span className="inline-flex items-center gap-0.5 text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-600/20 text-st-copper-soft">
+                              <ShieldAlert className="w-2.5 h-2.5" />
+                              Approval
+                            </span>
+                          )}
+                        </div>
+                      </button>
+                    );
+                  })
                 )}
               </div>
             </div>

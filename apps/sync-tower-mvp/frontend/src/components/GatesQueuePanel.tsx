@@ -72,9 +72,26 @@ export function GatesQueuePanel({ items, onSelectItem, onOpenArtifact }: Props) 
                   </span>
                 </div>
                 <p className="text-sm text-st-fg">{it.title}</p>
+                {it.next_action && (
+                  <p title={it.next_action} className="text-xs text-st-muted-fg line-clamp-2">
+                    → {it.next_action}
+                  </p>
+                )}
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs font-mono">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="text-st-muted-fg">{it.lane}</span>
+                    {(it.effective_priority || it.priority) && (
+                      <>
+                        <span>·</span>
+                        <span className="text-st-stone">{it.effective_priority || it.priority}</span>
+                      </>
+                    )}
+                    {it.domain_lead && (
+                      <>
+                        <span>·</span>
+                        <span className="text-st-muted-fg">{it.domain_lead.replace(/^cap-/, "")}</span>
+                      </>
+                    )}
                     <span>·</span>
                     <span className={it.dec06_ready ? "text-st-mission" : "text-st-muted-fg"}>
                       {it.dec06_ready ? "Independent Review Passed" : "Review Pending"}

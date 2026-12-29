@@ -62,6 +62,13 @@ export interface WorkItem {
   gate_status: string;
   priority?: string;
   effective_priority?: string;
+  appetite?: string | null;
+  consequence_of_waiting?: string | null;
+  impact_scope?: string | null;
+  wip_weight?: number | null;
+  privacy_tier?: string | null;
+  plane?: string | null;
+  workspace_id?: string | null;
   track?: string;
   deck: "ops" | "command";
   milestone_id?: string | null;
@@ -76,12 +83,15 @@ export interface WorkItem {
   blueprint_ref?: string | null;
   receipt_ref?: string | null;
   depends_on?: string[];
+  accelerates?: string[];
   settled_framing?: string[];
   open_questions?: string[];
   rank?: number | null;
   band_label?: string | null;
   leverage_score?: number | null;
   rank_reasons?: string[];
+  provenance?: Record<string, unknown> | null;
+  created_at?: string | null;
   updated_at?: string;
   version?: number;
 }
