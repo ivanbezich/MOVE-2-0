@@ -403,6 +403,7 @@ export interface LiveSessionsResponse {
 }
 
 export type NightCrewFrequency = "every_6h" | "daily" | "weekly" | "manual";
+export type NightCrewWeekday = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
 
 export interface NightCrewCatalogItem {
   task_id: string;
@@ -415,6 +416,8 @@ export interface NightCrewCatalogItem {
 export interface NightCrewTaskConfig {
   enabled: boolean;
   frequency: NightCrewFrequency;
+  preferred_time: string | null;
+  days_of_week: NightCrewWeekday[];
   last_run_at: string | null;
   last_status: string | null;
 }

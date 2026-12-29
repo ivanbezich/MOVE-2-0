@@ -17,7 +17,7 @@ All 5 v1 checks reuse existing MOVE deterministic scripts or local queues and pe
 | # | Check | Command / Surface | Purpose |
 | :--- | :--- | :--- | :--- |
 | 1 | **Contract & Hygiene Check** | `py -3 -B scripts/verify_move_contracts.py --root . --strict` | Catch schema, registry parity, or secret-scan regressions |
-| 2 | **Docs Staleness Audit** | `py -3 -B scripts/docs_staleness.py` | Flag stale living docs against `docs/catalog.yaml` |
+| 2 | **Docs Staleness Audit** | `py -3 -B scripts/docs_staleness.py --catalog docs/catalog.yaml --root .` | Flag stale living docs against `docs/catalog.yaml` |
 | 3 | **AI Bus Intake Peek** | `py -3 -B scripts/ai_bus.py intake-check --workspace-descriptor workspaces/descriptors/ivan-bezich.yaml --allow-unconfigured` | Surface pending remote or staged AI Bus items |
 | 4 | **Ollama Cooldown Batch Triage** | Summarize `~/.gemini/ollama-jobs/queue.json` (`RUN_SUMMARY.md`) | Surface `done` / `failed` counts so failed jobs never go silent |
 | 5 | **Quarantine Seal Audit Prep** | Read-only scan of `continuity/quarantine/` | Prepare pending-seal digest for daytime `harvest` review |

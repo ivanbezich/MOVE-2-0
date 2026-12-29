@@ -75,5 +75,60 @@ class TestNightCrewRunner(unittest.TestCase):
         self.assertTrue((h_dir / "20261228-230000Z.json").is_file())
 
 
+    def test_save_config_validates_time_and_days(self) -> None:
+        updated = ncr.save_config(
+            self.tmp,
+            {"quarantine-prep": {"preferred_time": "02:30", "days_of_week": ["fri", "mon"]}},
+        )
+        t = updated["tasks"]["quarantine-prep"]
+        self.assertEqual(t["preferred_time"], "02:30")
+        self.assertEqual(t["days_of_week"], ["mon", "fri"])
+
+        with self.assertRaises(ValueError):
+            ncr.save_config(self.tmp, {"quarantine-prep": {"preferred_time": "25:00"}})
+        with self.assertRaises(ValueError):
+            ncr.save_config(self.tmp, {"quarantine-prep": {"days_of_week": []}})
+        with self.assertRaises(ValueError):
+            ncr.save_config(self.tmp, {"quarantine-prep": {"days_of_week": ["funday"]}})
+
+    def test_time_and_day_gating_in_is_task_due(self) -> None:
+        # 2026-12-28 is a Monday
+        mon_early = datetime(2026, 12, 28, 1, 45, 0, tzinfo=timezone.utc)
+        mon_after = datetime(2026, 12, 28, 2, 30, 0, tzinfo=timezone.utc)
+        tue_after = datetime(2026, 12, 29, 3, 0, 0, tzinfo=timezone.utc)
+        cfg = {
+            "enabled": True,
+            "frequency": "daily",
+            "preferred_time": "02:00",
+            "days_of_week": ["mon", "wed"],
+            "last_run_at": None,
+        }
+        self.assertFalse(ncr.is_task_due(cfg, mon_early))
+        self.assertTrue(ncr.is_task_due(cfg, mon_after))
+        self.assertFalse(ncr.is_task_due(cfg, tue_after))
+
+    def test_quarantine_prep_reads_harvest_status(self) -> None:
+        for sid in ("S-201", "S-202", "S-203"):
+            (self.tmp / "continuity" / "quarantine" / f"{sid}.json").write_text(
+                json.dumps({"session_id": sid, "harvest_status": "pending_audit"}),
+                encoding="utf-8",
+            )
+        rec = ncr.run_night_crew(self.tmp, force=True, task_ids=["quarantine-prep"])
+        self.assertEqual(rec["results"][0]["status"], "WARN")
+        self.assertIn("pending=3", rec["results"][0]["summary"])
+
+    def test_docs_staleness_parses_catalog_report(self) -> None:
+        (self.tmp / "scripts").mkdir(parents=True, exist_ok=True)
+        (self.tmp / "docs").mkdir(parents=True, exist_ok=True)
+        (self.tmp / "docs" / "catalog.yaml").write_text("living_system_docs: []\n", encoding="utf-8")
+        (self.tmp / "scripts" / "docs_staleness.py").write_text(
+            'import json, sys; print(json.dumps({"entries_checked": 4, "stale_docs": [], "unverified": [], "summary_counts": {"stale": 0, "unverified": 0, "fresh": 4}}))\n',
+            encoding="utf-8",
+        )
+        rec = ncr.run_night_crew(self.tmp, force=True, task_ids=["docs-staleness"])
+        self.assertEqual(rec["results"][0]["status"], "PASS")
+        self.assertIn("checked=4 stale=0 fresh=4", rec["results"][0]["summary"])
+
+
 if __name__ == "__main__":
     unittest.main()

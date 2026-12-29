@@ -18,6 +18,8 @@ from typing import Any
 
 MAX_HISTORY = 14
 RUN_ID_RE = re.compile(r"^[0-9]{8}-[0-9]{6}Z$")
+DAYS_OF_WEEK: tuple[str, ...] = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
+TIME_HHMM_RE = re.compile(r"^([01]\d|2[0-3]):([0-5]\d)$")
 
 FREQUENCY_HOURS: dict[str, int | None] = {
     "every_6h": 6,
@@ -38,7 +40,7 @@ CATALOG: list[dict[str, str]] = [
         "task_id": "docs-staleness",
         "title": "Docs Staleness Audit",
         "description": "Run docs_staleness.py to flag stale living docs against docs/catalog.yaml.",
-        "command_display": "py -3 -B scripts/docs_staleness.py",
+        "command_display": "py -3 -B scripts/docs_staleness.py --catalog docs/catalog.yaml --root .",
         "kind": "subprocess",
     },
     {
@@ -109,12 +111,23 @@ def default_config(now: datetime | None = None) -> dict[str, Any]:
             item["task_id"]: {
                 "enabled": True,
                 "frequency": "daily",
+                "preferred_time": None,
+                "days_of_week": list(DAYS_OF_WEEK),
                 "last_run_at": None,
                 "last_status": None,
             }
             for item in CATALOG
         },
     }
+
+
+def _normalize_days(raw: Any) -> list[str] | None:
+    if not isinstance(raw, list) or not raw:
+        return None
+    seen = {str(d).strip().lower() for d in raw}
+    if not seen.issubset(DAYS_OF_WEEK):
+        return None
+    return [d for d in DAYS_OF_WEEK if d in seen]
 
 
 def load_config(root: Path) -> dict[str, Any]:
@@ -137,9 +150,15 @@ def load_config(root: Path) -> dict[str, Any]:
         freq = entry.get("frequency", "daily")
         if freq not in FREQUENCY_HOURS:
             freq = "daily"
+        pref_time = entry.get("preferred_time")
+        if not isinstance(pref_time, str) or not TIME_HHMM_RE.match(pref_time):
+            pref_time = None
+        days = _normalize_days(entry.get("days_of_week")) or list(DAYS_OF_WEEK)
         merged_tasks[tid] = {
             "enabled": bool(entry.get("enabled", True)),
             "frequency": freq,
+            "preferred_time": pref_time,
+            "days_of_week": days,
             "last_run_at": entry.get("last_run_at") if isinstance(entry.get("last_run_at"), str) else None,
             "last_status": entry.get("last_status") if isinstance(entry.get("last_status"), str) else None,
         }
@@ -167,6 +186,19 @@ def save_config(root: Path, tasks_update: dict[str, Any], now: datetime | None =
             if freq not in FREQUENCY_HOURS:
                 raise ValueError(f"Invalid frequency '{freq}' for '{tid}'. Allowed: {list(FREQUENCY_HOURS)}")
             tasks[tid]["frequency"] = freq
+        if "preferred_time" in patch:
+            pref = patch["preferred_time"]
+            if pref is None or pref == "":
+                tasks[tid]["preferred_time"] = None
+            elif isinstance(pref, str) and TIME_HHMM_RE.match(pref.strip()):
+                tasks[tid]["preferred_time"] = pref.strip()
+            else:
+                raise ValueError(f"Invalid preferred_time '{pref}' for '{tid}'. Expected HH:MM (UTC) or null.")
+        if "days_of_week" in patch:
+            norm_days = _normalize_days(patch["days_of_week"])
+            if norm_days is None:
+                raise ValueError(f"Invalid days_of_week for '{tid}'. Expected non-empty subset of {list(DAYS_OF_WEEK)}.")
+            tasks[tid]["days_of_week"] = norm_days
 
     current["updated_at"] = utc_iso(now or utc_now())
     _write_config_raw(root, current)
@@ -186,10 +218,20 @@ def is_task_due(task_cfg: dict[str, Any], now: datetime) -> bool:
     hours = FREQUENCY_HOURS.get(freq)
     if hours is None:
         return False
+    now_utc = now.astimezone(timezone.utc)
+    days = task_cfg.get("days_of_week")
+    if isinstance(days, list) and days:
+        if DAYS_OF_WEEK[now_utc.weekday()] not in days:
+            return False
+    pref_time = task_cfg.get("preferred_time")
+    if isinstance(pref_time, str):
+        m = TIME_HHMM_RE.match(pref_time)
+        if m and (now_utc.hour, now_utc.minute) < (int(m.group(1)), int(m.group(2))):
+            return False
     last_dt = parse_iso(task_cfg.get("last_run_at"))
     if last_dt is None:
         return True
-    return (now - last_dt) >= timedelta(hours=hours)
+    return (now_utc - last_dt) >= timedelta(hours=hours)
 
 
 def _run_subprocess(cmd: list[str], cwd: Path, timeout: int = 120) -> tuple[int, str]:
@@ -229,13 +271,34 @@ def _execute_task(root: Path, task_id: str, ollama_queue_path: Path | None = Non
         summary = "Strict contracts passed" if rc == 0 else _first_meaningful_line(out, f"exit={rc}")
     elif task_id == "docs-staleness":
         script = root / "scripts" / "docs_staleness.py"
-        if not script.is_file():
-            status, summary, out = "WARN", "scripts/docs_staleness.py not found", ""
+        catalog = root / "docs" / "catalog.yaml"
+        if not script.is_file() or not catalog.is_file():
+            status, summary, out = "WARN", "scripts/docs_staleness.py or docs/catalog.yaml not found", ""
         else:
-            rc, out = _run_subprocess([sys.executable, "-B", str(script)], cwd=root)
+            rc, out = _run_subprocess(
+                [sys.executable, "-B", str(script), "--catalog", str(catalog), "--root", str(root)],
+                cwd=root,
+            )
             if rc == 0:
-                status = "PASS"
-                summary = _first_meaningful_line(out, "All tracked docs fresh")
+                try:
+                    report = json.loads(out)
+                except json.JSONDecodeError:
+                    report = None
+                if isinstance(report, dict):
+                    checked_n = int(report.get("entries_checked", 0))
+                    counts = report.get("summary_counts") if isinstance(report.get("summary_counts"), dict) else {}
+                    stale_n = int(counts.get("stale", len(report.get("stale_docs") or [])))
+                    unver_n = int(counts.get("unverified", len(report.get("unverified") or [])))
+                    fresh_n = int(counts.get("fresh", max(0, checked_n - stale_n - unver_n)))
+                    if stale_n == 0 and unver_n == 0:
+                        status = "PASS"
+                        summary = f"checked={checked_n} stale=0 fresh={fresh_n}"
+                    else:
+                        status = "WARN"
+                        summary = f"checked={checked_n} stale={stale_n} unverified={unver_n}"
+                else:
+                    status = "PASS"
+                    summary = _first_meaningful_line(out, "All tracked docs fresh")
             else:
                 status = "WARN"
                 summary = _first_meaningful_line(out, f"Stale docs or exit={rc}")
@@ -293,7 +356,7 @@ def _execute_task(root: Path, task_id: str, ollama_queue_path: Path | None = Non
                     seal = json.loads(p.read_text(encoding="utf-8"))
                 except (OSError, json.JSONDecodeError):
                     continue
-                if isinstance(seal, dict) and seal.get("status") == "pending_audit":
+                if isinstance(seal, dict) and (seal.get("harvest_status") or seal.get("status")) == "pending_audit":
                     pending.append(str(seal.get("session_id") or p.stem))
             status = "WARN" if len(pending) >= 3 else "PASS"
             sessions_str = ", ".join(pending[:6]) + ("..." if len(pending) > 6 else "")

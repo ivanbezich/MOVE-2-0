@@ -18,6 +18,7 @@ import type {
   NightCrewFrequency,
   NightCrewRun,
   NightCrewStateResponse,
+  NightCrewWeekday,
 } from "../types/mvp";
 
 const FREQUENCY_LABELS: Record<NightCrewFrequency, string> = {
@@ -26,6 +27,18 @@ const FREQUENCY_LABELS: Record<NightCrewFrequency, string> = {
   weekly: "Weekly",
   manual: "Manual Only",
 };
+
+const WEEKDAYS: { id: NightCrewWeekday; short: string; label: string }[] = [
+  { id: "mon", short: "M", label: "Monday" },
+  { id: "tue", short: "T", label: "Tuesday" },
+  { id: "wed", short: "W", label: "Wednesday" },
+  { id: "thu", short: "T", label: "Thursday" },
+  { id: "fri", short: "F", label: "Friday" },
+  { id: "sat", short: "S", label: "Saturday" },
+  { id: "sun", short: "S", label: "Sunday" },
+];
+
+const ALL_WEEKDAYS: NightCrewWeekday[] = WEEKDAYS.map((d) => d.id);
 
 function StatusBadge({ status }: { status?: string | null }) {
   if (status === "PASS") {
@@ -125,6 +138,57 @@ export function NightCrewPanel({
       setTimeout(() => setSavedBanner(null), 2000);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to update frequency");
+    } finally {
+      setSavingTaskId(null);
+    }
+  };
+
+  const handleChangePreferredTime = async (taskId: string, preferredTime: string | null) => {
+    if (!state) return;
+    setSavingTaskId(taskId);
+    setError(null);
+    try {
+      const updated = await api.updateNightCrewConfig({
+        [taskId]: { preferred_time: preferredTime },
+      });
+      setState(updated);
+      setSavedBanner(preferredTime ? `${taskId} @ ${preferredTime} UTC` : `${taskId} time cleared`);
+      setTimeout(() => setSavedBanner(null), 2000);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to update preferred time");
+    } finally {
+      setSavingTaskId(null);
+    }
+  };
+
+  const handleToggleDay = async (
+    taskId: string,
+    currentDays: NightCrewWeekday[],
+    day: NightCrewWeekday
+  ) => {
+    if (!state) return;
+    const hasDay = currentDays.includes(day);
+    if (hasDay && currentDays.length <= 1) {
+      return;
+    }
+    const nextSet = new Set<NightCrewWeekday>(currentDays);
+    if (hasDay) {
+      nextSet.delete(day);
+    } else {
+      nextSet.add(day);
+    }
+    const nextDays = ALL_WEEKDAYS.filter((d) => nextSet.has(d));
+    setSavingTaskId(taskId);
+    setError(null);
+    try {
+      const updated = await api.updateNightCrewConfig({
+        [taskId]: { days_of_week: nextDays },
+      });
+      setState(updated);
+      setSavedBanner(`${taskId} days updated`);
+      setTimeout(() => setSavedBanner(null), 2000);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to update days");
     } finally {
       setSavingTaskId(null);
     }
@@ -273,9 +337,13 @@ export function NightCrewPanel({
               const tCfg = state.config.tasks[item.task_id] || {
                 enabled: true,
                 frequency: "daily" as NightCrewFrequency,
+                preferred_time: null,
+                days_of_week: ALL_WEEKDAYS,
                 last_run_at: null,
                 last_status: null,
               };
+              const activeDays =
+                tCfg.days_of_week && tCfg.days_of_week.length > 0 ? tCfg.days_of_week : ALL_WEEKDAYS;
               const isSaving = savingTaskId === item.task_id;
               const isRunning = runningTaskId === item.task_id;
 
@@ -346,6 +414,57 @@ export function NightCrewPanel({
                       </button>
                     </div>
                   </div>
+                  <div className="mt-2.5 pt-2 border-t border-st-border/40 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <label className="inline-flex items-center gap-1.5 text-[11px] font-mono text-st-muted-fg">
+                        <span>Time (UTC)</span>
+                        <input
+                          type="time"
+                          aria-label={`Preferred UTC time for ${item.title}`}
+                          disabled={isSaving}
+                          value={tCfg.preferred_time || ""}
+                          onChange={(e) =>
+                            handleChangePreferredTime(item.task_id, e.target.value || null)
+                          }
+                          className="text-[11px] font-mono px-1.5 py-0.5 rounded border border-st-border bg-st-bg text-st-stone"
+                        />
+                      </label>
+                      {tCfg.preferred_time && (
+                        <button
+                          type="button"
+                          disabled={isSaving}
+                          onClick={() => handleChangePreferredTime(item.task_id, null)}
+                          className="text-[10px] font-mono px-1.5 py-0.5 rounded border border-st-border text-st-muted-fg hover:text-st-fg"
+                        >
+                          Clear
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-1" role="group" aria-label={`Days for ${item.title}`}>
+                      {WEEKDAYS.map((day) => {
+                        const selected = activeDays.includes(day.id);
+                        return (
+                          <button
+                            key={day.id}
+                            type="button"
+                            disabled={isSaving}
+                            title={day.label}
+                            aria-label={`${day.label} for ${item.title}`}
+                            aria-pressed={selected}
+                            onClick={() => handleToggleDay(item.task_id, activeDays, day.id)}
+                            className={`w-5 h-5 rounded text-[10px] font-mono border transition-colors ${
+                              selected
+                                ? "border-st-copper/60 bg-st-copper/20 text-st-copper-soft"
+                                : "border-st-border/60 bg-st-bg text-st-muted-fg/60 hover:text-st-fg"
+                            }`}
+                          >
+                            {day.short}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
                   {tCfg.last_run_at && (
                     <div className="mt-2 pt-2 border-t border-st-border/40 text-[11px] font-mono text-st-muted-fg">
                       Last run: {tCfg.last_run_at}
@@ -390,7 +509,71 @@ export function NightCrewPanel({
 
           {reportTab === "brief" ? (
             <div className="rounded-lg border border-st-border bg-st-card/80 p-4 min-h-[320px]">
-              {state.latest_brief_markdown ? (
+              {state.latest_run ? (
+                <div className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-st-border/60">
+                    <div className="space-y-0.5">
+                      <h4 className="text-sm font-semibold text-st-fg">Morning Brief</h4>
+                      <div className="text-[11px] font-mono text-st-muted-fg">
+                        Run ID: <span className="text-st-stone">{state.latest_run.run_id}</span> ·{" "}
+                        {state.latest_run.ran_at}
+                      </div>
+                    </div>
+                    <StatusBadge status={state.latest_run.overall_status} />
+                  </div>
+
+                  <div className="overflow-x-auto rounded-md border border-st-border/70">
+                    <table className="w-full text-left border-collapse text-xs">
+                      <thead>
+                        <tr className="border-b border-st-border/70 bg-st-bg/60 text-[11px] font-mono uppercase text-st-muted-fg">
+                          <th className="py-2 px-3">Check</th>
+                          <th className="py-2 px-3 w-24">Status</th>
+                          <th className="py-2 px-3">Summary</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-st-border/50">
+                        {state.latest_run.results.map((r) => (
+                          <tr key={r.task_id} className="hover:bg-st-bg/30">
+                            <td className="py-2 px-3 font-medium text-st-fg whitespace-nowrap">
+                              {r.title}
+                            </td>
+                            <td className="py-2 px-3">
+                              <StatusBadge status={r.status} />
+                            </td>
+                            <td className="py-2 px-3 font-mono text-[11px] text-st-stone">
+                              {r.summary}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <h5 className="text-xs font-mono uppercase tracking-wider text-st-muted-fg">
+                      Recommended Daytime Follow-ups
+                    </h5>
+                    {state.latest_run.results.some((r) => r.status === "WARN" || r.status === "FAIL") ? (
+                      <ul className="list-disc pl-5 space-y-1 text-xs text-st-stone">
+                        {state.latest_run.results
+                          .filter((r) => r.status === "WARN" || r.status === "FAIL")
+                          .map((r) => (
+                            <li key={r.task_id}>
+                              <span className="font-semibold text-st-fg">
+                                {r.title} ({r.status}):
+                              </span>{" "}
+                              <span className="font-mono text-[11px]">{r.summary}</span>
+                            </li>
+                          ))}
+                      </ul>
+                    ) : (
+                      <p className="text-xs text-st-muted-fg">
+                        None — all executed checks passed cleanly.
+                      </p>
+                    )}
+                  </div>
+                </div>
+              ) : state.latest_brief_markdown ? (
                 <div className="prose prose-invert prose-sm max-w-none prose-headings:text-st-fg prose-p:text-st-stone prose-td:text-st-stone prose-th:text-st-muted-fg">
                   <ReactMarkdown>{state.latest_brief_markdown}</ReactMarkdown>
                 </div>

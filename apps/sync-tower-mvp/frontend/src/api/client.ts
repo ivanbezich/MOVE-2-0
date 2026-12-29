@@ -85,7 +85,17 @@ export const api = {
       }
     ),
   getNightCrew: () => fetchJson<NightCrewStateResponse>("/api/night-crew"),
-  updateNightCrewConfig: (tasks: Record<string, { enabled?: boolean; frequency?: string }>) =>
+  updateNightCrewConfig: (
+    tasks: Record<
+      string,
+      {
+        enabled?: boolean;
+        frequency?: string;
+        preferred_time?: string | null;
+        days_of_week?: string[];
+      }
+    >
+  ) =>
     fetchJson<NightCrewStateResponse>("/api/night-crew/config", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
