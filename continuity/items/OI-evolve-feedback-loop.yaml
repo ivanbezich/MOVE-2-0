@@ -6,20 +6,21 @@ privacy_tier: tier-0-public
 priority: P1-high
 appetite: m
 consequence_of_waiting: high
-title: 'EVOLVE Feedback Loop v1: ACE-inspired Lesson Deltas, Playbook Store & Curator Harvest'
-lane: review
+title: 'EVOLVE Feedback Loop v1: ACE-inspired Lesson Deltas, Playbook Store & Curator
+  Harvest'
+lane: done
 phase: EVOLVE
-gate_status: AWAITING_GATE_3
-wip_weight: 1
+gate_status: CLOSED
+wip_weight: 0
 accountable_role: davinci
 domain_lead: cap-ai-systems-engineer
 track: sprint
 milestone_id: M16
-needs_ivan: true
+needs_ivan: false
 builder_session_id: S-133
-reviewer_session_id: null
+reviewer_session_id: S-137
 blueprint_ref: docs/blueprints/BLUEPRINT_OI-evolve-feedback-loop.md
-receipt_ref: null
+receipt_ref: continuity/receipts/RECEIPT_OI-evolve-feedback-loop.md
 depends_on: []
 execution_mode: governed
 impact_scope: system_wide
@@ -31,12 +32,19 @@ execution_hints:
   required_capabilities:
   - shell
 settled_framing:
-- 'Gate 1 approved (2026-12-29): Redesign MOVE EVOLVE feedback loop around ACE (Generator / Reflector / Curator) + progressive disclosure instead of git-diff-only rubber-stamp Harvest.'
-- 'SCRIBA owns Git SoT truth audits (git diff, verify_move_contracts.py --strict); Harvest (Curator) owns reusable Lesson Delta triage & incremental delta promotion (HITL-gated).'
-- 'Closeout stays <2s: 0 staged candidates and no lesson signal -> harvest_status: none (no false pending_audit).'
-- 'Plain Git JSON/YAML + stdlib Python CLI (zero vector DB, zero external deps, strict tier-0-public vs tier-1-personal-private separation).'
+- 'Gate 1 approved (2026-12-29): Redesign MOVE EVOLVE feedback loop around ACE (Generator
+  / Reflector / Curator) + progressive disclosure instead of git-diff-only rubber-stamp
+  Harvest.'
+- SCRIBA owns Git SoT truth audits (git diff, verify_move_contracts.py --strict);
+  Harvest (Curator) owns reusable Lesson Delta triage & incremental delta promotion
+  (HITL-gated).
+- 'Closeout stays <2s: 0 staged candidates and no lesson signal -> harvest_status:
+  none (no false pending_audit).'
+- Plain Git JSON/YAML + stdlib Python CLI (zero vector DB, zero external deps, strict
+  tier-0-public vs tier-1-personal-private separation).
 open_questions:
-- 'Gate 2 decision: include Slice 4 (optional local-Ollama transcript Reflector) in this Blueprint run or defer to Phase 2?'
+- 'Gate 2 decision: include Slice 4 (optional local-Ollama transcript Reflector) in
+  this Blueprint run or defer to Phase 2?'
 created_at: '2026-12-29T12:54:00Z'
-updated_at: '2026-12-29T12:54:00Z'
-version: 1
+updated_at: '2026-12-29T13:46:51Z'
+version: 2
