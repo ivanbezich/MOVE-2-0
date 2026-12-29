@@ -29,7 +29,7 @@ Pick the **lane** (ceremony & sign-off) from [core-lifecycle.md](../../governanc
 | :--- | :--- | :--- |
 | **Session Lifecycle** (`session-start` → `reconcile` → `closeout` → `handoff`) | Starting, resuming, or closing a session | `continuity/pickup.yaml`, latest `HANDOFF_S-*.md`, `current-state.yaml` |
 | **C.O.R.E. Governed** (`concept-ideation` → `execution-blueprint-planner` → `implementation-guard` → fresh review + `session-closeout-sync`) | Schema, governance, multi-file, or 5 Red Line changes | Item YAML, active Blueprint, `governance/core-lifecycle.md` |
-| **Fast-Track** (Phase 3 direct + `R0` checks + waiver) | `<= 5`-file reversible patch, zero Red Lines | Target files + test/contract verifier |
+| **Fast-Track** (Phase 3 direct + `R0` checks + waiver) | `<= 2` non-contract files, zero Red Lines, zero High-Blast-Radius Surfaces (see [core-lifecycle.md](../../governance/core-lifecycle.md)) | Target files + test/contract verifier |
 | **DevOps Pod** (`cap-devops-pod` Gates A–D) | Apps, UIs, sidecars, launchers, deployable services | Approved Blueprint, `PRODUCT.md`, `DESIGN.md`, Brand Guide, core view parity |
 | **GALILEO Research** (`cap-galileo`: `return_report` / `file_approved_finding` / `adopt_as_authoritative`) | Any research, source comparison, or external benchmark | `task_envelope.allowed_sources`, `governance/galileo-charter.md` |
 | **Parallel Teamwork / Aside** (`cap-parallel-teamwork` / `cap-aside`) | 2+ disjoint workstreams/council lenses or tiny read-only side-question | Exact disjoint file/lens scope |

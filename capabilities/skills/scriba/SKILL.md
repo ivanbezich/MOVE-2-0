@@ -39,7 +39,7 @@ metadata:
 
 ## 1. Bounded Autonomy Matrix (`L1 / L2 / L3`)
 
-Run `python "C:\src\move\scripts\verify_move_contracts.py" --root "C:\src\move" --strict` and `git -C "C:\src\move" status --short` first:
+Run `python "C:\src\move\scripts\verify_move_contracts.py" --root "C:\src\move" --strict`, `git -C "C:\src\move" status --short`, and `git -C "C:\src\move" diff --cached --name-status` first (never commit pre-staged unrelated files):
 
 | Tier | Trigger (deterministic script Signal) | Autonomous `SCRIBA` Actions | Explicitly Skipped |
 | :--- | :--- | :--- | :--- |
