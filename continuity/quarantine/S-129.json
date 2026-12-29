@@ -1,0 +1,25 @@
+{
+  "session_id": "S-129",
+  "workspace_id": "move",
+  "harness": "antigravity",
+  "stream": "seed-vault-vetting",
+  "start_sha": "c7865e1",
+  "end_sha": "96543f0",
+  "touched_paths": [
+    "AGENTS.md",
+    "apps/sync-tower-mvp/frontend/src/components/RoadmapSprintsPanel.tsx",
+    "apps/sync-tower-mvp/frontend/src/components/SeedPanel.tsx",
+    "capabilities/skills/davinci/SKILL.md",
+    "continuity/items/OI-sync-tower-resources-and-bridges-hub.yaml",
+    "docs/blueprints/BLUEPRINT_OI-sync-tower-refactoring.md",
+    "scripts/ai_bus.py",
+    "scripts/mc_move.py",
+    "scripts/test_ai_bus.py"
+  ],
+  "execution_mode": "fast-track",
+  "harvest_status": "harvested",
+  "candidate_paths": [],
+  "created_at": "2026-12-29T04:37:24Z",
+  "harvested_at": "2026-12-29T05:33:00Z",
+  "harvest_receipt_ref": "continuity/receipts/RECEIPT_HARVEST_S-126_S-129.md"
+}
