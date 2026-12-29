@@ -16,6 +16,8 @@ import type {
   RoadmapResponse,
   SeedOverlayResponse,
   SessionHistoryResponse,
+  WorkbenchMoveDestination,
+  WorkbenchMoveResponse,
   WorkspaceSummary,
 } from "../types/mvp";
 
@@ -54,6 +56,16 @@ export const api = {
     fetchJson<InboxStateResponse>(
       `/api/inbox?limit_receipts=${limitReceipts}&limit_workbench=${limitWorkbench}&force=${force ? "1" : "0"}`
     ),
+  moveWorkbenchItem: (
+    path: string,
+    destination: WorkbenchMoveDestination,
+    onConflict: "error" | "rename" = "error"
+  ) =>
+    fetchJson<WorkbenchMoveResponse>("/api/inbox/workbench/move", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ path, destination, on_conflict: onConflict }),
+    }),
   transitionPickupItem: (
     pickupId: string,
     payload: {

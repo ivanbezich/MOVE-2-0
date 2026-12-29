@@ -619,6 +619,16 @@ export interface InboxPickupTrayState {
   items: InboxPickupTrayItem[];
 }
 
+export type WorkbenchMoveDestination = "active" | "archive";
+
+export interface WorkbenchMoveResponse {
+  ok: boolean;
+  moved_from: string;
+  moved_to: string;
+  destination: WorkbenchMoveDestination;
+  workbench_inbox: InboxWorkbenchState;
+}
+
 export interface InboxStateResponse {
   privacy_mode: "tier-0-local-only" | "hybrid-ephemeral";
   generated_at: string;

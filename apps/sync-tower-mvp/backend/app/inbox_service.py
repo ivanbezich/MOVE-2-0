@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import shutil
 import threading
 import time
 from datetime import datetime, timezone
@@ -42,6 +43,14 @@ class OracleBridgeError(RuntimeError):
     """Raised when proxying an action to the Oracle Comms Hub fails."""
 
     def __init__(self, message: str, status_code: int = 503) -> None:
+        super().__init__(message)
+        self.status_code = status_code
+
+
+class WorkbenchMoveError(RuntimeError):
+    """Raised when moving/archiving a workbench/inbox item fails."""
+
+    def __init__(self, message: str, status_code: int = 400) -> None:
         super().__init__(message)
         self.status_code = status_code
 
@@ -168,6 +177,91 @@ class InboxService:
             "checked_at": checked_at,
             "total": total,
             "items": items[:limit],
+        }
+
+    def move_workbench_item(
+        self,
+        rel_path: str,
+        destination: str,
+        *,
+        on_conflict: str = "error",
+    ) -> dict[str, Any]:
+        dest = str(destination or "").strip().lower()
+        if dest not in {"active", "archive"}:
+            raise WorkbenchMoveError("destination must be 'active' or 'archive'.", 400)
+
+        conflict_mode = str(on_conflict or "error").strip().lower()
+        if conflict_mode not in {"error", "rename"}:
+            raise WorkbenchMoveError("on_conflict must be 'error' or 'rename'.", 400)
+
+        normalized = str(rel_path or "").replace("\\", "/").strip()
+        if not normalized.startswith("workbench/inbox/"):
+            raise WorkbenchMoveError("path must start with 'workbench/inbox/'.", 400)
+        rel_part = normalized[len("workbench/inbox/") :]
+        if not rel_part or ".." in Path(rel_part).parts:
+            raise WorkbenchMoveError("Invalid workbench inbox relative path.", 400)
+
+        inbox_dir = self.settings.move_root / "workbench" / "inbox"
+        inbox_resolved = inbox_dir.resolve()
+        candidate = inbox_dir / rel_part
+
+        if candidate.is_symlink():
+            raise WorkbenchMoveError("Symlinks in workbench/inbox cannot be moved.", 403)
+        try:
+            resolved = candidate.resolve()
+            rel = resolved.relative_to(inbox_resolved)
+        except (OSError, ValueError) as exc:
+            raise WorkbenchMoveError("Path escapes workbench/inbox.", 403) from exc
+
+        if any(part in (EXCLUDED_PARTS | {"ai-bus"}) for part in rel.parts):
+            raise WorkbenchMoveError("Protected or excluded workbench/inbox path.", 403)
+        if not resolved.exists() or not resolved.is_file():
+            raise WorkbenchMoveError(f"Workbench inbox file not found: {normalized}", 404)
+        if resolved.suffix.lower() not in ALLOWED_SUFFIXES:
+            raise WorkbenchMoveError(f"File type not allowed: {resolved.suffix}", 403)
+
+        if dest == "active":
+            dest_root = self.settings.move_root / "workbench" / "active"
+            dest_prefix = "workbench/active"
+        else:
+            dest_root = self.settings.move_root / "workbench" / "outputs" / "archive"
+            dest_prefix = "workbench/outputs/archive"
+
+        target = dest_root / rel
+        if target.exists():
+            if conflict_mode == "rename":
+                stem = target.stem
+                suffix = target.suffix
+                counter = 2
+                while target.exists():
+                    target = target.with_name(f"{stem}_{counter}{suffix}")
+                    counter += 1
+            else:
+                raise WorkbenchMoveError(
+                    f"Destination already exists: {dest_prefix}/{rel.as_posix()}",
+                    409,
+                )
+
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(resolved), str(target))
+
+        parent = candidate.parent
+        while parent != inbox_resolved and parent.is_dir():
+            try:
+                if any(parent.iterdir()):
+                    break
+                parent.rmdir()
+            except OSError:
+                break
+            parent = parent.parent
+
+        moved_to_rel = target.relative_to(dest_root).as_posix()
+        return {
+            "ok": True,
+            "moved_from": f"workbench/inbox/{rel.as_posix()}",
+            "moved_to": f"{dest_prefix}/{moved_to_rel}",
+            "destination": dest,
+            "workbench_inbox": self.list_workbench_inbox(),
         }
 
     @staticmethod

@@ -261,6 +261,59 @@ class SyncTowerInboxTests(unittest.TestCase):
             oracle.shutdown()
             oracle.server_close()
 
+    def _post_move(self, payload: dict) -> tuple[int, dict]:
+        req = Request(
+            f"http://127.0.0.1:{self.port}/api/inbox/workbench/move",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urlopen(req, timeout=5) as resp:
+                return resp.status, json.loads(resp.read().decode("utf-8"))
+        except HTTPError as exc:
+            return exc.code, json.loads(exc.read().decode("utf-8"))
+
+    def test_workbench_move_active_archive_and_safety_guards(self) -> None:
+        # Move SPARK_sample.md -> workbench/active/
+        status, body = self._post_move({"path": "workbench/inbox/SPARK_sample.md", "destination": "active"})
+        self.assertEqual(status, 200)
+        self.assertTrue(body["ok"])
+        self.assertEqual(body["moved_to"], "workbench/active/SPARK_sample.md")
+        self.assertTrue((self.root / "workbench" / "active" / "SPARK_sample.md").is_file())
+        self.assertFalse((self.root / "workbench" / "inbox" / "SPARK_sample.md").exists())
+
+        # Move nested/candidate.yaml -> workbench/outputs/archive/ and prune empty nested/
+        status2, body2 = self._post_move({"path": "workbench/inbox/nested/candidate.yaml", "destination": "archive"})
+        self.assertEqual(status2, 200)
+        self.assertEqual(body2["moved_to"], "workbench/outputs/archive/nested/candidate.yaml")
+        self.assertTrue((self.root / "workbench" / "outputs" / "archive" / "nested" / "candidate.yaml").is_file())
+        self.assertFalse((self.root / "workbench" / "inbox" / "nested").exists())
+
+        # Conflict 409 on active, vs rename on archive
+        (self.root / "workbench" / "inbox" / "SPARK_sample.md").write_text("# Duplicate\n", encoding="utf-8")
+        c_status, _ = self._post_move({"path": "workbench/inbox/SPARK_sample.md", "destination": "active"})
+        self.assertEqual(c_status, 409)
+
+        # Archive with on_conflict=rename
+        (self.root / "workbench" / "outputs" / "archive" / "SPARK_sample.md").write_text("# Old\n", encoding="utf-8")
+        r_status, r_body = self._post_move(
+            {"path": "workbench/inbox/SPARK_sample.md", "destination": "archive", "on_conflict": "rename"}
+        )
+        self.assertEqual(r_status, 200)
+        self.assertEqual(r_body["moved_to"], "workbench/outputs/archive/SPARK_sample_2.md")
+        self.assertTrue((self.root / "workbench" / "outputs" / "archive" / "SPARK_sample_2.md").is_file())
+
+        # Rejections: bad destination (400), traversal (400), .env (403), missing (404), ai-bus (403)
+        self.assertEqual(self._post_move({"path": "workbench/inbox/x.md", "destination": "trash"})[0], 400)
+        self.assertEqual(self._post_move({"path": "workbench/inbox/../secret.md", "destination": "archive"})[0], 400)
+        self.assertEqual(self._post_move({"path": "workbench/inbox/.env", "destination": "archive"})[0], 403)
+        self.assertEqual(self._post_move({"path": "workbench/inbox/missing.md", "destination": "archive"})[0], 404)
+        self.assertEqual(
+            self._post_move({"path": "workbench/inbox/ai-bus/tier0/drop-t0/INTAKE_RECEIPT.yaml", "destination": "archive"})[0],
+            403,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

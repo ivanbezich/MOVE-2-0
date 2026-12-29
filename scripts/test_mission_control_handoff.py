@@ -223,6 +223,88 @@ class TestMcHandoff(unittest.TestCase):
             self.assertEqual(rc, 1)
             self.assertIn("ERROR [delegation_compliance=advisory_paid_unjustified]", err_strict.getvalue())
 
+    def test_closeout_auto_sweep_strict_opt_in_and_collisions(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._seed_workspace(root)
+            inbox = root / "workbench" / "inbox"
+            (inbox / "nested").mkdir(parents=True)
+            (inbox / "ai-bus").mkdir(parents=True)
+            archive = root / "workbench" / "outputs" / "archive"
+            archive.mkdir(parents=True, exist_ok=True)
+
+            # Should be swept: frontmatter CLOSED, YAML promoted, JSON superseded
+            (inbox / "closed_doc.md").write_text("---\nstatus: CLOSED\n---\n# Done\n", encoding="utf-8")
+            (inbox / "nested" / "promoted_item.yaml").write_text("status: promoted\ntitle: P\n", encoding="utf-8")
+            (inbox / "superseded_item.json").write_text(json.dumps({"status": "superseded"}), encoding="utf-8")
+
+            # Pre-existing collision in archive
+            (archive / "closed_doc.md").write_text("existing", encoding="utf-8")
+
+            # Should NOT be swept: open, draft, no status, prose-only mention, ai-bus
+            (inbox / "open_item.md").write_text("---\nstatus: open\n---\n# Open\n", encoding="utf-8")
+            (inbox / "draft_item.yaml").write_text("status: draft\n", encoding="utf-8")
+            (inbox / "prose_only.md").write_text("# Note\n\nstatus: CLOSED\n", encoding="utf-8")
+            (inbox / "ai-bus" / "staged.json").write_text(json.dumps({"status": "closed"}), encoding="utf-8")
+
+            # Dry-run previews without moving
+            dry = mission_control_handoff.create_handoff(
+                root=root,
+                topic="Dry sweep",
+                harness="antigravity",
+                goal="G",
+                decision="D",
+                checkpoint="C",
+                return_point="RP",
+                next_action="NA",
+                compile_snapshot=False,
+                dry_run=True,
+            )
+            self.assertEqual(len(dry["swept_inbox_files"]), 3)
+            self.assertTrue((inbox / "closed_doc.md").is_file())
+
+            # no-sweep skips moving
+            no_sweep = mission_control_handoff.create_handoff(
+                root=root,
+                topic="No sweep",
+                harness="antigravity",
+                goal="G",
+                decision="D",
+                checkpoint="C",
+                return_point="RP",
+                next_action="NA",
+                compile_snapshot=False,
+                sweep_inbox=False,
+            )
+            self.assertEqual(no_sweep["swept_inbox_files"], [])
+            self.assertTrue((inbox / "closed_doc.md").is_file())
+
+            # Real sweep moves only the 3 eligible files and prunes empty nested dir
+            res = mission_control_handoff.create_handoff(
+                root=root,
+                topic="Real sweep",
+                harness="antigravity",
+                goal="G",
+                decision="D",
+                checkpoint="C",
+                return_point="RP",
+                next_action="NA",
+                compile_snapshot=False,
+            )
+            self.assertEqual(len(res["swept_inbox_files"]), 3)
+            self.assertFalse((inbox / "closed_doc.md").exists())
+            self.assertFalse((inbox / "nested").exists())
+            self.assertFalse((inbox / "superseded_item.json").exists())
+
+            self.assertTrue((archive / "closed_doc_2.md").is_file())
+            self.assertTrue((archive / "nested" / "promoted_item.yaml").is_file())
+            self.assertTrue((archive / "superseded_item.json").is_file())
+
+            self.assertTrue((inbox / "open_item.md").is_file())
+            self.assertTrue((inbox / "draft_item.yaml").is_file())
+            self.assertTrue((inbox / "prose_only.md").is_file())
+            self.assertTrue((inbox / "ai-bus" / "staged.json").is_file())
+
 
 if __name__ == "__main__":
     unittest.main()

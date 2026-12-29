@@ -13,6 +13,7 @@ from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 from typing import Any
@@ -58,6 +59,121 @@ BOOKKEEPING_PREFIXES = (
     "continuity/quarantine/",
     "continuity/.mc-local/",
 )
+SWEEPABLE_INBOX_STATUSES = {"closed", "promoted", "superseded"}
+SWEEPABLE_INBOX_SUFFIXES = {".md", ".yaml", ".yml", ".json"}
+SWEEP_EXCLUDED_PARTS = {".git", "node_modules", "__pycache__", ".venv", "dist", "ai-bus"}
+
+
+def _extract_inbox_item_status(path: Path) -> str | None:
+    """Return explicit frontmatter or top-level status for inbox items, never prose."""
+    suffix = path.suffix.lower()
+    try:
+        raw = path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+
+    data: Any = None
+    if suffix == ".md":
+        lines = raw.splitlines()
+        if len(lines) < 3 or lines[0].strip() != "---":
+            return None
+        end_idx = None
+        for idx in range(1, len(lines)):
+            if lines[idx].strip() == "---":
+                end_idx = idx
+                break
+        if end_idx is None:
+            return None
+        try:
+            data = yaml.safe_load("\n".join(lines[1:end_idx]))
+        except yaml.YAMLError:
+            return None
+    elif suffix in {".yaml", ".yml"}:
+        try:
+            data = yaml.safe_load(raw)
+        except yaml.YAMLError:
+            return None
+    elif suffix == ".json":
+        try:
+            data = json.loads(raw)
+        except (ValueError, json.JSONDecodeError):
+            return None
+    else:
+        return None
+
+    if not isinstance(data, dict):
+        return None
+    status = data.get("status")
+    if not isinstance(status, str):
+        return None
+    cleaned = status.strip().lower()
+    return cleaned or None
+
+
+def _unique_archive_target(dest: Path) -> Path:
+    if not dest.exists():
+        return dest
+    stem = dest.stem
+    suffix = dest.suffix
+    counter = 2
+    while True:
+        candidate = dest.with_name(f"{stem}_{counter}{suffix}")
+        if not candidate.exists():
+            return candidate
+        counter += 1
+
+
+def sweep_closed_workbench_inbox(root: Path, *, dry_run: bool = False) -> list[dict[str, str]]:
+    """Move explicitly closed/promoted/superseded workbench/inbox files to workbench/outputs/archive."""
+    root = root.resolve()
+    inbox_dir = root / "workbench" / "inbox"
+    if not inbox_dir.is_dir():
+        return []
+
+    inbox_resolved = inbox_dir.resolve()
+    archive_dir = root / "workbench" / "outputs" / "archive"
+    moved: list[dict[str, str]] = []
+
+    for p in sorted(inbox_dir.rglob("*")):
+        if p.is_symlink() or not p.is_file():
+            continue
+        try:
+            resolved = p.resolve()
+            rel = resolved.relative_to(inbox_resolved)
+        except (OSError, ValueError):
+            continue
+
+        if any(part in SWEEP_EXCLUDED_PARTS for part in rel.parts):
+            continue
+        if resolved.suffix.lower() not in SWEEPABLE_INBOX_SUFFIXES:
+            continue
+
+        status = _extract_inbox_item_status(resolved)
+        if status not in SWEEPABLE_INBOX_STATUSES:
+            continue
+
+        target = _unique_archive_target(archive_dir / rel)
+        moved.append(
+            {
+                "from": f"workbench/inbox/{rel.as_posix()}",
+                "to": f"workbench/outputs/archive/{target.relative_to(archive_dir).as_posix()}",
+                "status": status,
+            }
+        )
+        if not dry_run:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(resolved), str(target))
+            parent = p.parent
+            while parent != inbox_resolved and parent.is_dir():
+                try:
+                    if any(parent.iterdir()):
+                        break
+                    parent.rmdir()
+                except OSError:
+                    break
+                parent = parent.parent
+
+    return moved
 
 
 def _slugify(value: str) -> str:
@@ -744,6 +860,7 @@ def create_handoff(
     candidate_paths: list[str] | None = None,
     write_seal: bool = True,
     compile_snapshot: bool = True,
+    sweep_inbox: bool = True,
     dry_run: bool = False,
 ) -> dict[str, Any]:
     root = root.resolve()
@@ -959,6 +1076,7 @@ def create_handoff(
             touched_paths=touched_paths,
             since_ts=session_started_at,
         )
+        swept_inbox_files = sweep_closed_workbench_inbox(root, dry_run=dry_run) if sweep_inbox else []
 
         return {
             "session_count": next_count,
@@ -975,6 +1093,7 @@ def create_handoff(
             "start_sha": eff_start_sha,
             "end_sha": eff_end_sha,
             "touched_paths": touched_paths,
+            "swept_inbox_files": swept_inbox_files,
             "delegation_compliance": delegation_compliance,
             "created_at": created_at,
             "dry_run": dry_run,
@@ -1053,6 +1172,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--candidate", action="append", dest="candidate_paths", default=None, help="Unconfirmed candidate path staged in workbench/inbox/ (repeatable)")
     parser.add_argument("--no-seal", action="store_true", help="Skip writing continuity/quarantine/<session-id>.json")
     parser.add_argument("--no-compile", action="store_true", help="Skip recompiling continuity/views snapshot")
+    parser.add_argument(
+        "--no-sweep",
+        action="store_true",
+        help="Skip deterministic closeout auto-sweep of closed/promoted/superseded workbench/inbox/ files",
+    )
     parser.add_argument(
         "--strict-delegation",
         action="store_true",
@@ -1162,11 +1286,16 @@ def main(argv: list[str] | None = None) -> int:
         candidate_paths=args.candidate_paths,
         write_seal=not args.no_seal,
         compile_snapshot=not args.no_compile,
+        sweep_inbox=not args.no_sweep,
         dry_run=args.dry_run,
     )
     prefix = "DRY-RUN " if result["dry_run"] else ""
     stream_suffix = f" [stream={result['stream']}]" if result["stream"] != "default" else ""
     print(f"{prefix}HANDOFF {result['session_id']} -> {result['handoff_rel']} (sha={result['anchored_sha']}){stream_suffix}")
+    swept = result.get("swept_inbox_files") or []
+    if swept:
+        summary = ", ".join(f"{e['from']} -> {e['to']} ({e['status']})" for e in swept)
+        print(f"{prefix}INBOX-SWEEP moved {len(swept)} file(s): {summary}")
     dc = result.get("delegation_compliance") or {}
     if dc.get("advisory"):
         print(f"ADVISORY [delegation_compliance={dc.get('status')}]: {dc['advisory']}")

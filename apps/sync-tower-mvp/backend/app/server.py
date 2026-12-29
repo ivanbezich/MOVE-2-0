@@ -14,7 +14,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 
 from .artifact_service import ArtifactAccessError, ArtifactService
 from .config import MvpSettings, get_anchored_sha
-from .inbox_service import InboxService, OracleBridgeError
+from .inbox_service import InboxService, OracleBridgeError, WorkbenchMoveError
 from .night_crew_service import NightCrewService
 from .outbox_service import OutboxService
 from .roadmap_service import RoadmapService
@@ -289,6 +289,15 @@ class SyncTowerMvpHandler(BaseHTTPRequestHandler):
                 self._send_json({"transition": result, "overview": snap_svc.get_overview(active_id)})
                 return
 
+            if path == "/api/inbox/workbench/move":
+                result = InboxService(cfg).move_workbench_item(
+                    str(body.get("path") or ""),
+                    str(body.get("destination") or ""),
+                    on_conflict=str(body.get("on_conflict") or "error"),
+                )
+                self._send_json(result)
+                return
+
             if path.startswith("/api/inbox/pickup/") and path.endswith("/transition"):
                 pickup_id = unquote(path[len("/api/inbox/pickup/") : -len("/transition")]).strip("/")
                 if not pickup_id:
@@ -298,6 +307,8 @@ class SyncTowerMvpHandler(BaseHTTPRequestHandler):
 
             self._send_json({"error": f"Unknown POST endpoint: {path}"}, HTTPStatus.NOT_FOUND)
         except OracleBridgeError as exc:
+            self._send_json({"error": str(exc)}, exc.status_code)
+        except WorkbenchMoveError as exc:
             self._send_json({"error": str(exc)}, exc.status_code)
         except KeyError as exc:
             self._send_json({"error": str(exc)}, HTTPStatus.NOT_FOUND)

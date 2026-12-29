@@ -45,3 +45,4 @@ Ask (or have Hermes / Antigravity ask):
 2. **Sanitize:** Verify privacy tier (`C:\src\move\governance\data-classification.md`) — strip project-specific secrets, private names, or client details so `C:\src\move\` capabilities remain **tier-0-public** and **project-agnostic**.
 3. **Register:** Add or bump the entry in `C:\src\move\capabilities\registry.yaml` (`seed` → `active` → `hardened`).
 4. **Verify:** Run `python "C:\src\move\scripts\verify_move_contracts.py" --root "C:\src\move" --strict` before committing.
+5. **4-Way Inbox Disposition:** Clear every `workbench/inbox/` candidate touched or in scope via one of: **Promote to `OI-*`**, **Park in `seed-vault`**, **Move to `workbench/active/`**, or **Archive to `workbench/outputs/archive/`** (stamping `status: closed | promoted | superseded` lets `mission_control_handoff.py` auto-sweep it at closeout).
