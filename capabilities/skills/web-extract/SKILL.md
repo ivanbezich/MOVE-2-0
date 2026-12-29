@@ -55,8 +55,9 @@ Invoke when you need clean, boilerplate-free Markdown extracted from one or more
    - Write the extracted content to `output_path` with YAML frontmatter:
      - `source_url`, `final_url` (after redirects), `fetched_at` (ISO-8601), `title`, `extraction_method` (`lightweight` | `js-render` | `blocked`), `status` (`ok` | `partial` | `blocked`), `word_count`, and `block_reason` (if blocked).
    - Keep body content clean Markdown (or unedited verbatim text when `mode: verbatim-text`), preserving headings, tables, code blocks, and exact figures/dates.
-4. **Return Bounded Summary:**
+4. **Return Bounded Summary (Skeletonize if `>16 KB`):**
    - Report only the `output_path`, `status`, `title`, `word_count`, and any `block_reason` to the caller so raw page text stays on disk rather than bloating conversational context.
+   - If `output_path` exceeds `16 KB`, run `py -3 -B scripts/artifact_slicer.py skeletonize --input <output_path> --workspace <active_workspace>` and return the resulting Markdown heading-tree skeleton and claim-ticket hash (leaving raw bytes in `<active_workspace>/workbench/.cache/raw/<hash>.dat`). Callers read targeted slices with `py -3 -B scripts/artifact_slicer.py peek --hash <hash> (--lines START:END | --grep PATTERN)`.
 
 ## Outputs
 

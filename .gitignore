@@ -5,6 +5,7 @@ scripts/__pycache__/
 .worktrees/
 workbench/active/outbox/
 workbench/active/sessions/
+workbench/.cache/
 apps/sync-tower/backend/.venv/
 **/__pycache__/
 *.tsbuildinfo
