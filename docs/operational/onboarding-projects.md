@@ -8,9 +8,10 @@
 ## 1. Plane & `LAW-06` Sandbox Lock
 
 Before reading any private source docs or creating files:
-1. Classify **workspace plane** (`engine` | `personal` | `organization`) and **privacy tier** (`tier-0-public` | `tier-1-org-private` | `tier-1-personal-private`).
-2. When operating from `tier-0-public` MOVE Common and touching `tier-1-*` sources, lock an isolated `<ArtifactDir>` sandbox **first**.
-3. Never commit `tier-1-*` paths, names, emails, or Tier-2 secrets into `tier-0-public` (use `${VAR_NAME}` placeholders only).
+1. Query active onboarding tactics: `py -3 -B scripts/lesson_store.py query --store docs/knowledge/lessons.json --tags onboarding` (after each run, stage reusable stripped tactics in `staging/inbox/` for `cap-harvest` under `tags: ["onboarding"]` — zero `tier-1-*` data).
+2. Classify **workspace plane** (`engine` | `personal` | `organization`) and **privacy tier** (`tier-0-public` | `tier-1-org-private` | `tier-1-personal-private`).
+3. When operating from `tier-0-public` MOVE Common and touching `tier-1-*` sources, lock an isolated `<ArtifactDir>` sandbox **first**.
+4. Never commit `tier-1-*` paths, names, emails, or Tier-2 secrets into `tier-0-public` (use `${VAR_NAME}` placeholders only).
 
 ---
 
@@ -22,6 +23,7 @@ Use the deterministic provisioning script to create an independent sibling repos
 py -3 -B scripts/provision_workspace.py --type <user|project|organization> --id <SLUG> --display-name "<NAME>" --workspace <DEST_PATH> --privacy-tier <TIER> --descriptor-dir <DESCRIPTOR_DIR> --register-descriptor
 ```
 
+- **Default repo placement (avoid `C:\src\` clutter):** Put new projects in `C:\src\projects\<slug>\` and new businesses/orgs in `C:\src\organizations\<slug>\` (plain non-Git container folders; each repo inside remains independent with zero nested `.git`). Do not relocate existing live repos.
 - **Private descriptor placement:** For private `project` / `organization` workspaces, place the descriptor strictly under `<USER_WORKSPACE>/staging/projects/` — never in `C:\src\move\workspaces\descriptors\`.
 
 ---
