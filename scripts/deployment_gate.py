@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import fnmatch
 import json
+import py_compile
 import re
 import subprocess
 import sys
@@ -435,6 +436,45 @@ def _run_py_script(root: Path, rel_script: str, args: list[str]) -> tuple[bool, 
     return res.returncode == 0, out
 
 
+def _has_behavioral_changes(paths: list[str]) -> bool:
+    return any(_match_any(p, BEHAVIORAL_ADD_PATTERNS) for p in paths)
+
+
+def run_smoke_tests(root: Path, changed_files: list[str]) -> tuple[bool, dict[str, Any]]:
+    """Run deterministic py_compile on changed Python files + holon lifecycle smoke test."""
+    details: list[str] = []
+    failures: list[str] = []
+
+    py_targets = [
+        root / f for f in changed_files if f.endswith(".py") and (root / f).is_file()
+    ]
+    for py_path in py_targets:
+        try:
+            py_compile.compile(str(py_path), doraise=True)
+            details.append(f"py_compile OK: {_norm(str(py_path.relative_to(root)))}")
+        except py_compile.PyCompileError as exc:
+            failures.append(f"py_compile FAIL ({_norm(str(py_path.relative_to(root)))}): {exc.msg}")
+
+    smoke_script = root / "scripts" / "test_holon_lifecycle_smoke.py"
+    if smoke_script.is_file():
+        ok, out = _run_py_script(root, "scripts/test_holon_lifecycle_smoke.py", [])
+        if ok:
+            details.append("test_holon_lifecycle_smoke.py PASS")
+        else:
+            snippet = out[-400:] if out else "exit != 0"
+            failures.append(f"test_holon_lifecycle_smoke.py FAIL: {snippet}")
+    else:
+        details.append("test_holon_lifecycle_smoke.py not present (skipped)")
+
+    passed = len(failures) == 0
+    return passed, {
+        "status": "pass" if passed else "fail",
+        "py_checked": len(py_targets),
+        "smoke_script_present": smoke_script.is_file(),
+        "details": failures if failures else details,
+    }
+
+
 def run_gate(
     root: Path,
     map_path: Path,
@@ -445,6 +485,7 @@ def run_gate(
     fix_views: bool = False,
     require_live: bool = False,
     skip_contracts: bool = False,
+    enforce_behavioral: bool = False,
     http_probe_fn=probe_http_health,
 ) -> tuple[int, dict[str, Any]]:
     """Run the deployment gate and return (exit_code, report_dict)."""
@@ -484,6 +525,8 @@ def run_gate(
     if mode in ("pre-push", "gate3"):
         acked_paths |= extract_commit_acks(root, base_ref, head_ref, diff_range=diff_label)
 
+    behavioral_enforced = enforce_behavioral and _has_behavioral_changes(changed_files)
+
     # 1. Manifest downstream consumer impact sweep
     missing, satisfied, acked = analyze_manifest_impact(changed_files, dep_map, acked_paths)
     report["checks"]["impact_sweep"] = {
@@ -515,7 +558,7 @@ def run_gate(
     # 3. Contract check wrapper (verify_move_contracts.py --strict)
     if skip_contracts:
         report["checks"]["contracts"] = {"status": "skipped"}
-    elif mode != "pre-commit":
+    elif mode != "pre-commit" or behavioral_enforced:
         ok, out = _run_py_script(root, "scripts/verify_move_contracts.py", ["--root", str(root), "--strict"])
         report["checks"]["contracts"] = {"status": "pass" if ok else "fail", "output": out}
         if not ok:
@@ -657,6 +700,19 @@ def run_gate(
                 "satisfied": satisfied,
             }
 
+    # 8. Deterministic smoke test & py_compile gate (runs when behavioral files change)
+    if _has_behavioral_changes(changed_files) and (mode != "pre-commit" or behavioral_enforced):
+        smoke_ok, smoke_info = run_smoke_tests(root, changed_files)
+        report["checks"]["smoke_tests"] = smoke_info
+        if not smoke_ok:
+            for d in smoke_info.get("details", []):
+                report["blocking_failures"].append(f"[SmokeTest] {d}")
+    else:
+        report["checks"]["smoke_tests"] = {
+            "status": "skipped",
+            "reason": "no behavioral files changed" if not _has_behavioral_changes(changed_files) else "pre-commit advisory mode",
+        }
+
     rev_res = _run_git(root, "rev-parse", "--short", "HEAD")
     system_revision = rev_res.stdout.strip() if rev_res.returncode == 0 and rev_res.stdout.strip() else None
     report["system_revision"] = system_revision
@@ -700,6 +756,13 @@ def _print_human_report(report: dict[str, Any]) -> None:
         print(f"  INFO: Behavioral addition gate {bg_status} ({details or bg.get('added_files', [])}).")
 
 
+    st = report.get("checks", {}).get("smoke_tests", {})
+    if st.get("status") == "pass":
+        print(f"  INFO: Smoke tests passed ({'; '.join(st.get('details', []))}).")
+    elif st.get("status") == "skipped":
+        print(f"  INFO: Smoke tests skipped ({st.get('reason')}).")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="MOVE deterministic post-build deployment gate & impact sweep.")
     parser.add_argument("--root", default=".", help="Repository root path (default: .)")
@@ -711,6 +774,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--fix", action="store_true", help="Auto-recompile stale continuity/views/ snapshots.")
     parser.add_argument("--require-live", action="store_true", help="Require live HTTP health probe even without app changes.")
     parser.add_argument("--skip-contracts", action="store_true", help="Skip verify_move_contracts.py (forbidden in gate3).")
+    parser.add_argument(
+        "--enforce-behavioral",
+        action="store_true",
+        help="In pre-commit mode, block on contracts, smoke tests, and consumer impact when behavioral files are staged.",
+    )
     parser.add_argument("--json", action="store_true", help="Emit machine-readable JSON report.")
     args = parser.parse_args(argv)
 
@@ -729,6 +797,7 @@ def main(argv: list[str] | None = None) -> int:
         fix_views=args.fix,
         require_live=args.require_live,
         skip_contracts=args.skip_contracts,
+        enforce_behavioral=args.enforce_behavioral,
     )
     if args.json:
         print(json.dumps(report, indent=2))

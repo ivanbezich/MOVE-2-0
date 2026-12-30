@@ -4,9 +4,9 @@ workspace_id: move-common
 plane: engine
 privacy_tier: tier-0-public
 title: Sync-Tower SSE (/api/stream) misses direct continuity/items/*.yaml transitions
-lane: backlog
-phase: CONCEIVE
-gate_status: PENDING
+lane: done
+phase: EVOLVE
+gate_status: CLOSED
 wip_weight: 0
 priority: P2-medium
 appetite: xs
@@ -18,10 +18,10 @@ execution_mode: fast-track
 accountable_role: cap-davinci
 domain_lead: cap-ai-systems-engineer
 needs_ivan: false
-builder_session_id: null
-reviewer_session_id: null
+builder_session_id: S-166
+reviewer_session_id: S-172
 blueprint_ref: staging/active/2026-12-29-note-sync-tower-sse-items-watch.md
-receipt_ref: null
+receipt_ref: continuity/receipts/RECEIPT_OI-sync-tower-sse-watch-items.md
 depends_on: []
 accelerates: []
 next_action: Watch continuity/items/ mtimes in apps/sync-tower-mvp/backend/app/server.py
@@ -35,11 +35,11 @@ execution_hints:
   required_capabilities:
   - shell
 created_at: '2026-12-29T19:14:20Z'
-updated_at: '2026-12-29T19:20:25Z'
-version: 1
-last_session_id: S-150
-anchored_sha: bce102b
-handoff_ref: staging/outputs/HANDOFF_S-150_oi_artifact_slicer_ccr_build_wire_across_callers.md
+updated_at: '2026-12-30T21:32:28Z'
+version: 2
+last_session_id: S-172
+anchored_sha: adec0f0
+handoff_ref: staging/outputs/HANDOFF_S-172_reconcile_40df0ce_close_oi_render_deterministic_.md
 provenance:
   source: staging/inbox/2026-12-29-note-sync-tower-sse-items-watch.md
   session_id: S-149

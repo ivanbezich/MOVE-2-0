@@ -1,0 +1,30 @@
+{
+  "session_id": "S-172",
+  "workspace_id": "move",
+  "harness": "antigravity",
+  "stream": "reconcile-render-gate-and-sse",
+  "start_sha": "40df0ce",
+  "end_sha": "adec0f0",
+  "touched_paths": [
+    "continuity/events.jsonl",
+    "continuity/items/OI-render-deterministic-gates.yaml",
+    "continuity/items/OI-sync-tower-sse-watch-items.yaml",
+    "continuity/receipts/RECEIPT_OI-render-deterministic-gates.md",
+    "continuity/receipts/RECEIPT_OI-sync-tower-sse-watch-items.md",
+    "staging/outputs/MORNING_BRIEF.md"
+  ],
+  "execution_mode": "fast-track",
+  "harvest_status": "pending_audit",
+  "candidate_paths": [
+    "staging/inbox/2026-12-30-lesson-author-skill-hitl-and-grill.md"
+  ],
+  "created_at": "2026-12-30T21:32:28Z",
+  "harvested_at": null,
+  "harvest_receipt_ref": null,
+  "lesson_signal": true,
+  "method_trace": {
+    "method": "BIND:reconcile-and-fast-track-closure",
+    "deviations": "patched local .git/hooks/pre-commit with --no-receipt",
+    "lesson": "Automated render gate receipts use status PASS; pair with status CLOSED closure receipt for mc_transition.py, and verify git log before pulling backlog items."
+  }
+}

@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import fnmatch
 import os
 import re
 import subprocess
@@ -17,6 +18,18 @@ _YAML_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 HOOK_MARKER = "# MOVE-MANAGED-HOOK"
 
 LEGACY_OVER_150_SKILLS: set[str] = set()
+
+BEHAVIORAL_PRE_COMMIT_PATTERNS = (
+    "scripts/*.py",
+    "scripts/*.ps1",
+    "scripts/*.sh",
+    "capabilities/skills/*/SKILL.md",
+    "capabilities/skills/*/scripts/*.py",
+    "governance/*.md",
+    "governance/*.yaml",
+    "governance/*.json",
+    "config/schema/*.json",
+)
 
 SECRET_PATTERNS = (
     ("OpenAI-style key", re.compile(r"\bsk-[A-Za-z0-9_-]{20,}\b")),
@@ -132,19 +145,42 @@ def check_pre_commit(repo_root: Path) -> tuple[bool, list[str]]:
             for ln in blocking_lines:
                 errors.append(f"[LedgerParity] {ln}")
 
-    # Advisory downstream impact sweep (<2s; never blocks pre-commit)
+    # Downstream impact + conditional behavioral gate:
+    # - Non-behavioral commits (docs, staging, continuity) stay <2s advisory.
+    # - Behavioral commits (scripts/, capabilities/skills/, governance/, config/schema/)
+    #   block locally on verify_move_contracts --strict, smoke tests, and consumer alignment.
     gate_script = repo_root / "scripts" / "deployment_gate.py"
     dep_map = repo_root / "config" / "dependency-map.yaml"
     if staged_paths and gate_script.is_file() and dep_map.is_file():
+        norm_staged = [p.replace("\\", "/").lstrip("./") for p in staged_paths]
+        touches_behavioral = any(
+            fnmatch.fnmatch(p, pat)
+            for p in norm_staged
+            for pat in BEHAVIORAL_PRE_COMMIT_PATTERNS
+        )
+        gate_args = [sys.executable, "-B", str(gate_script), "--root", str(repo_root), "--mode", "pre-commit"]
+        if touches_behavioral:
+            gate_args.append("--enforce-behavioral")
+        else:
+            gate_args.append("--skip-contracts")
         g_res = subprocess.run(
-            [sys.executable, "-B", str(gate_script), "--root", str(repo_root), "--mode", "pre-commit", "--skip-contracts"],
+            gate_args,
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             check=False,
         )
         for line in (g_res.stdout + "\n" + g_res.stderr).splitlines():
-            if "WARN:" in line:
+            s = line.strip()
+            if "WARN:" in s:
                 print(line, file=sys.stderr)
+            if touches_behavioral and g_res.returncode != 0 and s.startswith("FAIL:"):
+                errors.append(f"[DeploymentGate] {s[5:].strip()}")
+        if touches_behavioral and g_res.returncode != 0 and not any(
+            e.startswith("[DeploymentGate]") for e in errors
+        ):
+            errors.append(f"[DeploymentGate] deployment_gate.py --enforce-behavioral failed (exit {g_res.returncode}).")
 
     return len(errors) == 0, errors
 

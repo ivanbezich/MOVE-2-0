@@ -525,6 +525,56 @@ class TestDeploymentGate(unittest.TestCase):
         self.assertTrue(dg.is_behavioral_addition("scripts/launch.ps1"))
         self.assertTrue(dg.is_behavioral_addition("governance/rules.yaml"))
 
+    def test_pre_commit_enforce_behavioral_blocks_on_smoke_and_contracts(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            _init_temp_repo(root)
+            smoke = root / "scripts" / "test_holon_lifecycle_smoke.py"
+            smoke.write_text("import sys; print('smoke fail'); sys.exit(1)\n", encoding="utf-8")
+            (root / "scripts" / "consumer.py").write_text("# updated\n", encoding="utf-8")
+            _git(root, "add", "scripts/consumer.py")
+
+            code, rep = dg.run_gate(
+                root,
+                root / "config/dependency-map.yaml",
+                mode="pre-commit",
+                enforce_behavioral=True,
+            )
+            self.assertEqual(code, 1)
+            self.assertEqual(rep["checks"]["contracts"]["status"], "pass")
+            self.assertEqual(rep["checks"]["smoke_tests"]["status"], "fail")
+            self.assertTrue(any("[SmokeTest]" in f for f in rep["blocking_failures"]))
+
+            smoke.write_text("import sys; print('smoke ok'); sys.exit(0)\n", encoding="utf-8")
+            code_ok, rep_ok = dg.run_gate(
+                root,
+                root / "config/dependency-map.yaml",
+                mode="pre-commit",
+                enforce_behavioral=True,
+            )
+            self.assertEqual(code_ok, 0, rep_ok["blocking_failures"])
+            self.assertEqual(rep_ok["checks"]["smoke_tests"]["status"], "pass")
+
+    def test_pre_commit_enforce_behavioral_skips_heavy_checks_on_doc_only(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            _init_temp_repo(root)
+            (root / "scripts" / "test_holon_lifecycle_smoke.py").write_text(
+                "import sys; sys.exit(1)\n", encoding="utf-8"
+            )
+            (root / "README.md").write_text("# docs only\n", encoding="utf-8")
+            _git(root, "add", "README.md")
+
+            code, rep = dg.run_gate(
+                root,
+                root / "config/dependency-map.yaml",
+                mode="pre-commit",
+                enforce_behavioral=True,
+            )
+            self.assertEqual(code, 0, rep["blocking_failures"])
+            self.assertEqual(rep["checks"]["contracts"]["status"], "skipped_pre_commit")
+            self.assertEqual(rep["checks"]["smoke_tests"]["status"], "skipped")
+
 
 if __name__ == "__main__":
     unittest.main()

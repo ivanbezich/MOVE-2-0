@@ -14,9 +14,9 @@ summary: 'Move recurring RENDER failure checks out of implementation-guard prose
 next_action: Run mc_boot.py --item OI-render-deterministic-gates, read scripts/verify_move_contracts.py
   and capabilities/skills/implementation-guard/SKILL.md, then draft a minimal Gate-2
   blueprint for the 3-4 deterministic checks + unit tests.
-lane: backlog
-phase: CONCEIVE
-gate_status: PENDING
+lane: done
+phase: EVOLVE
+gate_status: CLOSED
 wip_weight: 0
 priority: P1-high
 appetite: s
@@ -29,19 +29,19 @@ execution_mode: governed
 accountable_role: cap-davinci
 domain_lead: cap-ai-systems-engineer
 needs_ivan: false
-builder_session_id: null
-reviewer_session_id: null
+builder_session_id: git-commit-40df0ce
+reviewer_session_id: S-172
 blueprint_ref: null
-receipt_ref: null
-last_session_id: S-169
-anchored_sha: 8470d61
-handoff_ref: null
+receipt_ref: continuity/receipts/RECEIPT_OI-render-deterministic-gates.md
+last_session_id: S-172
+anchored_sha: adec0f0
+handoff_ref: staging/outputs/HANDOFF_S-172_reconcile_40df0ce_close_oi_render_deterministic_.md
 depends_on: []
 settled_framing: []
 open_questions: []
 created_at: '2026-12-30T16:04:55Z'
-updated_at: '2026-12-30T16:04:55Z'
-version: 1
+updated_at: '2026-12-30T21:32:28Z'
+version: 2
 provenance:
   source: mc_intake
   session_id: S-169

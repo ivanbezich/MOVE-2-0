@@ -216,6 +216,21 @@ class TestGitHooks(unittest.TestCase):
         ok2, errs2 = install_git_hooks.check_pre_commit(self.repo)
         self.assertTrue(ok2, errs2)
 
+    def test_pre_commit_blocks_behavioral_smoke_failure_and_passes_when_fixed(self) -> None:
+        self._seed_deployment_gate_fixture()
+        smoke = self.repo / "scripts" / "test_holon_lifecycle_smoke.py"
+        smoke.write_text("import sys; print('boom'); sys.exit(1)\n", encoding="utf-8")
+        (self.repo / "scripts" / "consumer.py").write_text("# changed behavior\n", encoding="utf-8")
+        _git(self.repo, "add", "scripts/consumer.py")
+
+        ok, errs = install_git_hooks.check_pre_commit(self.repo)
+        self.assertFalse(ok)
+        self.assertTrue(any("[DeploymentGate]" in e and "[SmokeTest]" in e for e in errs), errs)
+
+        smoke.write_text("import sys; sys.exit(0)\n", encoding="utf-8")
+        ok2, errs2 = install_git_hooks.check_pre_commit(self.repo)
+        self.assertTrue(ok2, errs2)
+
 
 if __name__ == "__main__":
     unittest.main()
