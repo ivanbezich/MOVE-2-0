@@ -1,0 +1,20 @@
+{
+  "session_id": "S-114",
+  "workspace_id": "move",
+  "harness": "antigravity",
+  "stream": "business-holon-onboarding-spike",
+  "start_sha": "04584a5",
+  "end_sha": "f79617a",
+  "touched_paths": [
+    "docs/blueprints/BLUEPRINT_OI-sync-tower-refactoring.md",
+    "scripts/mc_move.py"
+  ],
+  "execution_mode": "exploratory",
+  "harvest_status": "harvested",
+  "candidate_paths": [
+    "staging/active/WORKFLOW_business_holon_onboarding.md"
+  ],
+  "created_at": "2026-12-28T11:37:10Z",
+  "harvested_at": "2026-12-29T02:07:51Z",
+  "harvest_receipt_ref": "S-122-harvest-audit"
+}

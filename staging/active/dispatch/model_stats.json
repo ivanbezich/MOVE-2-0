@@ -1,0 +1,62 @@
+{
+  "bulk_synthesis::axforge-free": {
+    "avg_ms": 35594,
+    "fail": 2,
+    "ok": 0,
+    "runs": 2
+  },
+  "bulk_synthesis::gemini-ai-studio-free": {
+    "avg_ms": 2316,
+    "fail": 0,
+    "ok": 2,
+    "runs": 2
+  },
+  "bulk_synthesis::groq-free": {
+    "avg_ms": 2605,
+    "fail": 0,
+    "ok": 4,
+    "runs": 4
+  },
+  "bulk_synthesis::openrouter-hermes": {
+    "avg_ms": 1359,
+    "fail": 2,
+    "ok": 0,
+    "runs": 2
+  },
+  "bulk_synthesis::sambanova-free": {
+    "avg_ms": 265,
+    "fail": 2,
+    "ok": 0,
+    "runs": 2
+  },
+  "deep_reasoning::axforge-free": {
+    "avg_ms": 21470,
+    "fail": 0,
+    "ok": 1,
+    "runs": 1
+  },
+  "deep_reasoning::nvidia-nim-free": {
+    "avg_ms": 29544,
+    "fail": 1,
+    "ok": 1,
+    "runs": 2
+  },
+  "deep_reasoning::ollama-local-qwen3": {
+    "avg_ms": 90023,
+    "fail": 1,
+    "ok": 0,
+    "runs": 1
+  },
+  "deep_reasoning::oracle-ollama-arm-01": {
+    "avg_ms": 90174,
+    "fail": 1,
+    "ok": 0,
+    "runs": 1
+  },
+  "deep_reasoning::sambanova-free": {
+    "avg_ms": 235,
+    "fail": 2,
+    "ok": 0,
+    "runs": 2
+  }
+}

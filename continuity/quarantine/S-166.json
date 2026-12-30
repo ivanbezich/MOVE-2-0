@@ -1,0 +1,34 @@
+{
+  "session_id": "S-166",
+  "workspace_id": "move",
+  "harness": "antigravity",
+  "stream": "default",
+  "start_sha": "7f43e18",
+  "end_sha": "40bd819",
+  "touched_paths": [
+    "apps/sync-tower-mvp/backend/app/server.py",
+    "apps/sync-tower-mvp/backend/tests/test_server.py",
+    "capabilities/skills/test-driven-development/writing-good-tests.md",
+    "capabilities/skills/ux-ui-engineer/references/craft-and-critique.md",
+    "config/schema/mission-control-snapshot.schema.json",
+    "docs/blueprints/BLUEPRINT_OI-sync-tower-refactoring.md",
+    "docs/knowledge/galileo-index.json",
+    "docs/reference/ONBOARDING_REFERENCE_LIBRARY.md",
+    "docs/reference/SKILL_CANDIDATES_CATALOG.md",
+    "scripts/compile_mission_control.py",
+    "scripts/test_mission_control.py",
+    "staging/inbox/2026-12-29-galileo-vet-last30days-graphify-ecc-orca.md"
+  ],
+  "execution_mode": "fast-track",
+  "harvest_status": "none",
+  "candidate_paths": [],
+  "created_at": "2026-12-30T12:13:26Z",
+  "harvested_at": null,
+  "harvest_receipt_ref": null,
+  "lesson_signal": false,
+  "method_trace": {
+    "method": "BIND:Express+L-013",
+    "deviations": "Fixed major reviewer findings in both Bucket C and SSE watcher before local commit",
+    "lesson": "Always enforce containment+.is_file() on path checks and single-flight locks on per-tab SSE handlers"
+  }
+}

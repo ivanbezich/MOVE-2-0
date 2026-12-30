@@ -1,0 +1,40 @@
+{
+  "session_id": "S-140",
+  "workspace_id": "move",
+  "harness": "antigravity",
+  "stream": "default",
+  "start_sha": "e115f51",
+  "end_sha": "4165b33",
+  "touched_paths": [
+    "capabilities/skills/davinci/SKILL.md",
+    "capabilities/skills/galileo/SKILL.md",
+    "capabilities/skills/project-dashboard/SKILL.md",
+    "capabilities/skills/scriba/SKILL.md",
+    "capabilities/skills/solution-architect/SKILL.md",
+    "capabilities/skills/system-evaluator/SKILL.md",
+    "config/dependency-map.yaml",
+    "continuity/items/OI-operations-glidepaths.yaml",
+    "continuity/items/OI-system-optimization.yaml",
+    "continuity/items/OI-tracker-entry-routing-and-continuation-gate.yaml",
+    "continuity/quarantine/S-135.json",
+    "continuity/quarantine/S-138.json",
+    "docs/blueprints/BLUEPRINT_OI-sync-tower-refactoring.md",
+    "docs/knowledge/lessons.json",
+    "scripts/deployment_gate.py",
+    "scripts/mc_move.py",
+    "scripts/mission_control_transition.py",
+    "scripts/test_deployment_gate.py"
+  ],
+  "execution_mode": "governed",
+  "harvest_status": "none",
+  "candidate_paths": [],
+  "created_at": "2026-12-29T16:34:15Z",
+  "harvested_at": null,
+  "harvest_receipt_ref": null,
+  "lesson_signal": false,
+  "method_trace": {
+    "method": "council -> bounded implementation",
+    "deviations": "Checked deployment_gate.py and dependency-map.yaml before council, discovering existing 5-edge gate instead of building a duplicate",
+    "lesson": "Keep caller-skill impact enforcement in deployment_gate.py + dependency-map.yaml and lesson capture in cap-harvest (L-002)"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "session_id": "S-147",
+  "workspace_id": "move",
+  "harness": "antigravity",
+  "stream": "default",
+  "start_sha": "842260f",
+  "end_sha": "9b94022",
+  "touched_paths": [
+    "apps/sync-tower-mvp/frontend/src/components/CopyBootButton.tsx",
+    "apps/sync-tower-mvp/frontend/src/components/GatesQueuePanel.tsx",
+    "apps/sync-tower-mvp/frontend/src/components/MissionBriefPanel.tsx",
+    "apps/sync-tower-mvp/frontend/src/components/MissionControlBoardPanel.tsx",
+    "apps/sync-tower-mvp/frontend/src/components/OperationsBoardPanel.tsx",
+    "apps/sync-tower-mvp/frontend/src/components/RoadmapSprintsPanel.tsx",
+    "config/delegation-scopes.yaml",
+    "continuity/events.jsonl",
+    "continuity/items/OI-operations-glidepaths.yaml",
+    "continuity/items/OI-system-optimization.yaml",
+    "continuity/items/OI-tracker-entry-routing-and-continuation-gate.yaml",
+    "docs/blueprints/BLUEPRINT_OI-move-tokenomics-router-hardening.md",
+    "docs/blueprints/BLUEPRINT_OI-sync-tower-refactoring.md",
+    "scripts/routing_maintenance.py",
+    "scripts/test_routing_maintenance.py"
+  ],
+  "execution_mode": "fast-track",
+  "harvest_status": "none",
+  "candidate_paths": [],
+  "created_at": "2026-12-29T17:51:56Z",
+  "harvested_at": null,
+  "harvest_receipt_ref": null,
+  "lesson_signal": false,
+  "method_trace": {
+    "method": "Express fast-track",
+    "deviations": "none",
+    "lesson": "Converted outer button wrappers to div role=button to avoid nested buttons when placing CopyBootButton inside cards."
+  }
+}

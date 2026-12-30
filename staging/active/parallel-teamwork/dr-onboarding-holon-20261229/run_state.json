@@ -1,0 +1,52 @@
+{
+  "run_id": "dr-onboarding-holon-20261229",
+  "trace_id": "tr-s153-onboarding-holon",
+  "mode": "council",
+  "privacy_tier": "tier-0-public",
+  "active_workspace": "c:/src/move",
+  "objective": "Multi-pass GALILEO research across high-reputation repos and handbooks to design an all-inclusive, modular MOVE Onboarding Holon and populate a reusable Reference Library.",
+  "checkpoint": {
+    "session_id": "S-153",
+    "phase": "CONCEIVE",
+    "gate_status": "AWAITING_GATE_1",
+    "timestamp": "2026-12-29T18:29:28-06:00",
+    "reference_library": "docs/reference/ONBOARDING_REFERENCE_LIBRARY.md",
+    "concept_brief": "staging/active/CONCEPT_OI-onboarding-holon-v2.md",
+    "anchored_sha": "809c183",
+    "notes": "Stages 1-4 complete (Tracks A-D, Round-2 verifications, NotebookLM synthesis, Red-Team A/B, Critic del_8c63c47a [same Gemini family; schedule cross-family review at Gate 2/4], 4 Universal Patterns + Layer 9 additions from v1.0 briefing). Uncommitted; push held."
+  },
+  "tasks": {
+    "track-a": {
+      "status": "running",
+      "attempt": 1,
+      "lens": "Template & Lifecycle Engines (Copier, Cookiecutter/Cruft, Backstage Scaffolder)",
+      "output_path": "staging/active/dr-onboarding-holon/track-a-template-lifecycle.md",
+      "assigned_provider": "antigravity-self-subagent",
+      "model_family": "gemini"
+    },
+    "track-b": {
+      "status": "running",
+      "attempt": 1,
+      "lens": "Agentic & Brownfield Onboarding Repos (GSD, gh-aw, agentic-bootstrap, BMAD-METHOD, AgentOS, ai-operating-system, Spec Kit, OpenSpec)",
+      "output_path": "staging/active/dr-onboarding-holon/track-b-agentic-brownfield.md",
+      "assigned_provider": "antigravity-self-subagent",
+      "model_family": "gemini"
+    },
+    "track-c": {
+      "status": "running",
+      "attempt": 1,
+      "lens": "Handbook-First & Venture/Initiative Intake (GitLab, PostHog, Basecamp Shape Up)",
+      "output_path": "staging/active/dr-onboarding-holon/track-c-handbook-venture-intake.md",
+      "assigned_provider": "antigravity-self-subagent",
+      "model_family": "gemini"
+    },
+    "track-d": {
+      "status": "running",
+      "attempt": 1,
+      "lens": "Internal MOVE Baseline Audit (S-114 spike, Tier A/B docs, provision_workspace.py)",
+      "output_path": "staging/active/dr-onboarding-holon/track-d-move-baseline.md",
+      "assigned_provider": "local-ollama",
+      "model_family": "gemma4-compress"
+    }
+  }
+}

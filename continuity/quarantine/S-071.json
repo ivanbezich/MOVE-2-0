@@ -1,0 +1,24 @@
+{
+  "session_id": "S-071",
+  "workspace_id": "move",
+  "harness": "antigravity",
+  "stream": "default",
+  "start_sha": "6b4eefd",
+  "end_sha": "d772ba5",
+  "touched_paths": [
+    "capabilities/skills/execution-blueprint-planner/SKILL.md",
+    "continuity/items/OI-enforce-rule12-research-gate.yaml",
+    "continuity/items/OI-governance-plain-language-naming.yaml",
+    "continuity/receipts/RECEIPT_OI-enforce-rule12-research-gate.md",
+    "docs/blueprints/BLUEPRINT_OI-enforce-rule12-research-gate.md",
+    "docs/knowledge/galileo-index.json",
+    "scripts/test_rule12_research_gate.py",
+    "scripts/verify_move_contracts.py"
+  ],
+  "execution_mode": "governed",
+  "harvest_status": "harvested",
+  "candidate_paths": [],
+  "created_at": "2026-12-26T16:33:48Z",
+  "harvested_at": "2026-12-26T12:00:00-06:00",
+  "harvest_receipt_ref": "cap-harvest audit: grounded vs git diff 6b4eefd..d772ba5 (6 files, 481 insertions / 13 deletions). Skill: execution-blueprint-planner updated with Rule 12 research_ref/spike_ref check. Decision: fail-closed R0 for Rule 12 (OI-enforce-rule12-research-gate). Receipt RECEIPT_OI-enforce-rule12-research-gate.md complete; 9/9 unit tests; verify_move_contracts --strict PASS; compile_mission_control --verify PASS; DEC-06 ACCEPT. Commit d772ba5 pushed to origin/main. No new capabilities or rules to register."
+}

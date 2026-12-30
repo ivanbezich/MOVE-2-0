@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Restore Ollama on Kaggle</title>
+<style>
+  :root {
+    --foreground: #e2e8f0;
+    --muted-foreground: #94a3b8;
+    --accent: #38bdf8;
+    --border: #334155;
+    --card: #0f172a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: var(--foreground);
+    background: transparent;
+    line-height: 1.6;
+    padding: 24px;
+  }
+  h1 { font-size: 1.5rem; margin-bottom: 8px; letter-spacing: -0.02em; }
+  .subtitle { color: var(--muted-foreground); font-size: 0.95rem; margin-bottom: 24px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+  pre {
+    background: #020617;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px;
+    overflow-x: auto;
+    font-size: 0.85rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    margin-bottom: 16px;
+  }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.9em; }
+  .inline-code { background: #1e293b; padding: 2px 6px; border-radius: 4px; color: var(--accent); }
+  h2 { font-size: 1.1rem; margin: 20px 0 8px; color: var(--accent); }
+  ul { margin: 8px 0 16px 20px; color: var(--muted-foreground); }
+  li { margin-bottom: 6px; }
+  .badge {
+    display: inline-block;
+    background: #1e293b;
+    border: 1px solid var(--border);
+    color: var(--accent);
+    font-size: 0.75rem;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-right: 8px;
+    margin-bottom: 8px;
+  }
+  .warning {
+    background: #7f1d1d;
+    color: #fecaca;
+    border: 1px solid #991b1b;
+    padding: 12px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    margin-bottom: 16px;
+  }
+  .copy-btn {
+    background: var(--accent);
+    color: #0f172a;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 4px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.85rem;
+  }
+  .copy-btn:hover { opacity: 0.9; }
+  .steps { counter-reset: step; margin: 12px 0 16px 0; }
+  .steps li { counter-increment: step; list-style: none; margin-bottom: 10px; padding-left: 30px; position: relative; }
+  .steps li::before { content: counter(step); background: var(--accent); color: #0f172a; font-weight: 700; border-radius: 50%; width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; position: absolute; left: 0; top: 1px; font-size: 0.8rem; }
+</style>
+</head>
+<body>
+
+<h1>Restore Ollama on Kaggle</h1>
+<p class="subtitle">Reinstall Ollama, start <code class="inline-code">ollama serve</code>, pull models, and verify API access on a Kaggle GPU notebook.</p>
+
+<div class="badge">Kaggle Notebook</div>
+<div class="badge">Enable Internet</div>
+<div class="badge">GPU: T4 / P100</div>
+
+<div class="warning">
+  <strong>Ephemeral environment:</strong> Kaggle wipes <code class="inline-code">~/.ollama</code> when the session ends. Re-run this script each session, or restore models from a Kaggle Dataset.
+</div>
+
+<div class="card">
+  <h2>Notebook setup</h2>
+  <ul>
+    <li>Notebook settings → <strong>Internet: On</strong></li>
+    <li>Accelerator → <strong>GPU (T4 or P100)</strong></li>
+    <li>Paste the cell below into a code cell prefixed with <code class="inline-code">!</code> (or use <code class="inline-code">%%bash</code>)</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h2>Script</h2>
+  <pre id="script">#!/usr/bin/env bash
+# restore-ollama-on-kaggle.sh
+#
+# Paste this into a Kaggle notebook code cell (prefixed with `!` or run in
+# %%bash) to (re)install Ollama, start ollama serve, pull models, and verify
+# API access on a Kaggle GPU notebook.
+#
+# Kaggle notebooks are ephemeral: ~/.ollama is wiped when the session ends.
+# Re-run this script each session (or restore models from a Kaggle Dataset).
+#
+# Notebook settings: enable Internet, add a GPU accelerator (T4/P100).
+
+set -euo pipefail
+
+echo "== 0. GPU check =="
+nvidia-smi || echo "WARNING: no GPU detected — Ollama will run on CPU (slow)."
+
+echo "== 1. Install Ollama =="
+if ! command -v ollama &gt;/dev/null 2&gt;&amp;1; then
+  curl -fsSL https://ollama.com/install.sh | sh
+else
+  echo "Ollama already installed: $(ollama --version)"
+fi
+
+echo "== 2. Start ollama serve (background) =="
+if pgrep -x ollama &gt;/dev/null 2&gt;&amp;1; then
+  echo "ollama serve already running."
+else
+  nohup ollama serve &gt; /tmp/ollama-serve.log 2&gt;&amp;1 &
+  for i in $(seq 1 30); do
+    if curl -sf http://localhost:11434/api/tags &gt;/dev/null 2&gt;&amp;1; then
+      echo "ollama serve is up."
+      break
+    fi
+    sleep 1
+  done
+  curl -sf http://localhost:11434/api/tags &gt;/dev/null || { echo "ERROR: ollama serve failed to start; see /tmp/ollama-serve.log"; exit 1; }
+fi
+
+echo "== 3. Pull models =="
+MODELS="${OLLAMA_MODELS:-qwen3:4b}"
+for m in $MODELS; do
+  echo "Pulling $m ..."
+  ollama pull "$m"
+done
+
+echo "== 4. Installed models =="
+ollama list
+
+echo "== 5. API smoke test =="
+curl -s http://localhost:11434/api/tags | python3 -m json.tool &gt;/dev/null &amp;&amp; echo "API reachable at http://localhost:11434"
+
+echo "== 6. Example generate call =="
+curl -s http://localhost:11434/api/generate \
+  -H "Content-Type: application/json" \
+  -d '{"model":"qwen3:4b","prompt":"Say OK if Ollama on Kaggle is working.","stream":false}' \
+  | python3 -c "import sys,json; print(json.load(sys.stdin).get('response','&lt;no response&gt;'))"
+
+echo "DONE. Ollama API: http://localhost:11434"</pre>
+  <button class="copy-btn" id="copyBtn">Copy script</button>
+</div>
+
+<div class="card">
+  <h2>What it does</h2>
+  <ol class="steps">
+    <li><strong>GPU check</strong> — runs <code class="inline-code">nvidia-smi</code>; warns if no GPU (CPU fallback is slow).</li>
+    <li><strong>Install Ollama</strong> — official install script if <code class="inline-code">ollama</code> isn't on PATH.</li>
+    <li><strong>Start <code class="inline-code">ollama serve</code></code> — background daemon, waits up to 30s for <code class="inline-code">localhost:11434</code>.</li>
+    <li><strong>Pull models</strong> — default <code class="inline-code">qwen3:4b</code>; override with <code class="inline-code">OLLAMA_MODELS="qwen3:4b llama3.2"</code>.</li>
+    <li><strong>Verify API</strong> — <code class="inline-code">curl /api/tags</code> plus a smoke-test <code class="inlinecode">/api/generate</code> call.</li>
+  </ol>
+</div>
+
+<div class="card">
+  <h2>Source</h2>
+  <p>Saved in repo: <code class="inline-code">staging/outputs/restore-ollama-on-kaggle.sh</code> (bash syntax verified with <code class="inline-code">bash -n</code>).</p>
+</div>
+
+<script>
+  document.getElementById('copyBtn').addEventListener('click', async () => {
+    const text = document.getElementById('script').textContent;
+    await navigator.clipboard.writeText(text);
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy script', 1500);
+  });
+</script>
+
+</body>
+</html>

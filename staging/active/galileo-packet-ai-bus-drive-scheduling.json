@@ -1,0 +1,73 @@
+{
+  "packet_id": "galileo-pkt-2026-12-27-ai-bus-drive-scheduling",
+  "task_id": "oi-ai-bus-daily-refresh-scheduling",
+  "target_role": "technical-writer",
+  "privacy_tier": "tier-0-public",
+  "status": "needs_review",
+  "scriba_cert_required": false,
+  "generated_at": "2026-12-27T14:10:16Z",
+  "citations": [
+    {
+      "entry_id": "web-apps-script-quotas-2026",
+      "source_type": "web_reference",
+      "privacy_tier": "tier-0-public",
+      "status": "verified",
+      "title": "Quotas for Google Services \u2014 Apps Script (consumer vs Workspace quotas, trigger runtime)",
+      "accessed_date": "2026-12-27",
+      "verified_excerpt": "Docs (updated 2026-09-03): Apps Script quotas are per user and reset 24h after first request; consumer accounts get 'Triggers total runtime' 90 min/day (Workspace 6 hr/day), URL Fetch 20,000 calls/day (Workspace 100,000), script runtime 6 min/execution, max 20 triggers/user/script; quota errors throw exceptions and halt the script.",
+      "url": "https://developers.google.com/apps-script/guides/services/quotas"
+    },
+    {
+      "entry_id": "web-apps-script-time-triggers-2026",
+      "source_type": "web_reference",
+      "privacy_tier": "tier-0-public",
+      "status": "verified",
+      "title": "Installable Triggers \u2014 Apps Script time-driven (clock) triggers",
+      "accessed_date": "2026-12-27",
+      "verified_excerpt": "Installable time-driven triggers act like cron jobs: 'Time-driven triggers let scripts execute at a particular time or on a recurring interval, as frequently as every minute or as infrequently as once per month.' They run under the account of the person who created them and are subject to Apps Script trigger quota limits. Requires the script project to be authorized by the owner.",
+      "url": "https://developers.google.com/apps-script/guides/triggers/installable"
+    },
+    {
+      "entry_id": "web-drive-api-quotas-2026",
+      "source_type": "web_reference",
+      "privacy_tier": "tier-0-public",
+      "status": "verified",
+      "title": "Drive API and MCP server quotas (per-minute per-project & per-user limits, 403/429 throttling)",
+      "accessed_date": "2026-12-27",
+      "verified_excerpt": "Docs (updated 2026-12-12): Drive API quotas are per minute per project (1,000,000 quota units), per minute per user per project (325,000 units) and per day per project (1 TiB egress, not yet enforced). Exceeding yields 403 'User rate limit exceeded' or 429 'Rate limit exceeded' and recommends exponential backoff. From May 1, 2026 Gmail/Calendar/Drive APIs carry updated usage quotas and Standard Tier limits.",
+      "url": "https://developers.google.com/workspace/drive/api/guides/quotas"
+    },
+    {
+      "entry_id": "web-workspace-api-usage-tiers-2026",
+      "source_type": "web_reference",
+      "privacy_tier": "tier-0-public",
+      "status": "verified",
+      "title": "Usage tiers and quotas for Google Workspace APIs and MCP servers (Standard vs Scaled Tier rollout)",
+      "accessed_date": "2026-12-27",
+      "verified_excerpt": "Standard Tier is default and free; GA Workspace MCP servers capped at 5,000 requests/day/project/product. From Feb 1, 2027 external AI agents accessing Workspace data must use Google Workspace MCP servers or the gwscli; from Apr 1, 2027 Workspace begins enforcing standard usage limits across all Cloud projects and Scaled Tier billing takes effect.",
+      "url": "https://developers.google.com/workspace/guides/quota-usage-tiers"
+    },
+    {
+      "entry_id": "web-drive-for-desktop-mount-2026",
+      "source_type": "web_reference",
+      "privacy_tier": "tier-0-public",
+      "status": "verified",
+      "title": "Use Google Drive for desktop \u2014 mounted drive syncs files automatically",
+      "accessed_date": "2026-12-27",
+      "verified_excerpt": "Google Drive for desktop exposes Google Drive as a mounted drive on the computer; 'Any edits you make to files sync automatically to your computer and to Google Drive' and files can be worked on locally and offline. Writing a file into the mounted folder is a normal local file operation; the Drive client performs the cloud upload/sync.",
+      "url": "https://support.google.com/drive/answer/10838124?hl=en"
+    },
+    {
+      "entry_id": "web-cloud-run-scheduled-jobs-2026",
+      "source_type": "web_reference",
+      "privacy_tier": "tier-0-public",
+      "status": "verified",
+      "title": "Execute jobs on a schedule \u2014 Cloud Run jobs + Cloud Scheduler",
+      "accessed_date": "2026-12-27",
+      "verified_excerpt": "Cloud Scheduler can invoke a Cloud Run job on a unix-cron schedule (gcloud scheduler jobs create http ... --uri=.../jobs/JOB:run --oauth-service-account-email ...). Requires billing/quotas and IAM roles cloudscheduler.admin + run.invoker; runs in a Google Cloud project using that project's quota.",
+      "url": "https://docs.cloud.google.com/run/docs/execute/jobs-on-schedule"
+    }
+  ],
+  "conflicts": [],
+  "gaps": []
+}

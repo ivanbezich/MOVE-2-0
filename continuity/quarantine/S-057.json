@@ -1,0 +1,32 @@
+{
+  "session_id": "S-057",
+  "workspace_id": "move",
+  "harness": "antigravity",
+  "stream": "default",
+  "start_sha": "826e70e",
+  "end_sha": "a022988",
+  "touched_paths": [
+    "AGENTS.md",
+    "capabilities/registry.yaml",
+    "capabilities/skills/author-skill/SKILL.md",
+    "capabilities/skills/galileo/SKILL.md",
+    "capabilities/skills/notebooklm/SKILL.md",
+    "capabilities/skills/notebooklm/references/setup.md",
+    "capabilities/skills/session-start/SKILL.md",
+    "config/delegation-scopes.yaml",
+    "config/schema/delegation-scopes.schema.json",
+    "continuity/events.jsonl",
+    "continuity/items/OI-governance-plain-language-naming.yaml",
+    "continuity/items/OI-mcp-router-model-rules-vetting.yaml",
+    "docs/blueprints/BLUEPRINT_OI-mcp-router-model-rules-vetting.md",
+    "scripts/mission_control_router.py",
+    "scripts/test_mission_control_router.py",
+    "scripts/verify_move_contracts.py"
+  ],
+  "execution_mode": "governed",
+  "harvest_status": "harvested",
+  "candidate_paths": [],
+  "created_at": "2026-12-25T23:41:13Z",
+  "harvested_at": "2026-12-26T00:27:46Z",
+  "harvest_receipt_ref": "continuity/receipts/RECEIPT_OI-mcp-router-model-rules-vetting.md"
+}

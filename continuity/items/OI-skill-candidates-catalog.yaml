@@ -35,5 +35,8 @@ open_questions:
   spike-first evaluation?
 - Resolve the 3 truncated URLs noted in skill-catalog.md (cloudflare/security*, heygen-com/hyperframes*,
   nextlevelbuilder/ui*).
-updated_at: '2026-12-23T03:23:38Z'
+updated_at: '2026-12-30T13:14:08Z'
 version: 2
+last_session_id: S-168
+anchored_sha: 1bd7785
+handoff_ref: staging/outputs/HANDOFF_S-168_skill_evals_hallmark_security_audit_impeccable_p.md

@@ -1,10 +1,9 @@
 # Local reading index only. These keys do not register topics or grant authority.
-current: session-s-162
-scope: GALILEO authority-tier, gstack deep eval, skill_context_reporter, and L-013
-  mechanical gate
+current: session-s-166
+scope: Hygiene pass, receipt_audit L-013 fix, OI-sync-tower-sse-watch-items fix
 decisions_due: &id001 []
-return_point: main @ 138c3d0 (origin/main synced); staging/inbox/ has 1 unrelated
-  note (2026-12-29-galileo-vet-last30days-graphify-ecc-orca.md).
+return_point: main @ 40bd819 (push held); staging/inbox/ empty; next item OI-project-and-business-onboarding
+  or push authorization.
 supersedes: Supersedes S-110 return point; preserves all default spend/push/profile-write
   holds.
 holds:
@@ -181,8 +180,15 @@ sources:
   session-s-163: staging/outputs/HANDOFF_S-163_s_161_resume_vet_ecc_orca_tighten_push_l_012.md
   session-s-162: staging/outputs/HANDOFF_S-162_galileo_authority_tier_gstack_deep_eval_skill_co.md
   session-s-164: staging/outputs/HANDOFF_S-164_close_oi_artifact_slicer_ccr_at_gate_4_headroom_.md
-session_count: 164
-latest_session: S-164
+  session-s-165: staging/outputs/HANDOFF_S-165_skill_evals_superpowers_open_generative_ai_12_sk.md
+  session-s-166: staging/outputs/HANDOFF_S-166_hygiene_pass_receipt_audit_l_013_fix_oi_sync_tow.md
+  session-s-167: staging/outputs/HANDOFF_S-167_ueom_v2_0_enterprise_blueprints_notion_hub_adapt.md
+  session-s-168: staging/outputs/HANDOFF_S-168_skill_evals_hallmark_security_audit_impeccable_p.md
+  session-s-169: staging/outputs/HANDOFF_S-169_oi_project_and_business_onboarding_tier_a_gate_4.md
+  session-s-171: staging/outputs/HANDOFF_S-171_harvest_s_165_s_169_ship_cap_meet_me_v0_2_1_run_.md
+  session-s-170: staging/outputs/HANDOFF_S-170_galileo_v2_1_2_concept_eval_zero_shelfware_upgra.md
+session_count: 171
+latest_session: S-171
 last_harness: antigravity
 streams:
   oi-gdrive-organize-and-bind:
@@ -230,20 +236,18 @@ streams:
     status: closed
     updated_at: '2026-12-22T05:43:08Z'
   default:
-    current: session-s-162
-    topic: GALILEO authority-tier, gstack deep eval, skill_context_reporter, and L-013
-      mechanical gate
-    scope: GALILEO authority-tier, gstack deep eval, skill_context_reporter, and L-013
-      mechanical gate
+    current: session-s-166
+    topic: Hygiene pass, receipt_audit L-013 fix, OI-sync-tower-sse-watch-items fix
+    scope: Hygiene pass, receipt_audit L-013 fix, OI-sync-tower-sse-watch-items fix
     decisions_due: *id001
-    return_point: main @ 138c3d0 (origin/main synced); staging/inbox/ has 1 unrelated
-      note (2026-12-29-galileo-vet-last30days-graphify-ecc-orca.md).
+    return_point: main @ 40bd819 (push held); staging/inbox/ empty; next item OI-project-and-business-onboarding
+      or push authorization.
     supersedes: Supersedes S-110 return point; preserves all default spend/push/profile-write
       holds.
-    latest_session: S-162
+    latest_session: S-166
     last_harness: antigravity
     status: paused
-    updated_at: '2026-12-30T05:39:29Z'
+    updated_at: '2026-12-30T12:13:26Z'
   skill-authoring-and-galileo-research:
     current: session-s-009
     topic: MOVE contract verification extended for top-level related_skills / requires_skills
@@ -480,6 +484,72 @@ streams:
     last_harness: antigravity
     status: closed
     updated_at: '2026-12-30T05:34:47Z'
+  skill-eval-ponytail-refs:
+    current: session-s-165
+    topic: Skill evals (superpowers, Open-Generative-AI, 12-skill list) + fold ponytail
+      refs into implementation-guard
+    scope: Skill evals (superpowers, Open-Generative-AI, 12-skill list) + fold ponytail
+      refs into implementation-guard
+    decisions_due: []
+    return_point: C:/src/move main @ 7f43e18 (push held)
+    supersedes: Supersedes S-110 return point; preserves all default spend/push/profile-write
+      holds.
+    latest_session: S-165
+    last_harness: antigravity
+    status: closed
+    updated_at: '2026-12-30T11:52:41Z'
+  onboarding-ueom-v2:
+    current: session-s-169
+    topic: OI-project-and-business-onboarding Tier A Gate-4 closed (43ed5bc, 12e77e5)
+    scope: OI-project-and-business-onboarding Tier A Gate-4 closed (43ed5bc, 12e77e5)
+    decisions_due: []
+    return_point: C:/src/move main @ 12e77e5 (push held); staying in S-169 for stakeholder
+      meeting
+    supersedes: Supersedes S-110 return point; preserves all default spend/push/profile-write
+      holds.
+    latest_session: S-169
+    last_harness: antigravity
+    status: active
+    updated_at: '2026-12-30T14:21:30Z'
+  skill-eval-2026-12-30:
+    current: session-s-168
+    topic: Skill evals (hallmark, security-audit, impeccable, ponytail, mattpocock/tdd,
+      find-skills) + CODE-VERIFIED re-vet
+    scope: Skill evals (hallmark, security-audit, impeccable, ponytail, mattpocock/tdd,
+      find-skills) + CODE-VERIFIED re-vet
+    decisions_due: []
+    return_point: HEAD on main (1bd7785+) - push held pending Principal authorization
+    supersedes: Supersedes S-110 return point; preserves all default spend/push/profile-write
+      holds.
+    latest_session: S-168
+    last_harness: antigravity
+    status: closed
+    updated_at: '2026-12-30T13:14:08Z'
+  harvest-and-meet-me-skill:
+    current: session-s-171
+    topic: Harvest S-165..S-169, ship cap-meet-me v0.2.1, run live meet-me
+    scope: Harvest S-165..S-169, ship cap-meet-me v0.2.1, run live meet-me
+    decisions_due: []
+    return_point: main @ 5f1539c (18 ahead of origin/main, push held); cap-meet-me
+      v0.2.1 active; ready to push/freeze kernel and start M15.1 real project.
+    supersedes: Supersedes S-110 return point; preserves all default spend/push/profile-write
+      holds.
+    latest_session: S-171
+    last_harness: antigravity
+    status: closed
+    updated_at: '2026-12-30T17:16:42Z'
+  galileo-upgrade-s170:
+    current: session-s-170
+    topic: GALILEO v2.1.2 concept eval, zero-shelfware upgrade, merged at 7d6ed82
+    scope: GALILEO v2.1.2 concept eval, zero-shelfware upgrade, merged at 7d6ed82
+    decisions_due: []
+    return_point: main @ 5f1539c+ (7d6ed82 contains S-170 GALILEO upgrade; push held)
+    supersedes: Supersedes S-110 return point; preserves all default spend/push/profile-write
+      holds.
+    latest_session: S-170
+    last_harness: antigravity
+    status: closed
+    updated_at: '2026-12-30T17:23:17Z'
 open_items:
 - id: OI-four-pillar-design-core
   priority: P2-medium

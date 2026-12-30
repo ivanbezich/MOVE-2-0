@@ -1,0 +1,16 @@
+{
+  "task_id": "task-4d7cd04ebaa3",
+  "source_harness": "codex",
+  "target_harness": "hermes",
+  "tool": "review",
+  "command": "staging/outputs/REVIEW_REQUEST_S-040_internal-naming-phase-2-6.md",
+  "status": "failed",
+  "created_at": "2026-12-25T01:26:12Z",
+  "claimed_at": "2026-12-25T01:28:38Z",
+  "claimed_by": "hermes",
+  "completed_at": "2026-12-25T01:37:34Z",
+  "worktree": null,
+  "receipt_id": null,
+  "error": "Review interrupted after unauthorized evidence write. No acceptance. Quarantine: staging\\active\\quarantine\\S-040-rejected-Hermes-task-4d7cd04ebaa3.json SHA-256 4f725d0cccc1df0556d1ed1a5eb1c69cbeae84316de7418ceb5beeb1de861681",
+  "exit_code": 1
+}

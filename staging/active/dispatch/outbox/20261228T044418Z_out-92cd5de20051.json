@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1.0",
+  "message_id": "out-92cd5de20051",
+  "envelope_id": "out-92cd5de20051",
+  "created_at": "2026-12-28T04:44:18Z",
+  "target_harness": "antigravity",
+  "target_role": "DAVINCI",
+  "quadrant": "Q2",
+  "transport": "acp_stdio",
+  "privacy_tier": "tier-0-public",
+  "cwd": "C:\\src\\move",
+  "item_id": "OI-deterministic-realignment",
+  "session_id": null,
+  "prompt": "Review / advance OI-deterministic-realignment: Deterministic realignment extensions: unified gate, system_revision tags, and routing eval",
+  "allowed_write_globs": [],
+  "headless": true,
+  "adapter_payload": {
+    "adapter": "AcpHostAdapter",
+    "command_hint": "py -3 -B scripts/acp_host.py run-envelope --envelope staging/active/dispatch/outbox/20261228T044418Z_out-92cd5de20051.json"
+  },
+  "envelope_path": "staging/active/dispatch/outbox/20261228T044418Z_out-92cd5de20051.json",
+  "status": "completed",
+  "updated_at": "2026-12-28T05:12:12Z",
+  "resolution_note": "Processed in S-109: Phase 1a ledger parity check kept and tested, Blueprint aligned to Phase 1a/1b split."
+}

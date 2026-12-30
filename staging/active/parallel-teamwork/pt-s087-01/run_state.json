@@ -1,0 +1,40 @@
+{
+  "run_id": "pt-s087-01",
+  "trace_id": "trace-s087-parallel-01",
+  "mode": "hybrid-build-council",
+  "privacy_tier": "tier-0-public",
+  "active_workspace": "C:\\src\\move",
+  "baseline_sha": "9d9c9bc",
+  "tasks": {
+    "schema_dates_provenance": {
+      "mode": "build",
+      "status": "passed",
+      "attempt": 1,
+      "target_files": [
+        "config/schema/work-item.schema.json"
+      ],
+      "assigned_provider": "antigravity-subagent",
+      "model_family": "inherited"
+    },
+    "telemetry_minor_fixes": {
+      "mode": "build",
+      "status": "passed",
+      "attempt": 1,
+      "target_files": [
+        "scripts/mission_control_handoff.py",
+        "scripts/mission_control_dispatch.py",
+        "scripts/test_delegation_telemetry.py"
+      ],
+      "assigned_provider": "antigravity-subagent",
+      "model_family": "inherited"
+    },
+    "artifact_links_conceive_council": {
+      "mode": "council",
+      "status": "completed",
+      "attempt": 1,
+      "target_files": [],
+      "assigned_provider": "antigravity-subagent-research",
+      "model_family": "inherited"
+    }
+  }
+}

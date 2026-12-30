@@ -1,0 +1,39 @@
+{
+  "session_id": "S-095",
+  "workspace_id": "move",
+  "harness": "antigravity",
+  "stream": "default",
+  "start_sha": "377a618",
+  "end_sha": "a67b169",
+  "touched_paths": [
+    "apps/sync-tower/backend/app/main.py",
+    "apps/sync-tower/backend/app/seed_overlay.py",
+    "apps/sync-tower/backend/app/services/snapshot_service.py",
+    "apps/sync-tower/backend/app/services/sse_service.py",
+    "apps/sync-tower/backend/tests/test_api_seed_overlay.py",
+    "apps/sync-tower/backend/tests/test_api_sessions_and_sse.py",
+    "apps/sync-tower/frontend/src/App.tsx",
+    "apps/sync-tower/frontend/src/api/client.ts",
+    "apps/sync-tower/frontend/src/hooks/useSyncTowerData.ts",
+    "apps/sync-tower/frontend/src/types/visualizer.ts",
+    "capabilities/skills/concept-ideation/SKILL.md",
+    "capabilities/skills/davinci/SKILL.md",
+    "capabilities/skills/seed/SKILL.md",
+    "continuity/items/OI-seed-module-review.yaml",
+    "continuity/receipts/RECEIPT_OI-seed-module-review.md",
+    "docs/blueprints/BLUEPRINT_OI-seed-module-review.md",
+    "docs/blueprints/BLUEPRINT_OI-sync-tower-refactoring.md",
+    "docs/knowledge/galileo-index.json",
+    "scripts/mc_move.py",
+    "scripts/seed_to_move_item.py",
+    "scripts/test_seed_to_move_item.py"
+  ],
+  "execution_mode": "governed",
+  "harvest_status": "harvested",
+  "candidate_paths": [
+    "staging/inbox/HARVEST_S-093_socratic_critique_mode_in_reviews.md"
+  ],
+  "created_at": "2026-12-27T19:24:10Z",
+  "harvested_at": "2026-12-27T19:51:26Z",
+  "harvest_receipt_ref": "staging/outputs/HANDOFF_S-096_oi_plain_language_governance_sweep_waves_1_to_2_.md"
+}

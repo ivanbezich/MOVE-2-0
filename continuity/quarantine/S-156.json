@@ -1,0 +1,33 @@
+{
+  "session_id": "S-156",
+  "workspace_id": "move",
+  "harness": "antigravity",
+  "stream": "default",
+  "start_sha": "d9668d4",
+  "end_sha": "ce03349",
+  "touched_paths": [
+    "continuity/items/OI-artifact-slicer-ccr.yaml",
+    "continuity/quarantine/S-143.json",
+    "continuity/quarantine/S-148.json",
+    "continuity/quarantine/S-149.json",
+    "continuity/quarantine/S-150.json",
+    "continuity/quarantine/S-151.json",
+    "continuity/quarantine/S-152.json",
+    "continuity/receipts/RECEIPT_HARVEST_S-143_S-152.md",
+    "docs/blueprints/BLUEPRINT_OI-sync-tower-refactoring.md",
+    "docs/knowledge/lessons.json",
+    "docs/reference/ONBOARDING_REFERENCE_LIBRARY.md"
+  ],
+  "execution_mode": "fast-track",
+  "harvest_status": "none",
+  "candidate_paths": [],
+  "created_at": "2026-12-30T02:44:38Z",
+  "harvested_at": null,
+  "harvest_receipt_ref": null,
+  "lesson_signal": false,
+  "method_trace": {
+    "method": "BIND:scriba+eval_intent_routing+cap-harvest+session-closeout-sync",
+    "deviations": "Two pre-push DeploymentGate blocks caught prose-only schema ack (737fb7a) and stale views; resolved cleanly without --no-verify. Harvest receipt missing Check 6 fields on first pass; fixed and verified.",
+    "lesson": "Always recompile continuity/views/ after any ack commit before pushing, and include Check 6 fields when writing RECEIPT_HARVEST_*.md."
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "session_id": "S-048",
+  "workspace_id": "move",
+  "harness": "antigravity",
+  "stream": "default",
+  "start_sha": "be8e341",
+  "end_sha": "f5fd270",
+  "touched_paths": [
+    "AGENTS.md",
+    "continuity/items/OI-native-skill-discovery.yaml",
+    "continuity/receipts/RECEIPT_OI-native-skill-discovery.md"
+  ],
+  "execution_mode": "fast-track",
+  "harvest_status": "harvested",
+  "candidate_paths": [],
+  "created_at": "2026-12-25T09:43:25Z",
+  "harvested_at": null,
+  "harvest_receipt_ref": null
+}

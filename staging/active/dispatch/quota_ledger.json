@@ -1,0 +1,29 @@
+{
+  "axforge-free": {
+    "date": "2026-12-26",
+    "exhausted": false,
+    "used": 1
+  },
+  "gemini-ai-studio-free": {
+    "date": "2026-12-26",
+    "exhausted": false,
+    "used": 2
+  },
+  "groq-free": {
+    "date": "2026-12-26",
+    "exhausted": false,
+    "used": 4
+  },
+  "nvidia-nim-free": {
+    "date": "2026-12-26",
+    "exhausted": false,
+    "used": 1
+  },
+  "openrouter-hermes": {
+    "cooldown_until": 1798265680.7402723,
+    "date": "2026-12-26",
+    "exhausted": false,
+    "hits_429": 2,
+    "used": 0
+  }
+}

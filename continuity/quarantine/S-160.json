@@ -1,0 +1,31 @@
+{
+  "session_id": "S-160",
+  "workspace_id": "move",
+  "harness": "antigravity",
+  "stream": "default",
+  "start_sha": "b88bea2",
+  "end_sha": "95da7ea",
+  "touched_paths": [
+    "capabilities/skills/ai-bus-refresh/SKILL.md",
+    "capabilities/skills/davinci/SKILL.md",
+    "capabilities/skills/galileo/SKILL.md",
+    "capabilities/skills/masked-secret-handoff/SKILL.md",
+    "config/schema/mission-control-snapshot.schema.json",
+    "continuity/items/OI-artifact-slicer-ccr.yaml",
+    "docs/blueprints/BLUEPRINT_OI-sync-tower-refactoring.md",
+    "docs/reference/ONBOARDING_REFERENCE_LIBRARY.md",
+    "scripts/compile_mission_control.py"
+  ],
+  "execution_mode": "fast-track",
+  "harvest_status": "none",
+  "candidate_paths": [],
+  "created_at": "2026-12-30T03:48:20Z",
+  "harvested_at": null,
+  "harvest_receipt_ref": null,
+  "lesson_signal": false,
+  "method_trace": {
+    "method": "BIND:resource-register + Express + SCRIBA L1/push",
+    "deviations": "Moved AnythingLLM live storage from Google Drive to non-git C:\\src\\anythingllm-data; skipped 4.7 GB duplicate models/engines; created G:\\My Drive\\00_MOVE_Engine\\10_Assets from MOVE-Assets (12 items); recompiled stale continuity/views/ before push",
+    "lesson": "Verify actual .env provider keys (LLM_PROVIDER) and storage-location before promoting or wiring local AI desktop apps; never leave live SQLite/LanceDB/.env on Google Drive or Git"
+  }
+}

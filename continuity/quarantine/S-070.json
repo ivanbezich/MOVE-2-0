@@ -1,0 +1,27 @@
+{
+  "session_id": "S-070",
+  "workspace_id": "move",
+  "harness": "antigravity",
+  "stream": "default",
+  "start_sha": "619733b",
+  "end_sha": "6b4eefd",
+  "touched_paths": [
+    "capabilities/skills/author-skill/SKILL.md",
+    "capabilities/skills/execution-blueprint-planner/SKILL.md",
+    "continuity/items/OI-governance-plain-language-naming.yaml",
+    "continuity/items/OI-routing-maintenance-and-resource-audit.yaml",
+    "continuity/quarantine/S-068.json",
+    "continuity/receipts/RECEIPT_OI-builder-devops-pod.md",
+    "continuity/receipts/RECEIPT_OI-move-ui-module.md",
+    "continuity/receipts/RECEIPT_OI-routing-maintenance-and-resource-audit.md",
+    "docs/blueprints/BLUEPRINT_OI-routing-maintenance-and-resource-audit.md",
+    "docs/knowledge/galileo-index.json",
+    "scripts/acp_host.py"
+  ],
+  "execution_mode": "governed",
+  "harvest_status": "harvested",
+  "candidate_paths": [],
+  "created_at": "2026-12-26T12:30:03Z",
+  "harvested_at": "2026-12-26T12:00:00-06:00",
+  "harvest_receipt_ref": "cap-harvest audit: grounded vs git diff 619733b..6b4eefd (9 files, 179 insertions / 15 deletions). Skill: author-skill + execution-blueprint-planner minor edits (+1 line each). Decision: routing maintenance Gate-4. S-068 seal referenced is already harvested. R0 checks PASS. No new capabilities or rules to register."
+}

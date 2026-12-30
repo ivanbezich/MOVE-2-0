@@ -1,0 +1,20 @@
+{
+  "session_id": "S-123",
+  "workspace_id": "move",
+  "harness": "antigravity",
+  "stream": "delegation-visibility-rule",
+  "start_sha": "b56165b",
+  "end_sha": "389bfd3",
+  "touched_paths": [
+    "AGENTS.md",
+    "docs/blueprints/BLUEPRINT_OI-sync-tower-refactoring.md",
+    "docs/operational/delegation-scope.md",
+    "scripts/mc_move.py"
+  ],
+  "execution_mode": "fast-track",
+  "harvest_status": "harvested",
+  "candidate_paths": [],
+  "created_at": "2026-12-29T01:53:43Z",
+  "harvested_at": "2026-12-29T02:07:51Z",
+  "harvest_receipt_ref": "S-122-harvest-audit"
+}

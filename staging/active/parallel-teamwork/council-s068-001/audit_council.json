@@ -1,0 +1,22 @@
+{
+  "trace_id": "tr-s068-pt-council-001",
+  "status": "PASS",
+  "per_line": {
+    "line_a_move_ui": {
+      "verdict": "PASS",
+      "notes": "All four open questions answered with rationale. Non-goals and guardrails (LAW-01, LAW-06, 5 Red Lines) are present and consistent with the contract. No truncation observed."
+    },
+    "line_b_routing_maint": {
+      "verdict": "PASS",
+      "notes": "All four open questions answered. Rule 5 (009) and Rule 6 (LAW-06) explicitly addressed in guardrails and non-goals. HITL safeguards included. No concrete model/provider names found in the proposed content."
+    },
+    "line_c_mermaid_sot": {
+      "verdict": "PASS",
+      "notes": "Deliverable matches the 'fast-track Organize & Delivery Checklist' format. Files to inspect, R0 checks, and closure criteria are clearly defined. Non-goals correctly confirm mmdlint CI deferral."
+    }
+  },
+  "contradictions": [],
+  "blind_spots": [],
+  "defects": [],
+  "synthesis": "All three council briefs successfully addressed their respective contracts without truncation. Line A provided a clear Gate-1 concept for the UI module with appropriate guardrails. Line B correctly adhered to Rule 5 and Rule 6 while defining the routing maintenance architecture. Line C provided a precise checklist for the Mermaid SOT convention, correctly identifying the deferred status of CI integration. No contradictions, blind spots, or defects were identified across the parallel briefs."
+}

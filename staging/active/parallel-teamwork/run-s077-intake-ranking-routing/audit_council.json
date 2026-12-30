@@ -1,0 +1,15 @@
+{
+  "trace_id": "s077-council-001",
+  "run_id": "run-s077-intake-ranking-routing",
+  "role": "independent_critic",
+  "status": "PASS_WITH_REVISIONS",
+  "defects": [
+    {"id": "D1", "severity": "high", "worker": "B vs A", "summary": "Worker B dry-run assumes drifted state (OI-future-repos in B3-medium vs ROADMAP parked P3-low; OI-documentation-system counted open despite CLOSED receipt)."},
+    {"id": "D2", "severity": "high", "worker": "A vs C", "summary": "session_banner.py join fix still renders all items Unassigned until track is backfilled; sprint_id only valid on track: sprint."},
+    {"id": "D3", "severity": "high", "worker": "C", "summary": "scripts/session_banner.py is untracked and session-start/SKILL.md has uncommitted edits; raw git checkout rollback would fail/clobber."},
+    {"id": "D4", "severity": "medium", "worker": "C", "summary": "Expanding AGENTS.md Rule 13 touches core governance; keep editorial or obtain explicit approval separately."},
+    {"id": "D5", "severity": "medium", "worker": "C", "summary": "session_banner.py lacks unit tests, --root, expired lease display, and proper live-harness/M13 detection."},
+    {"id": "D6", "severity": "medium", "worker": "B", "summary": "Full 3-field compounding design (supersedes -4 penalty, >30%/>40% fleet warnings) is over-engineered for 8-10 open items; start lean after Wave 1."},
+    {"id": "D7", "severity": "low", "worker": "A", "summary": "RECEIPT_OI-documentation-system.md retains an unclosed open_items line despite CLOSED status."}
+  ]
+}

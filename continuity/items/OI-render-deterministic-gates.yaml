@@ -1,0 +1,47 @@
+item_id: OI-render-deterministic-gates
+layer: layer-1
+workspace_id: move-common
+plane: engine
+privacy_tier: tier-0-public
+title: 'Improve RENDER: Replace repeated prose rules with deterministic pre-commit
+  gates'
+summary: 'Move recurring RENDER failure checks out of implementation-guard prose into
+  fast deterministic gates in verify_move_contracts.py: new scripts/*.py live-caller
+  check (L-013), JSON UTF-8 BOM check (L-001), snapshot freshness check after continuity/items/*.yaml
+  edits (S-169), and receipt completeness (L-011). Also record 3-Speed Doc Timing
+  rule (workflow-menu.md + docs/catalog.yaml). Delete duplicated prose from implementation-guard
+  as each check ships.'
+next_action: Run mc_boot.py --item OI-render-deterministic-gates, read scripts/verify_move_contracts.py
+  and capabilities/skills/implementation-guard/SKILL.md, then draft a minimal Gate-2
+  blueprint for the 3-4 deterministic checks + unit tests.
+lane: backlog
+phase: CONCEIVE
+gate_status: PENDING
+wip_weight: 0
+priority: P1-high
+appetite: s
+consequence_of_waiting: high
+impact_scope: system_wide
+track: sprint
+milestone_id: null
+sprint_id: null
+execution_mode: governed
+accountable_role: cap-davinci
+domain_lead: cap-ai-systems-engineer
+needs_ivan: false
+builder_session_id: null
+reviewer_session_id: null
+blueprint_ref: null
+receipt_ref: null
+last_session_id: S-169
+anchored_sha: 8470d61
+handoff_ref: null
+depends_on: []
+settled_framing: []
+open_questions: []
+created_at: '2026-12-30T16:04:55Z'
+updated_at: '2026-12-30T16:04:55Z'
+version: 1
+provenance:
+  source: mc_intake
+  session_id: S-169

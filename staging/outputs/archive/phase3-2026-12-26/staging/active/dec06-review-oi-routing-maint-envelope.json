@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0.0",
+  "envelope_id": "env-dec06-oi-routing-maint-003",
+  "source_harness": "antigravity",
+  "target_harness": "hermes",
+  "transport": "acp_stdio",
+  "cwd": "C:/src/move",
+  "privacy_tier": "tier-0-public",
+  "allowed_write_globs": [],
+  "timeout_seconds": 180,
+  "headless": true,
+  "prompt": "You are an independent fresh-context DEC-06 Reviewer (COREpurify) auditing commit c456c25 for OI-routing-maintenance-and-resource-audit in C:/src/move. Read docs/blueprints/BLUEPRINT_OI-routing-maintenance-and-resource-audit.md and inspect the 9 files in commit c456c25 (scripts/routing_maintenance.py, scripts/test_routing_maintenance.py, capabilities/skills/routing-maintenance/SKILL.md, capabilities/skills/galileo/references/resource-audit.md, capabilities/skills/galileo/SKILL.md, capabilities/registry.yaml, AGENTS.md, docs/blueprints/BLUEPRINT_OI-routing-maintenance-and-resource-audit.md, continuity/items/OI-routing-maintenance-and-resource-audit.yaml). Verify: (1) complete adherence to all 3 blueprint slices and data contracts, (2) Rule 5 (009: zero concrete model or provider names in C:/src/move/), (3) Rule 6 (LAW-06: tier-1-* blocked from non-ZDR free endpoints) and read-only/HITL boundaries (zero profile/ or delegation-scopes.yaml mutations), (4) SKILL.md < 150 lines and clean test coverage. Do NOT edit any files. Return a concise structured review with: VERDICT (ACCEPT or REJECT), BLOCKING_DEFECTS (list or 'none'), NON_BLOCKING_NOTES (list), and VERIFIED_CHECKS."
+}

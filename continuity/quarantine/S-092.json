@@ -1,0 +1,29 @@
+{
+  "session_id": "S-092",
+  "workspace_id": "move",
+  "harness": "antigravity",
+  "stream": "default",
+  "start_sha": "db6d8ee",
+  "end_sha": "377a618",
+  "touched_paths": [
+    "AGENTS.md",
+    "capabilities/skills/davinci/SKILL.md",
+    "capabilities/skills/devops-pod/references/stage-handoff-contracts.md",
+    "capabilities/skills/harvest/SKILL.md",
+    "capabilities/skills/lifecycle-gate-router/SKILL.md",
+    "continuity/items/OI-workflow-first-no-improvisation.yaml",
+    "continuity/receipts/RECEIPT_OI-workflow-first-no-improvisation.md",
+    "docs/blueprints/BLUEPRINT_OI-sync-tower-refactoring.md",
+    "docs/blueprints/BLUEPRINT_OI-workflow-first-no-improvisation.md",
+    "docs/knowledge/galileo-index.json",
+    "docs/operational/workflow-menu.md",
+    "scripts/mc_move.py",
+    "staging/active/DESIGN_BRIEF_OI-workflow-first-no-improvisation.md"
+  ],
+  "execution_mode": "governed",
+  "harvest_status": "harvested",
+  "candidate_paths": [],
+  "created_at": "2026-12-27T14:37:47Z",
+  "harvested_at": null,
+  "harvest_receipt_ref": null
+}

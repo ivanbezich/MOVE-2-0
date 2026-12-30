@@ -1,0 +1,32 @@
+{
+  "session_id": "S-155",
+  "workspace_id": "move",
+  "harness": "antigravity",
+  "stream": "default",
+  "start_sha": "4c73ebe",
+  "end_sha": "d9668d4",
+  "touched_paths": [
+    "capabilities/skills/ai-systems-engineer/SKILL.md",
+    "capabilities/skills/ai-systems-engineer/references/ai-os-systems-engineering.md",
+    "capabilities/skills/ai-systems-engineer/references/roadmap-architecture.md",
+    "capabilities/skills/ai-systems-engineer/references/system-audit-and-heal.md",
+    "capabilities/skills/solution-architect/SKILL.md",
+    "capabilities/skills/solution-architect/references/design-and-handoff.md",
+    "continuity/items/OI-artifact-slicer-ccr.yaml",
+    "docs/blueprints/BLUEPRINT_OI-sync-tower-refactoring.md",
+    "docs/reference/ONBOARDING_REFERENCE_LIBRARY.md",
+    "scripts/verify_move_contracts.py"
+  ],
+  "execution_mode": "fast-track",
+  "harvest_status": "none",
+  "candidate_paths": [],
+  "created_at": "2026-12-30T01:50:28Z",
+  "harvested_at": null,
+  "harvest_receipt_ref": null,
+  "lesson_signal": false,
+  "method_trace": {
+    "method": "BIND:author-skill + Rule14 Pushback + 5-way parallel simulation",
+    "deviations": "Rehomed MOVE-only references out of solution-architect into ai-systems-engineer after Rule 14 critique; verified Windows junctions before mirror sync",
+    "lesson": "Windows .agents/skills and .hermes/skills are directory junctions to capabilities/skills; parallel adversarial simulations caught hardcoded model names in system-audit-and-heal.md."
+  }
+}

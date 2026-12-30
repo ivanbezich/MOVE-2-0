@@ -1,0 +1,31 @@
+{
+  "session_id": "S-116",
+  "workspace_id": "move",
+  "harness": "antigravity",
+  "stream": "default",
+  "start_sha": "22e2602",
+  "end_sha": "3bf3b1d",
+  "touched_paths": [
+    "capabilities/skills/implementation-guard/SKILL.md",
+    "config/evals/intent-routing-v1.json",
+    "config/schema/intent-routing-eval.schema.json",
+    "continuity/quarantine/S-108.json",
+    "continuity/quarantine/S-110.json",
+    "continuity/quarantine/S-111.json",
+    "continuity/quarantine/S-113.json",
+    "docs/blueprints/BLUEPRINT_OI-deterministic-realignment-phase-2.md",
+    "docs/blueprints/BLUEPRINT_OI-project-and-business-onboarding-tier-a.md",
+    "docs/blueprints/BLUEPRINT_OI-sync-tower-refactoring.md",
+    "docs/operational/ollama-fallback.md",
+    "scripts/eval_intent_routing.py",
+    "scripts/mc_move.py",
+    "scripts/test_eval_intent_routing.py",
+    "staging/outputs/HARVEST_S-108_to_S-113_audit.md"
+  ],
+  "execution_mode": "governed",
+  "harvest_status": "harvested",
+  "candidate_paths": [],
+  "created_at": "2026-12-28T13:24:13Z",
+  "harvested_at": "2026-12-29T02:07:51Z",
+  "harvest_receipt_ref": "S-122-harvest-audit"
+}

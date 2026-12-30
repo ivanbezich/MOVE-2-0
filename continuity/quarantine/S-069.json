@@ -1,0 +1,25 @@
+{
+  "session_id": "S-069",
+  "workspace_id": "move",
+  "harness": "antigravity",
+  "stream": "default",
+  "start_sha": "130c934",
+  "end_sha": "619733b",
+  "touched_paths": [
+    "apps/sync-tower/DESIGN.md",
+    "apps/sync-tower/PRODUCT.md",
+    "apps/sync-tower/application-naming.yaml",
+    "apps/sync-tower/frontend/src/components/ScrumbanBoard.tsx",
+    "continuity/items/OI-governance-plain-language-naming.yaml",
+    "continuity/items/OI-sync-tower-dual-deck-alignment.yaml",
+    "continuity/receipts/RECEIPT_OI-sync-tower-dual-deck-alignment.md",
+    "docs/knowledge/galileo-index.json",
+    "scripts/acp_host.py"
+  ],
+  "execution_mode": "governed",
+  "harvest_status": "harvested",
+  "candidate_paths": [],
+  "created_at": "2026-12-26T12:27:31Z",
+  "harvested_at": "2026-12-26T12:00:00-06:00",
+  "harvest_receipt_ref": "cap-harvest audit: grounded vs git diff 130c934..619733b (6 files, 127 insertions / 7 deletions). Skill: ux-ui-engineer dual-deck parity (PRODUCT.md, DESIGN.md, application-naming.yaml, ScrumbanBoard.tsx). Decision: 6-lane dual-deck rules, DEC-06 badge. Receipt RECEIPT_OI-sync-tower-dual-deck-alignment.md complete; R0 checks PASS; DEC-06 ACCEPT. No new capabilities or rules to register."
+}

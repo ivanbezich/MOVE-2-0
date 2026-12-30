@@ -1,0 +1,1584 @@
+{
+  "count": 144,
+  "items": [
+    {
+      "path": "capabilities/skills/ai-systems-engineer/SKILL.md",
+      "preview": [
+        "---",
+        "name: ai-systems-engineer",
+        "capability_id: cap-ai-systems-engineer",
+        "description: \"Evaluate changes to MOVE itself, including shared contracts, knowledge, reliability, runtime boundaries and harness portability. Produce a bounded design recommendation.\"",
+        "version: \"0.1.1\"",
+        "author: ivan-bezich"
+      ]
+    },
+    {
+      "path": "capabilities/skills/author-skill/SKILL.md",
+      "preview": [
+        "---",
+        "name: author-skill",
+        "capability_id: cap-author-skill",
+        "description: >-",
+        "Authors, refactors, and standardizes vendor-free, harness-agnostic skills for MOVE following strict DAG composition (depth <= 2), privacy-tier placement, deterministic staging file handoffs, registry parity, and R0 contract verification. Use when creating a new native skill or refactoring an existing MOVE skill.",
+        "version: \"1.0.1\""
+      ]
+    },
+    {
+      "path": "capabilities/skills/business-org-architect/SKILL.md",
+      "preview": [
+        "---",
+        "name: business-org-architect",
+        "capability_id: cap-business-org-architect",
+        "description: \"Design operational ownership, decision rights, human and AI handoffs, SOPs and escalation for unresolved business processes.\"",
+        "version: \"0.1.1\"",
+        "author: ivan-bezich"
+      ]
+    },
+    {
+      "path": "capabilities/skills/checkpoint/SKILL.md",
+      "preview": [
+        "---",
+        "name: checkpoint",
+        "capability_id: cap-checkpoint",
+        "description: >-",
+        "Manages mid-run checkpoints (shadow Git snapshots) and rollback; distinct from MOVE contract verification (verify_move_contracts.py --strict) and session closeout.",
+        "version: \"0.1.0\""
+      ]
+    },
+    {
+      "path": "capabilities/skills/core-conceive-spark/SKILL.md",
+      "preview": [
+        "---",
+        "name: core-conceive-spark",
+        "capability_id: cap-core-conceive-spark",
+        "description: >-",
+        "Executes C.O.R.E. Phase 1 (CONCEIVE / COREspark) in-session by default for any new idea, fuzzy flow, process, skill, script, or app concept \u2014 with optional S.E.E.D. (seed-vault) persistence at any station and direct Gate-1 fast-track to COREpulse when building immediately.",
+        "version: \"0.2.2\""
+      ]
+    },
+    {
+      "path": "capabilities/skills/core-gate-router/SKILL.md",
+      "preview": [
+        "---",
+        "name: core-gate-router",
+        "capability_id: cap-core-gate-router",
+        "description: >-",
+        "Cross-phase C.O.R.E. governance router for the COREstream workflow engine in MOVE. Use at session start or whenever thinking through a new idea, flow, skill, script, or task that crosses between CONCEIVE (COREspark in-session or via S.E.E.D.), ORGANIZE (COREpulse), RENDER (COREpump), and EVOLVE (COREpurify) to enforce Macro-Gates 1-4, Depth-2 cap, Fresh-Context Gate boundaries, HALT rules, Scope Protection (seed.py new), and privacy-tier rules.",
+        "version: \"0.2.5\""
+      ]
+    },
+    {
+      "path": "capabilities/skills/core-organize-blueprint/SKILL.md",
+      "preview": [
+        "---",
+        "name: core-organize-blueprint",
+        "capability_id: cap-core-organize-blueprint",
+        "description: >-",
+        "Executes C.O.R.E. Phase 2 (ORGANIZE / COREpulse) for MOVE under COREstream canon v1.1.3. Use immediately after a S.E.E.D. (COREspark) Gate-1 PROMOTION_BRIEF or bounded OI-* task is approved to run ANALYZE -> STRUCTURE -> BLUEPRINT -> VALIDATE and emit a deterministic Gate-2 Execution Blueprint for blind Phase 3 (RENDER / COREpump) execution.",
+        "version: \"0.1.1\""
+      ]
+    },
+    {
+      "path": "capabilities/skills/core-render-debug/SKILL.md",
+      "preview": [
+        "---",
+        "name: core-render-debug",
+        "capability_id: cap-core-render-debug",
+        "description: C.O.R.E. Phase 3 (RENDER) 4-phase systematic debugging workflow (root-cause",
+        "tracing, defense-in-depth, condition-based waiting). Use when encountering any bug,",
+        "test failure, or unexpected behavior before proposing fixes."
+      ]
+    },
+    {
+      "path": "capabilities/skills/core-render-guard/SKILL.md",
+      "preview": [
+        "---",
+        "name: core-render-guard",
+        "capability_id: cap-core-render-guard",
+        "description: >-",
+        "Executes C.O.R.E. Phase 3 (RENDER / COREpump) on the COREstream engine (canon v1.1.3) for MOVE. Use only after Commander Gate-2 sign-off on an Execution Blueprint to run STAGE -> SCAFFOLD -> FABRICATE (including AI_PROMPTER) -> SMOKE-TEST with blind blueprint adherence, harness-owned R0-R3 tokenomics, max fractal depth 2, Scope Protection, and DEC-06 fresh-context Gate-3 handoff.",
+        "version: \"0.2.3\""
+      ]
+    },
+    {
+      "path": "capabilities/skills/core-render-tdd/SKILL.md",
+      "preview": [
+        "---",
+        "name: core-render-tdd",
+        "capability_id: cap-core-render-tdd",
+        "description: C.O.R.E. Phase 3 (RENDER) execution skill for Test-Driven Development",
+        "(RED-GREEN-REFACTOR). Use when implementing any feature, bugfix, or refactor before",
+        "writing production code."
+      ]
+    },
+    {
+      "path": "capabilities/skills/core-render-verify/SKILL.md",
+      "preview": [
+        "---",
+        "name: core-render-verify",
+        "capability_id: cap-core-render-verify",
+        "description: C.O.R.E. Phase 3 (RENDER) verification gate. Use before claiming any",
+        "work is complete, fixed, or passing, and before committing or creating PRs\u2014requires",
+        "fresh command output confirming the claim."
+      ]
+    },
+    {
+      "path": "capabilities/skills/core-render-worktree/SKILL.md",
+      "preview": [
+        "---",
+        "name: core-render-worktree",
+        "capability_id: cap-core-render-worktree",
+        "description: C.O.R.E. Phase 3 (RENDER) git worktree isolation workflow. Use when starting",
+        "feature or implementation work that needs an isolated workspace/branch without polluting",
+        "the main checkout."
+      ]
+    },
+    {
+      "path": "capabilities/skills/davinci/SKILL.md",
+      "preview": [
+        "---",
+        "name: davinci",
+        "capability_id: cap-davinci",
+        "description: \"MOVE 2.1 Middleware Captain. Converges Coordination and Orchestration autonomously within the 5 Red Lines.\"",
+        "version: \"0.3.2\"",
+        "author: ivan-bezich"
+      ]
+    },
+    {
+      "path": "capabilities/skills/devops/SKILL.md",
+      "preview": [
+        "---",
+        "name: devops",
+        "capability_id: cap-devops",
+        "description: \"Elastic DevOps specialist for app packaging, 1-command local launchers, deploy/auth/tunnel boundaries, and shared-substrate infra runbooks.\"",
+        "version: \"0.1.0\"",
+        "author: ivan-bezich"
+      ]
+    },
+    {
+      "path": "capabilities/skills/docs-staleness/SKILL.md",
+      "preview": [
+        "---",
+        "name: docs-staleness",
+        "capability_id: cap-docs-staleness",
+        "description: Deterministic R0 staleness checker for MOVE Documentation Operating Model (docs/catalog.yaml).",
+        "version: \"0.1.0\"",
+        "author: davinci"
+      ]
+    },
+    {
+      "path": "capabilities/skills/folio/SKILL.md",
+      "preview": [
+        "---",
+        "name: folio",
+        "capability_id: cap-folio",
+        "description: >-",
+        "On-demand public-layer documenter, storyteller, and DevRel publisher (FOLIO). Consumes only SCRIBA-certified/stamped inputs and release tags, removes all private or project-sensitive data, enforces R0 Tier-0 leak checks via verify_move_contracts.py --strict, and stages outward tier-0-public bundles and developer tutorials/quickstarts under a mandatory Human Publish Gate.",
+        "version: \"0.2.0\""
+      ]
+    },
+    {
+      "path": "capabilities/skills/galileo/SKILL.md",
+      "preview": [
+        "---",
+        "name: galileo",
+        "capability_id: cap-galileo",
+        "description: >-",
+        "Portable GALILEO Holon v1 contract (Curator, Researcher, True Seeker, and Citation Authority) for bounded, source-backed investigations, external Google Drive & web knowledge indexing, contradiction hunting, and structured writer handoff packets under the 006 3-permission boundary.",
+        "version: \"2.1.0\""
+      ]
+    },
+    {
+      "path": "capabilities/skills/grill-me/SKILL.md",
+      "preview": [
+        "---",
+        "name: grill-me",
+        "capability_id: cap-grill-me",
+        "description: >-",
+        "Use when a consequential decision remains unresolved. Verify first, then interview one question at a time.",
+        "version: \"0.1.0\""
+      ]
+    },
+    {
+      "path": "capabilities/skills/grounded-citations/SKILL.md",
+      "preview": [
+        "---",
+        "name: grounded-citations",
+        "capability_id: cap-grounded-citations",
+        "description: >-",
+        "Ground answers, reports, and architecture reviews in verifiable numbered citations using a deterministic stdlib URL-to-[n] ledger and verbatim-quote verifier.",
+        "version: \"1.3.0\""
+      ]
+    },
+    {
+      "path": "capabilities/skills/gui-secret-handoff/SKILL.md",
+      "preview": [
+        "---",
+        "name: gui-secret-handoff",
+        "capability_id: cap-gui-secret-handoff",
+        "description: >-",
+        "Two-stage Windows PowerShell masked secret handoff so Tier-2 credentials are typed directly by the human and never enter agent context, tool calls, or logs.",
+        "version: \"1.1.0\""
+      ]
+    },
+    {
+      "path": "capabilities/skills/hand-off/SKILL.md",
+      "preview": [
+        "---",
+        "name: hand-off",
+        "capability_id: cap-hand-off",
+        "description: >-",
+        "User-driven context transfer skill that inserts a verified handoff briefing into a fresh session or bot, with a mandatory user check-in before any work proceeds and an optional Two-Way return contract.",
+        "version: \"0.1.0\""
+      ]
+    },
+    {
+      "path": "capabilities/skills/harvest/SKILL.md",
+      "preview": [
+        "---",
+        "name: harvest",
+        "capability_id: cap-harvest",
+        "description: >-",
+        "Portable, vendor-free MOVE learning and capability harvest skill (harness-agnostic /learn equivalent). Detects milestone or correction triggers, walks the 5 Harvest questions, proposes update-first skill/rule/memory deltas under GALILEO 006 and profile_write approval gates, and verifies MOVE contracts.",
+        "version: \"0.2.1\""
+      ]
+    },
+    {
+      "path": "capabilities/skills/help-me-understand/SKILL.md",
+      "preview": [
+        "---",
+        "name: help-me-understand",
+        "capability_id: cap-help-me-understand",
+        "description: >-",
+        "Pauses an in-flight task to deliver a jargon-free, user-friendly big-picture snapshot (why we are doing this, where we stand, and what the current choice means, using a simple analogy when helpful) before re-presenting the pending decision. Use when invoked manually or when the user selects \"Help me understand\" in a decision prompt.",
+        "version: \"1.0.0\""
+      ]
+    },
+    {
+      "path": "capabilities/skills/hermes-reconcile-sync/SKILL.md",
+      "preview": [
+        "---",
+        "name: hermes-reconcile-sync",
+        "capability_id: cap-hermes-reconcile-sync",
+        "description: >-",
+        "Use at the start of a Hermes session\u2014or during periodic reconciliation\u2014to pull latest Git state, inspect continuity/current-state.yaml, continuity/receipts/, and C:\\src\\users\\<user>\\staging\\, reconcile work done directly in Antigravity or other tools while Hermes was skipped, curate pending inbox proposals with Ivan, and mirror updates to Notion.",
+        "version: \"0.2.0\""
+      ]
+    },
+    {
+      "path": "capabilities/skills/import-skill/SKILL.md",
+      "preview": [
+        "---",
+        "name: import-skill",
+        "capability_id: cap-import-skill",
+        "description: >-",
+        "Import an external skill into MOVE 2.0 by deconstructing it into MOVE SKILL.md + registry schema, recording provenance, checking duplicates, and routing it through core-conceive-spark / core-organize-blueprint / core-render-guard for HITL approval.",
+        "version: \"0.2.1\""
+      ]
+    },
+    {
+      "path": "capabilities/skills/internal-naming/SKILL.md",
+      "preview": [
+        "---",
+        "name: internal-naming",
+        "capability_id: cap-internal-naming",
+        "description: Name, evaluate or audit functional internal names. For a branded identity, use system-naming.",
+        "version: \"0.2.0\"",
+        "author: ivan-bezich"
+      ]
+    },
+    {
+      "path": "capabilities/skills/learn/SKILL.md",
+      "preview": [
+        "---",
+        "name: learn",
+        "capability_id: cap-learn",
+        "description: >-",
+        "/learn <topic>: learn about a topic by researching it through GALILEO,",
+        "recording findings to the workspace knowledge index, and handing a bounded"
+      ]
+    },
+    {
+      "path": "capabilities/skills/move-ai-bus-intake/SKILL.md",
+      "preview": [
+        "---",
+        "name: move-ai-bus-intake",
+        "capability_id: cap-move-ai-bus-intake",
+        "description: Check and ingest incoming asynchronous postal packages from AI participants across MOVE Tier-0 and Personal Tier-1 AI Bus landing zones on demand or on session init.",
+        "version: \"0.1.0\"",
+        "author: ivan-bezich"
+      ]
+    },
+    {
+      "path": "capabilities/skills/move-ai-bus-refresh/SKILL.md",
+      "preview": [
+        "---",
+        "name: move-ai-bus-refresh",
+        "capability_id: cap-move-ai-bus-refresh",
+        "description: Refresh MOVE and Personal AI Bus charters to Google Drive on demand.",
+        "version: \"0.1.0\"",
+        "author: ivan-bezich"
+      ]
+    },
+    {
+      "path": "capabilities/skills/move-resource-query/SKILL.md",
+      "preview": [
+        "---",
+        "name: move-resource-query",
+        "capability_id: cap-move-resource-query",
+        "description: >-",
+        "Query MOVE 2.0 workspace descriptors (workspaces/descriptors/*.yaml) and capability registry (capabilities/registry.yaml) for available workspaces, isolation tiers, and active capabilities.",
+        "version: \"0.2.0\""
+      ]
+    },
+    {
+      "path": "capabilities/skills/move-workflow-diagrams/SKILL.md",
+      "preview": [
+        "---",
+        "name: move-workflow-diagrams",
+        "capability_id: cap-move-workflow-diagrams",
+        "description: >-",
+        "Use when mapping workflows. Create editable local diagrams.",
+        "version: \"0.1.0\""
+      ]
+    },
+    {
+      "path": "capabilities/skills/precanon-vet/SKILL.md",
+      "preview": [
+        "---",
+        "name: precanon-vet",
+        "capability_id: cap-precanon-vet",
+        "description: >-",
+        "Pre-canon vetting procedure for MOVE 2.0: Mode A single-source deep concept vetting and Mode B deterministic R0 bulk inventory, hash-dedup, and canon delta-vetting prior to any promotion.",
+        "version: \"0.2.0\""
+      ]
+    },
+    {
+      "path": "capabilities/skills/product-manager/SKILL.md",
+      "preview": [
+        "---",
+        "name: product-manager",
+        "capability_id: cap-product-manager",
+        "description: >-",
+        "On-demand Product Manager capability for ventures, products, and multi-feature builds. Authors PRDs, user journeys, functional specifications, and acceptance criteria (what & why), maintaining clear boundaries vs. davinci (strategy/orchestration) and systems-analyst (technical requirements & I/O contracts).",
+        "version: \"0.1.0\""
+      ]
+    },
+    {
+      "path": "capabilities/skills/project-dashboard/SKILL.md",
+      "preview": [
+        "---",
+        "name: project-dashboard",
+        "capability_id: cap-project-dashboard",
+        "description: >-",
+        "Quick read-only on-screen in-session project dashboard for MOVE Common and bootstrapped project workspaces. Surfaces current status, active holds, WIP warnings, closure evidence caveats, upstream/downstream dependency health, and top dependency-ranked next topics without mutating workspace state.",
+        "version: \"0.1.0\""
+      ]
+    },
+    {
+      "path": "capabilities/skills/scriba/SKILL.md",
+      "preview": [
+        "---",
+        "name: scriba",
+        "capability_id: cap-scriba",
+        "description: >-",
+        "SCRIBA \u2014 Git/GitHub Ops, Git SoT truth-checker, certification authority (scriba-folio-ready), and generic projection-delta emitter for MOVE 2.0. Enforces LAW-05 private-vault remote bans, DEC-06 PR review separation, CI/release tag hygiene, and factual alignment with Git SoT without hardcoded external DB coupling or long-form doc authoring.",
+        "version: \"0.5.0\""
+      ]
+    },
+    {
+      "path": "capabilities/skills/security-audit/SKILL.md",
+      "preview": [
+        "---",
+        "name: security-audit",
+        "capability_id: cap-security-audit",
+        "description: >-",
+        "Defensive, source-first security auditing and vulnerability review for",
+        "codebases, APIs, services, CLI tools, libraries, and daemons. Guidance by"
+      ]
+    },
+    {
+      "path": "capabilities/skills/seed/SKILL.md",
+      "preview": [
+        "---",
+        "name: seed",
+        "capability_id: cap-seed",
+        "description: >-",
+        "Deterministic S.E.E.D. (Structured Evaluation & Evolution of Drafts) idea-to-concept incubator wrapper for MOVE 2.0. Routes emergent ideas under LAW-03 Scope Protection via external sibling seed-pipeline CLI while keeping seed-vault strictly local-only (LAW-05).",
+        "version: \"0.1.0\""
+      ]
+    },
+    {
+      "path": "capabilities/skills/session-closeout-sync/SKILL.md",
+      "preview": [
+        "---",
+        "name: session-closeout-sync",
+        "capability_id: cap-session-closeout-sync",
+        "description: >-",
+        "Use when checkpoint fires; run closeout pillars and receipt.",
+        "version: \"0.4.0\""
+      ]
+    },
+    {
+      "path": "capabilities/skills/solution-architect/SKILL.md",
+      "preview": [
+        "---",
+        "name: solution-architect",
+        "capability_id: cap-solution-architect",
+        "description: \"Use for unresolved technical design. Compare and specify.\"",
+        "version: \"0.2.1\"",
+        "author: ivan-bezich"
+      ]
+    },
+    {
+      "path": "capabilities/skills/start-session/SKILL.md",
+      "preview": [
+        "---",
+        "name: start-session",
+        "capability_id: cap-start-session",
+        "description: \"Starts a MOVE session: pickup, Sync-Tower, AI Bus intake.\"",
+        "version: \"0.1.0\"",
+        "author: ivan-bezich"
+      ]
+    },
+    {
+      "path": "capabilities/skills/subsystem-manager/SKILL.md",
+      "preview": [
+        "---",
+        "name: subsystem-manager",
+        "capability_id: cap-subsystem-manager",
+        "description: \"Scoped DAVINCI-inspired ongoing manager for Milestone-2 project and organization holons.\"",
+        "version: \"0.1.0\"",
+        "author: ivan-bezich"
+      ]
+    },
+    {
+      "path": "capabilities/skills/system-evaluator/SKILL.md",
+      "preview": [
+        "---",
+        "name: system-evaluator",
+        "capability_id: cap-system-evaluator",
+        "description: >-",
+        "Universal system and workspace evaluator for MOVE 2.0 or any onboarded organization. Executes a 5-dimension Before/After Scorecard, the 007 Cold-Boot Navigation Test, a bounded non-destructive Live Role-Handoff Dry Run, and target-specific R0/workspace checks.",
+        "version: \"0.2.1\""
+      ]
+    },
+    {
+      "path": "capabilities/skills/system-naming/SKILL.md",
+      "preview": [
+        "---",
+        "name: system-naming",
+        "capability_id: cap-system-naming",
+        "description: >-",
+        "For functional internal names, use internal-naming. For branded identities, follow this skill.",
+        "Use after brainstorming or conceiving a new system, subsystem, holon, product, standalone tool, or major artifact to generate and evaluate cohesive, commercially marketable dual-layer names (ideally 4-6 letters, flexible up to 7+, including nouns, historical, or mythological names paired with a clean acronym/backronym or intentional typographic wordplay, in the style of MOVE, DAVINCI, SAGE, CORE, AXIS, ORBIS, and DomAIn AdvAIsory). Stops strictly at the user's final name selection\u2014no skill drafting or code generation. Do NOT use to name agent skills, internal utility scripts, or routine config files, which must stay plain, self-explanatory kebab-case for routing accuracy and tokenomics."
+      ]
+    },
+    {
+      "path": "capabilities/skills/systems-analyst/SKILL.md",
+      "preview": [
+        "---",
+        "name: systems-analyst",
+        "capability_id: cap-systems-analyst",
+        "description: >-",
+        "Standalone Systems Analyst capability decoupled from COREpulse. Extracts technical requirements, I/O contracts, dependencies, and explicit non-goals, classifies Privacy Tier & Target Plane (LAW-06), and performs R0 anti-recursion asset reuse scans across MOVE.",
+        "version: \"0.1.1\""
+      ]
+    },
+    {
+      "path": "capabilities/skills/technical-writer/SKILL.md",
+      "preview": [
+        "---",
+        "name: technical-writer",
+        "capability_id: cap-technical-writer",
+        "description: >-",
+        "Canonical internal and repository documentation author. Produces and maintains README.md files, architecture guides, and Diataxis reference/how-to manuals from verified repo state, handing off to scriba for Git SoT truth-checking and certification.",
+        "version: \"0.1.0\""
+      ]
+    },
+    {
+      "path": "capabilities/skills/web-extract/SKILL.md",
+      "preview": [
+        "---",
+        "name: web-extract",
+        "capability_id: cap-web-extract",
+        "description: >-",
+        "Atomic, harness-agnostic web content extractor for MOVE. Turns one or more URLs into clean, boilerplate-free Markdown with source metadata and deterministic staging file handoffs for downstream research and citation skills. Never bypasses CAPTCHAs, anti-bot challenges, paywalls, or login walls.",
+        "version: \"1.0.0\""
+      ]
+    },
+    {
+      "path": "scripts/audit_local_stack.ps1",
+      "preview": [
+        "\ufeff<#",
+        ".SYNOPSIS",
+        "Read-only local hardware, AI runtime, CLI, and Git readiness audit for MOVE 2.0.",
+        ".DESCRIPTION",
+        "Captures non-secret environment facts on Windows to unblock:",
+        "1. Personal workspace tech stack inventory (C:\\src\\users\\<user>\\profile\\memory\\facts.md)"
+      ]
+    },
+    {
+      "path": "scripts/benchmark_ollama.ps1",
+      "preview": [
+        "<#",
+        ".SYNOPSIS",
+        "Zero-token-cost local Ollama speed, VRAM offload, and context-window benchmark for MOVE 2.0.",
+        ".DESCRIPTION",
+        "Measures real local Ollama performance (prompt eval tok/s, generation tok/s, load time,",
+        "and GPU VRAM offload %) across configurable models and context sizes."
+      ]
+    },
+    {
+      "path": "scripts/check_application_naming.py",
+      "preview": [
+        "\"\"\"Offline application naming checks. The copied script has no MOVE imports.\"\"\"",
+        "from __future__ import annotations",
+        "import argparse",
+        "import hashlib",
+        "import json",
+        "from pathlib import Path, PurePosixPath"
+      ]
+    },
+    {
+      "path": "scripts/compile_mission_control.py",
+      "preview": [
+        "#!/usr/bin/env python3",
+        "\"\"\"Deterministic R0 Mission Control compiler for MOVE 2.0 (Layer 1).",
+        "Reads Git SoT (continuity/items/*.yaml, continuity/events.jsonl,",
+        "continuity/current-state.yaml, continuity/receipts/*.md) and active leases",
+        "to emit derived views under continuity/views/:",
+        "- mission-control-snapshot.json"
+      ]
+    },
+    {
+      "path": "scripts/davinci_design_packet.py",
+      "preview": [
+        "\"\"\"Verify the local design roster and emit a read-only, public skill packet on stdout.\"\"\"",
+        "import sys",
+        "from pathlib import Path",
+        "import yaml",
+        "ROOT = Path(__file__).resolve().parents[1]",
+        "ROLES = (\"davinci\", \"solution-architect\", \"business-org-architect\","
+      ]
+    },
+    {
+      "path": "scripts/docs_staleness.py",
+      "preview": [
+        "#!/usr/bin/env python3",
+        "\"\"\"Deterministic R0 staleness checker for the MOVE Documentation Operating Model.",
+        "Reads docs/catalog.yaml, compares the current git blob SHA of each entry's",
+        "watched_paths (working-tree content) against last_verified_sha, and emits a JSON",
+        "report.",
+        "Report-only: always exits 0. Staleness never blocks R0 \u2014 closeout decides action."
+      ]
+    },
+    {
+      "path": "scripts/evaluate_naming_assurance.py",
+      "preview": [
+        "\"\"\"Local Phase 2.6 evidence validation. No harness execution or evidence link access.\"\"\"",
+        "import argparse",
+        "import hashlib",
+        "import json",
+        "from pathlib import Path",
+        "import sys"
+      ]
+    },
+    {
+      "path": "scripts/evaluate_naming_assurance_v2.py",
+      "preview": [
+        "\"\"\"Offline assurance scoring. Version 1 remains available for historical replay.\"\"\"",
+        "import argparse",
+        "import hashlib",
+        "import json",
+        "import sys",
+        "import jsonschema"
+      ]
+    },
+    {
+      "path": "scripts/galileo_index.py",
+      "preview": [
+        "#!/usr/bin/env python3",
+        "\"\"\"Deterministic R0 CLI for GALILEO Knowledge Index & Citation Packets.\"\"\"",
+        "from __future__ import annotations",
+        "import argparse",
+        "import json",
+        "import sys"
+      ]
+    },
+    {
+      "path": "scripts/harness_adapter.py",
+      "preview": [
+        "#!/usr/bin/env python3",
+        "\"\"\"Thin R0 harness and tool adapter for MOVE 2.0.",
+        "Implements the cross-harness tool sync surface for OI-harness-tool-sync",
+        "(Layer 4 under rule 009):",
+        "discover        read a harness manifest (no side effects)",
+        "register-descriptor  guard-gated manifest registration (receipt only)"
+      ]
+    },
+    {
+      "path": "scripts/install_git_hooks.py",
+      "preview": [
+        "#!/usr/bin/env python3",
+        "\"\"\"Opt-in local R0 Git Hook installer and <2s pre-commit / pre-push guardrails.\"\"\"",
+        "from __future__ import annotations",
+        "import argparse",
+        "import os",
+        "import re"
+      ]
+    },
+    {
+      "path": "scripts/install_naming_baseline.py",
+      "preview": [
+        "\"\"\"Install the pinned 1.0.0 local naming baseline into an existing MOVE workspace.\"\"\"",
+        "from __future__ import annotations",
+        "import argparse",
+        "import json",
+        "from pathlib import Path",
+        "import sys"
+      ]
+    },
+    {
+      "path": "scripts/isolated_workshop.cjs",
+      "preview": [
+        "// Trusted host. Only the import-free Wasm guest is the isolated subject.",
+        "'use strict';",
+        "const {randomUUID, createHash} = require('node:crypto');",
+        "const {createInterface} = require('node:readline');",
+        "const W = WebAssembly;",
+        "async function main() {"
+      ]
+    },
+    {
+      "path": "scripts/isolated_workshop.py",
+      "preview": [
+        "\"\"\"One-shot synthetic qualification only. No live participant or general input.\"\"\"",
+        "import hashlib",
+        "import json",
+        "import os",
+        "from pathlib import Path",
+        "import queue"
+      ]
+    },
+    {
+      "path": "scripts/mc_dispatch.py",
+      "preview": [
+        "#!/usr/bin/env python3",
+        "\"\"\"M13.2 Cross-Harness Dispatch Bridge \u2014 thin CLI worker + local blackboard.",
+        "Implements a local-first task queue so Hermes, Antigravity, Codex, and future",
+        "harnesses can dispatch bounded tasks in isolated execution directories and collect",
+        "verified DEC-06 receipts.",
+        "Commands:"
+      ]
+    },
+    {
+      "path": "scripts/mc_handoff.py",
+      "preview": [
+        "#!/usr/bin/env python3",
+        "\"\"\"Deterministic R0 auto-numbered session handoff generator for MOVE.",
+        "Creates staging/outputs/HANDOFF_S-XXX_<slug>.md using the everyday continuity",
+        "protocol, increments session_count in continuity/pickup.yaml while preserving",
+        "existing source links, and optionally recompiles the Mission Control snapshot.",
+        "\"\"\""
+      ]
+    },
+    {
+      "path": "scripts/mc_parallel.py",
+      "preview": [
+        "#!/usr/bin/env python3",
+        "\"\"\"Deterministic R0 parallel-session helper for MOVE 2.0 (Layers 2 & 4).",
+        "Subcommands:",
+        "start-worktree  Create an isolated .worktrees/<slug> checkout and optionally claim a lease",
+        "status          Show active git worktrees, shared leases, and pickup.yaml streams",
+        "check-merge     Read-only pre-merge check (changed files, lease path overlaps, events/pickup mergeability)"
+      ]
+    },
+    {
+      "path": "scripts/mc_pickup.py",
+      "preview": [
+        "\"\"\"Local pickup evidence. Never interpret receipt prose as an execution grant.\"\"\"",
+        "import hashlib",
+        "import json",
+        "from pathlib import Path",
+        "import yaml",
+        "ALLOWED_RECEIPT_DIRS = (\"continuity/receipts\", \"staging/inbox\", \"staging/outputs\")"
+      ]
+    },
+    {
+      "path": "scripts/mc_ranker.py",
+      "preview": [
+        "#!/usr/bin/env python3",
+        "\"\"\"Deterministic R0 Hybrid Banded DAG Pending Ranker & Dashboard Renderer for MOVE.\"\"\"",
+        "from __future__ import annotations",
+        "from collections import deque",
+        "from datetime import datetime, timezone",
+        "from typing import Any"
+      ]
+    },
+    {
+      "path": "scripts/mc_router.py",
+      "preview": [
+        "#!/usr/bin/env python3",
+        "\"\"\"Deterministic R0 Claim-Time Router for MOVE 2.0 Mission Control (M13.3b).",
+        "Matches work-item ``execution_hints`` demand against live ``resource_register``",
+        "supply under ``009`` (zero concrete model/harness names), ``LAW-01`` (explicit",
+        "register path only, no cross-workspace scanning), and ``LAW-06`` (privacy tier",
+        "and ZDR guards)."
+      ]
+    },
+    {
+      "path": "scripts/mc_storage.py",
+      "preview": [
+        "\"\"\"Local Mission Control writer lock and roll-forward recovery for two-file commits.\"\"\"",
+        "import hashlib",
+        "import json",
+        "import os",
+        "import re",
+        "import subprocess"
+      ]
+    },
+    {
+      "path": "scripts/mc_transition.py",
+      "preview": [
+        "#!/usr/bin/env python3",
+        "\"\"\"Deterministic R0 Mission Control transition & lease CLI for MOVE 2.0.",
+        "Subcommands:",
+        "claim      Acquire a short-lived lease for an item (shared across worktrees)",
+        "renew      Extend an active lease held by the caller session",
+        "release    Release a lease for an item"
+      ]
+    },
+    {
+      "path": "scripts/move_ai_bus.py",
+      "preview": [
+        "#!/usr/bin/env python3",
+        "\"\"\"Deterministic R0 CLI for MOVE 2.0 Async AI Bus & Universal Intake Port.",
+        "Supports pluggable transport (GDriveTransport via verified `gdrive` CLI flags and",
+        "LocalTransport for local directories / offline runs / unit tests), split",
+        "tier-0-public and tier-1-personal-private lanes bound via ${VAR_NAME} env vars,",
+        "one-way Charter/Digest projection, immutable envelopes with sidecar claims, and"
+      ]
+    },
+    {
+      "path": "scripts/native_workshop.py",
+      "preview": [
+        "\"\"\"Offline artifact checks only. Never load a DLL or start an inference service.\"\"\"",
+        "from dataclasses import dataclass",
+        "import hashlib",
+        "from pathlib import Path",
+        "import re",
+        "@dataclass(frozen=True)"
+      ]
+    },
+    {
+      "path": "scripts/native_workshop_canary.c",
+      "preview": [
+        "/* Fixed native canary. No inference, arbitrary commands or network requests. */",
+        "#define WIN32_LEAN_AND_MEAN",
+        "#include <windows.h>",
+        "#include <stdio.h>",
+        "#include <string.h>",
+        "int wmain(int argc, wchar_t **argv) {"
+      ]
+    },
+    {
+      "path": "scripts/native_workshop_windows.py",
+      "preview": [
+        "\"\"\"Windows-only disposable boundary probe. No model, user prompt or shell.\"\"\"",
+        "import ctypes as c",
+        "from ctypes import wintypes as w",
+        "from contextlib import ExitStack",
+        "import hashlib",
+        "import json"
+      ]
+    },
+    {
+      "path": "scripts/participant_onboarding.py",
+      "preview": [
+        "\"\"\"Coordinator-only, transient onboarding for one exercise run.",
+        "The coordinator independently authenticates each authority, checks the actual",
+        "session and attests current facts at the injected UTC instant. References are",
+        "opaque public identifiers, never credentials. These checks cannot authenticate",
+        "input. Never deserialize reader messages into evidence or operations. Review",
+        "the reply separately and keep only a permitted public summary outside this API."
+      ]
+    },
+    {
+      "path": "scripts/provision_workspace.py",
+      "preview": [
+        "#!/usr/bin/env python3",
+        "\"\"\"Deterministic R0 workspace provisioner for MOVE 2.0 sibling workspaces.\"\"\"",
+        "from __future__ import annotations",
+        "import argparse",
+        "import json",
+        "import re"
+      ]
+    },
+    {
+      "path": "scripts/resolve_trigger_alias.py",
+      "preview": [
+        "\"\"\"Read-only identity lookup. Only a trusted caller can supply surface evidence.\"\"\"",
+        "from __future__ import annotations",
+        "import argparse",
+        "import json",
+        "import re",
+        "import stat"
+      ]
+    },
+    {
+      "path": "scripts/resource_register.py",
+      "preview": [
+        "#!/usr/bin/env python3",
+        "\"\"\"Deterministic R0 CLI for MOVE 2.0 Workspace Resource & Tech-Stack Registers.\"\"\"",
+        "from __future__ import annotations",
+        "import argparse",
+        "import json",
+        "import os"
+      ]
+    },
+    {
+      "path": "scripts/start_sync_tower.ps1",
+      "preview": [
+        "param(",
+        "[int]$BackendPort = 8787,",
+        "[int]$FrontendPort = 5173,",
+        "[switch]$Dev,",
+        "[switch]$NoBrowser,",
+        "[switch]$DryRun"
+      ]
+    },
+    {
+      "path": "scripts/start_visualizer.ps1",
+      "preview": [
+        "& (Join-Path $PSScriptRoot \"start_sync_tower.ps1\") @args"
+      ]
+    },
+    {
+      "path": "scripts/sync_tower.py",
+      "preview": [
+        "#!/usr/bin/env python3",
+        "\"\"\"Cross-platform, vendor-free R0 launcher for MOVE 2.1 Sync-Tower.\"\"\"",
+        "from __future__ import annotations",
+        "import argparse",
+        "import json",
+        "import os"
+      ]
+    },
+    {
+      "path": "scripts/test_application_naming.py",
+      "preview": [
+        "\"\"\"Disposable tests for application naming. No real descriptors or apps.\"\"\"",
+        "import contextlib",
+        "import copy",
+        "import io",
+        "import json",
+        "from pathlib import Path"
+      ]
+    },
+    {
+      "path": "scripts/test_cross_holon_ipc.py",
+      "preview": [
+        "#!/usr/bin/env python3",
+        "\"\"\"Unit tests for Cross-Holon engine_version compatibility and upgrade-request IPC schema.\"\"\"",
+        "from __future__ import annotations",
+        "import json",
+        "import subprocess",
+        "import sys"
+      ]
+    },
+    {
+      "path": "scripts/test_docs_staleness.py",
+      "preview": [
+        "#!/usr/bin/env python3",
+        "\"\"\"Unit tests for scripts/docs_staleness.py \u2014 deterministic R0 staleness checker.",
+        "Uses isolated temp git repos; zero live Drive API calls; zero network.",
+        "\"\"\"",
+        "from __future__ import annotations",
+        "import json"
+      ]
+    },
+    {
+      "path": "scripts/test_galileo_index.py",
+      "preview": [
+        "#!/usr/bin/env python3",
+        "\"\"\"Unit tests for GALILEO Knowledge Index R0 CLI and schemas (zero live Drive calls).\"\"\"",
+        "from __future__ import annotations",
+        "import contextlib",
+        "import io",
+        "import json"
+      ]
+    },
+    {
+      "path": "scripts/test_git_hooks.py",
+      "preview": [
+        "#!/usr/bin/env python3",
+        "\"\"\"Unit tests for scripts/install_git_hooks.py.\"\"\"",
+        "from __future__ import annotations",
+        "import os",
+        "import subprocess",
+        "import sys"
+      ]
+    },
+    {
+      "path": "scripts/test_harness_adapter.py",
+      "preview": [
+        "#!/usr/bin/env python3",
+        "\"\"\"Unit tests for scripts/harness_adapter.py (R0 harness/tool adapter).\"\"\"",
+        "from __future__ import annotations",
+        "import json",
+        "import subprocess",
+        "import sys"
+      ]
+    },
+    {
+      "path": "scripts/test_holon_inheritance.py",
+      "preview": [
+        "#!/usr/bin/env python3",
+        "\"\"\"Unit tests for M12.1 holon inheritance schema fields and LAW-06 org isolation.\"\"\"",
+        "from __future__ import annotations",
+        "import json",
+        "import shutil",
+        "import sys"
+      ]
+    },
+    {
+      "path": "scripts/test_holon_lifecycle_smoke.py",
+      "preview": [
+        "#!/usr/bin/env python3",
+        "\"\"\"Automated non-destructive temp-holon Bootstrap -> Ongoing -> Upgrade smoke test.\"\"\"",
+        "from __future__ import annotations",
+        "import json",
+        "import subprocess",
+        "import sys"
+      ]
+    },
+    {
+      "path": "scripts/test_internal_naming.py",
+      "preview": [
+        "\"\"\"Offline regression fixtures for MOVE naming reports.\"\"\"",
+        "import contextlib",
+        "import io",
+        "import json",
+        "from unittest.mock import patch",
+        "import subprocess"
+      ]
+    },
+    {
+      "path": "scripts/test_isolated_workshop.py",
+      "preview": [
+        "\"\"\"Synthetic identities only. The Wasm processes and access checks are real.\"\"\"",
+        "from dataclasses import replace",
+        "from datetime import timedelta",
+        "import unittest",
+        "from unittest.mock import patch",
+        "from scripts import isolated_workshop as iso"
+      ]
+    },
+    {
+      "path": "scripts/test_mc_dispatch.py",
+      "preview": [
+        "#!/usr/bin/env python3",
+        "\"\"\"Unit tests for scripts/mc_dispatch.py (M13.2 Cross-Harness Dispatch Bridge).\"\"\"",
+        "from __future__ import annotations",
+        "import json",
+        "import os",
+        "import subprocess"
+      ]
+    },
+    {
+      "path": "scripts/test_mc_handoff.py",
+      "preview": [
+        "#!/usr/bin/env python3",
+        "\"\"\"Unit tests for auto-numbered session handoffs (mc_handoff.py + mc_pickup.py).\"\"\"",
+        "from __future__ import annotations",
+        "import io",
+        "from contextlib import redirect_stdout",
+        "from pathlib import Path"
+      ]
+    },
+    {
+      "path": "scripts/test_mc_parallel.py",
+      "preview": [
+        "#!/usr/bin/env python3",
+        "\"\"\"Unit tests for the 4-layer parallel-session concurrency design.\"\"\"",
+        "from __future__ import annotations",
+        "import json",
+        "import shutil",
+        "import subprocess"
+      ]
+    },
+    {
+      "path": "scripts/test_mc_quarantine.py",
+      "preview": [
+        "#!/usr/bin/env python3",
+        "\"\"\"Unit tests for Stage 3.5 Quarantine Exit-Seal, dashboard summary, and dec06_waiver.\"\"\"",
+        "from __future__ import annotations",
+        "import io",
+        "import json",
+        "import subprocess"
+      ]
+    },
+    {
+      "path": "scripts/test_mc_ranker.py",
+      "preview": [
+        "#!/usr/bin/env python3",
+        "\"\"\"Unit and CLI integration tests for MOVE Hybrid Banded DAG Pending Ranker & Dashboard.\"\"\"",
+        "from __future__ import annotations",
+        "import json",
+        "import shutil",
+        "import subprocess"
+      ]
+    },
+    {
+      "path": "scripts/test_mc_router.py",
+      "preview": [
+        "#!/usr/bin/env python3",
+        "\"\"\"Unit tests for M13.3b deterministic claim-time router (mc_router.py + mc_transition.py).\"\"\"",
+        "from __future__ import annotations",
+        "import json",
+        "import subprocess",
+        "import sys"
+      ]
+    },
+    {
+      "path": "scripts/test_mission_control.py",
+      "preview": [
+        "#!/usr/bin/env python3",
+        "\"\"\"Unit tests for MOVE 2.0 Mission Control compiler and transition CLI.\"\"\"",
+        "from __future__ import annotations",
+        "import json",
+        "import shutil",
+        "import subprocess"
+      ]
+    },
+    {
+      "path": "scripts/test_move_ai_bus.py",
+      "preview": [
+        "#!/usr/bin/env python3",
+        "\"\"\"Unit tests for MOVE 2.0 Async AI Bus & Universal Intake Port (zero live Drive calls).\"\"\"",
+        "from __future__ import annotations",
+        "import io",
+        "import json",
+        "import os"
+      ]
+    },
+    {
+      "path": "scripts/test_naming_assurance.py",
+      "preview": [
+        "import copy",
+        "import json",
+        "import subprocess",
+        "import sys",
+        "import unittest",
+        "import evaluate_naming_assurance as kit"
+      ]
+    },
+    {
+      "path": "scripts/test_naming_assurance_v2.py",
+      "preview": [
+        "import hashlib",
+        "import json",
+        "import subprocess",
+        "import sys",
+        "import unittest",
+        "import jsonschema"
+      ]
+    },
+    {
+      "path": "scripts/test_naming_workflows.py",
+      "preview": [
+        "\"\"\"Read-only Phase 2.3 instruction checks. These do not execute a harness.\"\"\"",
+        "from pathlib import Path",
+        "import re",
+        "import unittest",
+        "import yaml",
+        "ROOT = Path(__file__).resolve().parents[1]"
+      ]
+    },
+    {
+      "path": "scripts/test_native_workshop.py",
+      "preview": [
+        "import hashlib",
+        "from pathlib import Path",
+        "import sys",
+        "import tempfile",
+        "import unittest",
+        "from unittest.mock import patch"
+      ]
+    },
+    {
+      "path": "scripts/test_participant_onboarding.py",
+      "preview": [
+        "\"\"\"Fictional coordinator attestations only. No reader, launch or I/O.\"\"\"",
+        "from dataclasses import fields, replace",
+        "from datetime import datetime, timedelta, timezone",
+        "import unittest",
+        "from unittest.mock import patch",
+        "from scripts import participant_onboarding as ob"
+      ]
+    },
+    {
+      "path": "scripts/test_provision_workspace.py",
+      "preview": [
+        "#!/usr/bin/env python3",
+        "\"\"\"Unit tests for scripts/provision_workspace.py.\"\"\"",
+        "from __future__ import annotations",
+        "import json",
+        "import shutil",
+        "import sys"
+      ]
+    },
+    {
+      "path": "scripts/test_resource_register.py",
+      "preview": [
+        "#!/usr/bin/env python3",
+        "\"\"\"Unit tests for scripts/resource_register.py.\"\"\"",
+        "from __future__ import annotations",
+        "import json",
+        "import subprocess",
+        "import sys"
+      ]
+    },
+    {
+      "path": "scripts/test_sync_tower.py",
+      "preview": [
+        "\"\"\"Unit tests for scripts/sync_tower.py.\"\"\"",
+        "from __future__ import annotations",
+        "import io",
+        "import json",
+        "import os",
+        "import sys"
+      ]
+    },
+    {
+      "path": "scripts/test_topic_handoff_pilot.py",
+      "preview": [
+        "\"\"\"Synthetic checks only. No participants, external input or live measurements.\"\"\"",
+        "from dataclasses import replace",
+        "from datetime import datetime, timedelta, timezone",
+        "import hashlib",
+        "import unittest",
+        "from scripts.topic_handoff_pilot import ("
+      ]
+    },
+    {
+      "path": "scripts/test_topic_rehearsal.py",
+      "preview": [
+        "\"\"\"Disposable, synthetic tests. No provider, tracker or production state.\"\"\"",
+        "import sqlite3",
+        "import sys",
+        "import unittest",
+        "from pathlib import Path",
+        "sys.path.insert(0, str(Path(__file__).resolve().parent))"
+      ]
+    },
+    {
+      "path": "scripts/test_trigger_aliases.py",
+      "preview": [
+        "\"\"\"Offline tests for the read-only resolver. All example aliases are synthetic.\"\"\"",
+        "import contextlib",
+        "import io",
+        "import json",
+        "import tempfile",
+        "import unittest"
+      ]
+    },
+    {
+      "path": "scripts/topic_handoff_pilot.py",
+      "preview": [
+        "\"\"\"Coordinator-only, in-memory helpers for the public paired exercise.",
+        "The caller verifies isolation, supplies trusted identity and clocks, and reviews",
+        "meaning and public suitability. No returned text is an instruction or grant.",
+        "\"\"\"",
+        "from dataclasses import asdict, dataclass, field",
+        "from datetime import datetime, timedelta"
+      ]
+    },
+    {
+      "path": "scripts/topic_rehearsal.py",
+      "preview": [
+        "\"\"\"Offline, synthetic Mission Control rehearsal. No live adapters or user input.\"\"\"",
+        "from __future__ import annotations",
+        "import contextlib",
+        "import hashlib",
+        "import json",
+        "import re"
+      ]
+    },
+    {
+      "path": "scripts/validate_internal_naming.py",
+      "preview": [
+        "\"\"\"Read-only MOVE naming reports. Preview is local and explicitly requested.\"\"\"",
+        "from __future__ import annotations",
+        "import argparse",
+        "import io",
+        "import itertools",
+        "import json"
+      ]
+    },
+    {
+      "path": "scripts/verify_move_contracts.py",
+      "preview": [
+        "#!/usr/bin/env python3",
+        "\"\"\"Deterministic R0 contract verifier for MOVE 2.0 (C:\\\\src\\\\move\\\\).\"\"\"",
+        "from __future__ import annotations",
+        "import argparse",
+        "import json",
+        "import os"
+      ]
+    },
+    {
+      "path": "config/schema/ai-bus-envelope.schema.json",
+      "preview": [
+        "{",
+        "\"$schema\": \"https://json-schema.org/draft/2020-12/schema\",",
+        "\"$id\": \"https://move.local/config/schema/ai-bus-envelope.schema.json\",",
+        "\"title\": \"MOVE 2.0 Async AI Bus Envelope and Claim Schema\",",
+        "\"oneOf\": [",
+        "{"
+      ]
+    },
+    {
+      "path": "config/schema/ai-bus-stamp.schema.json",
+      "preview": [
+        "{",
+        "\"$schema\": \"https://json-schema.org/draft/2020-12/schema\",",
+        "\"$id\": \"https://move.local/config/schema/ai-bus-stamp.schema.json\",",
+        "\"title\": \"MOVE 2.0 Async AI Bus Stamp and Intake Receipt Schema\",",
+        "\"oneOf\": [",
+        "{"
+      ]
+    },
+    {
+      "path": "config/schema/application-naming.schema.json",
+      "preview": [
+        "{",
+        "\"$schema\": \"https://json-schema.org/draft/2020-12/schema\",",
+        "\"$id\": \"https://move.local/config/schema/application-naming.schema.json\",",
+        "\"title\": \"Application naming declaration\",",
+        "\"type\": \"object\",",
+        "\"additionalProperties\": false,"
+      ]
+    },
+    {
+      "path": "config/schema/citation-packet.schema.json",
+      "preview": [
+        "{",
+        "\"$schema\": \"https://json-schema.org/draft/2020-12/schema\",",
+        "\"$id\": \"https://move.local/config/schema/citation-packet.schema.json\",",
+        "\"title\": \"GALILEO Writer Handoff Citation Packet Schema\",",
+        "\"type\": \"object\",",
+        "\"required\": ["
+      ]
+    },
+    {
+      "path": "config/schema/continuity-event.schema.json",
+      "preview": [
+        "{",
+        "\"$schema\": \"https://json-schema.org/draft/2020-12/schema\",",
+        "\"$id\": \"https://move.local/config/schema/continuity-event.schema.json\",",
+        "\"title\": \"MOVE 2.0 Continuity Append-Only Event Schema\",",
+        "\"type\": \"object\",",
+        "\"required\": ["
+      ]
+    },
+    {
+      "path": "config/schema/harness-manifest.schema.json",
+      "preview": [
+        "{",
+        "\"$schema\": \"https://json-schema.org/draft/2020-12/schema\",",
+        "\"$id\": \"https://move.local/config/schema/harness-manifest.schema.json\",",
+        "\"title\": \"MOVE 2.0 Harness Tool Manifest Schema\",",
+        "\"description\": \"Declarative manifest for a harness's exposed tools. Zero model names, provider names, or routing logic (rule 009). Secrets use ${VAR_NAME} placeholders only (Rules 6 & 7).\",",
+        "\"type\": \"object\","
+      ]
+    },
+    {
+      "path": "config/schema/internal-naming-vocabulary.schema.json",
+      "preview": [
+        "{",
+        "\"$schema\": \"https://json-schema.org/draft/2020-12/schema\",",
+        "\"$id\": \"https://move.local/config/schema/internal-naming-vocabulary.schema.json\",",
+        "\"title\": \"MOVE internal naming vocabulary\",",
+        "\"type\": \"object\",",
+        "\"additionalProperties\": false,"
+      ]
+    },
+    {
+      "path": "config/schema/knowledge-index.schema.json",
+      "preview": [
+        "{",
+        "\"$schema\": \"https://json-schema.org/draft/2020-12/schema\",",
+        "\"$id\": \"https://move.local/config/schema/knowledge-index.schema.json\",",
+        "\"title\": \"GALILEO External & Repo Knowledge Index Schema\",",
+        "\"type\": \"object\",",
+        "\"required\": ["
+      ]
+    },
+    {
+      "path": "config/schema/mission-control-snapshot.schema.json",
+      "preview": [
+        "{",
+        "\"$schema\": \"https://json-schema.org/draft/2020-12/schema\",",
+        "\"$id\": \"https://move.local/config/schema/mission-control-snapshot.schema.json\",",
+        "\"title\": \"MOVE 2.0 Mission Control Snapshot Schema\",",
+        "\"type\": \"object\",",
+        "\"required\": ["
+      ]
+    },
+    {
+      "path": "config/schema/naming-assurance-v2.schema.json",
+      "preview": [
+        "{",
+        "\"$schema\": \"https://json-schema.org/draft/2020-12/schema\",",
+        "\"$id\": \"https://move.local/config/schema/naming-assurance-v2.schema.json\",",
+        "\"title\": \"MOVE naming assurance version 2\",",
+        "\"type\": \"object\",",
+        "\"additionalProperties\": false,"
+      ]
+    },
+    {
+      "path": "config/schema/naming-assurance.schema.json",
+      "preview": [
+        "{",
+        "\"$schema\": \"https://json-schema.org/draft/2020-12/schema\",",
+        "\"$id\": \"https://move.local/config/schema/naming-assurance.schema.json\",",
+        "\"title\": \"MOVE naming assurance\",",
+        "\"type\": \"object\",",
+        "\"additionalProperties\": false,"
+      ]
+    },
+    {
+      "path": "config/schema/projection-delta.schema.json",
+      "preview": [
+        "{",
+        "\"$schema\": \"https://json-schema.org/draft/2020-12/schema\",",
+        "\"$id\": \"https://move.local/config/schema/projection-delta.schema.json\",",
+        "\"title\": \"MOVE 2.0 SCRIBA Projection Delta Schema\",",
+        "\"type\": \"object\",",
+        "\"required\": ["
+      ]
+    },
+    {
+      "path": "config/schema/quarantine-seal.schema.json",
+      "preview": [
+        "{",
+        "\"$schema\": \"https://json-schema.org/draft/2020-12/schema\",",
+        "\"$id\": \"https://move.local/config/schema/quarantine-seal.schema.json\",",
+        "\"title\": \"MOVE 2.1 Stage 3.5 Session Quarantine Seal\",",
+        "\"type\": \"object\",",
+        "\"required\": ["
+      ]
+    },
+    {
+      "path": "config/schema/resource-register.schema.json",
+      "preview": [
+        "{",
+        "\"$schema\": \"https://json-schema.org/draft/2020-12/schema\",",
+        "\"$id\": \"https://move.local/config/schema/resource-register.schema.json\",",
+        "\"title\": \"MOVE 2.0 Workspace Resource & Tech-Stack Register Schema\",",
+        "\"description\": \"Tracks available compute, cloud, storage, network, SaaS, AI model, and hardware resources inside a single workspace. Never store secrets; use ${VAR_NAME} placeholders only.\",",
+        "\"type\": \"object\","
+      ]
+    },
+    {
+      "path": "config/schema/sprint.schema.json",
+      "preview": [
+        "{",
+        "\"$schema\": \"https://json-schema.org/draft/2020-12/schema\",",
+        "\"$id\": \"https://move.local/config/schema/sprint.schema.json\",",
+        "\"title\": \"MOVE 2.0 Sprint Schema\",",
+        "\"type\": \"object\",",
+        "\"required\": [\"sprint_id\", \"title\", \"status\", \"start_date\", \"end_date\"],"
+      ]
+    },
+    {
+      "path": "config/schema/trigger-aliases.schema.json",
+      "preview": [
+        "{",
+        "\"$schema\": \"https://json-schema.org/draft/2020-12/schema\",",
+        "\"$id\": \"https://move.local/config/schema/trigger-aliases.schema.json\",",
+        "\"title\": \"MOVE trigger aliases\",",
+        "\"type\": \"object\",",
+        "\"additionalProperties\": false,"
+      ]
+    },
+    {
+      "path": "config/schema/upgrade-request.schema.json",
+      "preview": [
+        "{",
+        "\"$schema\": \"https://json-schema.org/draft/2020-12/schema\",",
+        "\"$id\": \"https://move.local/config/schema/upgrade-request.schema.json\",",
+        "\"title\": \"MOVE 2.1 Cross-Holon Upgrade & Escalation Request Schema\",",
+        "\"type\": \"object\",",
+        "\"required\": ["
+      ]
+    },
+    {
+      "path": "config/schema/work-item.schema.json",
+      "preview": [
+        "{",
+        "\"$schema\": \"https://json-schema.org/draft/2020-12/schema\",",
+        "\"$id\": \"https://move.local/config/schema/work-item.schema.json\",",
+        "\"title\": \"MOVE 2.0 Mission Control Work Item Schema\",",
+        "\"type\": \"object\",",
+        "\"required\": ["
+      ]
+    },
+    {
+      "path": "config/schema/workspace.schema.json",
+      "preview": [
+        "{",
+        "\"$schema\": \"https://json-schema.org/draft/2020-12/schema\",",
+        "\"$id\": \"https://move.local/config/schema/workspace.schema.json\",",
+        "\"title\": \"MOVE 2.0 Workspace Manifest & Descriptor Schema\",",
+        "\"type\": \"object\",",
+        "\"required\": ["
+      ]
+    },
+    {
+      "path": "governance/core-lifecycle.md",
+      "preview": [
+        "# C.O.R.E. Lifecycle Governance",
+        "## 4-Phase Lifecycle",
+        "1. **CONCEIVE (`COREspark`)** \u2014 Concept framing, problem definition, and Gate 1 approval (`C05` concept brief).",
+        "2. **ORGANIZE (`COREpulse`)** \u2014 Systems analysis, structure, Gate-2 Execution Blueprint (`BLUEPRINT_<ID>-<slug>.md`), and QA validation.",
+        "3. **RENDER (`COREpump`)** \u2014 `STAGE -> SCAFFOLD -> FABRICATE -> SMOKE-TEST` with blind adherence to the Gate-2 blueprint and deterministic `R0` verification.",
+        "4. **EVOLVE (`COREpurify`)** \u2014 Independent Phase-4 verification, fresh-session continuation check (`M2-4a`), and Gate-3/4 closeout."
+      ]
+    },
+    {
+      "path": "governance/data-classification.md",
+      "preview": [
+        "# Data Classification Governance",
+        "## Tiers",
+        "| Tier | Label | Scope & Rules |",
+        "| :--- | :--- | :--- |",
+        "| **Tier 0** | `tier-0-public` | Non-secret MOVE Common governance, schemas, capability contracts, templates, and non-sensitive workspace descriptors. Safe for `C:\\src\\move\\` Git history. |",
+        "| **Tier 1** | `tier-1-personal-private` | Personal or organization workspace profiles, continuity decisions, and private tasks. **Strictly barred from AutoClaw and free/logging endpoints.** Personal/org stores remain outside `C:\\src\\move\\` Git history. |"
+      ]
+    },
+    {
+      "path": "governance/everyday-continuity.md",
+      "preview": [
+        "# Everyday continuity protocol v0.1",
+        "**Provisional \u00b7 Approved by Ivan Bezich on 2026-12-14 \u00b7 MOVE Common**",
+        "## Approval record",
+        "Ivan approved the session-close standard for everyday coordinator handoffs with two additions. Identify the earlier instruction a decision replaces and preserve the precise point where discussion should resume.",
+        "> Yes, DAVINCI. Adopt the provisional everyday continuity protocol v0.1 with both additions and record my approval. Keep runtime engineering paused.",
+        "The three coordinator trials covered context recovery, continuation of unfinished work and recognition of a superseding decision. Independent reader qualification remains separate. This approval changes no gates or assignments."
+      ]
+    },
+    {
+      "path": "governance/federated-participant-trust.md",
+      "preview": [
+        "# Federated participant trust and identity",
+        "**MC-TRUST-01 \u00b7 Principal-approved principle \u00b7 2026-12-13**",
+        "MOVE Common establishes minimum constitutional requirements. Each holon determines whom it trusts within its own domain. Trust across domains requires explicit recognition by the receiving domain.",
+        "## Applying the principle",
+        "- **Common sets the floor.** [Data classification](data-classification.md), workspace separation, [gate authority and independent review](core-lifecycle.md) apply across harnesses. A holon may impose stricter conditions. Common maintains the rules. Participant records and grants belong to their governing domains.",
+        "- **The destination decides.** The authority responsible for a resource decides whether to recognize a participant for that resource. Recognition may be individual or covered by an explicit standing policy with defined issuers, evidence, scope and conditions. Record who recognized whom, on what basis, for which domain and for how long. Recognition is directional and does not propagate through a third domain."
+      ]
+    },
+    {
+      "path": "governance/galileo-charter.md",
+      "preview": [
+        "# GALILEO Charter (`006`)",
+        "## Role Boundary",
+        "All research, deep dives, and internal document investigations route through **GALILEO** (`cap-galileo`).",
+        "- **DAVINCI / Commander** frames the question, scope, and decision to inform.",
+        "- **GALILEO** investigates authorized sources and returns findings with explicit source citations, conflicts, and gaps.",
+        "- **Solution Architect** works from GALILEO findings when a design recommendation is needed."
+      ]
+    },
+    {
+      "path": "governance/harvest-protocol.md",
+      "preview": [
+        "# Capability Harvest Protocol",
+        "> **Core Axiom:** *Projects are temporary. Capabilities are permanent.*",
+        "> **Success Metric:** *Every project improves the capability registry.*",
+        "A project is not truly complete until its reusable value has been harvested back into the permanent ecosystem.",
+        "---",
+        "## 1. Stage 3.5 Quarantine & When to Run a Harvest"
+      ]
+    },
+    {
+      "path": "governance/holon-inheritance.md",
+      "preview": [
+        "# Holon Inheritance & Lineage Governance (`OI-pr-ai-bus`)",
+        "- **Privacy Tier:** `tier-0-public`",
+        "- **Status:** Canonical (`MOVE 2.1`)",
+        "- **Scope:** Defines what a newly provisioned or derived sibling Holon (`user`, `project`, or `organization`) inherits from MOVE Common or a parent Holon, what it may adapt locally, and what requires an explicit Principal grant.",
+        "## 1. Three Inheritance Tiers",
+        "| Tier | Contents | Rule |"
+      ]
+    },
+    {
+      "path": "governance/internal-naming-vocabulary.yaml",
+      "preview": [
+        "version: \"1.0.0\"",
+        "types:",
+        "role: Actor accountable for a defined responsibility.",
+        "gov: Control that checks or enforces a governance requirement.",
+        "comp: Software component with no more specific established type.",
+        "script: Executable utility that performs a bounded task."
+      ]
+    },
+    {
+      "path": "governance/internal-naming.md",
+      "preview": [
+        "# Internal naming",
+        "**Standard version 1.0.0** \u00b7 [Vocabulary](internal-naming-vocabulary.yaml) \u00b7 [Vocabulary schema](../config/schema/internal-naming-vocabulary.schema.json)",
+        "A reader should understand what an artifact does without looking anything up. Use `system-naming` for a branded identity and `internal-naming` for a functional one. Keep governance codes, history, versions and execution constraints in metadata. Preserve existing names and references until an approved migration.",
+        "## Decide whether a name needs review",
+        "Will another person, component, harness or future session need to find, understand, invoke or maintain this independently? If so, apply these principles at every depth. This includes future artifact types, repositories, apps, folders, sidebar tools, scripts, services, roles, controls, schemas, events, workflows, data and persistent outputs.",
+        "Match the effort to the risk. Check a folder against its siblings. Check a shared command across its exposed environments. Use native conventions for temporary details and mandated filenames. Name a reusable report template once and let individual records retain their instance identifiers. Preserve third-party identifiers."
+      ]
+    },
+    {
+      "path": "governance/mission-control-topics.md",
+      "preview": [
+        "# Mission Control | Topic capture and confirmation",
+        "**MC-TOPIC-01 \u00b7 Principal-approved rule \u00b7 2026-12-13**",
+        "Mission Control must automatically recognize emerging topics during a conversation and capture them provisionally without interrupting the conversation. At every session closure HARVEST must check for topics missed during the session. DAVINCI must propose provisional topics to the Principal for explicit confirmation before they become persistent topics.",
+        "1. **Capture silently.** Preserve enough context to resume the question, including its origin and links to related work. Respect the active workspace and privacy boundary. Keep private content out of Common.",
+        "2. **Consolidate before asking.** DAVINCI checks existing topics and work items, groups related candidates and preserves meaningful differences. At a natural pause, checkpoint or requested review, present a concise proposal identifying what would be retained. Avoid a prompt for each thought.",
+        "3. **Confirm scope.** The Principal may confirm named topics individually or as an identified group, merge, defer or discard them. Silence, continued discussion and saving a checkpoint do not count as confirmation. Unconfirmed candidates stay provisional."
+      ]
+    },
+    {
+      "path": "governance/onboarding-protocol.md",
+      "preview": [
+        "# Project Onboarding Protocol v0.1",
+        "**Provisional \u00b7 MOVE Common \u00b7 tier-0-public**",
+        "## Purpose",
+        "Every new project onboarded to MOVE follows a gated sequence: CONCEIVE \u2192 ORGANIZE \u2192 RENDER \u2192 EVOLVE (C.O.R.E. lifecycle). No workspace is provisioned, no repository created, and no build starts before Gate-1 concept approval. DAVINCI leads as MOVE 2.1 Middleware Captain.",
+        "## Steps",
+        "### 1. Summon DAVINCI"
+      ]
+    },
+    {
+      "path": "docs/ROADMAP.md",
+      "preview": [
+        "---",
+        "version: \"2.2.0\"",
+        "status: \"Canonical\"",
+        "privacy_tier: \"tier-0-public\"",
+        "dependencies: \"zero personal-intelligence dependency\"",
+        "---"
+      ]
+    },
+    {
+      "path": "apps/sync-tower/application-naming.yaml",
+      "preview": [
+        "format_version: \"1.0.0\"",
+        "owner: sync-tower",
+        "purpose: Local-first Mission Control dashboard and review console for MOVE workspaces.",
+        "standard_version: \"1.0.0\"",
+        "vocabulary_version: \"1.0.0\"",
+        "sources:"
+      ]
+    }
+  ]
+}

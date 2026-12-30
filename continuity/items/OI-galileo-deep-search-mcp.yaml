@@ -1,0 +1,65 @@
+item_id: OI-galileo-deep-search-mcp
+layer: layer-1
+workspace_id: move-common
+plane: engine
+privacy_tier: tier-0-public
+title: Build compact discovery-only deep-search MCP for GALILEO token savings
+lane: backlog
+phase: CONCEIVE
+gate_status: PENDING
+wip_weight: 0
+priority: P2-medium
+appetite: s
+consequence_of_waiting: low
+impact_scope: cluster
+track: sprint
+milestone_id: M16
+execution_mode: fast-track
+accountable_role: cap-davinci
+domain_lead: cap-galileo
+needs_ivan: true
+builder_session_id: null
+reviewer_session_id: null
+blueprint_ref: capabilities/skills/galileo/references/deep-search-backends.md
+receipt_ref: null
+depends_on: []
+accelerates: []
+next_action: Check whether a compact discovery-only deep-search tool (no write_report,
+  fixed ddgs URL capture with region='us-en', <=1500-token JSON output) belongs inside
+  C:\src\mcp-delegation-router or as a standalone Python 3.11+ MCP server outside
+  C:\src\move\, then smoke-test one real query.
+settled_framing:
+- 'Discovery-only boundary: return candidate_urls[], distilled_claims[] (tagged with
+  exact URL), and gaps[] — never write_report() prose.'
+- Cloud search/LLM APIs strictly tier-0-public; tier-1-personal-private stays local-only.
+- Keep cap-web-extract and True Seeker verification mandatory for any adopted citation-packet
+  claim.
+open_questions:
+- Host inside existing C:\src\mcp-delegation-router or run as a standalone Python
+  3.11+ MCP server?
+- Use fixed ddgs URL capture (region='us-en', strip body/raw_content) or pair with
+  a structured retriever (e.g., SearXNG / Tavily)?
+execution_hints:
+  strength: standard
+  locality: any_approved
+  scheduling: interactive
+  autonomy: gated_interactive
+  required_capabilities:
+  - shell
+created_at: '2026-12-30T01:12:01Z'
+updated_at: '2026-12-30T01:13:46Z'
+version: 1
+anchored_sha: 78f0bb1
+handoff_ref: staging/outputs/HANDOFF_S-154_galileo_deep_search_backends_reference_isolated_.md
+provenance:
+  source: user-request
+  created_by: ivan-bezich
+  source_ref: capabilities/skills/galileo/references/deep-search-backends.md
+summary: Offload multi-source web discovery, scraping, and snippet compression to
+  an external discovery-only MCP tool so the main harness spends minimal tokens browsing
+  and stays free for top-source verification via cap-web-extract and True Seeker.
+  Reference doc and empirical spike findings are committed at 78f0bb1 (NVIDIA NIM
+  Nemotron Ultra ~6.5s + local nomic-embed-text embeddings; Oracle Ollama ARM64 CPU
+  exceeded 180s; upstream gpt-researcher + ddgs skips scraping when snippets exceed
+  100 chars and hits wt.wikipedia.org DNS errors).
+last_session_id: S-154

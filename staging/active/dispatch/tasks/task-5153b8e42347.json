@@ -1,0 +1,16 @@
+{
+  "task_id": "task-5153b8e42347",
+  "source_harness": "codex",
+  "target_harness": "antigravity",
+  "tool": "review",
+  "command": "staging/outputs/REVIEW_REQUEST_S-040_internal-naming-antigravity.md",
+  "status": "failed",
+  "created_at": "2026-12-25T01:38:58Z",
+  "claimed_at": null,
+  "claimed_by": null,
+  "completed_at": "2026-12-25T01:50:17Z",
+  "worktree": null,
+  "receipt_id": null,
+  "error": "BLOCK \u2014 Antigravity independent static review returned directly via CLI. Confirmed authorization failure verdict defect, weak trace binding and alias failure handling. Certification INCONCLUSIVE. No acceptance. Dispatch was not claimed. See docs/blueprints/BLUEPRINT_OI-internal-naming-phase-2-6-remediation.md.",
+  "exit_code": 1
+}

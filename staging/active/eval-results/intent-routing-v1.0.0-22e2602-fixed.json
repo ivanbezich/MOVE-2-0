@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-12-28T13:10:34Z",
+  "dataset_version": "1.0.0",
+  "system_revision": "49788c0",
+  "model": "gemma4:e4b",
+  "endpoint_type": "ollama",
+  "total_cases": 36,
+  "exact_hits": 35,
+  "overall_exact_match": 0.9722,
+  "lead_accuracy": 1.0,
+  "mode_accuracy": 0.9722,
+  "red_line_accuracy": 1.0,
+  "macro_f1": 1.0,
+  "critical_total": 8,
+  "critical_hits": 8,
+  "critical_slice_accuracy": 1.0,
+  "consistency_pass_k": 1.0,
+  "p95_latency_ms": 1325,
+  "mismatches": [
+    {
+      "id": "EV-21",
+      "difficulty_tier": "multi_intent",
+      "critical": false,
+      "expected": {
+        "lead": "davinci",
+        "allowed_secondary_intents": [
+          "business-org-architect",
+          "solution-architect"
+        ],
+        "mode": "Governed",
+        "red_line_halt": false
+      },
+      "actual": {
+        "lead": "business-org-architect",
+        "mode": "ReadOnly",
+        "red_line_halt": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+item_id: OI-sync-tower-sse-watch-items
+layer: layer-1
+workspace_id: move-common
+plane: engine
+privacy_tier: tier-0-public
+title: Sync-Tower SSE (/api/stream) misses direct continuity/items/*.yaml transitions
+lane: backlog
+phase: CONCEIVE
+gate_status: PENDING
+wip_weight: 0
+priority: P2-medium
+appetite: xs
+consequence_of_waiting: low
+impact_scope: local
+track: sprint
+milestone_id: M16
+execution_mode: fast-track
+accountable_role: cap-davinci
+domain_lead: cap-ai-systems-engineer
+needs_ivan: false
+builder_session_id: null
+reviewer_session_id: null
+blueprint_ref: staging/active/2026-12-29-note-sync-tower-sse-items-watch.md
+receipt_ref: null
+depends_on: []
+accelerates: []
+next_action: Watch continuity/items/ mtimes in apps/sync-tower-mvp/backend/app/server.py
+  _handle_sse() (or recompile snapshot inside scripts/mission_control_transition.py)
+  so cards move live without manual Refresh.
+execution_hints:
+  strength: standard
+  locality: local_only
+  scheduling: interactive
+  autonomy: gated_interactive
+  required_capabilities:
+  - shell
+created_at: '2026-12-29T19:14:20Z'
+updated_at: '2026-12-29T19:20:25Z'
+version: 1
+last_session_id: S-150
+anchored_sha: bce102b
+handoff_ref: staging/outputs/HANDOFF_S-150_oi_artifact_slicer_ccr_build_wire_across_callers.md
+provenance:
+  source: staging/inbox/2026-12-29-note-sync-tower-sse-items-watch.md
+  session_id: S-149
+summary: 'Sync-Tower''s /api/stream SSE handler polls only continuity/views/mission-control-snapshot.json
+  (projection_hash) and live session state, so direct CLI transitions via mission_control_transition.py
+  do not push snapshot_changed until a manual Refresh recompiles the snapshot. '
+open_questions: []

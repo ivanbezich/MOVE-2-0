@@ -1,0 +1,48 @@
+{
+  "run_id": "council-s068-001",
+  "trace_id": "tr-s068-pt-council-001",
+  "mode": "council",
+  "privacy_tier": "tier-0-public",
+  "status": "completed",
+  "provider_spread_count": 1,
+  "wall_seconds": 281.95,
+  "critic_verdict": "PASS",
+  "tasks": {
+    "line_a_move_ui": {
+      "item_id": "OI-move-ui-module",
+      "status": "completed",
+      "resource_id": "gemini-ai-studio-free",
+      "provider": "Google",
+      "model": "gemini-3.5-flash-lite",
+      "latency_ms": 2066
+    },
+    "line_b_routing_maint": {
+      "item_id": "OI-routing-maintenance-and-resource-audit",
+      "attempt": 2,
+      "status": "completed",
+      "resource_id": "gemini-ai-studio-free",
+      "provider": "Google",
+      "model": "gemini-3.5-flash-lite",
+      "latency_ms": 1858
+    },
+    "line_c_mermaid_sot": {
+      "item_id": "OI-mermaid-sot-convention",
+      "status": "completed",
+      "resource_id": "gemini-ai-studio-free",
+      "provider": "Google",
+      "model": "gemini-3.5-flash-lite",
+      "latency_ms": 2058
+    }
+  },
+  "critic": {
+    "status": "completed",
+    "resource_id": "axforge-free",
+    "provider": "axforge",
+    "model": "qwen3.8-27b",
+    "latency_ms": 21326,
+    "excluded_worker_rids": [
+      "gemini-ai-studio-free"
+    ]
+  },
+  "fixer_wall_seconds": 275.86
+}

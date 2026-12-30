@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.1.0",
+  "message_id": "out-c182d1d4a6c0",
+  "envelope_id": "out-c182d1d4a6c0",
+  "created_at": "2026-12-28T00:01:31Z",
+  "target_harness": "codex",
+  "target_role": "Independent Reviewer",
+  "quadrant": "Q2",
+  "transport": "cli_exec",
+  "privacy_tier": "tier-0-public",
+  "cwd": "C:\\src\\move",
+  "item_id": "OI-sync-tower-refactoring",
+  "session_id": null,
+  "prompt": "Smoke test envelope: summarize the purpose of apps/sync-tower-mvp/backend/app/outbox_service.py in 2 sentences (read-only).",
+  "allowed_write_globs": [],
+  "headless": true,
+  "adapter_payload": {
+    "adapter": "AcpHostAdapter",
+    "command_hint": "py -3 -B scripts/acp_host.py run-envelope --envelope staging/active/dispatch/outbox/20261228T000131Z_out-c182d1d4a6c0.json"
+  },
+  "envelope_path": "staging/active/dispatch/outbox/20261228T000131Z_out-c182d1d4a6c0.json",
+  "status": "cancelled",
+  "updated_at": "2026-12-28T05:02:15Z",
+  "resolution_note": "Stale smoke test closed during S-109 dispatch outbox hygiene sweep."
+}

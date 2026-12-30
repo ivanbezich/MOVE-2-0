@@ -1,0 +1,31 @@
+{
+  "session_id": "S-074",
+  "workspace_id": "move",
+  "harness": "antigravity",
+  "stream": "default",
+  "start_sha": "5f28963",
+  "end_sha": "eccc2d5",
+  "touched_paths": [
+    "AGENTS.md",
+    "capabilities/skills/author-skill/SKILL.md",
+    "capabilities/skills/concept-ideation/SKILL.md",
+    "continuity/items/OI-governance-plain-language-naming.yaml",
+    "docs/ROADMAP.md",
+    "docs/ai-bus/BUS_AGENTS.md",
+    "docs/architecture/MOVE_2_1_HOLONIC_ARCHITECTURE.md",
+    "docs/knowledge/galileo-index.json",
+    "governance/core-lifecycle.md",
+    "governance/federated-participant-trust.md",
+    "governance/harvest-protocol.md",
+    "governance/holon-inheritance.md",
+    "governance/inter-agent-protocol.md",
+    "governance/internal-naming.md",
+    "governance/onboarding-protocol.md"
+  ],
+  "execution_mode": "fast-track",
+  "harvest_status": "harvested",
+  "candidate_paths": [],
+  "created_at": "2026-12-26T17:55:37Z",
+  "harvested_at": "2026-12-26T18:00:00Z",
+  "harvest_receipt_ref": "staging/outputs/HANDOFF_S-074_lead_routing_governance_rule_13_fast_track_patch.md"
+}

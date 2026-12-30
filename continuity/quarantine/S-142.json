@@ -1,0 +1,32 @@
+{
+  "session_id": "S-142",
+  "workspace_id": "move",
+  "harness": "antigravity",
+  "stream": "default",
+  "start_sha": "4165b33",
+  "end_sha": "cba125d",
+  "touched_paths": [
+    "config/dependency-map.yaml",
+    "continuity/events.jsonl",
+    "continuity/items/OI-operations-glidepaths.yaml",
+    "continuity/items/OI-sync-tower-resources-and-bridges-hub.yaml",
+    "continuity/items/OI-system-optimization.yaml",
+    "continuity/items/OI-tracker-entry-routing-and-continuation-gate.yaml",
+    "continuity/receipts/RECEIPT_OI-sync-tower-resources-and-bridges-hub.md",
+    "docs/blueprints/BLUEPRINT_OI-sync-tower-refactoring.md",
+    "scripts/mc_move.py",
+    "scripts/test_mission_control.py"
+  ],
+  "execution_mode": "governed",
+  "harvest_status": "none",
+  "candidate_paths": [],
+  "created_at": "2026-12-29T16:56:41Z",
+  "harvested_at": null,
+  "harvest_receipt_ref": null,
+  "lesson_signal": false,
+  "method_trace": {
+    "method": "BIND:implementation-guard (DEC-06 reviews) + SCRIBA (commits/pushes)",
+    "deviations": "Fixed 2 pre-existing check gaps noticed during review (test_mission_control direct sys.path, Check-6 receipt frontmatter).",
+    "lesson": "Always recompile continuity/views/ after final commit before pushing so pre-push anchored_sha stays fresh."
+  }
+}

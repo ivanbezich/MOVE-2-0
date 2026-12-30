@@ -1,0 +1,27 @@
+{
+  "session_id": "S-117",
+  "workspace_id": "move",
+  "harness": "antigravity",
+  "stream": "default",
+  "start_sha": "3e4de3e",
+  "end_sha": "2ea6fd5",
+  "touched_paths": [
+    "apps/sync-tower-mvp/frontend/index.html",
+    "apps/sync-tower-mvp/frontend/public/move-logo.svg",
+    "apps/sync-tower-mvp/frontend/src/App.tsx",
+    "apps/sync-tower-mvp/frontend/src/components/MissionBriefPanel.tsx",
+    "capabilities/skills/harvest/SKILL.md",
+    "capabilities/skills/session-start/SKILL.md",
+    "docs/blueprints/BLUEPRINT_OI-sync-tower-refactoring.md",
+    "docs/operational/mission-control.md",
+    "scripts/mc_move.py",
+    "scripts/session_banner.py",
+    "scripts/test_session_banner.py"
+  ],
+  "execution_mode": "fast-track",
+  "harvest_status": "harvested",
+  "candidate_paths": [],
+  "created_at": "2026-12-28T14:40:09Z",
+  "harvested_at": "2026-12-29T02:07:51Z",
+  "harvest_receipt_ref": "S-122-harvest-audit"
+}

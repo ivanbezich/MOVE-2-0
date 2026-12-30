@@ -1,0 +1,22 @@
+{
+  "session_id": "S-056",
+  "workspace_id": "move",
+  "harness": "antigravity",
+  "stream": "notebooklm-skill",
+  "start_sha": "4ff7760",
+  "end_sha": "4ff7760",
+  "touched_paths": [
+    "capabilities/registry.yaml",
+    "capabilities/skills/galileo/SKILL.md",
+    "capabilities/skills/notebooklm/SKILL.md",
+    "capabilities/skills/notebooklm/references/setup.md",
+    "continuity/events.jsonl",
+    "continuity/items/OI-governance-plain-language-naming.yaml"
+  ],
+  "execution_mode": "fast-track",
+  "harvest_status": "harvested",
+  "candidate_paths": [],
+  "created_at": "2026-12-25T21:59:11Z",
+  "harvested_at": "2026-12-25T22:02:00Z",
+  "harvest_receipt_ref": "staging/outputs/HANDOFF_S-056_notebooklm_global_move_skill_resource_update_gal.md"
+}

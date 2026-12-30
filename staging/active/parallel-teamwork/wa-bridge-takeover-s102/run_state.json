@@ -1,0 +1,29 @@
+{
+  "run_id": "wa-bridge-takeover-s102",
+  "trace_id": "trace-s102-wa-bridge-takeover",
+  "mode": "council",
+  "privacy_tier": "tier-0-public",
+  "anchored_sha": "a84c753",
+  "spec": "staging/active/SPEC_move-whatsapp-bridge-refactor.md",
+  "worktree_path": "C:/src/move/.worktrees/wa-bridge-takeover",
+  "branch": "feat/wa-bridge-refactor-takeover",
+  "status": "passed",
+  "tasks": {
+    "backend_audit": {
+      "status": "passed",
+      "attempt": 1,
+      "role": "Backend & Security Parity Auditor",
+      "assigned_provider": "antigravity-subagent",
+      "model_family": "gemini",
+      "mode": "read_only"
+    },
+    "ui_qa": {
+      "status": "passed",
+      "attempt": 1,
+      "role": "UX/UI & Live Chrome DevTools QA",
+      "assigned_provider": "antigravity-lead",
+      "model_family": "gemini",
+      "mode": "read_only"
+    }
+  }
+}

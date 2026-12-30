@@ -1,0 +1,33 @@
+{
+  "run_id": "spike-s065-002",
+  "trace_id": "tr-s065-pt-spike-002",
+  "mode": "council",
+  "privacy_tier": "tier-0-public",
+  "status": "completed",
+  "provider_spread_count": 2,
+  "wall_seconds": 3.08,
+  "critic_verdict": "PASS",
+  "tasks": {
+    "w1_ops_cost": {
+      "status": "completed",
+      "resource_id": "groq-free",
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "latency_ms": 895
+    },
+    "w2_security_governance": {
+      "status": "completed",
+      "resource_id": "groq-free",
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "latency_ms": 993
+    }
+  },
+  "critic": {
+    "status": "completed",
+    "resource_id": "gemini-ai-studio-free",
+    "provider": "Google",
+    "model": "gemini-3.5-flash-lite",
+    "latency_ms": 1063
+  }
+}

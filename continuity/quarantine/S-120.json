@@ -1,0 +1,23 @@
+{
+  "session_id": "S-120",
+  "workspace_id": "move",
+  "harness": "antigravity",
+  "stream": "default",
+  "start_sha": "062b95b",
+  "end_sha": "a5ddbde",
+  "touched_paths": [
+    "apps/sync-tower-mvp/backend/app/server.py",
+    "apps/sync-tower-mvp/frontend/src/App.tsx",
+    "capabilities/skills/session-start/SKILL.md",
+    "docs/blueprints/BLUEPRINT_OI-sync-tower-refactoring.md",
+    "scripts/mc_move.py",
+    "scripts/session_banner.py",
+    "scripts/test_session_banner.py"
+  ],
+  "execution_mode": "fast-track",
+  "harvest_status": "harvested",
+  "candidate_paths": [],
+  "created_at": "2026-12-28T17:08:06Z",
+  "harvested_at": "2026-12-29T02:07:51Z",
+  "harvest_receipt_ref": "S-122-harvest-audit"
+}

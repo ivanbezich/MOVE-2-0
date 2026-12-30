@@ -1,0 +1,10 @@
+{
+  "trace_id": "trace-s102-wa-bridge-takeover",
+  "status": "PASS",
+  "defects": [
+    "D1 (Medium, non-blocking for Sign-Off): validateAndSanitizeGroupRoutes allows absolute paths in dropTarget outside workspace roots",
+    "D2 (Low): validateAndSanitizeContactPolicies accepts non-digit JIDs that resolveSenderPolicy cannot match by digits",
+    "D3 (Medium, intentional legacy compat): POST /api/settings still accepts legacy trustedSenders (tied to Command Triggers UI textbox)",
+    "D4 (Low): === token comparison instead of timingSafeEqual; startsWith loopback origin check"
+  ]
+}

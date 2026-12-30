@@ -1,0 +1,42 @@
+{
+  "session_id": "S-163",
+  "workspace_id": "move",
+  "harness": "antigravity",
+  "stream": "s161-l012-vet-closeout",
+  "start_sha": "5752714",
+  "end_sha": "4098913",
+  "touched_paths": [
+    "capabilities/skills/ai-bus-refresh/SKILL.md",
+    "capabilities/skills/author-skill/SKILL.md",
+    "capabilities/skills/davinci/SKILL.md",
+    "capabilities/skills/masked-secret-handoff/SKILL.md",
+    "capabilities/skills/scriba/SKILL.md",
+    "capabilities/skills/system-evaluator/SKILL.md",
+    "config/schema/mission-control-snapshot.schema.json",
+    "continuity/items/OI-artifact-slicer-ccr.yaml",
+    "continuity/items/OI-staging-framework-revision.yaml",
+    "docs/blueprints/BLUEPRINT_OI-sync-tower-refactoring.md",
+    "docs/knowledge/galileo-index.json",
+    "docs/knowledge/lessons.json",
+    "docs/reference/ONBOARDING_REFERENCE_LIBRARY.md",
+    "scripts/compile_mission_control.py",
+    "scripts/deployment_gate.py",
+    "scripts/galileo_index.py",
+    "scripts/skill_context_reporter.py",
+    "scripts/test_deployment_gate.py",
+    "scripts/test_galileo_index.py",
+    "scripts/test_skill_context_reporter.py"
+  ],
+  "execution_mode": "fast-track",
+  "harvest_status": "none",
+  "candidate_paths": [],
+  "created_at": "2026-12-30T05:34:47Z",
+  "harvested_at": null,
+  "harvest_receipt_ref": null,
+  "lesson_signal": false,
+  "method_trace": {
+    "method": "BIND:session-closeout-sync + cap-scriba L1 + cap-galileo",
+    "deviations": "Corrected Git SoT drift (prompt cited cb30035/+3, actual was 5752714/+4) and L-012 schema/path drift (candidate/deferred invalid; vendor-repos.yaml is repo SoT).",
+    "lesson": "L-012 tightened to match resource-register.schema.json and config/vendor-repos.yaml."
+  }
+}

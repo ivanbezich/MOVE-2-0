@@ -1,0 +1,13 @@
+{
+  "trace_id": "tr-s066-harvest-001",
+  "status": "FAIL",
+  "defects": [
+    "w3_s064_s065 recommends updating `profile/resource-registry.yaml` in `tier-1-personal-private` for S-064, which conflicts with the standard Harvest Council practice of promoting shared infrastructure/resource registry changes to `tier-0-public` (as done by w1 and w2 for similar registry updates), creating a tier inconsistency.",
+    "w3_s064_s065 lists only 3 of the 5 required Harvest categories (Skill/Workflow, Decision/Lesson, Template/Boilerplate) in its candidates table, missing explicit entries for 'Prompt / Pattern' and 'Identity / Context Delta' for both seals, violating the 5-question category requirement.",
+    "w1_s059_s060 and w2_s062_s063 both identify 'ACP versioning' and 'Security token/policy lifecycle' as missed topics requiring new documentation, but w3_s064_s065 marks its MC-TOPIC-01 check as 'CLEAR' without addressing these cross-cutting gaps, indicating a conflict in topic coverage assessment."
+  ],
+  "synthesis": "The audit fails primarily due to w3's incomplete 5-category coverage and a tiering conflict regarding the resource registry, which is treated as private in w3 but public in other reports. Additionally, there is a conflict in the assessment of missed topics, with w3 claiming a clear status while other workers identify specific security and versioning gaps that w3 ignores.",
+  "critic_resource_id": "axforge-free",
+  "critic_provider": "axforge",
+  "critic_model": "qwen3.8-27b"
+}

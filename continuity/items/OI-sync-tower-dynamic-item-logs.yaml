@@ -1,0 +1,36 @@
+item_id: OI-sync-tower-dynamic-item-logs
+layer: layer-1
+workspace_id: move-common
+plane: engine
+privacy_tier: tier-0-public
+priority: P2-medium
+appetite: s
+consequence_of_waiting: low
+impact_scope: local
+title: "Sync Tower Visualizer: dynamically refresh UI when MOVE item logs change"
+lane: done
+phase: EVOLVE
+gate_status: CLOSED
+wip_weight: 0
+accountable_role: ai-systems-engineer
+domain_lead: cap-ai-systems-engineer
+track: sprint
+execution_mode: fast-track
+needs_ivan: false
+builder_session_id: hermes-S-093
+reviewer_session_id: edf3454e-7843-4594-a3c0-b2e8e743dd5c
+blueprint_ref: null
+receipt_ref: null
+depends_on: []
+execution_hints:
+  strength: standard
+  locality: local_only
+  scheduling: interactive
+  autonomy: gated_interactive
+  required_capabilities:
+    - shell
+provenance:
+  source: user-request
+  created_by: ivan-bezich
+updated_at: "2026-12-27T18:47:35Z"
+version: 2

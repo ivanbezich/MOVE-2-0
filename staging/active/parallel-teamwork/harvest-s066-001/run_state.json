@@ -1,0 +1,55 @@
+{
+  "run_id": "harvest-s066-001",
+  "trace_id": "tr-s066-harvest-001",
+  "mode": "council",
+  "privacy_tier": "tier-0-public",
+  "status": "completed",
+  "tasks": {
+    "w1_s059_s060": {
+      "status": "completed",
+      "attempt": 1,
+      "seals": [
+        "S-059",
+        "S-060"
+      ],
+      "assigned_provider": "groq",
+      "model_family": "openai/gpt-oss-120b",
+      "resource_id": "groq-free",
+      "latency_ms": 2976
+    },
+    "w2_s062_s063": {
+      "status": "completed",
+      "attempt": 1,
+      "seals": [
+        "S-062",
+        "S-063"
+      ],
+      "assigned_provider": "groq",
+      "model_family": "openai/gpt-oss-120b",
+      "resource_id": "groq-free",
+      "latency_ms": 3379
+    },
+    "w3_s064_s065": {
+      "status": "completed",
+      "attempt": 1,
+      "seals": [
+        "S-064",
+        "S-065"
+      ],
+      "assigned_provider": "Google",
+      "model_family": "gemini-3.5-flash-lite",
+      "resource_id": "gemini-ai-studio-free",
+      "latency_ms": 2196
+    }
+  },
+  "critic": {
+    "status": "completed",
+    "verdict": "FAIL",
+    "resource_id": "axforge-free",
+    "assigned_provider": "axforge",
+    "model_family": "qwen3.8-27b",
+    "latency_ms": 21470
+  },
+  "wall_seconds": 275.18,
+  "provider_spread_count": 2
+}

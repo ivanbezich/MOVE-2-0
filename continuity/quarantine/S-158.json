@@ -1,0 +1,42 @@
+{
+  "session_id": "S-158",
+  "workspace_id": "move",
+  "harness": "antigravity",
+  "stream": "default",
+  "start_sha": "d9668d4",
+  "end_sha": "b88bea2",
+  "touched_paths": [
+    "capabilities/skills/ai-bus-refresh/SKILL.md",
+    "capabilities/skills/ai-systems-engineer/references/system-audit-and-heal.md",
+    "capabilities/skills/davinci/SKILL.md",
+    "capabilities/skills/masked-secret-handoff/SKILL.md",
+    "config/evals/behavior-regression-v1/README.md",
+    "config/evals/behavior-regression-v1/ollama_provider.py",
+    "config/evals/behavior-regression-v1/promptfooconfig.yaml",
+    "config/schema/mission-control-snapshot.schema.json",
+    "continuity/items/OI-artifact-slicer-ccr.yaml",
+    "continuity/quarantine/S-143.json",
+    "continuity/quarantine/S-148.json",
+    "continuity/quarantine/S-149.json",
+    "continuity/quarantine/S-150.json",
+    "continuity/quarantine/S-151.json",
+    "continuity/quarantine/S-152.json",
+    "continuity/receipts/RECEIPT_HARVEST_S-143_S-152.md",
+    "docs/blueprints/BLUEPRINT_OI-sync-tower-refactoring.md",
+    "docs/knowledge/lessons.json",
+    "docs/reference/ONBOARDING_REFERENCE_LIBRARY.md",
+    "scripts/compile_mission_control.py"
+  ],
+  "execution_mode": "fast-track",
+  "harvest_status": "none",
+  "candidate_paths": [],
+  "created_at": "2026-12-30T03:42:03Z",
+  "harvested_at": null,
+  "harvest_receipt_ref": null,
+  "lesson_signal": false,
+  "method_trace": {
+    "method": "BIND:davinci+galileo+session-closeout-sync",
+    "deviations": "Corrected initial miss on staging/outputs/MORNING_BRIEF.md; discovered .agents/skills and capabilities/skills are linked",
+    "lesson": "Check untracked staging/outputs and verify .agents vs capabilities link status before dual edits"
+  }
+}
