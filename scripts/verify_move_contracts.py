@@ -1041,7 +1041,7 @@ def check_blueprint_enforcement_gate(root: Path, target: list[str]) -> None:
 
 
 def check_strict_skill_and_quarantine(root: Path, target: list[str]) -> None:
-    """Enforce <150-line SKILL.md budget, clean skill root layout, and quarantine seal schemas."""
+    """Enforce <150-line SKILL.md budget, <=250-char description budget, clean skill root layout, mirror parity, and quarantine seal schemas."""
     legacy_over_150: set[str] = set()
     legacy_layout = {
         "systematic-debugging",
@@ -1061,6 +1061,16 @@ def check_strict_skill_and_quarantine(root: Path, target: list[str]) -> None:
                     target.append(
                         f"[Strict/SkillBudget] {skill_md}: {line_count} lines exceeds 150-line entry SKILL.md budget"
                     )
+            if skill_md.is_file():
+                try:
+                    fm = parse_frontmatter(skill_md)
+                    desc = fm.get("description")
+                    if isinstance(desc, str) and len(desc) > 250:
+                        target.append(
+                            f"[Strict/SkillDescBudget] {skill_md}: description length {len(desc)} exceeds 250-char budget"
+                        )
+                except Exception:
+                    pass  # Frontmatter parse errors are reported by Check 8
             if skill_name not in legacy_layout:
                 for entry in sorted(skill_dir.iterdir()):
                     if entry.is_dir():
@@ -1072,6 +1082,37 @@ def check_strict_skill_and_quarantine(root: Path, target: list[str]) -> None:
                         target.append(
                             f"[Strict/SkillLayout] {skill_dir}: unexpected file '{entry.name}' at skill root"
                         )
+
+        # Enforce byte-for-byte mirror parity across harness skill mirrors (.agents/skills, .hermes/skills)
+        resolved_canonical = skills_dir.resolve()
+        non_junction_mirrors = []
+        for mirror_rel in (".agents/skills", ".hermes/skills"):
+            mirror_dir = root / mirror_rel
+            if mirror_dir.is_dir() and mirror_dir.resolve() != resolved_canonical:
+                non_junction_mirrors.append((mirror_rel, mirror_dir))
+        if non_junction_mirrors:
+            canonical_files: dict[str, bytes] = {}
+            for f in sorted(skills_dir.rglob("*")):
+                if f.is_file():
+                    canonical_files[f.relative_to(skills_dir).as_posix()] = f.read_bytes()
+            for mirror_rel, mirror_dir in non_junction_mirrors:
+                mirror_files: dict[str, bytes] = {}
+                for f in sorted(mirror_dir.rglob("*")):
+                    if f.is_file():
+                        mirror_files[f.relative_to(mirror_dir).as_posix()] = f.read_bytes()
+                for rel_path, content in canonical_files.items():
+                    if rel_path not in mirror_files:
+                        target.append(
+                            f"[Strict/SkillMirrorParity] Missing in {mirror_rel}: {rel_path}"
+                        )
+                    elif mirror_files[rel_path] != content:
+                        target.append(
+                            f"[Strict/SkillMirrorParity] Byte drift in {mirror_rel}: {rel_path}"
+                        )
+                for rel_path in sorted(set(mirror_files) - set(canonical_files)):
+                    target.append(
+                        f"[Strict/SkillMirrorParity] Orphaned file in {mirror_rel} (not in capabilities/skills): {rel_path}"
+                    )
 
     quarantine_dir = root / "continuity" / "quarantine"
     q_schema_path = root / "config" / "schema" / "quarantine-seal.schema.json"
