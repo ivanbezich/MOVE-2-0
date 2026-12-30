@@ -1002,5 +1002,92 @@ class SyncTowerMvpBackendTests(unittest.TestCase):
         self.assertIn("# Boot Primer — OI-boot-test", boot["markdown"])
 
 
+    def test_sse_items_signature_and_recompile_on_change(self) -> None:
+        import os
+        from unittest.mock import patch
+
+        from app.server import SyncTowerMvpHandler
+        from app.snapshot_service import SnapshotService
+
+        items_dir = self.root / "continuity" / "items"
+        items_dir.mkdir(parents=True, exist_ok=True)
+        # Missing dir returns ()
+        self.assertEqual(SyncTowerMvpHandler._items_signature(self.root / "nonexistent"), ())
+        sig0 = SyncTowerMvpHandler._items_signature(self.root)
+        self.assertEqual(sig0, ())
+
+        item_file = items_dir / "OI-sse-test.yaml"
+        item_file.write_text("item_id: OI-sse-test\nlane: ready\n", encoding="utf-8")
+        sig1 = SyncTowerMvpHandler._items_signature(self.root)
+        self.assertIsNotNone(sig1)
+        self.assertNotEqual(sig1, sig0)
+
+        st = item_file.stat()
+        item_file.write_text("item_id: OI-sse-test\nlane: in-progress\n", encoding="utf-8")
+        os.utime(item_file, ns=(st.st_atime_ns, st.st_mtime_ns + 10_000_000))
+        sig2 = SyncTowerMvpHandler._items_signature(self.root)
+        self.assertNotEqual(sig2, sig1)
+
+        # Verify SSE emits initial snapshot_changed, skips compile on connect, and recompiles on item change
+        snap_path = self.root / "continuity" / "views" / "mission-control-snapshot.json"
+        call_count = {"n": 0}
+
+        def fake_compile(self_svc) -> None:
+            call_count["n"] += 1
+            data = json.loads(snap_path.read_text(encoding="utf-8"))
+            data["projection_hash"] = "newhash999"
+            snap_path.write_text(json.dumps(data), encoding="utf-8")
+
+        def fake_sleep(_sec: float) -> None:
+            # After tick 1, modify item file to trigger recompile on tick 2
+            if call_count["n"] == 0:
+                st2 = item_file.stat()
+                item_file.write_text("item_id: OI-sse-test\nlane: review\n", encoding="utf-8")
+                os.utime(item_file, ns=(st2.st_atime_ns, st2.st_mtime_ns + 20_000_000))
+            else:
+                raise BrokenPipeError("stop test stream")
+
+        buf: list[bytes] = []
+
+        class FakeWFile:
+            def write(self, data: bytes) -> None:
+                buf.append(data)
+
+            def flush(self) -> None:
+                pass
+
+        handler = object.__new__(SyncTowerMvpHandler)
+        handler.server = self.srv
+        handler.wfile = FakeWFile()
+        handler.send_response = lambda _code: None
+        handler._set_cors = lambda: None
+        handler.send_header = lambda _k, _v: None
+        handler.end_headers = lambda: None
+
+        with (
+            patch.object(SnapshotService, "compile_snapshot", fake_compile),
+            patch("app.server.time.sleep", fake_sleep),
+        ):
+            handler._handle_sse()
+
+        self.assertEqual(call_count["n"], 1)
+        joined = b"".join(buf).decode("utf-8")
+        self.assertIn('"projection_hash": "abc12345"', joined)
+        self.assertIn('"projection_hash": "newhash999"', joined)
+
+        # Verify persistent compile error backs off instead of hammering subprocess every tick
+        err_calls = {"n": 0}
+
+        def failing_compile(self_svc) -> None:
+            err_calls["n"] += 1
+            raise RuntimeError("mid-write yaml")
+
+        bad_sig = (("OI-sse-test.yaml", 999999, 10),)
+        with patch.object(SnapshotService, "compile_snapshot", failing_compile):
+            self.assertFalse(self.srv.maybe_compile_for_items(self.srv.workspace_svc.active_settings, bad_sig, retry_backoff_sec=60.0))
+            self.assertFalse(self.srv.maybe_compile_for_items(self.srv.workspace_svc.active_settings, bad_sig, retry_backoff_sec=60.0))
+        self.assertEqual(err_calls["n"], 1)
+
+
 if __name__ == "__main__":
     unittest.main()

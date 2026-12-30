@@ -6,6 +6,7 @@ import argparse
 import json
 import mimetypes
 import sys
+import threading
 import time
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -43,7 +44,44 @@ class SyncTowerMvpServer(ThreadingHTTPServer):
 
     def __init__(self, settings: MvpSettings) -> None:
         self.workspace_svc = WorkspaceService(settings)
+        self._items_compile_lock = threading.Lock()
+        self._compiled_items_sig: dict[Path, tuple[tuple[str, int, int], ...]] = {}
+        self._failed_items_sig: dict[Path, tuple[tuple[tuple[str, int, int], ...], float]] = {}
         super().__init__((settings.host, settings.port), SyncTowerMvpHandler)
+
+    def maybe_compile_for_items(
+        self,
+        cfg: MvpSettings,
+        current_sig: tuple[tuple[str, int, int], ...],
+        *,
+        retry_backoff_sec: float = 15.0,
+    ) -> bool:
+        """Single-flight snapshot recompile when continuity/items/*.yaml changes for a workspace."""
+        root = cfg.move_root.resolve()
+        if not self._items_compile_lock.acquire(blocking=False):
+            return False
+        try:
+            prev = self._compiled_items_sig.get(root)
+            if prev is None:
+                # First observation for this workspace: record baseline without compiling.
+                self._compiled_items_sig[root] = current_sig
+                return False
+            if prev == current_sig:
+                return False
+            failed = self._failed_items_sig.get(root)
+            now = time.monotonic()
+            if failed is not None and failed[0] == current_sig and (now - failed[1]) < retry_backoff_sec:
+                return False
+            try:
+                SnapshotService(cfg).compile_snapshot()
+            except (OSError, RuntimeError):
+                self._failed_items_sig[root] = (current_sig, now)
+                return False
+            self._compiled_items_sig[root] = current_sig
+            self._failed_items_sig.pop(root, None)
+            return True
+        finally:
+            self._items_compile_lock.release()
 
 
 class SyncTowerMvpHandler(BaseHTTPRequestHandler):
@@ -387,6 +425,20 @@ class SyncTowerMvpHandler(BaseHTTPRequestHandler):
         except Exception as exc:
             self._send_json({"error": str(exc)}, HTTPStatus.INTERNAL_SERVER_ERROR)
 
+    @staticmethod
+    def _items_signature(move_root: Path) -> tuple[tuple[str, int, int], ...] | None:
+        items_dir = move_root / "continuity" / "items"
+        if not items_dir.is_dir():
+            return ()
+        entries: list[tuple[str, int, int]] = []
+        try:
+            for p in sorted(items_dir.glob("*.yaml")):
+                st = p.stat()
+                entries.append((p.name, st.st_mtime_ns, st.st_size))
+        except OSError:
+            return None
+        return tuple(entries)
+
     def _handle_sse(self) -> None:
         self.send_response(HTTPStatus.OK)
         self._set_cors()
@@ -401,8 +453,13 @@ class SyncTowerMvpHandler(BaseHTTPRequestHandler):
             for _ in range(120):
                 cfg = self.server.workspace_svc.active_settings
                 emitted = False
+                snap_svc = SnapshotService(cfg)
 
-                snap_path = SnapshotService(cfg).snapshot_path
+                current_items_sig = self._items_signature(cfg.move_root)
+                if current_items_sig is not None:
+                    self.server.maybe_compile_for_items(cfg, current_items_sig)
+
+                snap_path = snap_svc.snapshot_path
                 if snap_path.exists():
                     try:
                         parsed_snap = json.loads(snap_path.read_text(encoding="utf-8"))
