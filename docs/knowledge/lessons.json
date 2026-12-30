@@ -79,11 +79,11 @@
       "evidence_ref": "95335a8",
       "status": "active",
       "supersedes": [],
-      "helpful_count": 0,
+      "helpful_count": 1,
       "harmful_count": 0,
       "privacy_tier": "tier-0-public",
       "created_at": "2026-12-29T17:40:25Z",
-      "updated_at": "2026-12-29T17:40:25Z"
+      "updated_at": "2026-12-30T02:30:40Z"
     },
     {
       "lesson_id": "L-005",
@@ -124,6 +124,69 @@
       "privacy_tier": "tier-0-public",
       "created_at": "2026-12-29T17:42:26Z",
       "updated_at": "2026-12-29T17:42:26Z"
+    },
+    {
+      "lesson_id": "L-007",
+      "rule": "Never execute edits under an advisory domain_lead without loading cap-davinci; rely on mc_boot.py Turn-1 Entry Gate and registry.yaml role_kind.",
+      "why": "In S-149, booting OI-artifact-slicer-ccr under an advisory lead led to inline code edits because mc_boot.py omitted captain/mode/scope and registry.yaml lacked machine-readable role_kind.",
+      "scope_tags": [
+        "role-routing",
+        "mc-boot",
+        "mc-intake",
+        "davinci"
+      ],
+      "source_session": "S-149",
+      "source_type": "correction",
+      "evidence_ref": "f732da0",
+      "status": "active",
+      "supersedes": [],
+      "helpful_count": 0,
+      "harmful_count": 0,
+      "privacy_tier": "tier-0-public",
+      "created_at": "2026-12-30T02:30:40Z",
+      "updated_at": "2026-12-30T02:30:40Z"
+    },
+    {
+      "lesson_id": "L-008",
+      "rule": "Check mcp-delegation-router:delegate_task in Pre-Flight before dispatching paid subagents, and always truth-check free-model synthesis against repo SoT.",
+      "why": "From S-151 method_trace: initially missed parallel-teamwork and delegate_task on Combo A; corrected and wired into SKILL.md at 08b85b4.",
+      "scope_tags": [
+        "delegation",
+        "tokenomics",
+        "pre-flight",
+        "truth-check"
+      ],
+      "source_session": "S-151",
+      "source_type": "method_trace",
+      "evidence_ref": "08b85b4",
+      "status": "active",
+      "supersedes": [],
+      "helpful_count": 0,
+      "harmful_count": 0,
+      "privacy_tier": "tier-0-public",
+      "created_at": "2026-12-30T02:30:41Z",
+      "updated_at": "2026-12-30T02:30:41Z"
+    },
+    {
+      "lesson_id": "L-009",
+      "rule": "Run GALILEO web lookup before suggesting industry-standard names (do not wing it), and exclude node_modules when archiving worktrees.",
+      "why": "From S-152 method_trace: renamed workbench to staging on disk after GALILEO lookup (ce7a90d); archived wa-bridge-takeover before removal.",
+      "scope_tags": [
+        "naming",
+        "galileo",
+        "rule-12",
+        "worktrees"
+      ],
+      "source_session": "S-152",
+      "source_type": "method_trace",
+      "evidence_ref": "ce7a90d",
+      "status": "active",
+      "supersedes": [],
+      "helpful_count": 0,
+      "harmful_count": 0,
+      "privacy_tier": "tier-0-public",
+      "created_at": "2026-12-30T02:30:41Z",
+      "updated_at": "2026-12-30T02:30:41Z"
     }
   ]
 }

@@ -1,0 +1,32 @@
+{
+  "session_id": "S-151",
+  "workspace_id": "move",
+  "harness": "antigravity",
+  "stream": "default",
+  "start_sha": "bce102b",
+  "end_sha": "08b85b4",
+  "touched_paths": [
+    "capabilities/skills/parallel-teamwork/SKILL.md",
+    "capabilities/skills/project-dashboard/SKILL.md",
+    "continuity/events.jsonl",
+    "continuity/items/OI-artifact-slicer-ccr.yaml",
+    "continuity/items/OI-move-tokenomics-router-hardening.yaml",
+    "continuity/items/OI-operations-glidepaths.yaml",
+    "continuity/items/OI-tracker-entry-routing-and-continuation-gate.yaml",
+    "docs/blueprints/BLUEPRINT_OI-sync-tower-refactoring.md",
+    "docs/blueprints/BLUEPRINT_OI-staging-framework-revision.md",
+    "staging/inbox/2026-12-29-lesson-boot-primer-role-routing.md"
+  ],
+  "execution_mode": "fast-track",
+  "harvest_status": "harvested",
+  "candidate_paths": [],
+  "created_at": "2026-12-29T19:56:18Z",
+  "harvested_at": "2026-12-30T02:30:53Z",
+  "harvest_receipt_ref": "continuity/receipts/RECEIPT_HARVEST_S-143_S-152.md",
+  "lesson_signal": true,
+  "method_trace": {
+    "method": "BIND:fast-track + parallel-teamwork Step 1.2 + DEFINE-FIRST Blueprint",
+    "deviations": "Initially missed parallel-teamwork & delegate_task on Combo A; corrected by Principal and wired into SKILL.md (08b85b4).",
+    "lesson": "Check mcp-delegation-router:delegate_task in Pre-Flight before dispatching paid subagents; always truth-check free-model synthesis against repo SoT."
+  }
+}
