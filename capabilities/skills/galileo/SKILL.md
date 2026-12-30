@@ -32,7 +32,8 @@ GALILEO (`cap-galileo`) operates as a portable Holon v1 capability (Antigravity 
 **Hard Boundaries:**
 - GALILEO **never** writes prose articles or documentation directly (strictly `continuation-receipt` and `citation-packet` outputs).
 - GALILEO **never** spawns `technical-writer`, `folio`, or `scriba` autonomously; the orchestrator or Commander dispatches downstream writers.
-- Zero `personal-intelligence` dependency; zero `tier-1-personal-private` entries in `C:\src\move\docs\knowledge\galileo-index.json`; zero literal Drive IDs or secrets in Git (`${VAR_NAME}` placeholders only).
+- Zero `personal-intelligence` dependency; zero `tier-1-personal-private` entries in `C:\src\move\docs\knowledge\galileo-index.json`; **zero private (`tier-1`) Drive IDs or secrets in Git** (`${VAR_NAME}` placeholders only; Google Drive holds assets, so immutable *public* `tier-0-public` `drive_file_id` pointers are allowed).
+- **Anti-Duplication (`L-012`):** `seed-vault` = Principal-originated ideas only · `config/vendor-repos.yaml` = adoptable repos · `<workspace>/resources.json` = cloud/compute/SaaS/model resources (`staged|paused`) · Mission Control (`OI-*`) = repos/topics to explore soon · `galileo-index.json` = durable verified source pointers & short excerpts (`≤ 400` chars).
 - **Step-0 Lookup Gate:** Before fanning out `web-extract` or `notebooklm` workers, check non-stale verified entries in `galileo-index.json` (use `--include-common` from `tier-1-*` sibling workspaces for read-only `tier-0-public` lookup) and local AnythingLLM (`127.0.0.1:3001`, when running). Fan out strictly against verified gaps or stale entries.
 - **Retrieve-Then-Slice Gate:** AnythingLLM and NotebookLM return synthesis leads only. Before writing `verified_excerpt` to `galileo-index.json`, verify verbatim quotes directly from the underlying source file (or `scripts/artifact_slicer.py peek --lines`).
 
@@ -51,7 +52,7 @@ GALILEO (`cap-galileo`) operates as a portable Holon v1 capability (Antigravity 
 
 ## Input Contract (`task_envelope`)
 
-- `task_id`, `capability_id` (`cap-galileo`), `active_workspace` (single workspace only), `permission_level`, `privacy_tier`, `objective`, `allowed_sources`, `write_targets` (`autonomous` vs. `approval_required`), `forbidden_actions`.
+- `task_id`, `capability_id` (`cap-galileo`), `active_workspace` (single workspace only), `permission_level`, `privacy_tier`, `research_mode` (`quick | deep | systematic` — default `quick`), `objective`, `allowed_sources`, `write_targets` (`autonomous` vs. `approval_required`), `forbidden_actions`.
 
 ## Output Contracts
 
@@ -62,7 +63,8 @@ GALILEO (`cap-galileo`) operates as a portable Holon v1 capability (Antigravity 
 
 Use `scripts/galileo_index.py` for all index mutations and packet emissions:
 - `validate --index <path>`
-- `add-entry --index <path> [--authority-tier <A1|A2|A3|A4>] ...` *(`A1` Primary Spec/Official Docs, `A2` Verified Repo/Codebase, `A3` Secondary Analysis, `A4` Community Signal)*
+- `add-entry --index <path> [--authority-tier <A1|A2|A3|A4>] [--certainty <high|moderate|low>] [--excerpt-kind <verbatim|asset_descriptor|lead_only>] ...` *(`A1` Primary Spec/Official Docs, `A2` Verified Repo/Codebase, `A3` Secondary Analysis, `A4` Community Signal; malformed tags are rejected on write)*
+- `validate --index <path> [--stats]` *(emits non-blocking warnings for malformed tags, duplicate URL/Drive/repo pointers, `verified_excerpt > 400` chars, and non-ISO dates)*
 - `set-status --index <path> --entry-id <id> --status <verified|stale|contradicted> ...` *(emits a read-only `BACKLINKS` scan on `contradicted|stale` without mutating downstream files)*
 - `query --index <path> [--status ...] [--source-type ...] [--tag ...] [--include-common]`
 - `emit-packet --index <path> --packet-id <id> --task-id <id> --target-role <technical-writer|folio|scriba> [--entry-ids <id1,id2>] [--privacy-tier <tier-0-public|tier-1-personal-private>] [--scriba-cert-required] [--gaps <gap1,gap2>] [--status <ready|needs_review|blocked>] [--out <path>]`

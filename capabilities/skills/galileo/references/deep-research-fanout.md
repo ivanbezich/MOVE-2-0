@@ -18,19 +18,24 @@ Avoid passing large raw page dumps through conversational memory. Use a shared r
 
 ## 3. Execution Protocol
 
-1. **Decompose (GALILEO):** Split the `task_envelope.objective` into `2–5` bounded sub-questions covering distinct source angles (e.g., official docs/specs, changelogs/releases, code/issues, independent benchmarks/community reports). Respect `task_envelope.allowed_sources` and `privacy_tier`.
-2. **Fan-Out (Parallel Depth-2 Workers):** Dispatch one worker per sub-question with:
+1. **Choose Research Mode (Proportional Effort — passed via `task_envelope.research_mode`):**
+   - **`quick`** (1–2 docs / CLI flags): Step-0 Lookup Gate → `web-extract` → `A1/A2` + `verified_excerpt`.
+   - **`deep`** (tool/vendor vetting, Rule 12 check): Step-0 → **SIFT lateral cross-check** → True Seeker → `citation-packet`.
+   - **`systematic`** (high-blast-radius RFC / core governance): Full fan-out + SIFT + GRADE (`authority_tier` + `certainty`) + Fresh reviewer.
+2. **Decompose (GALILEO):** Split the `task_envelope.objective` into `2–5` bounded sub-questions covering distinct source angles (e.g., official docs/specs, changelogs/releases, code/issues, independent benchmarks/community reports). Respect `task_envelope.allowed_sources` and `privacy_tier`.
+3. **Fan-Out (Parallel Depth-2 Workers):** Dispatch one worker per sub-question with:
    - Exact sub-question and allowed source types (`web_reference`, `gdrive_file`, `repo_doc`).
    - Exact output file path(s) in `<active_workspace>/staging/active/`.
    - Instruction to run `web-extract` for web URLs and stop with `status: blocked` + `block_reason` on any CAPTCHA, anti-bot challenge, login wall, or paywall.
-3. **Converge & Register (GALILEO):**
+4. **Converge, SIFT Lateral Check & Register (GALILEO):**
    - Inspect worker summaries and read the clean `staging/active/` files.
-   - Register verified URLs into the task ledger (`sources.py add` / `sources.py quote --from <file>`) and, for durable knowledge, index verified excerpts via `scripts/galileo_index.py add-entry`.
+   - **SIFT / Lateral Reading:** Before adopting any surprising or `A3/A4` secondary claim, run **1 independent cross-check** against a primary source (`A1/A2`). Never judge credibility from a single page vertically.
+   - Register verified URLs into the task ledger (`sources.py add` / `sources.py quote --from <file>`) and, for durable knowledge, index short verified excerpts (`≤ 400` chars) via `scripts/galileo_index.py add-entry --authority-tier <A1-A4> --excerpt-kind verbatim`.
    - Record every `status: blocked` source or missing platform angle in `gaps[]`—never fabricate coverage.
-4. **True Seeker Pass (GALILEO):**
+6. **True Seeker Pass (GALILEO):**
    - Cross-check claims across worker outputs for contradictions, outdated versions, or sentiment-vs-measurement conflation.
    - Link conflicting entries via `contradicts[]`, `superseded_by`, and `conflict_notes`.
-5. **Emit Handoff (GALILEO):**
+7. **Emit Handoff (GALILEO):**
    - Emit a schema-valid `citation-packet` (`scripts/galileo_index.py emit-packet`) and/or `continuation-receipt`.
    - Stop at the Research Authority Boundary boundary: never spawn `technical-writer`, `folio`, or `scriba` autonomously.
 

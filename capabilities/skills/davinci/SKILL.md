@@ -124,7 +124,7 @@ The active harness routes each requested output separately. Use `system-naming` 
   - `scripts/lesson_store.py`: `query --store docs/knowledge/lessons.json --tags <domain>` before working in a tagged domain (`add | supersede | retire | validate` for Harvest/Curator).
   - `scripts/mission_control_transition.py`: `claim | transition | release --root <ROOT> --item-id <ID> --session-id <SID> ...` (`gate_approved` requires `--harness human-ivan` or valid `--receipt`).
   - `scripts/compile_mission_control.py`: `--root <ROOT> [--format all] [--verify] [--pickup]`.
-  - `scripts/galileo_index.py`: `validate | query | emit-packet`.
+  - `scripts/galileo_index.py`: `validate [--stats] | add-entry | set-status | query | emit-packet` (pass `research_mode: quick | deep | systematic` on GALILEO dispatch).
   - `scripts/resource_register.py`: `init | validate | stage | promote | query` (workspace Resource & Tech-Stack Register; `${VAR_NAME}` placeholders only).
   - `scripts/provision_workspace.py`: `--type <user|project|organization> --id <SLUG> --display-name "<NAME>" --workspace <DEST_PATH> [--privacy-tier <TIER>] [--descriptor-dir <DIR>] [--register-descriptor] [--dry-run]`.
 - **Reference Selector (Load On Demand Only):**
