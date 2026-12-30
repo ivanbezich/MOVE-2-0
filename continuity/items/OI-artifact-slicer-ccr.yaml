@@ -5,9 +5,9 @@ plane: engine
 privacy_tier: tier-0-public
 title: Deterministic Artifact Skeletonizer & Slice Reader (scripts/artifact_slicer.py
   — CCR Pattern)
-lane: review
-phase: RENDER
-gate_status: GATE_1_APPROVED
+lane: done
+phase: EVOLVE
+gate_status: CLOSED
 wip_weight: 0
 priority: P2-medium
 appetite: s
@@ -19,14 +19,14 @@ execution_mode: fast-track
 accountable_role: cap-davinci
 domain_lead: cap-ai-systems-engineer
 needs_ivan: false
-builder_session_id: null
-reviewer_session_id: null
+builder_session_id: S-150
+reviewer_session_id: 7ea774fe-3bf9-4e4b-b110-6259eaf19c45
 blueprint_ref: staging/active/VET_2026-12-28-headroom-context-compression.md
-receipt_ref: null
+receipt_ref: continuity/receipts/RECEIPT_OI-artifact-slicer-ccr.md
 depends_on: []
 accelerates: []
-next_action: Run a 2-3h sandbox SPIKE implementing scripts/artifact_slicer.py and
-  scripts/test_artifact_slicer.py, then benchmark >16 KB payloads.
+next_action: Closed at Gate 4 (RECEIPT_OI-artifact-slicer-ccr.md); use scripts/artifact_slicer.py
+  {skeletonize,peek,gc} on >16 KB JSON/log/Markdown payloads.
 execution_hints:
   strength: r0_deterministic
   locality: local_only
@@ -35,8 +35,8 @@ execution_hints:
   required_capabilities:
   - shell
 created_at: '2026-12-29T13:40:00Z'
-updated_at: '2026-12-30T01:50:22Z'
-version: 5
+updated_at: '2026-12-30T06:32:34Z'
+version: 6
 last_session_id: S-152
 anchored_sha: d9668d4
 handoff_ref: staging/outputs/HANDOFF_S-152_oi_artifact_slicer_ccr_fixes_workbench_staging_r.md
