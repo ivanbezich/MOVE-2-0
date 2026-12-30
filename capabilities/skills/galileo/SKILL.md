@@ -82,6 +82,15 @@ GALILEO may optionally delegate to the atomic `notebooklm` (`cap-notebooklm`, de
 
 Guardrails: NotebookLM is **not ZDR** — never upload secrets or unapproved `tier-1-personal-private` material, and confirm with the human operator before deleting or sharing notebooks. Keep `galileo-index.json` schema-clean: treat NotebookLM answers as synthesis leads and index the underlying `gdrive_file`, `web_reference`, or `repo_doc` source with `verified_excerpt` (never commit literal notebook IDs or personal account data to `tier-0-public` indexes).
 
+**AnythingLLM Local ZDR RAG Handoff (`local-anythingllm`):**
+When the active harness runs on the local workstation with AnythingLLM Desktop running (`http://127.0.0.1:3001/api/v1`, authenticated via `${ANYTHINGLLM_API_KEY}`, backed by local Ollama + LanceDB), GALILEO may use it for **local ZDR** retrieval and ingestion — especially for `tier-1-personal-private` or offline large documents. Treat AnythingLLM answers strictly as **synthesis leads** and still index the underlying source file with `verified_excerpt` (never store API keys or `tier-1` entries in `tier-0-public` indexes; live DB/vectors stay in non-git local storage, never in Git or live cloud-sync mounts).
+
+| Tool | Privacy / ZDR | Best For | Key Limit |
+| :--- | :--- | :--- | :--- |
+| **AnythingLLM** (`127.0.0.1:3001`) | Local **ZDR** | `tier-1-personal-private` or sensitive large docs; offline laptop RAG & vector search | Laptop must be awake & app running; smaller local model (`qwen3:8b`) weaker on huge cross-doc nuance |
+| **NotebookLM** (`cap-notebooklm`) | Cloud, **not ZDR** | `tier-0-public` large multi-doc synthesis, contradiction leads, cloud access | Barred from secrets and unapproved `tier-1-personal-private` material |
+| **`scripts/artifact_slicer.py`** | Local deterministic | Raw `>16 KB` repo files, JSON indexes, logs, and `web-extract` dumps | Exact slicing only — not semantic vector search |
+
 ## Reference Sub-Modules (`references/`)
 
 ### Conductor Delegation Point (`DP-3` — Research Synthesis & Compression)
