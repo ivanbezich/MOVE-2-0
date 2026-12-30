@@ -1,9 +1,10 @@
 # Local reading index only. These keys do not register topics or grant authority.
-current: session-s-159
-scope: OI-staging-framework-revision Gate-4 close (30849b2) & S-157 Harvest
+current: session-s-162
+scope: GALILEO authority-tier, gstack deep eval, skill_context_reporter, and L-013
+  mechanical gate
 decisions_due: &id001 []
-return_point: main @ 30849b2 (push held, 1 ahead of origin/main); Sync-Tower live
-  on http://127.0.0.1:8787/?view=inbox.
+return_point: main @ 138c3d0 (origin/main synced); staging/inbox/ has 1 unrelated
+  note (2026-12-29-galileo-vet-last30days-graphify-ecc-orca.md).
 supersedes: Supersedes S-110 return point; preserves all default spend/push/profile-write
   holds.
 holds:
@@ -176,8 +177,11 @@ sources:
   session-s-158: staging/outputs/HANDOFF_S-158_tool_evaluations_openhands_swe_agent_garak_dspy_.md
   session-s-160: staging/outputs/HANDOFF_S-160_install_register_isolate_verify_anythingllm_1_21.md
   session-s-159: staging/outputs/HANDOFF_S-159_oi_staging_framework_revision_gate_4_close_30849.md
-session_count: 160
-latest_session: S-160
+  session-s-161: staging/outputs/HANDOFF_S-161_galileo_minimal_upgrade_primary_source_verificat.md
+  session-s-163: staging/outputs/HANDOFF_S-163_s_161_resume_vet_ecc_orca_tighten_push_l_012.md
+  session-s-162: staging/outputs/HANDOFF_S-162_galileo_authority_tier_gstack_deep_eval_skill_co.md
+session_count: 163
+latest_session: S-163
 last_harness: antigravity
 streams:
   oi-gdrive-organize-and-bind:
@@ -225,18 +229,20 @@ streams:
     status: closed
     updated_at: '2026-12-22T05:43:08Z'
   default:
-    current: session-s-159
-    topic: OI-staging-framework-revision Gate-4 close (30849b2) & S-157 Harvest
-    scope: OI-staging-framework-revision Gate-4 close (30849b2) & S-157 Harvest
+    current: session-s-162
+    topic: GALILEO authority-tier, gstack deep eval, skill_context_reporter, and L-013
+      mechanical gate
+    scope: GALILEO authority-tier, gstack deep eval, skill_context_reporter, and L-013
+      mechanical gate
     decisions_due: *id001
-    return_point: main @ 30849b2 (push held, 1 ahead of origin/main); Sync-Tower live
-      on http://127.0.0.1:8787/?view=inbox.
+    return_point: main @ 138c3d0 (origin/main synced); staging/inbox/ has 1 unrelated
+      note (2026-12-29-galileo-vet-last30days-graphify-ecc-orca.md).
     supersedes: Supersedes S-110 return point; preserves all default spend/push/profile-write
       holds.
-    latest_session: S-159
+    latest_session: S-162
     last_harness: antigravity
-    status: closed
-    updated_at: '2026-12-30T04:05:17Z'
+    status: paused
+    updated_at: '2026-12-30T05:39:29Z'
   skill-authoring-and-galileo-research:
     current: session-s-009
     topic: MOVE contract verification extended for top-level related_skills / requires_skills
@@ -462,6 +468,19 @@ streams:
     last_harness: antigravity
     status: paused
     updated_at: '2026-12-30T01:04:02Z'
+  s161-l012-vet-closeout:
+    current: session-s-163
+    topic: 'S-161 resume: vet ECC/orca, tighten & push L-012'
+    scope: 'S-161 resume: vet ECC/orca, tighten & push L-012'
+    decisions_due: []
+    return_point: C:/src/move (ab76995 pushed via 9da23dc; HEAD now +1 ahead from
+      concurrent session)
+    supersedes: Supersedes S-110 return point; preserves all default spend/push/profile-write
+      holds.
+    latest_session: S-163
+    last_harness: antigravity
+    status: closed
+    updated_at: '2026-12-30T05:34:47Z'
 open_items:
 - id: OI-four-pillar-design-core
   priority: P2-medium

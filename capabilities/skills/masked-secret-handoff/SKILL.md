@@ -30,14 +30,15 @@ metadata:
 
 # GUI Secret Handoff — PowerShell
 
+> **I/O Signature:**
+> - **Input:** Target Tier-2 key name + outside-Git path (e.g., `${MOVE_PERSONAL_ENV_PATH}`); **never** the secret value.
+> - **Output:** Masked PowerShell prompt paused for human input, then non-secret write after explicit chat confirmation.
+> - **Hard Stop:** Stop if user has not confirmed Stage 1 entry, if window focus is unverified, or if any secret would enter tool calls/logs/Git.
+> - **Verify:** Non-printing check only (`Test-Path`, byte length, key names); zero secret text in tool calls/transcript.
+
 ## When to use
 
-Use this pattern whenever a password or Tier-2 secret must be entered into a
-PowerShell window on Windows and must never enter the active harness's
-context, tool calls, or logs — for example, setting an environment value in an
-outside-Git local `.env` file (`${MOVE_PERSONAL_ENV_PATH}`). The secret
-boundary is the PowerShell window itself: once text is on that screen, assume
-shoulder visibility, so always prefer masked input (`Read-Host -AsSecureString`).
+Use this pattern whenever a password or Tier-2 secret must be entered into a PowerShell window on Windows and must never enter the active harness's context, tool calls, or logs — for example, setting an environment value in an outside-Git local `.env` file (`${MOVE_PERSONAL_ENV_PATH}`). The secret boundary is the PowerShell window itself: once text is on that screen, assume shoulder visibility, so always prefer masked input (`Read-Host -AsSecureString`).
 
 ## The two-stage handoff
 

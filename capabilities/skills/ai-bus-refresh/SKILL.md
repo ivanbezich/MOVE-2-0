@@ -27,6 +27,12 @@ related_skills: ['workspace-resource-query', 'session-reconcile-sync']
 
 # MOVE AI Bus On-Demand Refresh
 
+> **I/O Signature:**
+> - **Input:** Local charter SoT (`docs/ai-bus/BUS_AGENTS.md` for `tier-0-public`; read-only `<user-workspace>/profile/` for `tier-1-personal-private`) + Drive folder env var.
+> - **Output:** One-way projected `AGENTS.md` + digests on Google Drive (`00_MOVE_Engine/01_AI_Bus/` or `02_Personal_Private/`).
+> - **Hard Stop:** Abort with zero writes if `gdrive` is missing (code 2), if Tier-2 secrets are found, or if requested to treat Drive edits as SoT.
+> - **Verify:** Run `--dry-run` first; confirm exit code `0`, clean secret/privacy scan, and `01_Personal_Intake/` untouched.
+
 Refresh the MOVE AI Bus (tier-0-public) and Personal AI Bus (tier-1-personal-private)
 charters and digests from their local Git sources of truth to Google Drive on demand.
 Use this whenever you edit a Source of Truth file and want web AI participants to see

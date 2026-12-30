@@ -35,11 +35,11 @@ execution_hints:
   required_capabilities:
   - shell
 created_at: '2026-12-29T13:40:00Z'
-updated_at: '2026-12-29T19:20:25Z'
+updated_at: '2026-12-30T01:50:22Z'
 version: 5
-last_session_id: S-150
-anchored_sha: bce102b
-handoff_ref: staging/outputs/HANDOFF_S-150_oi_artifact_slicer_ccr_build_wire_across_callers.md
+last_session_id: S-152
+anchored_sha: d9668d4
+handoff_ref: staging/outputs/HANDOFF_S-152_oi_artifact_slicer_ccr_fixes_workbench_staging_r.md
 provenance:
   source: seed:SEED-022
   session_id: S-134
@@ -69,8 +69,8 @@ settled_framing:
   closeout wipes that cause multi-session FileNotFoundError races); (3) Use 24h TTL
   lease-aware garbage collection (artifact_slicer.py gc --ttl-hours 24) and keep ephemeral
   hash stubs strictly inside staging/active/ (never in permanent continuity/receipts/
-  or staging/outputs/); (4) Defer eager MCP wrapper until SPIKE telemetry shows
-  >5x/session peek calls.'
+  or staging/outputs/); (4) Defer eager MCP wrapper until SPIKE telemetry shows >5x/session
+  peek calls.'
 - 'Execution path when pulled (Rule of Three SPIKE -> Takeover): Run a 2-3 hour sandbox
   SPIKE implementing scripts/artifact_slicer.py + scripts/test_artifact_slicer.py,
   benchmark compression ratio and latency (<10ms) on real MOVE JSON/log/web-extract
