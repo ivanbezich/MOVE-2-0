@@ -56,8 +56,9 @@ The initial 2026-12-15 vetting reports predated the live `C:\src\move\` checkout
 
 ## 4. Already Active / Discarded
 
-- **Already active (`capabilities/registry.yaml`):** `decision-interview` (`cap-decision-interview`), `session-handoff` (`cap-session-handoff`)
-- **Discarded:** `mattpocock/setup-matt-pocock-skills` (staging conflict), `mattpocock/{tdd,code-review,diagnosing-bugs,research,handoff}` (overlap), `obra/superpowers` (`hermes plugins install`, mandatory bootstrap, telemetry), `vercel-labs/skills` (`find-skills`, non-Hermes-native)
+- **Already active (`capabilities/registry.yaml`):** `decision-interview` (`cap-decision-interview`), `session-handoff` (`cap-session-handoff`), `security-audit` (`cap-security-audit`)
+- **Folded as references (`capabilities/skills/implementation-guard/references/`):** `DietrichGebert/ponytail` (MIT, v5.x — distilled into `lean-coding-rules.md` + `impact-review-checklist.md`; plugin/hooks/band **not** installed)
+- **Discarded:** `mattpocock/setup-matt-pocock-skills` (staging conflict), `mattpocock/{tdd,code-review,diagnosing-bugs,research,handoff}` (overlap), `obra/superpowers` (`hermes plugins install`, mandatory bootstrap, telemetry), `vercel-labs/skills` (`find-skills`, non-Hermes-native), `thedotmack/claude-mem` (Apache-2.0, v18.2.0 — default usage analytics & auto-update, out-of-Git daemon conflicts with Rules 1 & 2)
 
 ## 5. Promotion Rules
 
