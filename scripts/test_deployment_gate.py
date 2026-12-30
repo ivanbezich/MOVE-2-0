@@ -222,7 +222,7 @@ class TestDeploymentGate(unittest.TestCase):
                 encoding="utf-8",
             )
             _git(root, "add", "scripts/compile_mission_control.py")
-            _git(root, "commit", "-m", "add stub compiler")
+            _git(root, "commit", "-m", "add stub compiler\n\nASE-Review: test\nReviewer: test-reviewer")
 
             code_stale, rep_stale = dg.run_gate(
                 root, root / "config/dependency-map.yaml", mode="gate3", base_ref="HEAD~1", head_ref="HEAD"
@@ -391,6 +391,139 @@ class TestDeploymentGate(unittest.TestCase):
 
         evaluator = (skills / "system-evaluator" / "SKILL.md").read_text(encoding="utf-8")
         self.assertIn("lesson_store.py validate", evaluator)
+
+    def test_new_behavioral_file_warns_pre_commit_and_blocks_pre_push(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            _init_temp_repo(root)
+            (root / "scripts" / "brand_new_tool.py").write_text("print('hi')\n", encoding="utf-8")
+            _git(root, "add", "scripts/brand_new_tool.py")
+
+            # pre-commit warns only
+            code_pc, rep_pc = dg.run_gate(
+                root, root / "config/dependency-map.yaml", mode="pre-commit", skip_contracts=True
+            )
+            self.assertEqual(code_pc, 0)
+            self.assertEqual(rep_pc["checks"]["behavioral_addition_gate"]["status"], "warn")
+            self.assertTrue(any("[BehavioralAdd:L-013]" in w for w in rep_pc["warnings"]))
+
+            # pre-push blocks without ASE-Review + Reviewer (or Waiver)
+            _git(root, "commit", "-m", "add new tool without review trailers")
+            code_pp, rep_pp = dg.run_gate(
+                root, root / "config/dependency-map.yaml", mode="pre-push", base_ref="HEAD~1", head_ref="HEAD"
+            )
+            self.assertEqual(code_pp, 1)
+            self.assertEqual(rep_pp["checks"]["behavioral_addition_gate"]["status"], "fail")
+            self.assertTrue(any("[BehavioralAdd:L-013]" in f for f in rep_pp["blocking_failures"]))
+
+    def test_new_behavioral_file_passes_with_trailers_or_waiver(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            _init_temp_repo(root)
+            (root / "scripts" / "reviewed_tool.py").write_text("print('ok')\n", encoding="utf-8")
+            _git(root, "add", "scripts/reviewed_tool.py")
+            _git(
+                root,
+                "commit",
+                "-m",
+                "add reviewed tool\n\nASE-Review: S-162\nReviewer: rev-fresh-01",
+            )
+            code_ok, rep_ok = dg.run_gate(
+                root, root / "config/dependency-map.yaml", mode="pre-push", base_ref="HEAD~1", head_ref="HEAD"
+            )
+            self.assertEqual(code_ok, 0, rep_ok["blocking_failures"])
+            self.assertEqual(rep_ok["checks"]["behavioral_addition_gate"]["status"], "pass")
+
+            # Waiver also clears
+            (root / "governance").mkdir(exist_ok=True)
+            (root / "governance" / "new_policy.md").write_text("# Policy\n", encoding="utf-8")
+            _git(root, "add", "governance/new_policy.md")
+            _git(root, "commit", "-m", "add policy\n\nWaiver: principal-approved-fast-track")
+            code_w, rep_w = dg.run_gate(
+                root, root / "config/dependency-map.yaml", mode="pre-push", base_ref="HEAD~1", head_ref="HEAD"
+            )
+            self.assertEqual(code_w, 0, rep_w["blocking_failures"])
+            self.assertEqual(rep_w["checks"]["behavioral_addition_gate"]["status"], "waived")
+
+    def test_quick_fix_and_new_test_skip_behavioral_gate(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            _init_temp_repo(root)
+            (root / "scripts" / "consumer.py").write_text("# quick bugfix patch\n", encoding="utf-8")
+            (root / "scripts" / "test_new_check.py").write_text("# new unit test\n", encoding="utf-8")
+            _git(root, "add", "scripts/consumer.py", "scripts/test_new_check.py")
+            _git(root, "commit", "-m", "quick patch and new test")
+            code, rep = dg.run_gate(
+                root, root / "config/dependency-map.yaml", mode="pre-push", base_ref="HEAD~1", head_ref="HEAD"
+            )
+            self.assertEqual(code, 0, rep["blocking_failures"])
+            self.assertEqual(rep["checks"]["behavioral_addition_gate"]["status"], "not_triggered")
+
+    def test_empty_trailer_newline_cannot_bypass(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            _init_temp_repo(root)
+            (root / "scripts" / "Sneaky.py").write_text("x = 1\n", encoding="utf-8")
+            _git(root, "add", "scripts/Sneaky.py")
+            _git(
+                root,
+                "commit",
+                "-m",
+                "add sneaky\n\nWaiver:\nSigned-off-by: Alice\nASE-Review:\nReviewer: bob",
+            )
+            code, rep = dg.run_gate(
+                root, root / "config/dependency-map.yaml", mode="pre-push", base_ref="HEAD~1", head_ref="HEAD"
+            )
+            self.assertEqual(code, 1)
+            self.assertEqual(rep["checks"]["behavioral_addition_gate"]["status"], "fail")
+            v = rep["checks"]["behavioral_addition_gate"]["violations"][0]
+            self.assertIn("ASE-Review", v["missing_trailers"])
+
+    def test_multi_commit_range_does_not_conflate_trailers(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            _init_temp_repo(root)
+            # Commit 1 adds unreviewed script with NO trailers
+            (root / "scripts" / "unreviewed.py").write_text("x = 1\n", encoding="utf-8")
+            _git(root, "add", "scripts/unreviewed.py")
+            _git(root, "commit", "-m", "add unreviewed script")
+            # Commit 2 adds unrelated doc WITH full trailers
+            (root / "NOTES.md").write_text("ok\n", encoding="utf-8")
+            _git(root, "add", "NOTES.md")
+            _git(root, "commit", "-m", "unrelated\n\nASE-Review: S-162\nReviewer: rev-02")
+
+            code, rep = dg.run_gate(
+                root, root / "config/dependency-map.yaml", mode="pre-push", base_ref="HEAD~2", head_ref="HEAD"
+            )
+            self.assertEqual(code, 1)
+            self.assertEqual(rep["checks"]["behavioral_addition_gate"]["status"], "fail")
+            self.assertTrue(
+                any("scripts/unreviewed.py" in f for f in rep["blocking_failures"])
+            )
+
+    def test_rename_from_non_behavioral_path_triggers_gate(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            _init_temp_repo(root)
+            (root / "staging").mkdir(exist_ok=True)
+            (root / "staging" / "draft.py").write_text("def run(): return 1\n", encoding="utf-8")
+            _git(root, "add", "staging/draft.py")
+            _git(root, "commit", "-m", "add staging draft")
+            _git(root, "mv", "staging/draft.py", "scripts/promoted.py")
+            _git(root, "commit", "-m", "promote draft into scripts without review")
+
+            code, rep = dg.run_gate(
+                root, root / "config/dependency-map.yaml", mode="pre-push", base_ref="HEAD~1", head_ref="HEAD"
+            )
+            self.assertEqual(code, 1)
+            self.assertTrue(any("scripts/promoted.py" in f for f in rep["blocking_failures"]))
+
+    def test_nested_test_file_not_flagged_as_behavioral(self) -> None:
+        self.assertFalse(dg.is_behavioral_addition("scripts/sub/test_helper.py"))
+        self.assertFalse(dg.is_behavioral_addition("scripts/TEST_upper.py"))
+        self.assertTrue(dg.is_behavioral_addition("capabilities/skills/foo/scripts/run.py"))
+        self.assertTrue(dg.is_behavioral_addition("scripts/launch.ps1"))
+        self.assertTrue(dg.is_behavioral_addition("governance/rules.yaml"))
 
 
 if __name__ == "__main__":

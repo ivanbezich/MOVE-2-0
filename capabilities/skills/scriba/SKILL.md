@@ -41,6 +41,8 @@ metadata:
 
 Run `python "C:\src\move\scripts\verify_move_contracts.py" --root "C:\src\move" --strict`, `git -C "C:\src\move" status --short`, and `git -C "C:\src\move" diff --cached --name-status` first (never commit pre-staged unrelated files):
 
+> **Pre-Commit Behavioral Change Trigger (`L-013`):** Quick fixes, patches, typos, data-only index updates, and ack commits stay in `L1`. **Adding something new that changes MOVE's behavior** (new script/tool/capability/hook/schema or behavioral change in `scripts/`, `capabilities/`, or `governance/`) requires (1) `ai-systems-engineer` scope & live-caller check (No-Shelfware), (2) unit + live smoke test confirming wiring/deployment, and (3) fresh-context Independent Review **before `git commit`**.
+
 | Tier | Trigger (deterministic script Signal) | Autonomous `SCRIBA` Actions | Explicitly Skipped |
 | :--- | :--- | :--- | :--- |
 | **`L1` — Checkpoint** | WIP / bugfix / internal refactor | Run deterministic script contract check; verify local branch/commit hygiene | Skip PR/release ops, `scriba-folio-ready`, projection deltas |

@@ -36,6 +36,20 @@ else:
     from delegation_telemetry import check_delegation_compliance, default_runtime_dir
 
 ACK_TRAILER_RE = re.compile(r"^\s*Ack-Consumer:\s*(.+?)\s*$", re.IGNORECASE | re.MULTILINE)
+ASE_REVIEW_RE = re.compile(r"^[ \t]*ASE-Review:[ \t]*([^\r\n]+?)[ \t]*$", re.IGNORECASE | re.MULTILINE)
+REVIEWER_RE = re.compile(r"^[ \t]*Reviewer:[ \t]*([^\r\n]+?)[ \t]*$", re.IGNORECASE | re.MULTILINE)
+WAIVER_RE = re.compile(r"^[ \t]*Waiver:[ \t]*([^\r\n]+?)[ \t]*$", re.IGNORECASE | re.MULTILINE)
+BEHAVIORAL_ADD_PATTERNS = [
+    "scripts/*.py",
+    "scripts/*.ps1",
+    "scripts/*.sh",
+    "capabilities/skills/*/SKILL.md",
+    "capabilities/skills/*/scripts/*.py",
+    "governance/*.md",
+    "governance/*.yaml",
+    "governance/*.json",
+    "config/schema/*.json",
+]
 DEFAULT_MAP_REL = "config/dependency-map.yaml"
 TEXT_SCAN_SUFFIXES = {".py", ".json", ".yaml", ".yml", ".md", ".ts", ".tsx", ".ps1"}
 
@@ -159,6 +173,130 @@ def extract_commit_acks(
             if tok:
                 acks.add(_norm(tok))
     return acks
+
+
+def is_behavioral_addition(rel_path: str) -> bool:
+    """Return True if a newly added file introduces MOVE runtime/governance behavior."""
+    norm = _norm(rel_path)
+    low = norm.lower()
+    fname = Path(low).name
+    if fname.startswith("test_") or "/tests/" in low or low.startswith("tests/"):
+        return False
+    return _match_any(norm, BEHAVIORAL_ADD_PATTERNS)
+
+
+def _parse_review_trailers_text(text: str) -> dict[str, list[str]]:
+    return {
+        "ase_reviews": [m.group(1).strip() for m in ASE_REVIEW_RE.finditer(text) if m.group(1).strip()],
+        "reviewers": [m.group(1).strip() for m in REVIEWER_RE.finditer(text) if m.group(1).strip()],
+        "waivers": [m.group(1).strip() for m in WAIVER_RE.finditer(text) if m.group(1).strip()],
+    }
+
+
+def _parse_added_behavioral_name_status(lines: list[str]) -> list[str]:
+    """Extract behavioral targets from `git diff --name-status --diff-filter=ACR -M -C` output."""
+    found: set[str] = set()
+    for raw in lines:
+        parts = raw.split("\t")
+        if len(parts) < 2:
+            continue
+        code = parts[0].strip()
+        if code.startswith(("A", "C")) and len(parts) >= 2:
+            target = _norm(parts[-1].strip())
+            if is_behavioral_addition(target):
+                found.add(target)
+        elif code.startswith("R") and len(parts) >= 3:
+            src = _norm(parts[1].strip())
+            dst = _norm(parts[2].strip())
+            if is_behavioral_addition(dst) and not is_behavioral_addition(src):
+                found.add(dst)
+    return sorted(found)
+
+
+def get_added_behavioral_files(
+    root: Path,
+    mode: str,
+    base_ref: str | None = None,
+    head_ref: str | None = None,
+    diff_range: str | None = None,
+) -> tuple[list[str], str | None]:
+    """Return (newly_added_or_promoted_behavioral_files, error_message)."""
+    if mode == "pre-commit" and not (base_ref or head_ref):
+        res = _run_git(root, "diff", "--cached", "--name-status", "--diff-filter=ACR", "-M", "-C")
+    elif base_ref or head_ref:
+        b = base_ref or "HEAD~1"
+        h = head_ref or "HEAD"
+        res = _run_git(root, "diff", "--name-status", "--diff-filter=ACR", "-M", "-C", f"{b}..{h}")
+    elif diff_range and ".." in diff_range:
+        res = _run_git(root, "diff", "--name-status", "--diff-filter=ACR", "-M", "-C", diff_range)
+    else:
+        return [], None
+    if res.returncode != 0:
+        return [], f"git diff failed checking behavioral additions: {res.stderr.strip()}"
+    return _parse_added_behavioral_name_status(res.stdout.splitlines()), None
+
+
+def check_behavioral_commits_per_sha(
+    root: Path,
+    base_ref: str | None = None,
+    head_ref: str | None = None,
+    diff_range: str | None = None,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], str | None]:
+    """Check each commit in range that adds/renames a behavioral file for its own trailers.
+
+    Returns (violations, satisfied, error_message).
+    """
+    if base_ref and head_ref:
+        rng = f"{base_ref}..{head_ref}"
+    elif diff_range and ".." in diff_range:
+        rng = diff_range
+    else:
+        rng = "HEAD"
+    rev_cmd = ["rev-list", rng] if ".." in rng else ["rev-list", "-n", "1", rng]
+    rev_res = _run_git(root, *rev_cmd)
+    if rev_res.returncode != 0:
+        return [], [], f"git rev-list failed for {rng}: {rev_res.stderr.strip()}"
+
+    violations: list[dict[str, Any]] = []
+    satisfied: list[dict[str, Any]] = []
+    for sha in [s.strip() for s in rev_res.stdout.splitlines() if s.strip()]:
+        dt_res = _run_git(
+            root,
+            "diff-tree",
+            "--no-commit-id",
+            "--name-status",
+            "--diff-filter=ACR",
+            "-r",
+            "-M",
+            "-C",
+            sha,
+        )
+        if dt_res.returncode != 0:
+            return [], [], f"git diff-tree failed for {sha[:7]}: {dt_res.stderr.strip()}"
+        added = _parse_added_behavioral_name_status(dt_res.stdout.splitlines())
+        if not added:
+            continue
+        msg_res = _run_git(root, "log", "-1", "--format=%B", sha)
+        trailers = _parse_review_trailers_text(msg_res.stdout if msg_res.returncode == 0 else "")
+        has_waiver = bool(trailers["waivers"])
+        has_both = bool(trailers["ase_reviews"]) and bool(trailers["reviewers"])
+        entry = {
+            "commit": sha[:7],
+            "added_files": added,
+            "trailers": trailers,
+            "status": "waived" if has_waiver else ("pass" if has_both else "fail"),
+        }
+        if has_waiver or has_both:
+            satisfied.append(entry)
+        else:
+            missing_t = []
+            if not trailers["ase_reviews"]:
+                missing_t.append("ASE-Review")
+            if not trailers["reviewers"]:
+                missing_t.append("Reviewer")
+            entry["missing_trailers"] = missing_t
+            violations.append(entry)
+    return violations, satisfied, None
 
 
 def analyze_manifest_impact(
@@ -468,6 +606,57 @@ def run_gate(
     else:
         report["checks"]["delegation_telemetry"] = {"status": "skipped_pre_commit"}
 
+    # 7. New behavioral addition gate (L-013): require per-commit ASE-Review + Reviewer (or Waiver)
+    if mode == "pre-commit" and not (base_ref or head_ref):
+        added_behavioral, beh_err = get_added_behavioral_files(root, mode, base_ref, head_ref, diff_range=diff_label)
+        if beh_err:
+            report["checks"]["behavioral_addition_gate"] = {"status": "error", "error": beh_err}
+            report["warnings"].append(f"[BehavioralAdd:L-013] {beh_err}")
+        elif not added_behavioral:
+            report["checks"]["behavioral_addition_gate"] = {"status": "not_triggered", "added_files": []}
+        else:
+            msg = (
+                f"[BehavioralAdd:L-013] Newly added behavioral file(s) {added_behavioral} "
+                "require commit trailer(s): ASE-Review, Reviewer (or 'Waiver: <reason>')."
+            )
+            report["checks"]["behavioral_addition_gate"] = {
+                "status": "warn",
+                "added_files": added_behavioral,
+                "missing_trailers": ["ASE-Review", "Reviewer"],
+            }
+            report["warnings"].append(msg)
+    else:
+        violations, satisfied, beh_err = check_behavioral_commits_per_sha(
+            root, base_ref, head_ref, diff_range=diff_label
+        )
+        if beh_err:
+            report["checks"]["behavioral_addition_gate"] = {"status": "error", "error": beh_err}
+            report["blocking_failures"].append(f"[BehavioralAdd:L-013] {beh_err}")
+        elif not violations and not satisfied:
+            report["checks"]["behavioral_addition_gate"] = {"status": "not_triggered", "added_files": []}
+        elif violations:
+            all_added = sorted({f for v in violations for f in v["added_files"]})
+            report["checks"]["behavioral_addition_gate"] = {
+                "status": "fail",
+                "added_files": all_added,
+                "violations": violations,
+                "satisfied": satisfied,
+            }
+            for v in violations:
+                report["blocking_failures"].append(
+                    f"[BehavioralAdd:L-013] Commit {v['commit']} added behavioral file(s) "
+                    f"{v['added_files']} without commit trailer(s): "
+                    f"{', '.join(v['missing_trailers'])} (or 'Waiver: <reason>')."
+                )
+        else:
+            overall = "waived" if any(s["status"] == "waived" for s in satisfied) else "pass"
+            all_added = sorted({f for s in satisfied for f in s["added_files"]})
+            report["checks"]["behavioral_addition_gate"] = {
+                "status": overall,
+                "added_files": all_added,
+                "satisfied": satisfied,
+            }
+
     rev_res = _run_git(root, "rev-parse", "--short", "HEAD")
     system_revision = rev_res.stdout.strip() if rev_res.returncode == 0 and rev_res.stdout.strip() else None
     report["system_revision"] = system_revision
@@ -501,6 +690,14 @@ def _print_human_report(report: dict[str, Any]) -> None:
             f"  INFO: Delegation telemetry passed ({dt_status}, "
             f"events={dt.get('event_count', 0)}, touched={dt.get('touched_count', 0)})."
         )
+    bg = report.get("checks", {}).get("behavioral_addition_gate", {})
+    bg_status = bg.get("status")
+    if bg_status in ("pass", "waived"):
+        details = ", ".join(
+            f"{s['commit']}:{s['status']}" + (f"({s['trailers']['waivers'][0]})" if s["status"] == "waived" else "")
+            for s in bg.get("satisfied", [])
+        )
+        print(f"  INFO: Behavioral addition gate {bg_status} ({details or bg.get('added_files', [])}).")
 
 
 def main(argv: list[str] | None = None) -> int:

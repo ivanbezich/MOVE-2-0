@@ -252,6 +252,29 @@
       "privacy_tier": "tier-0-public",
       "created_at": "2026-12-30T05:01:17Z",
       "updated_at": "2026-12-30T05:01:17Z"
+    },
+    {
+      "lesson_id": "L-013",
+      "rule": "Trigger gate by behavior change, not file size: quick fixes/patches/typos/data/ack commits stay L1; adding anything new that changes MOVE's behavior (new script/tool/capability/hook/schema or behavioral change in scripts/, capabilities/, or governance/) requires (1) ai-systems-engineer scope & live-caller check (No-Shelfware), (2) unit + live smoke test confirming wiring/deployment, and (3) fresh-context Independent Review BEFORE git commit.",
+      "why": "In S-162, scripts/skill_context_reporter.py and advisory wiring in author-skill/system-evaluator were committed and pushed (c673ef0) before ai-systems-engineer or independent review ran; post-hoc review caught zero callers and 5 P2 defects.",
+      "scope_tags": [
+        "move-core",
+        "scripts",
+        "review",
+        "deployment-gate",
+        "fast-track",
+        "scriba"
+      ],
+      "source_session": "S-162",
+      "source_type": "correction",
+      "evidence_ref": "move@c673ef0,move@4098913",
+      "status": "active",
+      "supersedes": [],
+      "helpful_count": 0,
+      "harmful_count": 0,
+      "privacy_tier": "tier-0-public",
+      "created_at": "2026-12-30T05:31:16Z",
+      "updated_at": "2026-12-30T05:31:16Z"
     }
   ]
 }
