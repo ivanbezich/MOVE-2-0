@@ -60,7 +60,26 @@ Run `--check-compat` when verifying cross-holon `engine_version` compatibility. 
 
 ---
 
-## 6. Conditional Tier B Pointer — Onboarding Businesses (`run-2-draft`)
+## 6. Six Merged Safety & Quality Rules *(From `UEOM v2.0` — `ADAPT & MERGE`)*
+
+These lightweight rules apply to every new project without adding portal servers or changing `config/schema/workspace.schema.json`. Each rule states honestly whether a script enforces it today:
+
+| # | Rule | Enforcement Today |
+| :--- | :--- | :--- |
+| **1** | **Size the project (`A1–A10`):** Use friendly aliases `tiny = A1`, `app = A2–A4`, `venture = A6` (see the Notion hub below for `A5/A7–A10`). | `[Manual Today]` |
+| **2** | **Keep `AGENTS.md` lean** *(ETH Zurich, Gloaguen et al. 2026)*: Record non-discoverable rules & *"Do NOT"* landmines only — `<= 60–80` lines (`A1–A2`), `<= 120–150` lines (`A3–A4/A9`), hard max `200` lines. Zero auto-dumped `/init` bloat. | `[Manual Today]` |
+| **3** | **3-Zone lock & safe `eject`** *(Copier `#2954` defense)*: If using templates/upgraders, separate `managed_core` / `scaffold_once` / `excluded_native_tools` (`pyproject.toml`, `uv.lock`, `poetry.lock`, `package.json`, `Cargo.*`), enforce `<= 10 MiB` patch guard + `retcode == 0` + `.rej`/conflict scan, and never `eject` secret scanning, logging, or IAM controls. | `[Manual Today — Sidecar .onboarding.lock.yaml]` |
+| **4** | **Define Day-N Offboarding on Day 0:** When retiring a project, export/delete data, revoke credentials/API keys (`<= 24 hr` target), capture `LESSONS_LEARNED.md`, and mark the descriptor archived. | `[Manual Today]` |
+| **5** | **Declare AI role (`none | component | actor`):** Passive LLM calls stay lean; autonomous agents with tool/memory/API write access ship an optional sidecar `agbom.yaml` (model, prompt hash, tool scopes, kill-switch, human approval triggers). | `[Manual Today — Sidecar agbom.yaml]` |
+| **6** | **Validate untrusted intake:** Any natural-language or LLM-assisted intake output must pass deterministic checks before provisioning (`provision_workspace.py` validates flags & schema). | `[Enforced by Script: provision_workspace.py]` |
+
+**Vocabulary Bridge (Keep MOVE Core Canonical):** Do **not** add competing privacy/lifecycle keys inside `workspace.yaml`. MOVE's canonical keys remain `isolation_tier` (`tier-0-public` | `tier-1-personal-private` | `tier-1-org-private`) and `lifecycle_milestone` (`bootstrap` | `ongoing`). Map `UEOM v2.0` terms (`privacy_tier`, `lifecycle_phase`) only inside optional sidecars or external enterprise docs.
+
+- **Enterprise / `T2` Reference Standard (On Demand Only):** For regulated (`EU AI Act`, `ISO/IEC 42001`), M&A (`A7`), hardware (`A6` + `HBOM`), or multi-year programs (`A5/A10`, `ISO 21503`), consult the [UEOM v2.0 Hub in Notion](https://app.notion.com/p/446713f4fba881838dbbd0131bfbf748?pvs=204) or local `staging/active/spike-onboarding-enterprise/`.
+
+---
+
+## 7. Conditional Tier B Pointer — Onboarding Businesses (`run-2-draft`)
 
 Only when onboarding a real revenue-seeking venture/business holon, consult [WORKFLOW_business_holon_onboarding.md](../../staging/active/WORKFLOW_business_holon_onboarding.md) for:
 - **Dual-Deck Fractal** (`Operations` `track: ops` ↔ `Mission Control` `track: sprint`)
