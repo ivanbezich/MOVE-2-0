@@ -2,7 +2,7 @@
 name: security-audit
 capability_id: cap-security-audit
 description: "Source-first security audit for codebases, APIs, and tools. Guidance by default; full audit on request. Reviews diffs, units, dependencies, and lifecycle with structured findings."
-version: "0.1.0"
+version: "0.2.0"
 author: "Cloudflare (adapted by ivan-bezich)"
 license: MIT
 platforms: [windows, linux, macos]
@@ -17,6 +17,7 @@ provenance:
   source_tool: import-skill
   context: OI-skill-candidates-catalog Mode A spike
   imported_from: "https://github.com/cloudflare/security-audit-skill (skills/security-audit/SKILL.md)"
+  harvested_from: "https://github.com/google/mantis/tree/main/skills (mantis-critic, mantis-chain, mantis-history, mantis-summarize, mantis-threat-model; Apache-2.0)"
 compatible_participants:
   - antigravity
   - hermes
@@ -57,6 +58,7 @@ Depth lives alongside `SKILL.md` in this upstream bundle, one file per domain:
 | `UNIT-REVIEW.md` | Unit review: divide files into units, review each |
 | `VALIDATION-AND-REPORTING.md` | Candidate validation and findings contract |
 | `WEB-PROTOCOL-AND-AUTH.md` | Web protocol and auth |
+| `references/mantis-patterns.md` | Production viability & drift fail-safe, exploit-chain pass, VCS history pass, bottom-up summaries, and fail-closed threat-model intent *(harvested from `google/mantis`, Apache-2.0)* |
 
 `prompt-parts.md` supplies `DATA_RULE`/`SECRET_RULE` for agent prompts. `report-schema.json` defines the findings schema.
 

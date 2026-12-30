@@ -22,7 +22,7 @@ compatible_participants:
   - ivan-bezich
   - antigravity
 tags: ['learn', 'learning', 'knowledge', 'galileo', 'research']
-related_skills: ['galileo', 'import-skill']
+related_skills: ['galileo', 'concept-vetting', 'import-skill']
 ---
 
 # /learn — Learn a Topic Through GALILEO

@@ -47,6 +47,10 @@ metadata:
 - **Privacy tier enforcement (Rule #6).** Never route `tier-1-personal-private` or `tier-2-secrets` sources to free/logging cloud endpoints.
 - **Harness-neutral model routing (Harness-Owned Model Routing / Rule #5).** Prescribe no model, provider, or fallback chain (`config/routing.yaml` is prohibited).
 - **Hard stop.** Halt at `Flag-for-Ivan` or any missing sign-off until Ivan rules.
+- **Evidence-Depth Gate (`README-Only != Compatibility-Verified`).** Never emit a final `ADOPT`, `ADAPT`, or `REJECT` *compatibility* verdict from READMEs, marketing copy, or web-search summaries alone. Every verdict row MUST carry an `Evidence` column:
+  - `CODE-VERIFIED` — actual source/manifest/hook files, root `LICENSE`, OS/shell compatibility (e.g., Windows PowerShell 5.1 vs. bash/zsh hooks), and local runtime versions (e.g., installed `hermes.exe` version, required plugin dirs/binaries) were inspected directly.
+  - `PRE-SCREEN (README-ONLY)` — initial triage only; **must not** be presented as a completed compatibility check or fed directly to `import-skill`.
+  If the target cannot be fetched/inspected at source level, stop at `PRE-SCREEN (README-ONLY)` and explicitly list what was not verified.
 - **Deterministic deterministic script Verification:** Validate staging/repo state with `python C:\src\move\scripts\verify_move_contracts.py --root C:\src\move --strict`.
 
 ---
