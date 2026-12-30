@@ -180,8 +180,9 @@ sources:
   session-s-161: staging/outputs/HANDOFF_S-161_galileo_minimal_upgrade_primary_source_verificat.md
   session-s-163: staging/outputs/HANDOFF_S-163_s_161_resume_vet_ecc_orca_tighten_push_l_012.md
   session-s-162: staging/outputs/HANDOFF_S-162_galileo_authority_tier_gstack_deep_eval_skill_co.md
-session_count: 163
-latest_session: S-163
+  session-s-164: staging/outputs/HANDOFF_S-164_close_oi_artifact_slicer_ccr_at_gate_4_headroom_.md
+session_count: 164
+latest_session: S-164
 last_harness: antigravity
 streams:
   oi-gdrive-organize-and-bind:
@@ -413,19 +414,17 @@ streams:
     status: closed
     updated_at: '2026-12-29T12:12:47Z'
   headroom-ccr-vetting:
-    current: session-s-134
-    topic: Mode A vetting of Headroom CCR context compression & shaped SEED-022 capture
-    scope: Mode A vetting of Headroom CCR context compression & shaped SEED-022 capture
+    current: session-s-164
+    topic: Close OI-artifact-slicer-ccr at Gate 4 (Headroom CCR vetting & artifact_slicer.py)
+    scope: Close OI-artifact-slicer-ccr at Gate 4 (Headroom CCR vetting & artifact_slicer.py)
     decisions_due: []
-    return_point: C:/src/seed-vault @ 07c6dd6 (5/5 active concepts, 0 lint warnings);
-      MOVE Common main @ 46d4a6a (VET_2026-12-28-headroom-context-compression.md staged
-      in staging/active/).
+    return_point: MOVE Common main (push held); OI-artifact-slicer-ccr CLOSED.
     supersedes: Supersedes S-110 return point; preserves all default spend/push/profile-write
       holds.
-    latest_session: S-134
+    latest_session: S-164
     last_harness: antigravity
     status: closed
-    updated_at: '2026-12-29T12:56:07Z'
+    updated_at: '2026-12-30T06:35:10Z'
   headroom-ccr-and-tracker-routing:
     current: session-s-136
     topic: Promote OI-artifact-slicer-ccr & add OI-tracker-entry-routing-and-continuation-gate

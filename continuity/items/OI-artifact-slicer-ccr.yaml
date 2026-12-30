@@ -35,11 +35,11 @@ execution_hints:
   required_capabilities:
   - shell
 created_at: '2026-12-29T13:40:00Z'
-updated_at: '2026-12-30T06:32:34Z'
+updated_at: '2026-12-30T06:35:10Z'
 version: 6
-last_session_id: S-152
-anchored_sha: d9668d4
-handoff_ref: staging/outputs/HANDOFF_S-152_oi_artifact_slicer_ccr_fixes_workbench_staging_r.md
+last_session_id: S-164
+anchored_sha: b9b2470
+handoff_ref: staging/outputs/HANDOFF_S-164_close_oi_artifact_slicer_ccr_at_gate_4_headroom_.md
 provenance:
   source: seed:SEED-022
   session_id: S-134
