@@ -86,6 +86,7 @@ Invoke when creating a **new native MOVE skill** from scratch, or when refactori
 6. **System Integration, Operationalization & Verify (deterministic script):**
    - Wire the new skill into its upstream callers/orchestrators (e.g., `davinci`, `implementation-guard`, `lifecycle-gate-router`, or runtime configs) or record an explicit `standalone-on-demand` justification so it does not become shelfware.
    - Run a bounded non-destructive operational smoke/spike check confirming the skill works in its target flow.
+   - Run `py -3 -B scripts/skill_context_reporter.py --line-threshold 150 --fail-over-lines` to verify the skill stays within the `<150`-line progressive-disclosure cap (advisory token report, zero LLM calls).
    - For `tier-0-public` skills, run `py -3 -B scripts/verify_move_contracts.py --root . --strict` from `C:\src\move\` (or `python3 -B ...` on Unix) and confirm exit code `0` with zero registry parity, frontmatter, or secret-scan errors.
 
 ## Outputs

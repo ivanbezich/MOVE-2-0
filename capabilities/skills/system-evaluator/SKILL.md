@@ -108,6 +108,7 @@ For applicable naming changes, separate technical findings and collision counter
   - Run `python "C:\src\move\scripts\verify_move_contracts.py" --root "C:\src\move" --strict` (must exit `0`).
   - Run `python "C:\src\move\scripts\compile_mission_control.py" --root "C:\src\move" --verify` (must exit `0`) and confirm `continuity/views/mission-control-snapshot.json` is valid.
   - Verify `capabilities/registry.yaml` ↔ `SKILL.md` parity, `continuity/quarantine/*.json` seal validity, `docs/knowledge/lessons.json` (`py -3 -B scripts/lesson_store.py validate --store docs/knowledge/lessons.json`), and `continuity/receipts/RECEIPT_*.md` compliance.
+  - *(Advisory)* Run `py -3 -B scripts/skill_context_reporter.py --top 10` to check passive, invoked, and full-run skill token budgets (zero LLM calls).
 - **For Onboarded Organizations:**
   - Validate `workspace.yaml` against `config/schema/workspace.schema.json`.
   - Verify required org directories (`operations/`, `data-rooms/`, `profile/`, `skills/`, `staging/`, `continuity/`) and `governance/harvest-protocol.md` alignment.

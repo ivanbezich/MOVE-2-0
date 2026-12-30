@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "workspace_id": "move-common",
   "index_privacy_tier": "tier-0-public",
-  "updated_at": "2026-12-30T05:07:25Z",
+  "updated_at": "2026-12-30T05:21:24Z",
   "entries": [
     {
       "entry_id": "gdrive-ref-001",
@@ -780,7 +780,27 @@
       ],
       "authority_tier": "A2",
       "system_revision": "28673d6"
+    },
+    {
+      "entry_id": "gstack-v1-116-2-0",
+      "source_type": "web_reference",
+      "privacy_tier": "tier-0-public",
+      "status": "verified",
+      "title": "garrytan/gstack v1.116.2.0 \u2014 Eval-Driven Skill Pruning & Context Bill",
+      "accessed_date": "2026-12-29",
+      "verified_excerpt": "v1.116.2.0 (MIT, TypeScript, 146,442 stars): 10 core skills add 744 tokens at session start, full runs reach ~36,095 tok (/plan-ceo-review). Own evals state no skill has shown a clear benefit on Opus 5.6 yet; /qa, /qa-only, /design-review, /cso, and /investigate were deleted after plain prompts tied or beat them for less cost. hosts/agy.ts and hosts/hermes.ts are experimental; Windows and Gemini are minimal support.",
+      "added_by_permission": "return_report",
+      "url": "https://github.com/garrytan/gstack",
+      "tags": [
+        "galileo",
+        "eval",
+        "context-bill",
+        "skills",
+        "external-repo"
+      ],
+      "authority_tier": "A2",
+      "system_revision": "9da23dc"
     }
   ],
-  "system_revision": "28673d6"
+  "system_revision": "9da23dc"
 }
