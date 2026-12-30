@@ -97,6 +97,13 @@ corestream_state:
 ## Exact File Touchlist
 - `[CREATE|EDIT|DELETE]` `<path>` — <1-line responsibility>
 
+## Caller Wiring Table (Required Before Phase 3 — No Shelfware)
+| New Flag / Doc / Rule | Exact Existing Caller File | Check That Fails If Unwired |
+| :--- | :--- | :--- |
+| `<flag/doc/rule>` | `<live entrypoint/SKILL.md/script>` | `<test or verifier check>` |
+
+*(Any row without a live caller is cut before building.)*
+
 ## Data Contracts / Interfaces
 - <Key schemas, CLI flags, YAML fields, or `${VAR_NAME}` placeholders>
 - <Only for applicable shared changes: Naming — job and owner · current → proposed identity and native representation · closest sibling and distinction · decision evidence · outstanding compatibility or approval. Omit this line otherwise.>
@@ -115,7 +122,7 @@ Audit the blueprint with deterministic script deterministic repo/schema checks a
 - [ ] **Privacy & Secret Safe:** `tier-0-public` or `tier-1-personal-private` only; zero Tier-2 secrets (`${VAR_NAME}` placeholders only); no raw `seed-vault` drafts; Tier-1 excluded from free/logging endpoints.
 - [ ] **Blind-Execution Ready & Fallback Clear:** Phase 3 (Implementation) can execute the touchlist and deterministic script commands without inventing design decisions; if unviable, **HALT** and loop back to `ANALYZE` (or Phase 1 S.E.E.D. / Ideation).
 - [ ] **Delegation Pre-Flight (`config/delegation-scopes.yaml`):** Every slice declares an abstract scope (zero hardcoded model/provider names) and 2+ disjoint slices are marked for parallel/delegated execution.
-- [ ] **Operationalization & Deployment Wiring (No Shelfware):** Blueprint names live callers/entrypoints and, for apps/UI/services, assigns `cap-devops-pod` (`cap-ux-ui-engineer` + `cap-deployment-operations`) post-build packaging, launcher/auth boundaries, and live health probe.
+- [ ] **Operationalization & Deployment Wiring (No Shelfware):** Blueprint includes a 3-column **Caller Wiring Table** (no orphan rows) naming live callers/entrypoints and a check that fails if unwired; for apps/UI/services, assigns `cap-devops-pod` (`cap-ux-ui-engineer` + `cap-deployment-operations`) post-build packaging, launcher/auth boundaries, and live health probe.
 - [ ] **Rule 12 Pre-Design Research:** Non-legacy governed blueprints declare non-empty `research_ref` or `spike_ref` (or explicit `research_status: "UNVERIFIED — EXTERNAL RESEARCH SKIPPED: <reason>"`) enforced by `verify_move_contracts.py --strict`.
 
 ---

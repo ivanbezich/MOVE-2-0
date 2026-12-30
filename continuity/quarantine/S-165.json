@@ -1,0 +1,31 @@
+{
+  "session_id": "S-165",
+  "workspace_id": "move",
+  "harness": "antigravity",
+  "stream": "skill-eval-ponytail-refs",
+  "start_sha": "6ac9a0a",
+  "end_sha": "7f43e18",
+  "touched_paths": [
+    "capabilities/skills/implementation-guard/SKILL.md",
+    "capabilities/skills/implementation-guard/references/impact-review-checklist.md",
+    "capabilities/skills/implementation-guard/references/lean-coding-rules.md",
+    "config/schema/mission-control-snapshot.schema.json",
+    "docs/blueprints/BLUEPRINT_OI-sync-tower-refactoring.md",
+    "docs/reference/ONBOARDING_REFERENCE_LIBRARY.md",
+    "docs/reference/SKILL_CANDIDATES_CATALOG.md",
+    "scripts/compile_mission_control.py",
+    "staging/inbox/2026-12-29-galileo-vet-last30days-graphify-ecc-orca.md"
+  ],
+  "execution_mode": "fast-track",
+  "harvest_status": "harvested",
+  "candidate_paths": [],
+  "created_at": "2026-12-30T11:52:41Z",
+  "harvested_at": "2026-12-30T16:22:22Z",
+  "harvest_receipt_ref": "docs/knowledge/lessons.json#L-014",
+  "lesson_signal": true,
+  "method_trace": {
+    "method": "BIND:galileo-mode-a+implementation-guard-refs+scriba-l1",
+    "deviations": "hermes -z overflowed openai/gpt-oss-120b x2 so AI Systems Engineer review ran inline advisory",
+    "lesson": "Check Hermes default model context window before dispatching one-shot CLI reviews"
+  }
+}

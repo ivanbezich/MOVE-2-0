@@ -1,0 +1,36 @@
+{
+  "session_id": "S-168",
+  "workspace_id": "move",
+  "harness": "antigravity",
+  "stream": "skill-eval-2026-12-30",
+  "start_sha": "1bd7785",
+  "end_sha": "1bd7785",
+  "touched_paths": [
+    "capabilities/skills/author-skill/SKILL.md",
+    "capabilities/skills/concept-vetting/SKILL.md",
+    "capabilities/skills/davinci/SKILL.md",
+    "capabilities/skills/learn/SKILL.md",
+    "capabilities/skills/security-audit/SKILL.md",
+    "capabilities/skills/security-audit/references/mantis-patterns.md",
+    "continuity/items/OI-project-and-business-onboarding.yaml",
+    "docs/blueprints/BLUEPRINT_OI-project-and-business-onboarding-tier-a.md",
+    "docs/blueprints/BLUEPRINT_OI-sync-tower-refactoring.md",
+    "docs/operational/onboarding-projects.md",
+    "docs/reference/ONBOARDING_REFERENCE_LIBRARY.md",
+    "staging/inbox/2026-12-29-galileo-vet-last30days-graphify-ecc-orca.md"
+  ],
+  "execution_mode": "fast-track",
+  "harvest_status": "harvested",
+  "candidate_paths": [
+    "staging/inbox/2026-12-30-lesson-vetting-readme-only.md"
+  ],
+  "created_at": "2026-12-30T13:14:08Z",
+  "harvested_at": "2026-12-30T16:22:22Z",
+  "harvest_receipt_ref": "docs/knowledge/lessons.json#L-015",
+  "lesson_signal": true,
+  "method_trace": {
+    "method": "BIND:galileo+import-skill+concept-vetting+scriba",
+    "deviations": "Initially missed ponytail fold in 7f43e18 and ran README-level triage before re-vetting CODE-VERIFIED under concept-vetting v0.2.0",
+    "lesson": "Always check git log + references/ for prior folds, and verify LICENSE/package.json/source before compatibility verdicts"
+  }
+}

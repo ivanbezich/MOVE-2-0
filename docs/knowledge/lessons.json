@@ -275,6 +275,91 @@
       "privacy_tier": "tier-0-public",
       "created_at": "2026-12-30T05:31:16Z",
       "updated_at": "2026-12-30T05:31:16Z"
+    },
+    {
+      "lesson_id": "L-014",
+      "rule": "Check Hermes default model context window before dispatching one-shot hermes -z CLI reviews.",
+      "why": "In S-165, hermes -z overflowed openai/gpt-oss-120b twice, forcing inline advisory review.",
+      "scope_tags": [
+        "hermes",
+        "cli",
+        "review",
+        "context-window"
+      ],
+      "source_session": "S-165",
+      "source_type": "tool_failure",
+      "evidence_ref": "continuity/quarantine/S-165.json",
+      "status": "active",
+      "supersedes": [],
+      "helpful_count": 0,
+      "harmful_count": 0,
+      "privacy_tier": "tier-0-public",
+      "created_at": "2026-12-30T16:22:12Z",
+      "updated_at": "2026-12-30T16:22:12Z"
+    },
+    {
+      "lesson_id": "L-015",
+      "rule": "Forbid README-only compatibility verdicts; inspect source/LICENSE/package.json and check git log + references/ for prior folds before vetting external repos.",
+      "why": "In S-168, README-level triage missed a prior ponytail fold in 7f43e18 and risked unverified ADOPT verdicts before re-vetting CODE-VERIFIED.",
+      "scope_tags": [
+        "concept-vetting",
+        "import-skill",
+        "evaluation",
+        "verification"
+      ],
+      "source_session": "S-168",
+      "source_type": "correction",
+      "evidence_ref": "continuity/quarantine/S-168.json",
+      "status": "active",
+      "supersedes": [],
+      "helpful_count": 0,
+      "harmful_count": 0,
+      "privacy_tier": "tier-0-public",
+      "created_at": "2026-12-30T16:22:12Z",
+      "updated_at": "2026-12-30T16:22:12Z"
+    },
+    {
+      "lesson_id": "L-016",
+      "rule": "Avoid inline JSON strings in PowerShell 5.1 CLI flags (e.g. --method-trace), and recompile compile_mission_control.py after editing continuity/items/*.yaml.",
+      "why": "In S-169, PS 5.1 quoting broke --method-trace JSON parsing, and editing OI-project-and-business-onboarding.yaml invalidated mission-control-snapshot.json until recompiled.",
+      "scope_tags": [
+        "powershell",
+        "cli",
+        "mission-control",
+        "snapshot"
+      ],
+      "source_session": "S-169",
+      "source_type": "tool_failure",
+      "evidence_ref": "continuity/quarantine/S-169.json",
+      "status": "active",
+      "supersedes": [],
+      "helpful_count": 0,
+      "harmful_count": 0,
+      "privacy_tier": "tier-0-public",
+      "created_at": "2026-12-30T16:22:12Z",
+      "updated_at": "2026-12-30T16:22:12Z"
+    },
+    {
+      "lesson_id": "L-017",
+      "rule": "Phase 2 (ORGANIZE) blueprints must include a 3-column Caller Wiring Table (New Flag/Doc/Rule | Exact Existing Caller File | Check That Fails If Unwired); cut any row without a live caller before building.",
+      "why": "In S-170, DEPLOYMENT_PLAN.md described what to build without assigning callers, leaving galileo_index.py validate --stats and PRISMA-lite prose unwired.",
+      "scope_tags": [
+        "core-organize",
+        "blueprint",
+        "no-shelfware",
+        "davinci",
+        "galileo"
+      ],
+      "source_session": "S-170",
+      "source_type": "correction",
+      "evidence_ref": "staging/outputs/archive/2026-12-30-lesson-organize-caller-wiring-table.md",
+      "status": "active",
+      "supersedes": [],
+      "helpful_count": 0,
+      "harmful_count": 0,
+      "privacy_tier": "tier-0-public",
+      "created_at": "2026-12-30T16:22:13Z",
+      "updated_at": "2026-12-30T16:22:13Z"
     }
   ]
 }

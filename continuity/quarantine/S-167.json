@@ -1,0 +1,39 @@
+{
+  "session_id": "S-167",
+  "workspace_id": "move",
+  "harness": "antigravity",
+  "stream": "onboarding-ueom-v2",
+  "start_sha": "40bd819",
+  "end_sha": "1bd7785",
+  "touched_paths": [
+    "capabilities/skills/author-skill/SKILL.md",
+    "capabilities/skills/concept-vetting/SKILL.md",
+    "capabilities/skills/davinci/SKILL.md",
+    "capabilities/skills/import-skill/SKILL.md",
+    "capabilities/skills/learn/SKILL.md",
+    "capabilities/skills/security-audit/SKILL.md",
+    "capabilities/skills/security-audit/references/mantis-patterns.md",
+    "continuity/items/OI-project-and-business-onboarding.yaml",
+    "docs/blueprints/BLUEPRINT_OI-project-and-business-onboarding-tier-a.md",
+    "docs/blueprints/BLUEPRINT_OI-sync-tower-refactoring.md",
+    "docs/knowledge/galileo-index.json",
+    "docs/operational/onboarding-projects.md",
+    "docs/reference/ONBOARDING_REFERENCE_LIBRARY.md",
+    "docs/reference/SKILL_CANDIDATES_CATALOG.md",
+    "staging/inbox/2026-12-29-galileo-vet-last30days-graphify-ecc-orca.md"
+  ],
+  "execution_mode": "fast-track",
+  "harvest_status": "harvested",
+  "candidate_paths": [
+    "staging/inbox/2026-12-30-lesson-vetting-readme-only.md"
+  ],
+  "created_at": "2026-12-30T13:12:35Z",
+  "harvested_at": "2026-12-30T16:22:22Z",
+  "harvest_receipt_ref": "docs/knowledge/lessons.json#L-006,L-013",
+  "lesson_signal": true,
+  "method_trace": {
+    "method": "SPIKE + ADAPT & MERGE",
+    "deviations": "gemini-api CLI unavailable (adapted with 12-query GALILEO web search + free-tier router); onboarding-projects.md already existed from 6cd0201.",
+    "lesson": "Run adversarial cross-family review before publishing parallel drafts and verify file existence/CLI --help before proposing edits."
+  }
+}

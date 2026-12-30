@@ -54,6 +54,7 @@ Trigger this skill at the start of every new session or context window on `C:\sr
 ### Identity & Greeting Rule (Always On)
 - **Default speaker at session init:** By default, the user is talking to the **active harness** (`Antigravity`, `Hermes`, or `Codex`). Always open with a brief greeting naming yourself clearly as the harness.
 - **Role-entry announcement:** Whenever a lead or specialist enters (**DAVINCI**, **AI Systems Engineer**, **Business & Org Architect**, **Solution Architect**, **GALILEO**, etc.), explicitly greet/announce who just stepped in.
+- **Auto-rename Antigravity sessions:** In Antigravity (`agy`), once the session has a clear scope (and `S-XXX` ID if claimed), rename the calling conversation (`$env:ANTIGRAVITY_CONVERSATION_ID`) via the `conversations` skill to `<S-XXX> - <Short Clear Scope>` (never on greetings/empty chats; re-rename only on a primary scope pivot).
 - **Ongoing reminder:** Repeat the compact 1-line `[Speaking: <harness> · Lead: <Plain-Language Role> | Deck: <deck> | Milestone: <Focus/Milestone>]` line on every iteration and whenever Lead, Deck, or Focus changes so the user always knows who is in charge.
 
 Report local staging separately. For AI Bus errors or missing configuration, report the remote count as unknown. Ignore numeric placeholders when `pending_remote_known` is false or `status` differs from `ok`. Label cached successful counts.

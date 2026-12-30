@@ -1,0 +1,35 @@
+{
+  "session_id": "S-169",
+  "workspace_id": "move",
+  "harness": "antigravity",
+  "stream": "onboarding-ueom-v2",
+  "start_sha": "1bd7785",
+  "end_sha": "12e77e5",
+  "touched_paths": [
+    "capabilities/skills/author-skill/SKILL.md",
+    "capabilities/skills/concept-vetting/SKILL.md",
+    "capabilities/skills/davinci/SKILL.md",
+    "capabilities/skills/learn/SKILL.md",
+    "capabilities/skills/security-audit/SKILL.md",
+    "capabilities/skills/security-audit/references/mantis-patterns.md",
+    "continuity/items/OI-project-and-business-onboarding.yaml",
+    "continuity/items/OI-skill-candidates-catalog.yaml",
+    "continuity/receipts/RECEIPT_OI-project-and-business-onboarding.md",
+    "docs/blueprints/BLUEPRINT_OI-project-and-business-onboarding-tier-a.md",
+    "docs/blueprints/BLUEPRINT_OI-sync-tower-refactoring.md",
+    "docs/operational/onboarding-projects.md",
+    "docs/reference/ONBOARDING_REFERENCE_LIBRARY.md",
+    "staging/inbox/2026-12-29-galileo-vet-last30days-graphify-ecc-orca.md",
+    "staging/outputs/HANDOFF_S-167_ueom_v2_0_enterprise_blueprints_notion_hub_adapt.md"
+  ],
+  "execution_mode": "governed",
+  "harvest_status": "harvested",
+  "candidate_paths": [
+    "staging/inbox/2026-12-30-lesson-antigravity-autorename-sessions.md",
+    "staging/inbox/2026-12-30-lesson-vetting-readme-only.md"
+  ],
+  "created_at": "2026-12-30T14:21:30Z",
+  "harvested_at": "2026-12-30T16:22:22Z",
+  "harvest_receipt_ref": "docs/knowledge/lessons.json#L-016",
+  "lesson_signal": true
+}
