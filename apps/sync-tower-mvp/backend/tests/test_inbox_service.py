@@ -382,6 +382,75 @@ class SyncTowerInboxTests(unittest.TestCase):
         self.assertFalse(stale.exists())
         self.assertTrue((self.root / "staging" / "outputs" / "archive" / "stale_note.md").is_file())
 
+    def test_staging_active_boundaries_security_and_inbox_promote(self) -> None:
+        import time
+
+        active_dir = self.root / "staging" / "active"
+        active_dir.mkdir(parents=True, exist_ok=True)
+
+        # Exact 6d vs 7d staleness boundary
+        day6 = active_dir / "six_days.md"
+        day7 = active_dir / "seven_days.md"
+        day6.write_text("# Six Days\n", encoding="utf-8")
+        day7.write_text("# Seven Days\n", encoding="utf-8")
+        now = time.time()
+        os.utime(day6, (now - 6 * 86400, now - 6 * 86400))
+        os.utime(day7, (now - 7 * 86400 - 60, now - 7 * 86400 - 60))
+
+        # Disallowed .env and depth > 3 excluded from active listing
+        (active_dir / ".env").write_text("SECRET=1\n", encoding="utf-8")
+        deep = active_dir / "a" / "b" / "c" / "d"
+        deep.mkdir(parents=True)
+        (deep / "too_deep.md").write_text("# Deep\n", encoding="utf-8")
+
+        with urlopen(f"http://127.0.0.1:{self.port}/api/inbox/staging/active", timeout=5) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        by_name = {i["name"]: i for i in data["items"]}
+        self.assertFalse(by_name["six_days.md"]["is_stale"])
+        self.assertTrue(by_name["seven_days.md"]["is_stale"])
+        self.assertNotIn(".env", by_name)
+        self.assertNotIn("too_deep.md", by_name)
+
+        # Traversal & flag-injection rejection on promote
+        for bad_payload in (
+            {"path": "staging/active/../inbox/SPARK_sample.md", "item_id": "OI-good-id", "title": "T"},
+            {"path": "staging/active/six_days.md", "item_id": "OI-foo --bar", "title": "T"},
+            {"path": "staging/active/six_days.md", "item_id": "--help", "title": "T"},
+        ):
+            self.assertEqual(self._post_promote(bad_payload)[0], 400)
+
+        # Duplicate OI-* returns 409 Conflict
+        (self.root / "scripts").mkdir(parents=True, exist_ok=True)
+        (self.root / "scripts" / "mc_intake.py").write_text(
+            "import sys; sys.stderr.write('FileExistsError: item already exists'); sys.exit(1)\n",
+            encoding="utf-8",
+        )
+        dup_st, _ = self._post_promote(
+            {"path": "staging/active/six_days.md", "item_id": "OI-dup-item", "title": "Dup"}
+        )
+        self.assertEqual(dup_st, 409)
+        self.assertTrue(day6.is_file())
+
+        # Promote from staging/inbox/ succeeds and archives source
+        (self.root / "scripts" / "mc_intake.py").write_text("import sys; sys.exit(0)\n", encoding="utf-8")
+        in_st, in_body = self._post_promote(
+            {"path": "staging/inbox/SPARK_sample.md", "item_id": "OI-inbox-spark", "title": "Inbox Spark", "track": "sprint"}
+        )
+        self.assertEqual(in_st, 200)
+        self.assertEqual(in_body["archived_to"], "staging/outputs/archive/SPARK_sample.md")
+        self.assertFalse((self.root / "staging" / "inbox" / "SPARK_sample.md").exists())
+        self.assertTrue((self.root / "staging" / "outputs" / "archive" / "SPARK_sample.md").is_file())
+
+        # Optional symlink guard check (skip if OS denies unprivileged symlinks)
+        outside = self.root / "outside.md"
+        outside.write_text("# Outside\n", encoding="utf-8")
+        link = active_dir / "link_out.md"
+        try:
+            link.symlink_to(outside)
+        except OSError:
+            return
+        self.assertEqual(self._post_move({"path": "staging/active/link_out.md", "destination": "archive"})[0], 403)
+
 
 if __name__ == "__main__":
     unittest.main()

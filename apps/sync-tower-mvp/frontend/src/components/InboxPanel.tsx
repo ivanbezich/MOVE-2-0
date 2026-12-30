@@ -84,6 +84,8 @@ function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+const ITEM_ID_RE = /^OI-[a-z0-9][a-z0-9-]{1,62}$/;
+
 function slugifyItemId(name: string): string {
   const stem = name
     .replace(/\.[^.]+$/, "")
@@ -93,7 +95,8 @@ function slugifyItemId(name: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 48);
-  return `OI-${stem || "item"}`;
+  if (!stem) return "OI-item";
+  return stem.length === 1 ? `OI-${stem}-item` : `OI-${stem}`;
 }
 
 export function InboxPanel({
@@ -113,6 +116,7 @@ export function InboxPanel({
   const [promoteId, setPromoteId] = useState("");
   const [promoteTitle, setPromoteTitle] = useState("");
   const [promoteTrack, setPromoteTrack] = useState<"sprint" | "runtime" | "ops">("sprint");
+  const [promoteError, setPromoteError] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -195,12 +199,29 @@ export function InboxPanel({
     setPromoteId(slugifyItemId(item.name));
     setPromoteTitle(item.title);
     setPromoteTrack("sprint");
+    setPromoteError(null);
     setError(null);
   };
 
+  const promoteIdValid = ITEM_ID_RE.test(promoteId.trim());
+  const promoteCanSubmit =
+    Boolean(promoteTarget) &&
+    promoteIdValid &&
+    promoteTitle.trim().length > 0 &&
+    busyStagingPath !== promoteTarget?.path;
+
   const handlePromoteStaging = async () => {
     if (!promoteTarget) return;
+    if (!promoteIdValid) {
+      setPromoteError("ID must match ^OI-[a-z0-9][a-z0-9-]{1,62}$");
+      return;
+    }
+    if (!promoteTitle.trim()) {
+      setPromoteError("Title is required.");
+      return;
+    }
     setBusyStagingPath(promoteTarget.path);
+    setPromoteError(null);
     setError(null);
     setStagingNotice(null);
     try {
@@ -212,9 +233,12 @@ export function InboxPanel({
       });
       setStagingNotice(`Promoted ${res.item_id} and archived source → ${res.archived_to}`);
       setPromoteTarget(null);
+      setPromoteError(null);
       await loadInbox(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      const msg = err instanceof Error ? err.message : String(err);
+      setPromoteError(msg);
+      setError(msg);
     } finally {
       setBusyStagingPath(null);
     }
@@ -557,7 +581,7 @@ export function InboxPanel({
                         <span>{item.modified_at}</span>
                       </div>
                     </div>
-                    <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                    <div className="flex flex-wrap items-center gap-1.5 min-w-0 max-w-full">
                       <button
                         type="button"
                         disabled={busy}
@@ -643,53 +667,120 @@ export function InboxPanel({
         </div>
 
         {promoteTarget && (
-          <div className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-3 space-y-2">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-mono font-semibold text-emerald-300">
-                Promote to OI-* Card: {promoteTarget.name}
-              </span>
-              <button
-                type="button"
-                onClick={() => setPromoteTarget(null)}
-                className="text-[11px] font-mono text-st-muted-fg hover:text-st-fg"
-              >
-                Cancel
-              </button>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-              <input
-                type="text"
-                value={promoteId}
-                onChange={(e) => setPromoteId(e.target.value)}
-                placeholder="OI-my-slug"
-                className="rounded border border-st-border bg-st-surface px-2.5 py-1.5 text-xs font-mono text-st-fg"
-              />
-              <input
-                type="text"
-                value={promoteTitle}
-                onChange={(e) => setPromoteTitle(e.target.value)}
-                placeholder="Card title"
-                className="rounded border border-st-border bg-st-surface px-2.5 py-1.5 text-xs text-st-fg"
-              />
-              <div className="flex items-center gap-2">
-                <select
-                  value={promoteTrack}
-                  onChange={(e) =>
-                    setPromoteTrack(e.target.value as "sprint" | "runtime" | "ops")
-                  }
-                  className="flex-1 rounded border border-st-border bg-st-surface px-2.5 py-1.5 text-xs font-mono text-st-fg"
-                >
-                  <option value="sprint">sprint</option>
-                  <option value="runtime">runtime</option>
-                  <option value="ops">ops</option>
-                </select>
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+            onClick={(e) => {
+              if (e.target === e.currentTarget && busyStagingPath !== promoteTarget.path) {
+                setPromoteTarget(null);
+                setPromoteError(null);
+              }
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Escape" && busyStagingPath !== promoteTarget.path) {
+                setPromoteTarget(null);
+                setPromoteError(null);
+              }
+            }}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="promote-modal-title"
+              className="w-full max-w-lg rounded-xl border border-emerald-500/50 bg-st-card p-4 shadow-2xl space-y-3"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <h3 id="promote-modal-title" className="text-sm font-mono font-semibold text-emerald-300">
+                    Promote to OI-* Card
+                  </h3>
+                  <div className="text-[11px] font-mono text-st-muted-fg truncate">
+                    {promoteTarget.path}
+                  </div>
+                </div>
                 <button
                   type="button"
-                  disabled={busyStagingPath === promoteTarget.path}
-                  onClick={handlePromoteStaging}
-                  className="rounded border border-emerald-500/50 bg-emerald-500/20 px-3 py-1.5 text-xs font-mono font-semibold text-emerald-200 hover:bg-emerald-500/30 disabled:opacity-50"
+                  onClick={() => {
+                    setPromoteTarget(null);
+                    setPromoteError(null);
+                  }}
+                  className="text-[11px] font-mono text-st-muted-fg hover:text-st-fg shrink-0"
                 >
-                  Promote
+                  Cancel
+                </button>
+              </div>
+              <div className="space-y-2.5">
+                <div className="space-y-1">
+                  <label className="text-[11px] font-mono text-st-muted-fg">Item ID</label>
+                  <input
+                    type="text"
+                    value={promoteId}
+                    onChange={(e) => {
+                      setPromoteId(e.target.value);
+                      if (promoteError) setPromoteError(null);
+                    }}
+                    placeholder="OI-my-slug"
+                    autoFocus
+                    className={`w-full rounded border bg-st-surface px-2.5 py-1.5 text-xs font-mono text-st-fg ${
+                      promoteId.trim().length > 0 && !promoteIdValid
+                        ? "border-rose-500/70"
+                        : "border-st-border"
+                    }`}
+                  />
+                  <div className="text-[10px] font-mono text-st-muted-fg">
+                    Format: ^OI-[a-z0-9][a-z0-9-]&#123;1,62&#125;$ (lowercase, digits, hyphens)
+                  </div>
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[11px] font-mono text-st-muted-fg">Card title</label>
+                  <input
+                    type="text"
+                    value={promoteTitle}
+                    onChange={(e) => {
+                      setPromoteTitle(e.target.value);
+                      if (promoteError) setPromoteError(null);
+                    }}
+                    placeholder="Card title"
+                    className="w-full rounded border border-st-border bg-st-surface px-2.5 py-1.5 text-xs text-st-fg"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[11px] font-mono text-st-muted-fg">Track</label>
+                  <select
+                    value={promoteTrack}
+                    onChange={(e) =>
+                      setPromoteTrack(e.target.value as "sprint" | "runtime" | "ops")
+                    }
+                    className="w-full rounded border border-st-border bg-st-surface px-2.5 py-1.5 text-xs font-mono text-st-fg"
+                  >
+                    <option value="sprint">sprint</option>
+                    <option value="runtime">runtime</option>
+                    <option value="ops">ops</option>
+                  </select>
+                </div>
+              </div>
+              {promoteError && (
+                <div className="rounded border border-rose-500/40 bg-rose-500/10 px-2.5 py-1.5 text-[11px] font-mono text-rose-300">
+                  {promoteError}
+                </div>
+              )}
+              <div className="flex items-center justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPromoteTarget(null);
+                    setPromoteError(null);
+                  }}
+                  className="rounded border border-st-border bg-st-surface px-3 py-1.5 text-xs font-mono text-st-muted-fg hover:text-st-fg"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={!promoteCanSubmit}
+                  onClick={handlePromoteStaging}
+                  className="rounded border border-emerald-500/50 bg-emerald-500/20 px-3 py-1.5 text-xs font-mono font-semibold text-emerald-200 hover:bg-emerald-500/30 disabled:opacity-40 disabled:cursor-not-allowed"
+                >
+                  {busyStagingPath === promoteTarget.path ? "Promoting…" : "Promote & Archive"}
                 </button>
               </div>
             </div>

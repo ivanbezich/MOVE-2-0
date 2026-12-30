@@ -1,0 +1,54 @@
+item_id: OI-staging-framework-revision
+layer: layer-1
+workspace_id: move-common
+plane: engine
+privacy_tier: tier-0-public
+title: Immediate Revision of Staging Framework (Naming, Inbox->Card Bridge & Active
+  Files UX)
+phase: EVOLVE
+gate_status: CLOSED
+lane: done
+wip_weight: 0
+priority: P1-high
+appetite: s
+consequence_of_waiting: moderate
+impact_scope: system_wide
+track: sprint
+milestone_id: M16
+execution_mode: governed
+accountable_role: cap-davinci
+domain_lead: cap-ai-systems-engineer
+needs_ivan: false
+builder_session_id: S-152
+reviewer_session_id: 4307787b-e588-418f-b7c5-116aadf17947
+blueprint_ref: docs/blueprints/BLUEPRINT_OI-staging-framework-revision.md
+receipt_ref: staging/outputs/RECEIPT_OI-staging-framework-revision.md
+depends_on: []
+accelerates: []
+next_action: None — Gate-4 closed. Commit S-159 remediation edits via cap-scriba when desired.
+execution_hints:
+  strength: deep
+  locality: local_only
+  scheduling: interactive
+  autonomy: gated_interactive
+  required_capabilities:
+  - shell
+created_at: '2026-12-29T19:14:20Z'
+updated_at: '2026-12-30T03:51:30Z'
+version: 2
+last_session_id: S-159
+anchored_sha: d9668d4
+handoff_ref: staging/outputs/HANDOFF_S-152_oi_artifact_slicer_ccr_fixes_workbench_staging_r.md
+provenance:
+  source: staging/inbox/2026-12-29-note-staging-framework-review.md
+  session_id: S-149
+summary: 'Immediate revision of MOVE''s staging framework flagged by Ivan during S-149:
+  staging/active/ reads like active tasks rather than scratch files on disk, Sync-Tower
+  Inbox offers a "Move to active" button with no Active Files view or Promote to Backlog
+  Card action, and the ad-hoc MOVE 1.x -> 2.0 folder flow needs a clear, human-friendly
+  redesign. '
+open_questions:
+- Should staging/active/ be renamed or relabeled in the UI (e.g., Desktop / Scratch
+  / Drafts)?
+- Should Sync-Tower Inbox add "Promote to Backlog Card (OI-*)" and/or an Active Files
+  view?

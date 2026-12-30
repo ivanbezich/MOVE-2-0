@@ -5,8 +5,8 @@ track: "sprint"
 privacy_tier: "tier-0-public"
 execution_mode: "governed"
 impact_scope: "system_wide"
-phase: "RENDER"
-gate_status: "GATE_2_APPROVED"
+phase: "EVOLVE"
+gate_status: "CLOSED"
 anchored_sha: "ce7a90d"
 author: "antigravity (S-151)"
 decision_basis: "Option A approved by Principal in S-151 (keep disk paths, fix Sync-Tower UX & Inbox->Card bridge)"
@@ -64,4 +64,5 @@ Eliminate the Sync-Tower visibility black hole and naming friction around `stagi
 ## 7. Independent Implementation Review & Gate-2 Sign-Off
 
 - **Required before Gate-4 closure:** Fresh-session Independent Implementation Review (`builder_session_id != reviewer_session_id`) covering path-traversal safety in `promote_staging_item` and `list_staging_active`, plus live UI smoke check.
-- **Gate-2 Status:** `AWAITING_GATE_2` — awaiting Principal `Go` to execute Slices S1–S3.
+- **Note on `source_note`:** Recorded in `summary`/`next_action` prose via `scripts/mc_intake.py` to honor the non-goal of keeping `continuity/items/*.yaml` schema unchanged.
+- **Gate-2 Status:** `GATE_2_APPROVED` — approved by Principal in S-151; Slices S1–S3 shipped at `4c73ebe`, P1/P2 review fixes applied in S-159.

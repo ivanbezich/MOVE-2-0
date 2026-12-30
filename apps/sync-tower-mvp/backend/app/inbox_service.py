@@ -219,8 +219,11 @@ class InboxService:
         base_resolved = base_dir.resolve()
         candidate = base_dir / rel_part
 
-        if candidate.is_symlink():
-            raise StagingMoveError(f"Symlinks in staging/{subdir} cannot be moved.", 403)
+        cur = candidate
+        while cur != base_dir and cur != cur.parent:
+            if cur.is_symlink():
+                raise StagingMoveError(f"Symlinks in staging/{subdir} cannot be moved.", 403)
+            cur = cur.parent
         try:
             resolved = candidate.resolve()
             rel = resolved.relative_to(base_resolved)
@@ -369,7 +372,9 @@ class InboxService:
 
         if proc.returncode != 0:
             err_msg = (proc.stderr or proc.stdout or f"exit={proc.returncode}").strip()
-            raise StagingMoveError(f"mc_intake.py rejected promotion: {err_msg}", 400)
+            lower_err = err_msg.lower()
+            status_code = 409 if ("already exists" in lower_err or "fileexistserror" in lower_err) else 400
+            raise StagingMoveError(f"mc_intake.py rejected promotion: {err_msg}", status_code)
 
         # Archive source file ONLY AFTER mc_intake.py succeeded
         move_res = self.move_staging_item(source_posix, "archive", on_conflict="rename")
