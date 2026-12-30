@@ -856,6 +856,38 @@ def _quarantine_seal_counts(root: Path) -> tuple[int, int]:
     return pending, total
 
 
+def _quarantine_oldest_pending_days(root: Path, now_utc: datetime) -> int | None:
+    """Return age in whole days of the oldest pending_audit seal, or None."""
+    q_dir = root / "continuity" / "quarantine"
+    if not q_dir.is_dir():
+        return None
+    oldest: datetime | None = None
+    for path in q_dir.glob("*.json"):
+        data = load_json(path)
+        if not isinstance(data, dict):
+            continue
+        if str(data.get("harvest_status") or "").strip() != "pending_audit":
+            continue
+        ts: datetime | None = None
+        raw_created = str(data.get("created_at") or "").strip()
+        if raw_created:
+            try:
+                parsed = datetime.fromisoformat(raw_created.replace("Z", "+00:00"))
+                ts = parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
+            except ValueError:
+                ts = None
+        if ts is None:
+            try:
+                ts = datetime.fromtimestamp(path.stat().st_mtime, tz=timezone.utc)
+            except OSError:
+                continue
+        if oldest is None or ts < oldest:
+            oldest = ts
+    if oldest is None:
+        return None
+    return max(0, int((now_utc - oldest).total_seconds() // 86400))
+
+
 def _revision_status(root: Path, head_sha: str | None) -> str:
     """Compare galileo-index.json system_revision against HEAD short SHA."""
     idx_path = root / "docs" / "knowledge" / "galileo-index.json"
@@ -1133,6 +1165,7 @@ def build_hud(
     head_sha = None if git_info["sha"] == "unknown" else git_info["sha"]
     ui_state, dist_state = _sync_tower_status(root)
     seals_pend, seals_total = _quarantine_seal_counts(root)
+    oldest_pend_days = _quarantine_oldest_pending_days(root, now_utc) if seals_pend > 0 else None
     rev_status = _revision_status(root, head_sha)
 
     live_sessions = _load_live_sessions(root, now_utc)
@@ -1178,8 +1211,9 @@ def build_hud(
         alerts.append(f"uncommitted={git_info['dirty_count']}")
     if git_info["ahead"] > 0:
         alerts.append(f"unpushed=+{git_info['ahead']}")
-    if seals_pend >= 3:
-        alerts.append(f"harvest_due={seals_pend}_seals")
+    if seals_pend >= 3 or (oldest_pend_days is not None and oldest_pend_days >= 2):
+        age_suffix = f",oldest={oldest_pend_days}d" if oldest_pend_days is not None else ""
+        alerts.append(f"harvest_due={seals_pend}_seals{age_suffix}")
     if stale_count > 0:
         alerts.append(f"stale_sessions={stale_count}")
     if drift_count > 0:

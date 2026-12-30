@@ -56,11 +56,11 @@
       "evidence_ref": "continuity/quarantine/S-138.json",
       "status": "active",
       "supersedes": [],
-      "helpful_count": 1,
+      "helpful_count": 2,
       "harmful_count": 0,
       "privacy_tier": "tier-0-public",
       "created_at": "2026-12-29T16:16:36Z",
-      "updated_at": "2026-12-29T17:42:26Z"
+      "updated_at": "2026-12-30T04:02:27Z"
     },
     {
       "lesson_id": "L-004",
@@ -79,11 +79,11 @@
       "evidence_ref": "95335a8",
       "status": "active",
       "supersedes": [],
-      "helpful_count": 1,
+      "helpful_count": 2,
       "harmful_count": 0,
       "privacy_tier": "tier-0-public",
       "created_at": "2026-12-29T17:40:25Z",
-      "updated_at": "2026-12-30T02:30:40Z"
+      "updated_at": "2026-12-30T04:02:28Z"
     },
     {
       "lesson_id": "L-005",
@@ -187,6 +187,49 @@
       "privacy_tier": "tier-0-public",
       "created_at": "2026-12-30T02:30:41Z",
       "updated_at": "2026-12-30T02:30:41Z"
+    },
+    {
+      "lesson_id": "L-010",
+      "rule": "Strip unopened </think> reasoning leakage from Qwen3 eval outputs (via custom provider) so naive icontains assertions cannot false-pass, and run a live telemetry audit before coding routing fixes to catch 401/404 endpoints and stale MCP processes.",
+      "why": "From S-157 method_trace: wrote custom ollama_provider.py to stop fake 100% pass; live telemetry audit caught 401/404 unparked + stale MCP process before coding.",
+      "scope_tags": [
+        "evals",
+        "ollama",
+        "qwen3",
+        "promptfoo",
+        "telemetry"
+      ],
+      "source_session": "S-157",
+      "source_type": "method_trace",
+      "evidence_ref": "b88bea2",
+      "status": "active",
+      "supersedes": [],
+      "helpful_count": 0,
+      "harmful_count": 0,
+      "privacy_tier": "tier-0-public",
+      "created_at": "2026-12-30T04:02:27Z",
+      "updated_at": "2026-12-30T04:02:27Z"
+    },
+    {
+      "lesson_id": "L-011",
+      "rule": "Verify git log and blueprint before following a Boot Primer next_action on an untracked or stale item YAML, and always include task_id + status: CLOSED in Gate-4 receipt frontmatter for Check 6.",
+      "why": "In S-159, OI-staging-framework-revision.yaml was untracked/stale (CONCEIVE/PENDING) even though 4c73ebe had already shipped S1-S3; Check 6 rejected RECEIPT_OI-staging-framework-revision.md until task_id and status: CLOSED were added.",
+      "scope_tags": [
+        "scriba",
+        "receipts",
+        "mc-boot",
+        "git-sot"
+      ],
+      "source_session": "S-159",
+      "source_type": "tool_failure",
+      "evidence_ref": "30849b2",
+      "status": "active",
+      "supersedes": [],
+      "helpful_count": 0,
+      "harmful_count": 0,
+      "privacy_tier": "tier-0-public",
+      "created_at": "2026-12-30T04:02:27Z",
+      "updated_at": "2026-12-30T04:02:27Z"
     }
   ]
 }

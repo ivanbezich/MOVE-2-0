@@ -1,0 +1,33 @@
+{
+  "session_id": "S-157",
+  "workspace_id": "move",
+  "harness": "antigravity",
+  "stream": "default",
+  "start_sha": "ce03349",
+  "end_sha": "b88bea2",
+  "touched_paths": [
+    "capabilities/skills/ai-bus-refresh/SKILL.md",
+    "capabilities/skills/ai-systems-engineer/references/system-audit-and-heal.md",
+    "capabilities/skills/davinci/SKILL.md",
+    "capabilities/skills/masked-secret-handoff/SKILL.md",
+    "config/evals/behavior-regression-v1/README.md",
+    "config/evals/behavior-regression-v1/ollama_provider.py",
+    "config/evals/behavior-regression-v1/promptfooconfig.yaml",
+    "continuity/items/OI-artifact-slicer-ccr.yaml",
+    "docs/blueprints/BLUEPRINT_OI-sync-tower-refactoring.md",
+    "docs/reference/ONBOARDING_REFERENCE_LIBRARY.md",
+    "scripts/compile_mission_control.py"
+  ],
+  "execution_mode": "fast-track",
+  "harvest_status": "harvested",
+  "candidate_paths": [],
+  "created_at": "2026-12-30T03:14:44Z",
+  "harvested_at": "2026-12-30T04:02:00Z",
+  "harvest_receipt_ref": "docs/knowledge/lessons.json#L-010",
+  "lesson_signal": true,
+  "method_trace": {
+    "method": "BIND:davinci-critique+SPIKE:promptfoo+DEFINE-FIRST:router_core",
+    "deviations": "Skipped full 18-case local qwen3:4b run (2/3 truncated at 600 tokens); wrote custom ollama_provider.py to stop fake 100% pass",
+    "lesson": "Qwen3 emits unopened </think> inside content causing naive icontains false-passes; live telemetry audit caught 401/404 unparked + stale MCP process before coding"
+  }
+}

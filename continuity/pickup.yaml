@@ -1,9 +1,9 @@
 # Local reading index only. These keys do not register topics or grant authority.
-current: session-s-151
-scope: Multitask skill wiring (08b85b4), OI-artifact-slicer-ccr review, Option A Blueprint
+current: session-s-159
+scope: OI-staging-framework-revision Gate-4 close (30849b2) & S-157 Harvest
 decisions_due: &id001 []
-return_point: C:/src/move main @ 08b85b4 (+7 ahead of origin/main, push held); BLUEPRINT_OI-staging-framework-revision.md
-  awaiting Gate-2.
+return_point: main @ 30849b2 (push held, 1 ahead of origin/main); Sync-Tower live
+  on http://127.0.0.1:8787/?view=inbox.
 supersedes: Supersedes S-110 return point; preserves all default spend/push/profile-write
   holds.
 holds:
@@ -168,8 +168,16 @@ sources:
   session-s-150: staging/outputs/HANDOFF_S-150_oi_artifact_slicer_ccr_build_wire_across_callers.md
   session-s-151: staging/outputs/HANDOFF_S-151_multitask_skill_wiring_08b85b4_oi_artifact_slice.md
   session-s-153: staging/outputs/HANDOFF_S-153_onboarding_holon_c_o_r_e_phase_1_research_refere.md
-session_count: 153
-latest_session: S-153
+  session-s-154: staging/outputs/HANDOFF_S-154_galileo_deep_search_backends_reference_isolated_.md
+  session-s-152: staging/outputs/HANDOFF_S-152_oi_artifact_slicer_ccr_fixes_workbench_staging_r.md
+  session-s-155: staging/outputs/HANDOFF_S-155_role_alignment_v0_3_0_solution_architect_vs_ai_s.md
+  session-s-156: staging/outputs/HANDOFF_S-156_pushed_role_alignment_v0_3_0_737fb7a_intent_rout.md
+  session-s-157: staging/outputs/HANDOFF_S-157_promptfoo_harness_pushed_litellm_deconstructed_i.md
+  session-s-158: staging/outputs/HANDOFF_S-158_tool_evaluations_openhands_swe_agent_garak_dspy_.md
+  session-s-160: staging/outputs/HANDOFF_S-160_install_register_isolate_verify_anythingllm_1_21.md
+  session-s-159: staging/outputs/HANDOFF_S-159_oi_staging_framework_revision_gate_4_close_30849.md
+session_count: 160
+latest_session: S-160
 last_harness: antigravity
 streams:
   oi-gdrive-organize-and-bind:
@@ -217,20 +225,18 @@ streams:
     status: closed
     updated_at: '2026-12-22T05:43:08Z'
   default:
-    current: session-s-151
-    topic: Multitask skill wiring (08b85b4), OI-artifact-slicer-ccr review, Option
-      A Blueprint
-    scope: Multitask skill wiring (08b85b4), OI-artifact-slicer-ccr review, Option
-      A Blueprint
+    current: session-s-159
+    topic: OI-staging-framework-revision Gate-4 close (30849b2) & S-157 Harvest
+    scope: OI-staging-framework-revision Gate-4 close (30849b2) & S-157 Harvest
     decisions_due: *id001
-    return_point: C:/src/move main @ 08b85b4 (+7 ahead of origin/main, push held);
-      BLUEPRINT_OI-staging-framework-revision.md awaiting Gate-2.
+    return_point: main @ 30849b2 (push held, 1 ahead of origin/main); Sync-Tower live
+      on http://127.0.0.1:8787/?view=inbox.
     supersedes: Supersedes S-110 return point; preserves all default spend/push/profile-write
       holds.
-    latest_session: S-151
+    latest_session: S-159
     last_harness: antigravity
-    status: paused
-    updated_at: '2026-12-29T19:56:18Z'
+    status: closed
+    updated_at: '2026-12-30T04:05:17Z'
   skill-authoring-and-galileo-research:
     current: session-s-009
     topic: MOVE contract verification extended for top-level related_skills / requires_skills

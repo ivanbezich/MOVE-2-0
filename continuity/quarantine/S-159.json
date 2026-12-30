@@ -1,0 +1,39 @@
+{
+  "session_id": "S-159",
+  "workspace_id": "move",
+  "harness": "antigravity",
+  "stream": "default",
+  "start_sha": "b88bea2",
+  "end_sha": "30849b2",
+  "touched_paths": [
+    "apps/sync-tower-mvp/backend/app/inbox_service.py",
+    "apps/sync-tower-mvp/backend/app/server.py",
+    "apps/sync-tower-mvp/backend/tests/test_inbox_service.py",
+    "apps/sync-tower-mvp/frontend/src/components/InboxPanel.tsx",
+    "capabilities/skills/ai-bus-refresh/SKILL.md",
+    "capabilities/skills/davinci/SKILL.md",
+    "capabilities/skills/galileo/SKILL.md",
+    "capabilities/skills/masked-secret-handoff/SKILL.md",
+    "config/schema/mission-control-snapshot.schema.json",
+    "continuity/items/OI-artifact-slicer-ccr.yaml",
+    "continuity/items/OI-staging-framework-revision.yaml",
+    "docs/blueprints/BLUEPRINT_OI-staging-framework-revision.md",
+    "docs/blueprints/BLUEPRINT_OI-sync-tower-refactoring.md",
+    "docs/knowledge/lessons.json",
+    "docs/reference/ONBOARDING_REFERENCE_LIBRARY.md",
+    "scripts/compile_mission_control.py",
+    "staging/outputs/RECEIPT_OI-staging-framework-revision.md"
+  ],
+  "execution_mode": "governed",
+  "harvest_status": "harvested",
+  "candidate_paths": [],
+  "created_at": "2026-12-30T04:05:17Z",
+  "harvested_at": null,
+  "harvest_receipt_ref": null,
+  "lesson_signal": false,
+  "method_trace": {
+    "method": "BIND:implementation-guard+harvest",
+    "deviations": "Boot Primer and untracked item YAML were stale (4c73ebe already shipped S1-S3); Check 6 required task_id and status: CLOSED in receipt frontmatter; test_inbox_service.py had transient .888 timestamp flake.",
+    "lesson": "L-011 added: verify git log/blueprint before trusting Boot Primer or untracked item YAML, and always include task_id + status: CLOSED in Gate-4 receipt frontmatter."
+  }
+}
