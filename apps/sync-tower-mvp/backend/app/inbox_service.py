@@ -14,6 +14,8 @@ import json
 import os
 import re
 import shutil
+import subprocess
+import sys
 import threading
 import time
 from datetime import datetime, timezone
@@ -29,6 +31,9 @@ from .outbox_service import OutboxService
 ALLOWED_SUFFIXES = (".md", ".yaml", ".yml", ".json")
 EXCLUDED_PARTS = {".git", "node_modules", "__pycache__", ".venv", "dist"}
 MAX_DEPTH = 3
+STALE_ACTIVE_DAYS = 7
+_ITEM_ID_RE = re.compile(r"^OI-[a-z0-9][a-z0-9-]{1,62}$")
+_VALID_TRACKS = frozenset({"sprint", "runtime", "ops"})
 
 _EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
 _JID_RE = re.compile(r"\b\d{5,}@(?:s\.whatsapp\.net|lid|g\.us)\b", re.IGNORECASE)
@@ -116,10 +121,16 @@ class InboxService:
             pass
         return path.stem
 
-    def list_staging_inbox(self, limit: int = 50) -> dict[str, Any]:
+    def _list_staging_dir(
+        self,
+        subdir: str,
+        limit: int = 50,
+        *,
+        include_age: bool = False,
+    ) -> dict[str, Any]:
         checked_at = self._utc_now_iso()
-        inbox_dir = self.settings.move_root / "staging" / "inbox"
-        if not inbox_dir.is_dir():
+        target_dir = self.settings.move_root / "staging" / subdir
+        if not target_dir.is_dir():
             return {
                 "status": "ok",
                 "checked_at": checked_at,
@@ -127,16 +138,16 @@ class InboxService:
                 "items": [],
             }
 
-        inbox_resolved = inbox_dir.resolve()
+        target_resolved = target_dir.resolve()
+        now_ts = time.time()
         items: list[dict[str, Any]] = []
 
-        for p in inbox_dir.rglob("*"):
+        for p in target_dir.rglob("*"):
             try:
-                if not p.is_file():
+                if p.is_symlink() or not p.is_file():
                     continue
                 resolved = p.resolve()
-                resolved.relative_to(inbox_resolved)
-                rel = resolved.relative_to(inbox_resolved)
+                rel = resolved.relative_to(target_resolved)
             except (OSError, ValueError):
                 continue
 
@@ -157,18 +168,21 @@ class InboxService:
             modified_ts = float(stat.st_mtime)
             modified_at = datetime.fromtimestamp(modified_ts, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
-            items.append(
-                {
-                    "path": f"staging/inbox/{rel_posix}",
-                    "name": resolved.name,
-                    "folder": folder,
-                    "suffix": resolved.suffix.lower(),
-                    "title": self._extract_title(resolved),
-                    "size_bytes": int(stat.st_size),
-                    "modified_ts": modified_ts,
-                    "modified_at": modified_at,
-                }
-            )
+            entry: dict[str, Any] = {
+                "path": f"staging/{subdir}/{rel_posix}",
+                "name": resolved.name,
+                "folder": folder,
+                "suffix": resolved.suffix.lower(),
+                "title": self._extract_title(resolved),
+                "size_bytes": int(stat.st_size),
+                "modified_ts": modified_ts,
+                "modified_at": modified_at,
+            }
+            if include_age:
+                age_days = max(0, int((now_ts - modified_ts) // 86400))
+                entry["age_days"] = age_days
+                entry["is_stale"] = age_days >= STALE_ACTIVE_DAYS
+            items.append(entry)
 
         items.sort(key=lambda item: (-item["modified_ts"], item["path"]))
         total = len(items)
@@ -178,6 +192,49 @@ class InboxService:
             "total": total,
             "items": items[:limit],
         }
+
+    def list_staging_inbox(self, limit: int = 50) -> dict[str, Any]:
+        return self._list_staging_dir("inbox", limit=limit, include_age=False)
+
+    def list_staging_active(self, limit: int = 50) -> dict[str, Any]:
+        return self._list_staging_dir("active", limit=limit, include_age=True)
+
+    def _resolve_staging_source(self, rel_path: str) -> tuple[str, Path, Path, Path]:
+        """Validate a staging/inbox or staging/active relative path safely."""
+        normalized = str(rel_path or "").replace("\\", "/").strip()
+        if normalized.startswith("staging/inbox/"):
+            subdir = "inbox"
+            prefix = "staging/inbox/"
+        elif normalized.startswith("staging/active/"):
+            subdir = "active"
+            prefix = "staging/active/"
+        else:
+            raise StagingMoveError("path must start with 'staging/inbox/' or 'staging/active/'.", 400)
+
+        rel_part = normalized[len(prefix) :]
+        if not rel_part or ".." in Path(rel_part).parts:
+            raise StagingMoveError(f"Invalid staging {subdir} relative path.", 400)
+
+        base_dir = self.settings.move_root / "staging" / subdir
+        base_resolved = base_dir.resolve()
+        candidate = base_dir / rel_part
+
+        if candidate.is_symlink():
+            raise StagingMoveError(f"Symlinks in staging/{subdir} cannot be moved.", 403)
+        try:
+            resolved = candidate.resolve()
+            rel = resolved.relative_to(base_resolved)
+        except (OSError, ValueError) as exc:
+            raise StagingMoveError(f"Path escapes staging/{subdir}.", 403) from exc
+
+        if any(part in (EXCLUDED_PARTS | {"ai-bus"}) for part in rel.parts):
+            raise StagingMoveError(f"Protected or excluded staging/{subdir} path.", 403)
+        if not resolved.exists() or not resolved.is_file():
+            raise StagingMoveError(f"Staging {subdir} file not found: {normalized}", 404)
+        if resolved.suffix.lower() not in ALLOWED_SUFFIXES:
+            raise StagingMoveError(f"File type not allowed: {resolved.suffix}", 403)
+
+        return subdir, base_resolved, resolved, rel
 
     def move_staging_item(
         self,
@@ -194,32 +251,11 @@ class InboxService:
         if conflict_mode not in {"error", "rename"}:
             raise StagingMoveError("on_conflict must be 'error' or 'rename'.", 400)
 
-        normalized = str(rel_path or "").replace("\\", "/").strip()
-        if not normalized.startswith("staging/inbox/"):
-            raise StagingMoveError("path must start with 'staging/inbox/'.", 400)
-        rel_part = normalized[len("staging/inbox/") :]
-        if not rel_part or ".." in Path(rel_part).parts:
-            raise StagingMoveError("Invalid staging inbox relative path.", 400)
+        subdir, base_resolved, resolved, rel = self._resolve_staging_source(rel_path)
+        if subdir == "active" and dest != "archive":
+            raise StagingMoveError("Items in staging/active/ can only be archived.", 400)
 
-        inbox_dir = self.settings.move_root / "staging" / "inbox"
-        inbox_resolved = inbox_dir.resolve()
-        candidate = inbox_dir / rel_part
-
-        if candidate.is_symlink():
-            raise StagingMoveError("Symlinks in staging/inbox cannot be moved.", 403)
-        try:
-            resolved = candidate.resolve()
-            rel = resolved.relative_to(inbox_resolved)
-        except (OSError, ValueError) as exc:
-            raise StagingMoveError("Path escapes staging/inbox.", 403) from exc
-
-        if any(part in (EXCLUDED_PARTS | {"ai-bus"}) for part in rel.parts):
-            raise StagingMoveError("Protected or excluded staging/inbox path.", 403)
-        if not resolved.exists() or not resolved.is_file():
-            raise StagingMoveError(f"Staging inbox file not found: {normalized}", 404)
-        if resolved.suffix.lower() not in ALLOWED_SUFFIXES:
-            raise StagingMoveError(f"File type not allowed: {resolved.suffix}", 403)
-
+        candidate = base_resolved / rel
         if dest == "active":
             dest_root = self.settings.move_root / "staging" / "active"
             dest_prefix = "staging/active"
@@ -246,7 +282,7 @@ class InboxService:
         shutil.move(str(resolved), str(target))
 
         parent = candidate.parent
-        while parent != inbox_resolved and parent.is_dir():
+        while parent != base_resolved and parent.is_dir():
             try:
                 if any(parent.iterdir()):
                     break
@@ -258,10 +294,94 @@ class InboxService:
         moved_to_rel = target.relative_to(dest_root).as_posix()
         return {
             "ok": True,
-            "moved_from": f"staging/inbox/{rel.as_posix()}",
+            "moved_from": f"staging/{subdir}/{rel.as_posix()}",
             "moved_to": f"{dest_prefix}/{moved_to_rel}",
             "destination": dest,
             "staging_inbox": self.list_staging_inbox(),
+            "staging_active": self.list_staging_active(),
+        }
+
+    def promote_staging_item(
+        self,
+        rel_path: str,
+        item_id: str,
+        title: str,
+        track: str = "sprint",
+        *,
+        summary: str | None = None,
+        next_action: str | None = None,
+    ) -> dict[str, Any]:
+        """Promote a staging inbox/active file into a continuity/items/OI-*.yaml card via mc_intake.py."""
+        clean_id = str(item_id or "").strip()
+        if not _ITEM_ID_RE.match(clean_id):
+            raise StagingMoveError("item_id must match '^OI-[a-z0-9][a-z0-9-]{1,62}$'.", 400)
+        clean_title = " ".join(str(title or "").split()).strip()
+        if not clean_title:
+            raise StagingMoveError("title is required.", 400)
+        clean_track = str(track or "sprint").strip().lower()
+        if clean_track not in _VALID_TRACKS:
+            raise StagingMoveError("track must be 'sprint', 'runtime', or 'ops'.", 400)
+
+        subdir, _base_resolved, _resolved, rel = self._resolve_staging_source(rel_path)
+        source_posix = f"staging/{subdir}/{rel.as_posix()}"
+
+        mc_intake = self.settings.engine_root / "scripts" / "mc_intake.py"
+        if not mc_intake.is_file():
+            raise StagingMoveError("scripts/mc_intake.py not found in engine_root.", 500)
+
+        summary_text = " ".join(str(summary or "").split()).strip()
+        if len(summary_text) < 15:
+            summary_text = f"Promoted from {source_posix}: {clean_title}."
+        next_text = " ".join(str(next_action or "").split()).strip()
+        if len(next_text) < 10:
+            next_text = f"Review {source_posix} and scope next concrete step."
+
+        cmd = [
+            sys.executable,
+            "-B",
+            str(mc_intake),
+            "--root",
+            str(self.settings.move_root),
+            "--item-id",
+            clean_id,
+            "--title",
+            clean_title,
+            "--track",
+            clean_track,
+            "--summary",
+            summary_text,
+            "--next-action",
+            next_text,
+            "--skip-compile",
+        ]
+        try:
+            proc = subprocess.run(
+                cmd,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=15,
+                check=False,
+            )
+        except (subprocess.TimeoutExpired, OSError) as exc:
+            raise StagingMoveError(f"mc_intake.py failed to run: {exc}", 500) from exc
+
+        if proc.returncode != 0:
+            err_msg = (proc.stderr or proc.stdout or f"exit={proc.returncode}").strip()
+            raise StagingMoveError(f"mc_intake.py rejected promotion: {err_msg}", 400)
+
+        # Archive source file ONLY AFTER mc_intake.py succeeded
+        move_res = self.move_staging_item(source_posix, "archive", on_conflict="rename")
+        return {
+            "ok": True,
+            "item_id": clean_id,
+            "title": clean_title,
+            "track": clean_track,
+            "source_note": source_posix,
+            "archived_to": move_res["moved_to"],
+            "staging_inbox": move_res["staging_inbox"],
+            "staging_active": move_res["staging_active"],
         }
 
     @staticmethod
@@ -491,6 +611,7 @@ class InboxService:
         now_iso = self._utc_now_iso()
         ai_bus = OutboxService(self.settings).get_ai_bus_inbox_state(limit_receipts=limit_receipts)
         staging_inbox = self.list_staging_inbox(limit=limit_staging)
+        staging_active = self.list_staging_active(limit=limit_staging)
         staging_summary = self.get_staging_summary()
         oracle = self._fetch_oracle_channels(force_refresh=force_refresh)
 
@@ -514,6 +635,7 @@ class InboxService:
             },
             "ai_bus": ai_bus,
             "staging_inbox": staging_inbox,
+            "staging_active": staging_active,
             "staging_summary": staging_summary,
             "email_bridge": oracle["email_bridge"],
             "whatsapp_bridge": oracle["whatsapp_bridge"],

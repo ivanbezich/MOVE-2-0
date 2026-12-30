@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Archive,
   ArrowRight,
+  ArrowUpRight,
   Check,
   Copy,
   FileText,
@@ -21,6 +22,7 @@ import type {
   InboxPickupTrayItem,
   InboxStateResponse,
   PickupTrayStatus,
+  StagingInboxItem,
   StagingMoveDestination,
 } from "../types/mvp";
 
@@ -82,6 +84,18 @@ function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+function slugifyItemId(name: string): string {
+  const stem = name
+    .replace(/\.[^.]+$/, "")
+    .replace(/^\d{4}-\d{2}-\d{2}-/, "")
+    .replace(/^(note|spark|concept|draft|blueprint)-/i, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 48);
+  return `OI-${stem || "item"}`;
+}
+
 export function InboxPanel({
   refreshNonce,
   searchQuery,
@@ -95,6 +109,10 @@ export function InboxPanel({
   const [busyPickupId, setBusyPickupId] = useState<string | null>(null);
   const [busyStagingPath, setBusyStagingPath] = useState<string | null>(null);
   const [stagingNotice, setStagingNotice] = useState<string | null>(null);
+  const [promoteTarget, setPromoteTarget] = useState<StagingInboxItem | null>(null);
+  const [promoteId, setPromoteId] = useState("");
+  const [promoteTitle, setPromoteTitle] = useState("");
+  const [promoteTrack, setPromoteTrack] = useState<"sprint" | "runtime" | "ops">("sprint");
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -172,10 +190,51 @@ export function InboxPanel({
     }
   };
 
+  const openPromoteModal = (item: StagingInboxItem) => {
+    setPromoteTarget(item);
+    setPromoteId(slugifyItemId(item.name));
+    setPromoteTitle(item.title);
+    setPromoteTrack("sprint");
+    setError(null);
+  };
+
+  const handlePromoteStaging = async () => {
+    if (!promoteTarget) return;
+    setBusyStagingPath(promoteTarget.path);
+    setError(null);
+    setStagingNotice(null);
+    try {
+      const res = await api.promoteStagingItem({
+        path: promoteTarget.path,
+        item_id: promoteId.trim(),
+        title: promoteTitle.trim(),
+        track: promoteTrack,
+      });
+      setStagingNotice(`Promoted ${res.item_id} and archived source → ${res.archived_to}`);
+      setPromoteTarget(null);
+      await loadInbox(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusyStagingPath(null);
+    }
+  };
+
   const q = searchQuery.trim().toLowerCase();
 
   const filteredStagingItems = useMemo(() => {
     const items = data?.staging_inbox.items ?? [];
+    if (!q) return items;
+    return items.filter(
+      (item) =>
+        item.title.toLowerCase().includes(q) ||
+        item.path.toLowerCase().includes(q) ||
+        item.name.toLowerCase().includes(q)
+    );
+  }, [data, q]);
+
+  const filteredActiveItems = useMemo(() => {
+    const items = data?.staging_active?.items ?? [];
     if (!q) return items;
     return items.filter(
       (item) =>
@@ -514,7 +573,16 @@ export function InboxPanel({
                         className="inline-flex items-center gap-1 text-[11px] font-mono px-2.5 py-1 rounded-md border border-st-border bg-st-card hover:border-st-mission text-st-fg disabled:opacity-50"
                       >
                         <ArrowRight className="w-3 h-3 text-st-mission" />
-                        Move to Active
+                        Move to Scratch
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => openPromoteModal(item)}
+                        className="inline-flex items-center gap-1 text-[11px] font-mono px-2.5 py-1 rounded-md border border-st-border bg-st-card hover:border-emerald-500/60 text-emerald-300 disabled:opacity-50"
+                      >
+                        <ArrowUpRight className="w-3 h-3" />
+                        Promote to OI-* Card
                       </button>
                       <button
                         type="button"
@@ -558,6 +626,145 @@ export function InboxPanel({
           )}
         </section>
       </div>
+
+      {/* Scratch / Active Files (staging/active/) */}
+      <section className="rounded-xl border border-st-border bg-st-card p-4 space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <FolderOpen className="w-4 h-4 text-st-mission" />
+            <h2 className="text-sm font-semibold text-st-fg">Scratch / Active Files</h2>
+            <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-st-surface border border-st-border text-st-muted-fg">
+              {data?.staging_active?.total ?? 0}
+            </span>
+          </div>
+          <span className="text-[11px] font-mono text-st-muted-fg">
+            staging/active/ (working files, not tracked OI-* cards)
+          </span>
+        </div>
+
+        {promoteTarget && (
+          <div className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-3 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-mono font-semibold text-emerald-300">
+                Promote to OI-* Card: {promoteTarget.name}
+              </span>
+              <button
+                type="button"
+                onClick={() => setPromoteTarget(null)}
+                className="text-[11px] font-mono text-st-muted-fg hover:text-st-fg"
+              >
+                Cancel
+              </button>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+              <input
+                type="text"
+                value={promoteId}
+                onChange={(e) => setPromoteId(e.target.value)}
+                placeholder="OI-my-slug"
+                className="rounded border border-st-border bg-st-surface px-2.5 py-1.5 text-xs font-mono text-st-fg"
+              />
+              <input
+                type="text"
+                value={promoteTitle}
+                onChange={(e) => setPromoteTitle(e.target.value)}
+                placeholder="Card title"
+                className="rounded border border-st-border bg-st-surface px-2.5 py-1.5 text-xs text-st-fg"
+              />
+              <div className="flex items-center gap-2">
+                <select
+                  value={promoteTrack}
+                  onChange={(e) =>
+                    setPromoteTrack(e.target.value as "sprint" | "runtime" | "ops")
+                  }
+                  className="flex-1 rounded border border-st-border bg-st-surface px-2.5 py-1.5 text-xs font-mono text-st-fg"
+                >
+                  <option value="sprint">sprint</option>
+                  <option value="runtime">runtime</option>
+                  <option value="ops">ops</option>
+                </select>
+                <button
+                  type="button"
+                  disabled={busyStagingPath === promoteTarget.path}
+                  onClick={handlePromoteStaging}
+                  className="rounded border border-emerald-500/50 bg-emerald-500/20 px-3 py-1.5 text-xs font-mono font-semibold text-emerald-200 hover:bg-emerald-500/30 disabled:opacity-50"
+                >
+                  Promote
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {filteredActiveItems.length === 0 ? (
+          <div className="rounded-lg border border-dashed border-st-border p-5 text-center text-xs font-mono text-st-muted-fg">
+            {q ? "No Scratch / Active Files match your filter." : "No working files in staging/active/."}
+          </div>
+        ) : (
+          <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
+            {filteredActiveItems.map((item) => {
+              const busy = busyStagingPath === item.path;
+              return (
+                <div
+                  key={item.path}
+                  className="rounded-lg border border-st-border bg-st-surface p-3 flex flex-wrap items-start justify-between gap-3"
+                >
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs font-semibold text-st-fg truncate">
+                        {item.title}
+                      </span>
+                      {item.is_stale && (
+                        <span className="font-mono text-[10px] px-1.5 py-0.5 rounded-full border border-amber-500/40 bg-amber-500/15 text-amber-300">
+                          Stale · {item.age_days ?? 0}d
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-[11px] font-mono text-st-muted-fg truncate">
+                      {item.path}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 text-[10px] font-mono text-st-muted-fg">
+                      <span>{formatBytes(item.size_bytes)}</span>
+                      <span>·</span>
+                      <span>{item.age_days ?? 0}d old</span>
+                      <span>·</span>
+                      <span>{item.modified_at}</span>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => onOpenArtifact(item.path)}
+                      className="text-[11px] font-mono px-2.5 py-1 rounded-md border border-st-border bg-st-card hover:border-st-copper-soft text-st-fg disabled:opacity-50"
+                    >
+                      Open
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => openPromoteModal(item)}
+                      className="inline-flex items-center gap-1 text-[11px] font-mono px-2.5 py-1 rounded-md border border-st-border bg-st-card hover:border-emerald-500/60 text-emerald-300 disabled:opacity-50"
+                    >
+                      <ArrowUpRight className="w-3 h-3" />
+                      Promote to OI-* Card
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => handleMoveStaging(item.path, "archive")}
+                      className="inline-flex items-center gap-1 text-[11px] font-mono px-2.5 py-1 rounded-md border border-st-border bg-st-card hover:border-st-copper-soft text-st-muted-fg hover:text-st-fg disabled:opacity-50"
+                    >
+                      <Archive className="w-3 h-3" />
+                      Archive
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
 
       {/* Pickup Tray (Unified Owner Commands) */}
       <section className="rounded-xl border border-st-border bg-st-card p-4 space-y-3">

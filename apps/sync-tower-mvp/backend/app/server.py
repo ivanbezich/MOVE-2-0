@@ -193,6 +193,11 @@ class SyncTowerMvpHandler(BaseHTTPRequestHandler):
                 )
                 return
 
+            if path == "/api/inbox/staging/active":
+                limit = max(1, min(int(qs.get("limit", ["50"])[0]), 200))
+                self._send_json(InboxService(cfg).list_staging_active(limit=limit))
+                return
+
             if path == "/api/resources-hub":
                 ws_list = self.server.workspace_svc.discover_workspaces()
                 active_id = self.server.workspace_svc.active_workspace_id(ws_list)
@@ -341,6 +346,22 @@ class SyncTowerMvpHandler(BaseHTTPRequestHandler):
                     str(body.get("destination") or ""),
                     on_conflict=str(body.get("on_conflict") or "error"),
                 )
+                self._send_json(result)
+                return
+
+            if path == "/api/inbox/staging/promote":
+                result = InboxService(cfg).promote_staging_item(
+                    str(body.get("path") or ""),
+                    str(body.get("item_id") or ""),
+                    str(body.get("title") or ""),
+                    track=str(body.get("track") or "sprint"),
+                    summary=str(body.get("summary") or "") or None,
+                    next_action=str(body.get("next_action") or "") or None,
+                )
+                try:
+                    SnapshotService(cfg).compile_snapshot()
+                except Exception:
+                    pass
                 self._send_json(result)
                 return
 

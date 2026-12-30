@@ -314,6 +314,74 @@ class SyncTowerInboxTests(unittest.TestCase):
             403,
         )
 
+    def _post_promote(self, payload: dict) -> tuple[int, dict]:
+        req = Request(
+            f"http://127.0.0.1:{self.port}/api/inbox/staging/promote",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urlopen(req, timeout=5) as resp:
+                return resp.status, json.loads(resp.read().decode("utf-8"))
+        except HTTPError as exc:
+            return exc.code, json.loads(exc.read().decode("utf-8"))
+
+    def test_staging_active_staleness_archive_and_promote(self) -> None:
+        import time
+
+        active_dir = self.root / "staging" / "active"
+        active_dir.mkdir(parents=True, exist_ok=True)
+        fresh = active_dir / "fresh_note.md"
+        stale = active_dir / "stale_note.md"
+        fresh.write_text("# Fresh Note\n", encoding="utf-8")
+        stale.write_text("# Stale Note\n", encoding="utf-8")
+        old_ts = time.time() - (8 * 86400)
+        os.utime(stale, (old_ts, old_ts))
+
+        with urlopen(f"http://127.0.0.1:{self.port}/api/inbox/staging/active", timeout=5) as resp:
+            self.assertEqual(resp.status, 200)
+            data = json.loads(resp.read().decode("utf-8"))
+        by_name = {i["name"]: i for i in data["items"]}
+        self.assertFalse(by_name["fresh_note.md"]["is_stale"])
+        self.assertTrue(by_name["stale_note.md"]["is_stale"])
+        self.assertGreaterEqual(by_name["stale_note.md"]["age_days"], 7)
+
+        # Archiving from staging/active/ succeeds; moving active -> active fails (400)
+        self.assertEqual(self._post_move({"path": "staging/active/fresh_note.md", "destination": "active"})[0], 400)
+        s_arch, b_arch = self._post_move({"path": "staging/active/fresh_note.md", "destination": "archive"})
+        self.assertEqual(s_arch, 200)
+        self.assertEqual(b_arch["moved_to"], "staging/outputs/archive/fresh_note.md")
+
+        # Promote validation rejects bad OI- id and bad track (source stays untouched)
+        self.assertEqual(
+            self._post_promote({"path": "staging/active/stale_note.md", "item_id": "bad-id", "title": "Bad"})[0],
+            400,
+        )
+        self.assertEqual(
+            self._post_promote({"path": "staging/active/stale_note.md", "item_id": "OI-ok-id", "title": "T", "track": "nope"})[0],
+            400,
+        )
+        self.assertTrue(stale.is_file())
+
+        # Failed mc_intake.py leaves source file untouched
+        (self.root / "scripts").mkdir(parents=True, exist_ok=True)
+        (self.root / "scripts" / "mc_intake.py").write_text("import sys; sys.stderr.write('boom'); sys.exit(2)\n", encoding="utf-8")
+        fail_st, _ = self._post_promote({"path": "staging/active/stale_note.md", "item_id": "OI-stale-test", "title": "Stale Test"})
+        self.assertEqual(fail_st, 400)
+        self.assertTrue(stale.is_file())
+
+        # Successful mc_intake.py archives source file
+        (self.root / "scripts" / "mc_intake.py").write_text("import sys; sys.exit(0)\n", encoding="utf-8")
+        ok_st, ok_body = self._post_promote(
+            {"path": "staging/active/stale_note.md", "item_id": "OI-stale-test", "title": "Stale Test", "track": "sprint"}
+        )
+        self.assertEqual(ok_st, 200)
+        self.assertTrue(ok_body["ok"])
+        self.assertEqual(ok_body["archived_to"], "staging/outputs/archive/stale_note.md")
+        self.assertFalse(stale.exists())
+        self.assertTrue((self.root / "staging" / "outputs" / "archive" / "stale_note.md").is_file())
+
 
 if __name__ == "__main__":
     unittest.main()

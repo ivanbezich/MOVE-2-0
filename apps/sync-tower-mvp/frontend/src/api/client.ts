@@ -20,6 +20,7 @@ import type {
   SessionHistoryResponse,
   StagingMoveDestination,
   StagingMoveResponse,
+  StagingPromoteResponse,
   WorkspaceSummary,
 } from "../types/mvp";
 
@@ -75,6 +76,19 @@ export const api = {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ path, destination, on_conflict: onConflict }),
+    }),
+  promoteStagingItem: (payload: {
+    path: string;
+    item_id: string;
+    title: string;
+    track: "sprint" | "runtime" | "ops";
+    summary?: string;
+    next_action?: string;
+  }) =>
+    fetchJson<StagingPromoteResponse>("/api/inbox/staging/promote", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
     }),
   transitionPickupItem: (
     pickupId: string,

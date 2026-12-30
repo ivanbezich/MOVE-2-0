@@ -601,6 +601,8 @@ export interface StagingInboxItem {
   size_bytes: number;
   modified_ts: number;
   modified_at: string;
+  age_days?: number;
+  is_stale?: boolean;
 }
 
 export interface InboxStagingState {
@@ -689,6 +691,18 @@ export interface StagingMoveResponse {
   moved_to: string;
   destination: StagingMoveDestination;
   staging_inbox: InboxStagingState;
+  staging_active?: InboxStagingState;
+}
+
+export interface StagingPromoteResponse {
+  ok: boolean;
+  item_id: string;
+  title: string;
+  track: "sprint" | "runtime" | "ops";
+  source_note: string;
+  archived_to: string;
+  staging_inbox: InboxStagingState;
+  staging_active: InboxStagingState;
 }
 
 export interface InboxStateResponse {
@@ -702,6 +716,7 @@ export interface InboxStateResponse {
   };
   ai_bus: AiBusInboxState;
   staging_inbox: InboxStagingState;
+  staging_active?: InboxStagingState;
   staging_summary?: {
     inbox: number;
     active: number;
