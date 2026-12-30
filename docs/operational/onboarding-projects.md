@@ -1,7 +1,26 @@
-# Onboarding Projects (`tier-0-public`)
+# SOP — Onboarding Projects & Workspaces (`tier-0-public`)
 
-> **Scope:** Lean base chapter (**Tier A**) for onboarding any new MOVE workspace or project (`user`, `project`, or `organization`).
-> **Business Ventures (Tier B):** Conditional sub-chapter remains staged at `run-2-draft` in [WORKFLOW_business_holon_onboarding.md](../../staging/active/WORKFLOW_business_holon_onboarding.md) pending Rule-of-Three Run #3 validation.
+| Field | Value |
+| :--- | :--- |
+| **SOP ID / Status** | `SOP-ONBOARD-01` · Active (Tier A kernel workflow — **not** a standalone agent) |
+| **Owner / Driver** | Principal (approves scope/privacy) · `DAVINCI` (runs steps & deterministic CLIs) |
+| **Trigger** | Starting any new `user`, `project`, or `organization` workspace or repo |
+| **Inputs** | Plain-language goal, slug, privacy tier (`tier-0-public` / `tier-1-*`), size (`tiny` / `app` / `venture`), AI role (`none` / `component` / `actor`) |
+| **Outputs** | Independent sibling Git repo (`C:\src\projects\<slug>\` or `C:\src\organizations\<slug>\`), descriptor, lean `AGENTS.md`, `R0` pass, optional lesson note |
+| **Stop / Escalation** | Halt on: `tier-1-*` leak into `tier-0-public`, Tier-2 secret without `${VAR_NAME}`, regulated/`T2`/M&A scope (switch to `UEOM v2.0` Notion Hub), or nested `.git` |
+| **Business Ventures (Tier B)** | Conditional sub-chapter stays `run-2-draft` in [WORKFLOW_business_holon_onboarding.md](../../staging/active/WORKFLOW_business_holon_onboarding.md) pending Run #3 |
+
+---
+
+## Quick-Run SOP Checklist (Day 0 → Cutover → Day N)
+
+- [ ] **Step 1 — Recall lessons:** Run `py -3 -B scripts/lesson_store.py query --store docs/knowledge/lessons.json --tags onboarding`.
+- [ ] **Step 2 — Classify & lock sandbox:** Set plane (`engine | personal | organization`), `isolation_tier`, size (`tiny = A1`, `app = A2–A4`, `venture = A6`), and AI role (`none | component | actor`). If touching `tier-1-*` sources from MOVE Common, lock an isolated sandbox first.
+- [ ] **Step 3 — Provision shell:** Run `provision_workspace.py` (§2) targeting `C:\src\projects\<slug>\` (projects) or `C:\src\organizations\<slug>\` (orgs/businesses), with private descriptors strictly under `<USER_WORKSPACE>/staging/projects/`.
+- [ ] **Step 4 — Author lean `AGENTS.md` + sidecars (if needed):** Keep `AGENTS.md` to non-discoverable rules & *"Do NOT"* landmines (`<= 80` lines tiny, `<= 150` lines app/org, hard max `200`). Add `.onboarding.lock.yaml` if using templates; add `agbom.yaml` only if AI acts autonomously (`actor`).
+- [ ] **Step 5 — Verify `R0` & discoverability:** Run `compile_mission_control.py` + `verify_move_contracts.py --strict` (§4) and confirm the project appears in Sync-Tower (§3).
+- [ ] **Step 6 — Cutover & capture tactics:** Open subsequent sessions directly in the new repo (Rule 1). Stage any reusable, stripped lessons (`tier-0-public` only!) in `staging/inbox/` with `tags: ["onboarding"]` for `cap-harvest`.
+- [ ] **Day N — Offboard on retirement:** Export/delete data, revoke credentials/API keys (`<= 24 hr` target), save `LESSONS_LEARNED.md`, and mark the descriptor archived.
 
 ---
 
