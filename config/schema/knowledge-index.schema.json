@@ -151,6 +151,10 @@
         "system_revision": {
           "type": ["string", "null"],
           "minLength": 1
+        },
+        "authority_tier": {
+          "type": "string",
+          "enum": ["A1", "A2", "A3", "A4"]
         }
       },
       "allOf": [

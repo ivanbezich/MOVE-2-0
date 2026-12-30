@@ -445,6 +445,185 @@ class TestGalileoIndex(unittest.TestCase):
         with self.assertRaises(jsonschema.ValidationError):
             jsonschema.validate(instance=bad_ws, schema=ws_schema)
 
+    def test_authority_tier_and_read_only_backlink_scan(self) -> None:
+        rc, _, err = self._run_cli(
+            [
+                "add-entry",
+                "--index",
+                str(self.index_path),
+                "--entry-id",
+                "spec-a1-01",
+                "--source-type",
+                "web_reference",
+                "--privacy-tier",
+                "tier-0-public",
+                "--title",
+                "Official Spec",
+                "--accessed-date",
+                "2026-12-29",
+                "--verified-excerpt",
+                "Official spec excerpt.",
+                "--url",
+                "https://example.com/spec",
+                "--authority-tier",
+                "A1",
+            ]
+        )
+        self.assertEqual(rc, 0, msg=err)
+        loaded = json.loads(self.index_path.read_text(encoding="utf-8"))
+        self.assertEqual(loaded["entries"][0]["authority_tier"], "A1")
+
+        # Reject invalid authority_tier
+        with self.assertRaises(SystemExit):
+            self._run_cli(
+                [
+                    "add-entry",
+                    "--index",
+                    str(self.index_path),
+                    "--entry-id",
+                    "spec-bad",
+                    "--source-type",
+                    "web_reference",
+                    "--privacy-tier",
+                    "tier-0-public",
+                    "--title",
+                    "Bad Tier",
+                    "--accessed-date",
+                    "2026-12-29",
+                    "--verified-excerpt",
+                    "Bad tier excerpt.",
+                    "--url",
+                    "https://example.com/bad",
+                    "--authority-tier",
+                    "A9",
+                ]
+            )
+
+        # Create a referencing file and a near-miss prefix file; verify boundary match is read-only
+        ref_doc = self.tmp_dir / "docs" / "note.md"
+        ref_doc.parent.mkdir(parents=True, exist_ok=True)
+        orig_text = "References spec-a1-01 directly.\n"
+        ref_doc.write_text(orig_text, encoding="utf-8")
+        near_miss = self.tmp_dir / "docs" / "other.md"
+        near_miss.write_text("References spec-a1-010 and spec-a1-01-v2 only.\n", encoding="utf-8")
+
+        rc, out, err = self._run_cli(
+            [
+                "set-status",
+                "--index",
+                str(self.index_path),
+                "--entry-id",
+                "spec-a1-01",
+                "--status",
+                "stale",
+                "--scan-root",
+                str(self.tmp_dir),
+            ]
+        )
+        self.assertEqual(rc, 0, msg=err)
+        self.assertIn("BACKLINKS (1): docs/note.md", out)
+        self.assertEqual(ref_doc.read_text(encoding="utf-8"), orig_text)
+
+    def test_query_include_common_federation(self) -> None:
+        common_path = self.tmp_dir / "common-index.json"
+        common_path.write_text(
+            json.dumps(
+                {
+                    "schema_version": "1.0.0",
+                    "workspace_id": "move",
+                    "index_privacy_tier": "tier-0-public",
+                    "updated_at": "2026-12-29T00:00:00Z",
+                    "entries": [
+                        {
+                            "entry_id": "common-01",
+                            "source_type": "repo_doc",
+                            "privacy_tier": "tier-0-public",
+                            "status": "verified",
+                            "title": "Common Rule",
+                            "accessed_date": "2026-12-29",
+                            "verified_excerpt": "Shared tier-0 fact.",
+                            "added_by_permission": "return_report",
+                            "repo_path": "docs/common.md",
+                            "tags": ["galileo"],
+                        }
+                    ],
+                },
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
+        local_path = self.tmp_dir / "private-index.json"
+        local_path.write_text(
+            json.dumps(
+                {
+                    "schema_version": "1.0.0",
+                    "workspace_id": "private-ws",
+                    "index_privacy_tier": "tier-1-personal-private",
+                    "updated_at": "2026-12-29T00:00:00Z",
+                    "entries": [
+                        {
+                            "entry_id": "priv-01",
+                            "source_type": "repo_doc",
+                            "privacy_tier": "tier-1-personal-private",
+                            "status": "verified",
+                            "title": "Private Fact",
+                            "accessed_date": "2026-12-29",
+                            "verified_excerpt": "Local private fact.",
+                            "added_by_permission": "return_report",
+                            "repo_path": "notes/priv.md",
+                            "tags": ["galileo"],
+                        }
+                    ],
+                },
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
+        rc, out, err = self._run_cli(
+            [
+                "query",
+                "--index",
+                str(local_path),
+                "--tag",
+                "galileo",
+                "--include-common",
+                "--common-index",
+                str(common_path),
+            ]
+        )
+        self.assertEqual(rc, 0, msg=err)
+        rows = json.loads(out)
+        self.assertEqual([r["entry_id"] for r in rows], ["priv-01", "common-01"])
+        self.assertEqual(rows[1]["_source"], "common")
+
+        # Refuse non-tier-0-public common index
+        rc_bad, _, err_bad = self._run_cli(
+            [
+                "query",
+                "--index",
+                str(self.index_path),
+                "--include-common",
+                "--common-index",
+                str(local_path),
+            ]
+        )
+        self.assertNotEqual(rc_bad, 0)
+        self.assertIn("refuses non-tier-0-public", err_bad)
+
+        # Fail non-zero on missing explicit --common-index
+        rc_miss, _, err_miss = self._run_cli(
+            [
+                "query",
+                "--index",
+                str(self.index_path),
+                "--include-common",
+                "--common-index",
+                str(self.tmp_dir / "does-not-exist.json"),
+            ]
+        )
+        self.assertNotEqual(rc_miss, 0)
+        self.assertIn("not found", err_miss)
+
 
 if __name__ == "__main__":
     unittest.main()

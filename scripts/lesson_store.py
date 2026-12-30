@@ -16,6 +16,8 @@ from pathlib import Path
 from typing import Any
 
 SCHEMA_VERSION = "1.0"
+REPO_ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_COMMON_STORE = REPO_ROOT / "docs" / "knowledge" / "lessons.json"
 VALID_TIERS = ("tier-0-public", "tier-1-personal-private", "tier-1-org-private")
 VALID_SOURCE_TYPES = ("correction", "tool_failure", "method_trace", "reflector")
 VALID_STATUSES = ("candidate", "active", "superseded", "retired")
@@ -366,6 +368,8 @@ def _build_parser() -> argparse.ArgumentParser:
     sp_q.add_argument("--store", required=True, type=Path)
     sp_q.add_argument("--tags", default="", help="Comma-separated scope tags")
     sp_q.add_argument("--status", default="active", choices=(*VALID_STATUSES, "all"))
+    sp_q.add_argument("--include-common", action="store_true", help="Read-only federation with tier-0-public common lessons")
+    sp_q.add_argument("--common-store", type=Path, default=None, help="Optional path to tier-0-public common lesson store")
     sp_q.add_argument("--json", action="store_true")
 
     sp_sup = sub.add_parser("supersede", help="Mark old lesson superseded by new lesson")
@@ -419,11 +423,25 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.cmd == "query":
             data = load_store(args.store)
-            items = query_lessons(
-                data,
-                tags=_parse_tags(args.tags) if args.tags else None,
-                status=args.status,
-            )
+            tags = _parse_tags(args.tags) if args.tags else None
+            items = query_lessons(data, tags=tags, status=args.status)
+            if args.include_common:
+                explicit_common = args.common_store
+                common_path = explicit_common or DEFAULT_COMMON_STORE
+                if explicit_common is not None and not common_path.is_file():
+                    raise FileNotFoundError(f"Common lesson store not found: {common_path}")
+                if common_path.is_file() and common_path.resolve() != args.store.resolve():
+                    common_data = load_store(common_path)
+                    if common_data.get("privacy_tier") != "tier-0-public":
+                        raise ValueError(
+                            f"--include-common refuses non-tier-0-public store: {common_path}"
+                        )
+                    for it in query_lessons(common_data, tags=tags, status=args.status):
+                        if it.get("privacy_tier") != "tier-0-public":
+                            continue
+                        merged = dict(it)
+                        merged["_source"] = "common"
+                        items.append(merged)
             if args.json:
                 print(json.dumps(items, indent=2, ensure_ascii=False))
             else:
@@ -431,8 +449,9 @@ def main(argv: list[str] | None = None) -> int:
                     print("(no matching lessons)")
                 for it in items:
                     tags_s = ",".join(it["scope_tags"])
+                    src_tag = " [common]" if it.get("_source") == "common" else ""
                     print(
-                        f"{it['lesson_id']} [{it['status']}] ({tags_s}) "
+                        f"{it['lesson_id']} [{it['status']}]{src_tag} ({tags_s}) "
                         f"[+{it['helpful_count']}/-{it['harmful_count']}]: "
                         f"{it['rule']} — why: {it['why']}"
                     )

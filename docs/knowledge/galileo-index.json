@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "workspace_id": "move-common",
   "index_privacy_tier": "tier-0-public",
-  "updated_at": "2026-12-28T13:51:32Z",
+  "updated_at": "2026-12-30T04:27:50Z",
   "entries": [
     {
       "entry_id": "gdrive-ref-001",
@@ -664,7 +664,75 @@
         "opusmorph"
       ],
       "system_revision": "6cd0201"
+    },
+    {
+      "entry_id": "web-karpathy-llm-wiki-2026",
+      "source_type": "web_reference",
+      "privacy_tier": "tier-0-public",
+      "status": "verified",
+      "title": "Karpathy LLM Wiki pattern (llm-wiki.md)",
+      "accessed_date": "2026-12-29",
+      "verified_excerpt": "This works surprisingly well at moderate scale (~100 sources, ~hundreds of pages) and avoids the need for embedding-based RAG infrastructure. A single source might touch 10-15 wiki pages.",
+      "added_by_permission": "return_report",
+      "url": "https://gist.githubusercontent.com/karpathy/442a6bf555914893e9891c11519de94f/raw",
+      "claims": [
+        "LLM-maintained Markdown wiki uses raw/ + wiki/ + schema layers; flat index.md scales to ~100 sources / ~hundreds of pages before hybrid search (e.g., qmd) is needed"
+      ],
+      "tags": [
+        "galileo",
+        "llm-wiki",
+        "memory",
+        "scale-threshold",
+        "tier-0-public"
+      ],
+      "system_revision": "20d920e"
+    },
+    {
+      "entry_id": "web-claude-code-memory-docs",
+      "source_type": "web_reference",
+      "privacy_tier": "tier-0-public",
+      "status": "verified",
+      "title": "Claude Code Docs - How Claude remembers your project (MEMORY.md)",
+      "accessed_date": "2026-12-29",
+      "verified_excerpt": "While auto memory is on, the first 200 lines or 25KB of MEMORY.md, whichever comes first, load at session start. Claude keeps MEMORY.md concise by moving detailed notes into separate topic files.",
+      "added_by_permission": "return_report",
+      "url": "https://code.claude.com/docs/en/memory",
+      "claims": [
+        "Auto-memory caps startup index at 200 lines or 25KB and loads deeper topic files on demand"
+      ],
+      "tags": [
+        "galileo",
+        "memory",
+        "context-budget",
+        "progressive-disclosure",
+        "tier-0-public"
+      ],
+      "system_revision": "20d920e"
+    },
+    {
+      "entry_id": "web-owasp-agentic-top10-2026",
+      "source_type": "web_reference",
+      "privacy_tier": "tier-0-public",
+      "status": "verified",
+      "title": "OWASP Top 10 for Agentic Applications for 2026 (Overview Page)",
+      "accessed_date": "2026-12-29",
+      "verified_excerpt": "The OWASP Top 10 for Agentic Applications 2026 is a globally peer-reviewed framework that identifies the most critical security risks facing autonomous and agentic AI systems. Developed through extensive collaboration with more than 100 industry experts, researchers, and practitioners",
+      "added_by_permission": "return_report",
+      "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/",
+      "claims": [
+        "Peer-reviewed 2026 OWASP Agentic Top 10 published 2025-12-09 (gap: detailed ASI06 Memory & Context Poisoning text is inside the linked Download PDF, not inline HTML)"
+      ],
+      "tags": [
+        "galileo",
+        "security",
+        "owasp",
+        "asi06",
+        "memory-poisoning",
+        "tier-0-public"
+      ],
+      "conflict_notes": "Landing page only; detailed ASI06 PDF text not yet extracted.",
+      "system_revision": "20d920e"
     }
   ],
-  "system_revision": "6cd0201"
+  "system_revision": "20d920e"
 }

@@ -33,6 +33,8 @@ GALILEO (`cap-galileo`) operates as a portable Holon v1 capability (Antigravity 
 - GALILEO **never** writes prose articles or documentation directly (strictly `continuation-receipt` and `citation-packet` outputs).
 - GALILEO **never** spawns `technical-writer`, `folio`, or `scriba` autonomously; the orchestrator or Commander dispatches downstream writers.
 - Zero `personal-intelligence` dependency; zero `tier-1-personal-private` entries in `C:\src\move\docs\knowledge\galileo-index.json`; zero literal Drive IDs or secrets in Git (`${VAR_NAME}` placeholders only).
+- **Step-0 Lookup Gate:** Before fanning out `web-extract` or `notebooklm` workers, check non-stale verified entries in `galileo-index.json` (use `--include-common` from `tier-1-*` sibling workspaces for read-only `tier-0-public` lookup) and local AnythingLLM (`127.0.0.1:3001`, when running). Fan out strictly against verified gaps or stale entries.
+- **Retrieve-Then-Slice Gate:** AnythingLLM and NotebookLM return synthesis leads only. Before writing `verified_excerpt` to `galileo-index.json`, verify verbatim quotes directly from the underlying source file (or `scripts/artifact_slicer.py peek --lines`).
 
 ## 3-Permission Boundary (`governance/galileo-charter.md` / Research Authority Boundary)
 
@@ -60,9 +62,9 @@ GALILEO (`cap-galileo`) operates as a portable Holon v1 capability (Antigravity 
 
 Use `scripts/galileo_index.py` for all index mutations and packet emissions:
 - `validate --index <path>`
-- `add-entry --index <path> ...`
-- `set-status --index <path> --entry-id <id> --status <verified|stale|contradicted> ...`
-- `query --index <path> [--status ...] [--source-type ...] [--tag ...]`
+- `add-entry --index <path> [--authority-tier <A1|A2|A3|A4>] ...` *(`A1` Primary Spec/Official Docs, `A2` Verified Repo/Codebase, `A3` Secondary Analysis, `A4` Community Signal)*
+- `set-status --index <path> --entry-id <id> --status <verified|stale|contradicted> ...` *(emits a read-only `BACKLINKS` scan on `contradicted|stale` without mutating downstream files)*
+- `query --index <path> [--status ...] [--source-type ...] [--tag ...] [--include-common]`
 - `emit-packet --index <path> --packet-id <id> --task-id <id> --target-role <technical-writer|folio|scriba> [--entry-ids <id1,id2>] [--privacy-tier <tier-0-public|tier-1-personal-private>] [--scriba-cert-required] [--gaps <gap1,gap2>] [--status <ready|needs_review|blocked>] [--out <path>]`
 
 - **Resource Discovery Handoff (`scripts/resource_register.py`):**
@@ -80,7 +82,7 @@ GALILEO may optionally delegate to the atomic `notebooklm` (`cap-notebooklm`, de
 1. **Investigate existing notebooks:** Under `return_report`, list and query authorized notebooks (`nlm notebook list|get|describe|query`) and stage results to `<active_workspace>/staging/active/notebooklm-<slug>.md`.
 2. **Create RAG research notebooks:** When a multi-source investigation benefits from a dedicated grounded workspace, GALILEO may create a research notebook (`nlm notebook create`) and attach approved sources (`nlm source`) to synthesize, cross-check, and hunt contradictions across documents.
 
-Guardrails: NotebookLM is **not ZDR** — never upload secrets or unapproved `tier-1-personal-private` material, and confirm with the human operator before deleting or sharing notebooks. Keep `galileo-index.json` schema-clean: treat NotebookLM answers as synthesis leads and index the underlying `gdrive_file`, `web_reference`, or `repo_doc` source with `verified_excerpt` (never commit literal notebook IDs or personal account data to `tier-0-public` indexes).
+Guardrails: NotebookLM is **not ZDR** — never upload secrets or unapproved `tier-1-personal-private` material, and confirm with the human operator before deleting or sharing notebooks. Keep `galileo-index.json` schema-clean: treat NotebookLM answers as synthesis leads and index the underlying `gdrive_file`, `web_reference`, or `repo_doc` source with `verified_excerpt` (never commit literal notebook IDs or personal account data to `tier-0-public` indexes; track local notebook-to-corpus mappings in gitignored `staging/.cache/notebooklm-registry.json`).
 
 **AnythingLLM Local ZDR RAG Handoff (`local-anythingllm`):**
 When the active harness runs on the local workstation with AnythingLLM Desktop running (`http://127.0.0.1:3001/api/v1`, authenticated via `${ANYTHINGLLM_API_KEY}`, backed by local Ollama + LanceDB), GALILEO may use it for **local ZDR** retrieval and ingestion — especially for `tier-1-personal-private` or offline large documents. Treat AnythingLLM answers strictly as **synthesis leads** and still index the underlying source file with `verified_excerpt` (never store API keys or `tier-1` entries in `tier-0-public` indexes; live DB/vectors stay in non-git local storage, never in Git or live cloud-sync mounts).

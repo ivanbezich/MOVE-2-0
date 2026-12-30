@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -16,12 +17,16 @@ import jsonschema
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_INDEX_SCHEMA = REPO_ROOT / "config" / "schema" / "knowledge-index.schema.json"
 DEFAULT_PACKET_SCHEMA = REPO_ROOT / "config" / "schema" / "citation-packet.schema.json"
+DEFAULT_COMMON_INDEX = REPO_ROOT / "docs" / "knowledge" / "galileo-index.json"
 
 PRIVACY_TIERS = ("tier-0-public", "tier-1-personal-private")
 SOURCE_TYPES = ("gdrive_file", "web_reference", "repo_doc")
 STATUSES = ("verified", "stale", "contradicted")
 PERMISSIONS = ("return_report", "file_approved_finding", "adopt_as_authoritative")
 TARGET_ROLES = ("technical-writer", "folio", "scriba")
+AUTHORITY_TIERS = ("A1", "A2", "A3", "A4")
+BACKLINK_SCAN_DIRS = ("docs", "capabilities", "continuity", "governance", "staging/active")
+BACKLINK_EXTS = {".md", ".json", ".yaml", ".yml"}
 
 
 def utc_now_iso() -> str:
@@ -146,6 +151,33 @@ def cmd_validate(args: argparse.Namespace) -> int:
     return 0
 
 
+def scan_backlinks(
+    entry_id: str,
+    root: Path = REPO_ROOT,
+    exclude_path: Path | None = None,
+) -> list[str]:
+    """Read-only scan for files referencing entry_id across MOVE knowledge/governance dirs."""
+    matches: list[str] = []
+    exclude_resolved = exclude_path.resolve() if exclude_path else None
+    pattern = re.compile(rf"(?<![a-z0-9-]){re.escape(entry_id)}(?![a-z0-9-])")
+    for rel_dir in BACKLINK_SCAN_DIRS:
+        base = root / rel_dir
+        if not base.is_dir():
+            continue
+        for candidate in base.rglob("*"):
+            if not candidate.is_file() or candidate.suffix.lower() not in BACKLINK_EXTS:
+                continue
+            if exclude_resolved and candidate.resolve() == exclude_resolved:
+                continue
+            try:
+                text = candidate.read_text(encoding="utf-8", errors="ignore")
+            except OSError:
+                continue
+            if pattern.search(text):
+                matches.append(candidate.relative_to(root).as_posix())
+    return sorted(matches)
+
+
 def cmd_add_entry(args: argparse.Namespace) -> int:
     index_path = Path(args.index)
     if not index_path.is_file():
@@ -189,6 +221,8 @@ def cmd_add_entry(args: argparse.Namespace) -> int:
         entry["superseded_by"] = args.superseded_by
     if args.conflict_notes is not None:
         entry["conflict_notes"] = args.conflict_notes
+    if getattr(args, "authority_tier", None) is not None:
+        entry["authority_tier"] = args.authority_tier
 
     sys_rev = getattr(args, "system_revision", None) or _git_short_sha(index_path.parent)
     if sys_rev:
@@ -255,6 +289,10 @@ def cmd_set_status(args: argparse.Namespace) -> int:
 
     save_json(index_path, data)
     print(f"UPDATED: {args.entry_id} -> status={args.status}")
+    if args.status in ("contradicted", "stale"):
+        scan_root = Path(args.scan_root) if getattr(args, "scan_root", None) else REPO_ROOT
+        hits = scan_backlinks(args.entry_id, root=scan_root, exclude_path=index_path)
+        print(f"BACKLINKS ({len(hits)}): {', '.join(hits) if hits else 'none'}")
     return 0
 
 
@@ -264,18 +302,45 @@ def cmd_query(args: argparse.Namespace) -> int:
         print(f"ERROR: Index file not found: {index_path}", file=sys.stderr)
         return 1
 
-    data = load_json(index_path)
-    results: list[dict[str, Any]] = []
-    for entry in data.get("entries", []):
+    def _matches(entry: dict[str, Any]) -> bool:
         if args.status and entry.get("status") != args.status:
-            continue
+            return False
         if args.source_type and entry.get("source_type") != args.source_type:
-            continue
+            return False
         if args.privacy_tier and entry.get("privacy_tier") != args.privacy_tier:
-            continue
+            return False
         if args.tag and args.tag not in entry.get("tags", []):
-            continue
-        results.append(entry)
+            return False
+        return True
+
+    data = load_json(index_path)
+    results: list[dict[str, Any]] = [e for e in data.get("entries", []) if _matches(e)]
+
+    if getattr(args, "include_common", False):
+        explicit_common = getattr(args, "common_index", None)
+        common_path = Path(explicit_common) if explicit_common else DEFAULT_COMMON_INDEX
+        if explicit_common and not common_path.is_file():
+            print(f"ERROR: Common index file not found: {common_path}", file=sys.stderr)
+            return 1
+        if common_path.is_file() and common_path.resolve() != index_path.resolve():
+            common_data = load_json(common_path)
+            if common_data.get("index_privacy_tier") != "tier-0-public":
+                print(
+                    f"ERROR: --include-common refuses non-tier-0-public index: {common_path}",
+                    file=sys.stderr,
+                )
+                return 1
+            seen_ids = {e.get("entry_id") for e in data.get("entries", [])}
+            for entry in common_data.get("entries", []):
+                if entry.get("privacy_tier") != "tier-0-public":
+                    continue
+                if entry.get("entry_id") in seen_ids:
+                    continue
+                if _matches(entry):
+                    merged = dict(entry)
+                    merged["_source"] = "common"
+                    results.append(merged)
+                    seen_ids.add(entry.get("entry_id"))
 
     print(json.dumps(results, indent=2))
     return 0
@@ -422,6 +487,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_add.add_argument("--contradicts")
     p_add.add_argument("--superseded-by")
     p_add.add_argument("--conflict-notes")
+    p_add.add_argument("--authority-tier", choices=AUTHORITY_TIERS, help="Optional source authority tier (A1-A4)")
     p_add.add_argument("--system-revision", help="Optional git short SHA revision tag (auto-detected if omitted)")
     p_add.set_defaults(func=cmd_add_entry)
 
@@ -433,6 +499,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_set.add_argument("--contradicts")
     p_set.add_argument("--superseded-by")
     p_set.add_argument("--conflict-notes")
+    p_set.add_argument("--scan-root", help="Optional root dir for read-only backlink scan (defaults to repo root)")
     p_set.add_argument("--system-revision", help="Optional git short SHA revision tag (auto-detected if omitted)")
     p_set.set_defaults(func=cmd_set_status)
 
@@ -442,6 +509,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_q.add_argument("--source-type", choices=SOURCE_TYPES)
     p_q.add_argument("--privacy-tier", choices=PRIVACY_TIERS)
     p_q.add_argument("--tag")
+    p_q.add_argument("--include-common", action="store_true", help="Read-only federation with tier-0-public common index")
+    p_q.add_argument("--common-index", help="Optional path to tier-0-public common index")
     p_q.set_defaults(func=cmd_query)
 
     p_pkt = sub.add_parser("emit-packet", help="Emit a validated writer citation-packet")
