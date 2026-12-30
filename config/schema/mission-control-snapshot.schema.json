@@ -135,6 +135,28 @@
         "pending_sessions": { "type": "array", "items": { "type": "string" } },
         "advisory": { "type": ["string", "null"] }
       }
+    },
+    "receipt_audit": {
+      "type": "object",
+      "required": ["done_items_count", "missing_receipt_ref_count", "missing_receipt_ref", "broken_receipt_ref_count", "broken_receipt_ref", "advisory"],
+      "properties": {
+        "done_items_count": { "type": "integer", "minimum": 0 },
+        "missing_receipt_ref_count": { "type": "integer", "minimum": 0 },
+        "missing_receipt_ref": { "type": "array", "items": { "type": "string" } },
+        "broken_receipt_ref_count": { "type": "integer", "minimum": 0 },
+        "broken_receipt_ref": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["item_id", "receipt_ref"],
+            "properties": {
+              "item_id": { "type": "string" },
+              "receipt_ref": { "type": "string" }
+            }
+          }
+        },
+        "advisory": { "type": ["string", "null"] }
+      }
     }
   }
 }

@@ -319,6 +319,46 @@ def _build_snapshot(
         ),
     }
 
+    root_resolved = root.resolve()
+    done_items = [it for it in items if str(it.get("lane", "")).lower() == "done"]
+    missing_receipt_ref: list[str] = []
+    broken_receipt_ref: list[dict[str, str]] = []
+    for it in done_items:
+        item_id = str(it.get("item_id", ""))
+        ref = str(it.get("receipt_ref") or "").strip()
+        if not ref:
+            missing_receipt_ref.append(item_id)
+            continue
+        raw_posix = ref.replace("\\", "/")
+        ref_path = Path(raw_posix)
+        is_abs = ref_path.is_absolute() or (len(raw_posix) >= 2 and raw_posix[1] == ":")
+        if is_abs:
+            broken_receipt_ref.append({"item_id": item_id, "receipt_ref": ref})
+            continue
+        candidate = (root_resolved / ref_path).resolve()
+        in_root = candidate.is_relative_to(root_resolved)
+        found = in_root and candidate.is_file()
+        if not found and ref_path.parent == Path(".") and ref_path.name not in ("", ".", ".."):
+            alt_candidate = (receipts_dir / ref_path.name).resolve()
+            found = alt_candidate.is_relative_to(root_resolved) and alt_candidate.is_file()
+        if not found:
+            broken_receipt_ref.append({"item_id": item_id, "receipt_ref": ref})
+    missing_receipt_ref.sort()
+    broken_receipt_ref.sort(key=lambda r: r["item_id"])
+    receipt_audit: dict[str, Any] = {
+        "done_items_count": len(done_items),
+        "missing_receipt_ref_count": len(missing_receipt_ref),
+        "missing_receipt_ref": missing_receipt_ref,
+        "broken_receipt_ref_count": len(broken_receipt_ref),
+        "broken_receipt_ref": broken_receipt_ref,
+        "advisory": (
+            f"Receipt audit warning: {len(missing_receipt_ref)} done item(s) missing receipt_ref, "
+            f"{len(broken_receipt_ref)} broken receipt_ref link(s)."
+            if (missing_receipt_ref or broken_receipt_ref)
+            else None
+        ),
+    }
+
     pickup, index = mission_control_pickup.pickup_inputs(root, current_state, items, events)
     if context is not None:
         context.update(state=current_state, index=index)
@@ -364,6 +404,7 @@ def _build_snapshot(
         "needs_ivan_queue": needs_ivan_queue,
         "active_leases": active_leases,
         "quarantine_summary": quarantine_summary,
+        "receipt_audit": receipt_audit,
         "health_checks": {
             "items_count": len(items),
             "events_count": len(events),
@@ -398,6 +439,16 @@ def render_board_md(snapshot: dict[str, Any]) -> str:
         lines.append("## WIP Warnings (Soft Caps)")
         for warn in snapshot["wip_warnings"]:
             lines.append(f"- **WARNING:** {warn['message']}")
+        lines.append("")
+
+    receipt_audit = snapshot.get("receipt_audit") or {}
+    if receipt_audit.get("missing_receipt_ref") or receipt_audit.get("broken_receipt_ref"):
+        lines.append("## Receipt Audit (Warning-Only)")
+        if receipt_audit.get("missing_receipt_ref"):
+            ids = ", ".join(f"`{i}`" for i in receipt_audit["missing_receipt_ref"])
+            lines.append(f"- **MISSING `receipt_ref` ({len(receipt_audit['missing_receipt_ref'])}):** {ids}")
+        for br in receipt_audit.get("broken_receipt_ref", []):
+            lines.append(f"- **BROKEN `receipt_ref`:** `{br['item_id']}` -> `{br['receipt_ref']}`")
         lines.append("")
 
     if snapshot["needs_ivan_queue"]:

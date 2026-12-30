@@ -1047,5 +1047,53 @@ sys.exit(mission_control_transition.main())
         self.assertNotIn("DEP_BLOCKED", ok_claim.stderr)
 
 
+    def test_receipt_audit_checks_containment_and_files(self) -> None:
+        receipts_dir = self.tmp / "continuity" / "receipts"
+        receipts_dir.mkdir(parents=True, exist_ok=True)
+        (receipts_dir / "RECEIPT_OK.md").write_text("# Receipt\nstatus: CLOSED\n", encoding="utf-8")
+
+        # Valid relative receipt_ref and valid bare-filename fallback
+        self._write_item(item_id="OI-ra-valid", lane="done", phase="EVOLVE", gate_status="CLOSED",
+                         receipt_ref="continuity/receipts/RECEIPT_OK.md", version=1)
+        self._write_item(item_id="OI-ra-bare", lane="done", phase="EVOLVE", gate_status="CLOSED",
+                         receipt_ref="RECEIPT_OK.md", version=1)
+        # Missing receipt_ref on done item
+        self._write_item(item_id="OI-ra-missing", lane="done", phase="EVOLVE", gate_status="CLOSED",
+                         receipt_ref=None, version=1)
+        # Broken / wrong-dir / directory / traversal / absolute receipt_ref
+        self._write_item(item_id="OI-ra-wrongdir", lane="done", phase="EVOLVE", gate_status="CLOSED",
+                         receipt_ref="wrong/dir/RECEIPT_OK.md", version=1)
+        self._write_item(item_id="OI-ra-dir", lane="done", phase="EVOLVE", gate_status="CLOSED",
+                         receipt_ref="continuity/receipts", version=1)
+        self._write_item(item_id="OI-ra-dot", lane="done", phase="EVOLVE", gate_status="CLOSED",
+                         receipt_ref=".", version=1)
+        self._write_item(item_id="OI-ra-traversal", lane="done", phase="EVOLVE", gate_status="CLOSED",
+                         receipt_ref="../outside.md", version=1)
+        self._write_item(item_id="OI-ra-abs", lane="done", phase="EVOLVE", gate_status="CLOSED",
+                         receipt_ref=str((receipts_dir / "RECEIPT_OK.md").resolve()), version=1)
+        # Non-done item without receipt_ref must be ignored
+        self._write_item(item_id="OI-ra-open", lane="backlog", phase="CONCEIVE", gate_status="PENDING",
+                         receipt_ref=None, version=1)
+
+        res = self._run_compile("--format", "all")
+        self.assertEqual(res.returncode, 0, res.stderr)
+        snap = json.loads(
+            (self.tmp / "continuity" / "views" / "mission-control-snapshot.json").read_text(encoding="utf-8")
+        )
+        ra = snap["receipt_audit"]
+        self.assertEqual(ra["done_items_count"], 8)
+        self.assertEqual(ra["missing_receipt_ref"], ["OI-ra-missing"])
+        self.assertEqual(
+            [r["item_id"] for r in ra["broken_receipt_ref"]],
+            ["OI-ra-abs", "OI-ra-dir", "OI-ra-dot", "OI-ra-traversal", "OI-ra-wrongdir"],
+        )
+        self.assertIsNotNone(ra["advisory"])
+
+        board_md = (self.tmp / "continuity" / "views" / "board.md").read_text(encoding="utf-8")
+        self.assertIn("## Receipt Audit (Warning-Only)", board_md)
+        self.assertIn("OI-ra-missing", board_md)
+        self.assertIn("OI-ra-traversal", board_md)
+
+
 if __name__ == "__main__":
     unittest.main()
