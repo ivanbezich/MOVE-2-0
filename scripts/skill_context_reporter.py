@@ -20,8 +20,10 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_SKILLS_DIR = REPO_ROOT / "capabilities" / "skills"
 # Offline byte-to-token heuristic (~4 bytes/token for English/Markdown).
 BYTES_PER_TOKEN = 4.0
-FRONTMATTER_RE = re.compile(r"\A---\r?\n(.*?)\r?\n---\r?\n?(.*)\Z", re.DOTALL)
-MD_LINK_RE = re.compile(r"\]\(([^)#\s]+\.md)\)")
+FRONTMATTER_RE = re.compile(r"\A(---\r?\n.*?\r?\n---\r?\n?)(.*)\Z", re.DOTALL)
+FENCED_CODE_RE = re.compile(r"```.*?```|~~~.*?~~~", re.DOTALL)
+INLINE_CODE_RE = re.compile(r"`[^`\r\n]+`")
+MD_LINK_RE = re.compile(r"\]\(([^)#?\s]+\.md)(?:[?#][^)\s]*)?\)")
 
 
 @dataclass(frozen=True)
@@ -60,7 +62,8 @@ def _collect_local_refs(skill_dir: Path, body: str) -> list[Path]:
     seen: set[Path] = set()
     refs: list[Path] = []
     skill_root = skill_dir.resolve()
-    for raw_target in MD_LINK_RE.findall(body):
+    stripped_body = INLINE_CODE_RE.sub("", FENCED_CODE_RE.sub("", body))
+    for raw_target in MD_LINK_RE.findall(stripped_body):
         if raw_target.startswith(("http://", "https://", "file://")):
             continue
         candidate = (skill_dir / raw_target).resolve()
@@ -186,7 +189,12 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
-    args = build_parser().parse_args(argv)
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if args.top < 0:
+        parser.error("--top must be >= 0")
+    if args.line_threshold < 0:
+        parser.error("--line-threshold must be >= 0")
     skills_dir = Path(args.skills_dir)
     try:
         rows = scan_skills(skills_dir)
