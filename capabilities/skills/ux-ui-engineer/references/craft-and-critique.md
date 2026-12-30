@@ -37,3 +37,12 @@ When a dev/preview server is running locally (`127.0.0.1`):
 2. **Verify Design Tokens:** Use `get_css_styles` to confirm computed colors, fonts, and spacing match `DESIGN.md`.
 3. **Check Runtime Health:** Run `list_console_messages` and `list_network_requests` to verify zero runtime errors or blocked requests.
 4. **Emulate Viewports & A11y:** Run `emulate` across mobile/desktop breakpoints and pair with `a11y-debugging` for contrast, focus order, and ARIA checks.
+
+### Static UI Anti-Slop Scan (MOVE-Native Optional Check)
+When Node is available on `tier-0-public` or local-approved checkouts, run an optional deterministic, no-LLM static scan alongside Closed-Loop Browser QA before Gate 3 handoff:
+```powershell
+npx impeccable detect src/          # human-readable findings (exit 2 = findings, exit 1 = scan error)
+npx impeccable detect --sarif src/  # optional SARIF 2.1.0 report for CI code scanning
+```
+- **MOVE Naming & Scope:** Treat this as MOVE's **UI Anti-Slop Static Scan** step — do **not** install the upstream plugin bundle, agent hooks, or `live` mode dev-server overlay (avoids runtime asset pollution and optional `impeccable:manual-edit-validate` script execution).
+- **Token False-Positive Guard:** If a finding conflicts with explicit `DESIGN.md` / `DTCG tokens.json` overrides, verify in `get_css_styles` and waive inline rather than hardcoding raw hex values to silence the scanner.

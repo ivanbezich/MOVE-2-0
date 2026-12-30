@@ -154,6 +154,14 @@ The TDD cycle — failing test, minimal implementation, refactor — is what
 trivial code and human prose earn none, and a test written to satisfy
 process costs maintenance forever.
 
+### Vertical Slices & Pre-Agreed Seams *(MOVE-Native Note)*
+
+*(Adapted from `mattpocock/skills` `tdd`, MIT — preserving MOVE's `RED-GREEN-REFACTOR` loop.)*
+
+- **Confirm the public seam first:** Before authoring tests on a new module or boundary, name the public interface(s) being tested and one line on what each catches and misses. Avoid reaching into private internals.
+- **Vertical slices, not horizontal batching:** Write **one** failing test → **one** minimal implementation → refactor → repeat (tracer bullets). Do not write all tests upfront before implementing the first slice.
+- **Mock drift check:** Take mocked boundary responses from an independent source of truth (recorded payload, contract schema, or upstream docs/types) — never invent idealized mock shapes.
+
 ## The Mutation Check
 
 Before finishing, mentally mutate the production code; at least one test

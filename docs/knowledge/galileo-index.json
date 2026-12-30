@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "workspace_id": "move-common",
   "index_privacy_tier": "tier-0-public",
-  "updated_at": "2026-12-30T05:21:24Z",
+  "updated_at": "2026-12-30T12:03:43Z",
   "entries": [
     {
       "entry_id": "gdrive-ref-001",
@@ -800,7 +800,45 @@
       ],
       "authority_tier": "A2",
       "system_revision": "9da23dc"
+    },
+    {
+      "entry_id": "web-impeccable-2026-12-30",
+      "source_type": "web_reference",
+      "privacy_tier": "tier-0-public",
+      "status": "verified",
+      "title": "pbakaus/impeccable (Apache-2.0, 63 deterministic UI anti-slop rules)",
+      "accessed_date": "2026-12-30",
+      "verified_excerpt": "A slop detector. 63 deterministic rules flag the tells above, plus quality problems like cramped padding and skipped headings. No LLM, no API key.",
+      "added_by_permission": "return_report",
+      "url": "https://github.com/pbakaus/impeccable",
+      "tags": [
+        "ux-ui",
+        "design",
+        "anti-slop",
+        "skill-eval"
+      ],
+      "authority_tier": "A2",
+      "system_revision": "b2c9a36"
+    },
+    {
+      "entry_id": "web-mattpocock-tdd-2026-12-30",
+      "source_type": "web_reference",
+      "privacy_tier": "tier-0-public",
+      "status": "verified",
+      "title": "mattpocock/skills tdd (MIT, public-interface seams and vertical slices)",
+      "accessed_date": "2026-12-30",
+      "verified_excerpt": "Tests verify behavior through public interfaces, not implementation details. Work in vertical slices instead: one test -> one implementation -> repeat, each test a tracer bullet.",
+      "added_by_permission": "return_report",
+      "url": "https://github.com/mattpocock/skills/blob/main/skills/engineering/tdd/SKILL.md",
+      "tags": [
+        "tdd",
+        "testing",
+        "seams",
+        "skill-eval"
+      ],
+      "authority_tier": "A2",
+      "system_revision": "b2c9a36"
     }
   ],
-  "system_revision": "9da23dc"
+  "system_revision": "b2c9a36"
 }
