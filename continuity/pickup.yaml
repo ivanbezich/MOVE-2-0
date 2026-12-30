@@ -1,160 +1,175 @@
 # Local reading index only. These keys do not register topics or grant authority.
-current: session-s-137
-scope: OI-evolve-feedback-loop Gate 4 closed (DEC-06 ACCEPT S-137)
+current: session-s-151
+scope: Multitask skill wiring (08b85b4), OI-artifact-slicer-ccr review, Option A Blueprint
 decisions_due: &id001 []
-return_point: MOVE Common main @ ee2309a (4 commits unpushed, push held); OI-evolve-feedback-loop
-  CLOSED.
+return_point: C:/src/move main @ 08b85b4 (+7 ahead of origin/main, push held); BLUEPRINT_OI-staging-framework-revision.md
+  awaiting Gate-2.
 supersedes: Supersedes S-110 return point; preserves all default spend/push/profile-write
   holds.
 holds:
 - No unapproved external spending, remote git push without authorization, or unattended
   code-edit daemons.
 sources:
-  mission-control: workbench/outputs/HANDOFF_reliable_pickup.md
-  acceptance: workbench/outputs/ACCEPTANCE_pickup_1_1.md
-  review: workbench/outputs/REVIEW_MC1_MC6_20261215.md
+  mission-control: staging/outputs/HANDOFF_reliable_pickup.md
+  acceptance: staging/outputs/ACCEPTANCE_pickup_1_1.md
+  review: staging/outputs/REVIEW_MC1_MC6_20261215.md
   protocol: governance/everyday-continuity.md
-  portfolio: workbench/active/DAVINCI_portfolio_001.md
-  MC1: workbench/active/CONCEPT_MC1_topic_continuity.md
-  MC2: workbench/active/CONCEPT_MC2_concurrent_work.md
-  MC3: workbench/active/CONCEPT_MC3_awareness.md
-  MC4: workbench/active/CONCEPT_MC4_duty_and_recovery.md
-  MC5: workbench/active/CONCEPT_MC5_executive_attention.md
-  MC6: workbench/active/CONCEPT_MC6_capacity.md
-  session-s-001: workbench/outputs/HANDOFF_S-001_backlog_ranking_and_session_hygiene.md
-  session-s-002: workbench/outputs/HANDOFF_S-002_4_layer_parallel_session_concurrency.md
-  session-s-003: workbench/outputs/HANDOFF_S-003_move_selfcheck.md
-  session-s-004: workbench/outputs/HANDOFF_S-004_oi_gdrive_organize_and_bind_bind_only_closeout.md
-  session-s-005: workbench/outputs/HANDOFF_S-005_oi_harness_tool_sync_implemented_and_closed.md
-  session-s-006: workbench/outputs/HANDOFF_S-006_oi_skill_candidates_catalog_catalog_mode_a_vets.md
-  session-s-007: workbench/outputs/HANDOFF_S-007_overnight_eval_systemic_receipt_ref_validation_c.md
-  session-s-008: workbench/outputs/HANDOFF_S-008_author_skill_web_extract_and_galileo_deep_resear.md
-  session-s-009: workbench/outputs/HANDOFF_S-009_move_contract_verification_extended_for_top_leve.md
-  session-s-010: workbench/outputs/HANDOFF_S-010_move_2_1_roadmap_m10_m12_gate_2_m10_blueprint_m1.md
-  session-s-011: workbench/outputs/HANDOFF_S-011_m10_slices_m10_1_m10_3_complete_dec_06_handoff_f.md
-  session-s-012: workbench/outputs/HANDOFF_S-012_m10_move_2_1_unification_gate_4_closed_at_ece24a.md
-  session-s-013: workbench/outputs/HANDOFF_S-013_s_011_s_012_async_harvest_complete_at_790b20f_re.md
-  session-s-014: workbench/outputs/HANDOFF_S-014_m11_slices_m11_0_m11_3_m11_4_smoke_test_complete.md
-  session-s-015: workbench/outputs/HANDOFF_S-015_m11_gate_4_closed_and_pushed_at_6b7c7a7_local_r0.md
-  session-s-016: workbench/outputs/HANDOFF_S-016_m12_slices_m12_0_m12_3_and_m12_4_dry_run_complet.md
-  session-s-017: workbench/outputs/HANDOFF_S-017_m12_gate_4_closed_locally_at_853919a_sync_tower_.md
-  session-s-018: workbench/outputs/HANDOFF_S-018_move_communication_standard_help_me_understand_s.md
-  session-s-019: workbench/outputs/HANDOFF_S-019_vendor_free_sync_tower_launcher_and_origin_main_.md
-  session-s-020: workbench/outputs/HANDOFF_S-020_ai_participant_posture_wake_up_protocol_move_ai_.md
-  session-s-021: workbench/outputs/HANDOFF_S-021_sync_tower_windows_health_fix_and_quarantine_sea.md
-  session-s-022: workbench/outputs/HANDOFF_S-022_move_ai_bus_intake_skill_ttl_cached_intake_peek_.md
-  session-s-023: workbench/outputs/HANDOFF_S-023_intake_curation_complete_quarantine_seals_s_021_.md
-  session-s-024: workbench/outputs/HANDOFF_S-024_move_2_2_roadmap_m13_m15_sprint_m13_activation_m.md
-  session-s-025: workbench/outputs/HANDOFF_S-025_oracle_cloud_always_free_arm64_ollama_endpoint_s.md
-  session-s-026: workbench/outputs/HANDOFF_S-026_m13_implementation_m13_2_dispatch_bridge_m13_3_r.md
-  session-s-027: workbench/outputs/HANDOFF_S-027_private_resource_account_registry_reconciliation.md
-  session-s-028: workbench/outputs/HANDOFF_S-028_m13_1b_davinci_hygiene_dec06_waiver_fix_and_move.md
-  session-s-029: workbench/outputs/HANDOFF_S-029_oi_documentation_system_commit_dec_06_sign_off_h.md
-  session-s-030: workbench/outputs/HANDOFF_S-030_oi_multiharness_protocol_closure_and_session_clo.md
-  session-s-031: workbench/outputs/HANDOFF_S-031_session_closeout_harvest_backlog_cleared_s_030_h.md
-  session-s-032: workbench/outputs/HANDOFF_S-032_mission_control_startup_and_sync_tower_runtime.md
-  session-s-033: workbench/outputs/HANDOFF_S-033_sync_tower_migration_branding_and_m14_roadmap.md
-  session-s-034: workbench/outputs/HANDOFF_S-034_internal_naming_phase_1_independent_review.md
-  session-s-035: workbench/outputs/HANDOFF_S-035_internal_naming_phase_2_design.md
-  session-s-036: workbench/outputs/HANDOFF_S-036_internal_naming_phase_2_2_validation_design.md
-  session-s-037: workbench/outputs/HANDOFF_S-037_internal_naming_phase_2_3_workflow_integration.md
-  session-s-038: workbench/outputs/HANDOFF_S-038_move_ai_bus_phase_2_governed_mode_intake_lifecyc.md
-  session-s-039: workbench/outputs/HANDOFF_S-039_internal_naming_phase_2_6_assurance_blueprint_re.md
-  session-s-040: workbench/outputs/HANDOFF_S-040_internal_naming_phase_2_6_offline_kit_accepted.md
-  session-s-041: workbench/outputs/HANDOFF_S-041_internal_naming_phase_2_6_live_trials_s_041.md
-  session-s-042: workbench/outputs/HANDOFF_S-042_internal_naming_phase_2_6_antigravity_cli_effort.md
-  session-s-043: workbench/outputs/HANDOFF_S-043_internal_naming_phase_2_6_antigravity_restart_co.md
-  session-s-044: workbench/outputs/HANDOFF_S-044_oracle_moe_pinning_and_resource_check_drift.md
-  session-s-045: workbench/outputs/HANDOFF_S-045_internal_naming_phase_2_6_hermes_cli_routing_dia.md
-  session-s-046: workbench/outputs/HANDOFF_S-046_internal_naming_phase_2_6_hermes_repair_a1_retry.md
-  session-s-047: workbench/outputs/HANDOFF_S-047_internal_naming_1_0_0_rollout_committed_and_push.md
-  session-s-048: workbench/outputs/HANDOFF_S-048_oi_native_skill_discovery_closed_and_learn_rules.md
-  session-s-049: workbench/outputs/HANDOFF_S-049_move_whole_system_naming_realignment_sandbox_com.md
-  session-s-050: workbench/outputs/HANDOFF_S-050_move_whole_system_naming_realignment_dec_06_revi.md
-  session-s-051: workbench/outputs/HANDOFF_S-051_wave_9_sibling_workspace_naming_baseline_alignme.md
-  session-s-052: workbench/outputs/HANDOFF_S-052_tier_0_ai_bus_intake_triage_and_disposition.md
-  session-s-053: workbench/outputs/HANDOFF_S-053_m16_wave_1_dual_deck_architecture_universal_sess.md
-  session-s-054: workbench/outputs/HANDOFF_S-054_oi_governance_plain_language_naming_phase_3_comp.md
-  session-s-055: workbench/outputs/HANDOFF_S-055_oi_governance_plain_language_naming_dec_06_indep.md
-  session-s-056: workbench/outputs/HANDOFF_S-056_notebooklm_global_move_skill_resource_update_gal.md
-  session-s-057: workbench/outputs/HANDOFF_S-057_oi_mcp_router_model_rules_vetting_phase_3_comple.md
-  session-s-058: workbench/outputs/HANDOFF_S-058_oi_mcp_router_model_rules_vetting_dec_06_accept_.md
-  session-s-059: workbench/outputs/HANDOFF_S-059_delegation_mcp_mounted_galileo_free_api_audit_ro.md
-  session-s-060: workbench/outputs/HANDOFF_S-060_antigravity_models_synced_move_common_pushed_oi_.md
-  session-s-061: workbench/outputs/HANDOFF_S-061_mermaid_as_sot_workflow_diagrams_extension_cap_w.md
-  session-s-062: workbench/outputs/HANDOFF_S-062_oi_a2a_acp_inter_agent_protocol_gate_2_approved_.md
-  session-s-063: workbench/outputs/HANDOFF_S-063_oi_a2a_acp_inter_agent_protocol_gate_4_dec_06_cl.md
-  session-s-064: workbench/outputs/HANDOFF_S-064_free_api_pool_sync_hermes_free_only_filtering_an.md
-  session-s-065: workbench/outputs/HANDOFF_S-065_parallel_teamwork_live_spikes_mcp_delegation_rou.md
-  session-s-066: workbench/outputs/HANDOFF_S-066_move_common_pushed_oi_mermaid_sot_convention_dec.md
-  session-s-067: workbench/outputs/HANDOFF_S-067_mid_failover_lease_re_check_in_mcp_delegation_ro.md
-  session-s-068: workbench/outputs/HANDOFF_S-068_cap_ux_ui_engineer_and_cap_devops_pod_gate_4_clo.md
-  session-s-069: workbench/outputs/HANDOFF_S-069_sync_tower_dual_deck_alignment_gate_4_closed_at_.md
-  session-s-070: workbench/outputs/HANDOFF_S-070_council_s_068_oi_mermaid_sot_convention_closed_o.md
-  session-s-071: workbench/outputs/HANDOFF_S-071_oi_enforce_rule12_research_gate_gate_4_closed_at.md
-  session-s-072: workbench/outputs/HANDOFF_S-072_oi_aside_skill_cap_aside_gate_4_closed_at_5f2896.md
-  session-s-073: workbench/outputs/HANDOFF_S-073_session_close_devops_ux_skills_evaluation_rule_9.md
-  session-s-074: workbench/outputs/HANDOFF_S-074_lead_routing_governance_rule_13_fast_track_patch.md
-  session-s-075: workbench/outputs/HANDOFF_S-075_continuity_assurance_session_banner_two_deck_das.md
-  session-s-076: workbench/outputs/HANDOFF_S-076_s_075_closeout_continuity_assurance_two_deck_das.md
-  session-s-077: workbench/outputs/HANDOFF_S-077_backlog_reconciliation_session_start_greeting_an.md
-  session-s-078: workbench/outputs/HANDOFF_S-078_harness_first_session_start_deployment_spine_wir.md
-  session-s-079: workbench/outputs/HANDOFF_S-079_wave_2_gate_4_closeout_strict_task_arrival_routi.md
-  session-s-080: workbench/outputs/HANDOFF_S-080_oi_automated_deployment_gate_phase_1_3_build_com.md
-  session-s-081: workbench/outputs/HANDOFF_S-081_oi_automated_deployment_gate_independent_review_.md
-  session-s-082: workbench/outputs/HANDOFF_S-082_locked_zero_waste_system_audit_self_heal_plan_fe.md
-  session-s-083: workbench/outputs/HANDOFF_S-083_zero_waste_system_audit_and_heal.md
-  session-s-084: workbench/outputs/HANDOFF_S-084_harvest_s079_s083_and_phase3_clutter_archive.md
-  session-s-085: workbench/outputs/HANDOFF_S-085_delegation_telemetry_and_governance_cleanup.md
-  session-s-086: workbench/outputs/HANDOFF_S-086_oi_delegation_visibility_telemetry_review_and_cl.md
-  session-s-087: workbench/outputs/HANDOFF_S-087_galileo_free_first_enforcement_and_oi_artifact_i.md
-  session-s-088: workbench/outputs/HANDOFF_S-088_s088_telemetry_gate_realignment_and_artifact_lin.md
-  session-s-089: workbench/outputs/HANDOFF_S-089_oi_artifact_inspection_links_gate4_closed_and_pu.md
-  session-s-090: workbench/outputs/HANDOFF_S-090_sync_tower_mvp_branched_test_v02_and_p1_backlog_.md
-  session-s-091: workbench/outputs/HANDOFF_S-091_conductor_delegation_points_dp1_dp5_and_s091_har.md
-  session-s-092: workbench/outputs/HANDOFF_S-092_oi_workflow_first_closed_bind_spike_define_first.md
-  session-s-093: workbench/outputs/HANDOFF_S-093_sync_tower_dynamic_item_logs.md
-  session-s-094: workbench/outputs/HANDOFF_S-094_s093_hermes_review_and_bookkeeping_cleanup.md
-  session-s-095: workbench/outputs/HANDOFF_S-095_oi_seed_module_review_gate4_closed_and_combo_b_p.md
-  session-s-096: workbench/outputs/HANDOFF_S-096_oi_plain_language_governance_sweep_waves_1_to_2_.md
-  session-s-097: workbench/outputs/HANDOFF_S-097_oi_plain_language_wave3_closed_sync_tower_f1_f3_.md
-  session-s-098: workbench/outputs/HANDOFF_S-098_q1_q2_q3_session_start_sync_tower_v1_cutover_pus.md
-  session-s-099: workbench/outputs/HANDOFF_S-099_sync_tower_v1_1_dispatch_outbox_5_layer_protocol.md
-  session-s-100: workbench/outputs/HANDOFF_S-100_move_comms_hub_sprint_3_live_on_oracle_behind_cl.md
-  session-s-101: workbench/outputs/HANDOFF_S-101_whatsapp_bridge_refactor_baseline_and_locked_spe.md
-  session-s-102: workbench/outputs/HANDOFF_S-102_s100_harvest_s097_s099_fast_track_takeover_and_o.md
-  session-s-103: workbench/outputs/HANDOFF_S-103_whatsapp_bridge_v2_promoted_and_universal_pre_fl.md
-  session-s-104: workbench/outputs/HANDOFF_S-104_s103_push_20902ad_s100_s101_sealed_docs_audit_an.md
-  session-s-105: workbench/outputs/HANDOFF_S-105_oi_live_session_coordination_atomic_s_xxx_claims.md
-  session-s-106: workbench/outputs/HANDOFF_S-106_s106_docs_catalog_7b24903_and_ollama_lock_pid_fi.md
-  session-s-107: workbench/outputs/HANDOFF_S-107_sync_tower_ai_bus_inbox_q3_dispatch_fix_scriba_h.md
-  session-s-108: workbench/outputs/HANDOFF_S-108_s_108_ledger_reconcile_b7359b5_review_fixes_inta.md
-  session-s-111: workbench/outputs/HANDOFF_S-111_s_111_review_transition_guard_ops_in_flight_bann.md
-  session-s-110: workbench/outputs/HANDOFF_S-110_close_oi_sync_tower_refactoring_add_13_lens_syst.md
-  session-s-114: workbench/outputs/HANDOFF_S-114_run_1_spike_business_holon_onboarding_protocol_d.md
-  session-s-113: workbench/outputs/HANDOFF_S-113_unblock_pre_push_gate_53554ee_ack_ignore_whatsap.md
-  session-s-112: workbench/outputs/HANDOFF_S-112_s_112_push_77217d7_ollama_no_think_fix_determini.md
-  session-s-116: workbench/outputs/HANDOFF_S-116_s_116_independent_review_of_22e2602_minor_fixes_.md
-  session-s-115: workbench/outputs/HANDOFF_S-115_harvest_s_108_s_113_seals_preflight_hygiene_and_.md
-  session-s-117: workbench/outputs/HANDOFF_S-117_sync_tower_move_logo_operations_first_ui_and_hyb.md
-  session-s-120: workbench/outputs/HANDOFF_S-120_interactive_inline_html_move_hud_and_sync_tower_.md
-  session-s-119: workbench/outputs/HANDOFF_S-119_move_email_bridge_spike_oracle_deployment_multi_.md
-  session-s-123: workbench/outputs/HANDOFF_S-123_restore_always_on_hybrid_delegation_visibility_r.md
-  session-s-122: workbench/outputs/HANDOFF_S-122_night_crew_v1_fixes_v2_pool_aware_auto_scheduler.md
-  session-s-125: workbench/outputs/HANDOFF_S-125_sync_tower_unified_inbox_blueprint_slices_1_2.md
-  session-s-126: workbench/outputs/HANDOFF_S-126_workbench_inbox_full_triage_10_to_0_and_sort_out.md
-  session-s-127: workbench/outputs/HANDOFF_S-127_oi_workbench_inbox_sortout_and_automation_closed.md
-  session-s-129: workbench/outputs/HANDOFF_S-129_s_e_e_d_vault_vetting_19_to_4_active_seed_019_co.md
-  session-s-128: workbench/outputs/HANDOFF_S-128_ai_bus_attention_fix_sync_tower_seed_roadmap_ux_.md
-  session-s-130: workbench/outputs/HANDOFF_S-130_resources_bridges_hub_slices_1_2_shipped_at_ee66.md
-  session-s-131: workbench/outputs/HANDOFF_S-131_m13_4_oracle_hermes_hmac_v2_webhook_wired_sprint.md
-  session-s-132: workbench/outputs/HANDOFF_S-132_oi_deterministic_realignment_closed_c8c2e5b_oi_s.md
-  session-s-134: workbench/outputs/HANDOFF_S-134_mode_a_vetting_of_headroom_ccr_context_compressi.md
-  session-s-135: workbench/outputs/HANDOFF_S-135_oi_evolve_feedback_loop_slices_1_3_shipped_9d24a.md
-  session-s-136: workbench/outputs/HANDOFF_S-136_promote_oi_artifact_slicer_ccr_add_oi_tracker_en.md
-  session-s-137: workbench/outputs/HANDOFF_S-137_oi_evolve_feedback_loop_gate_4_closed_dec_06_acc.md
-session_count: 137
-latest_session: S-137
+  portfolio: staging/active/DAVINCI_portfolio_001.md
+  MC1: staging/active/CONCEPT_MC1_topic_continuity.md
+  MC2: staging/active/CONCEPT_MC2_concurrent_work.md
+  MC3: staging/active/CONCEPT_MC3_awareness.md
+  MC4: staging/active/CONCEPT_MC4_duty_and_recovery.md
+  MC5: staging/active/CONCEPT_MC5_executive_attention.md
+  MC6: staging/active/CONCEPT_MC6_capacity.md
+  session-s-001: staging/outputs/HANDOFF_S-001_backlog_ranking_and_session_hygiene.md
+  session-s-002: staging/outputs/HANDOFF_S-002_4_layer_parallel_session_concurrency.md
+  session-s-003: staging/outputs/HANDOFF_S-003_move_selfcheck.md
+  session-s-004: staging/outputs/HANDOFF_S-004_oi_gdrive_organize_and_bind_bind_only_closeout.md
+  session-s-005: staging/outputs/HANDOFF_S-005_oi_harness_tool_sync_implemented_and_closed.md
+  session-s-006: staging/outputs/HANDOFF_S-006_oi_skill_candidates_catalog_catalog_mode_a_vets.md
+  session-s-007: staging/outputs/HANDOFF_S-007_overnight_eval_systemic_receipt_ref_validation_c.md
+  session-s-008: staging/outputs/HANDOFF_S-008_author_skill_web_extract_and_galileo_deep_resear.md
+  session-s-009: staging/outputs/HANDOFF_S-009_move_contract_verification_extended_for_top_leve.md
+  session-s-010: staging/outputs/HANDOFF_S-010_move_2_1_roadmap_m10_m12_gate_2_m10_blueprint_m1.md
+  session-s-011: staging/outputs/HANDOFF_S-011_m10_slices_m10_1_m10_3_complete_dec_06_handoff_f.md
+  session-s-012: staging/outputs/HANDOFF_S-012_m10_move_2_1_unification_gate_4_closed_at_ece24a.md
+  session-s-013: staging/outputs/HANDOFF_S-013_s_011_s_012_async_harvest_complete_at_790b20f_re.md
+  session-s-014: staging/outputs/HANDOFF_S-014_m11_slices_m11_0_m11_3_m11_4_smoke_test_complete.md
+  session-s-015: staging/outputs/HANDOFF_S-015_m11_gate_4_closed_and_pushed_at_6b7c7a7_local_r0.md
+  session-s-016: staging/outputs/HANDOFF_S-016_m12_slices_m12_0_m12_3_and_m12_4_dry_run_complet.md
+  session-s-017: staging/outputs/HANDOFF_S-017_m12_gate_4_closed_locally_at_853919a_sync_tower_.md
+  session-s-018: staging/outputs/HANDOFF_S-018_move_communication_standard_help_me_understand_s.md
+  session-s-019: staging/outputs/HANDOFF_S-019_vendor_free_sync_tower_launcher_and_origin_main_.md
+  session-s-020: staging/outputs/HANDOFF_S-020_ai_participant_posture_wake_up_protocol_move_ai_.md
+  session-s-021: staging/outputs/HANDOFF_S-021_sync_tower_windows_health_fix_and_quarantine_sea.md
+  session-s-022: staging/outputs/HANDOFF_S-022_move_ai_bus_intake_skill_ttl_cached_intake_peek_.md
+  session-s-023: staging/outputs/HANDOFF_S-023_intake_curation_complete_quarantine_seals_s_021_.md
+  session-s-024: staging/outputs/HANDOFF_S-024_move_2_2_roadmap_m13_m15_sprint_m13_activation_m.md
+  session-s-025: staging/outputs/HANDOFF_S-025_oracle_cloud_always_free_arm64_ollama_endpoint_s.md
+  session-s-026: staging/outputs/HANDOFF_S-026_m13_implementation_m13_2_dispatch_bridge_m13_3_r.md
+  session-s-027: staging/outputs/HANDOFF_S-027_private_resource_account_registry_reconciliation.md
+  session-s-028: staging/outputs/HANDOFF_S-028_m13_1b_davinci_hygiene_dec06_waiver_fix_and_move.md
+  session-s-029: staging/outputs/HANDOFF_S-029_oi_documentation_system_commit_dec_06_sign_off_h.md
+  session-s-030: staging/outputs/HANDOFF_S-030_oi_multiharness_protocol_closure_and_session_clo.md
+  session-s-031: staging/outputs/HANDOFF_S-031_session_closeout_harvest_backlog_cleared_s_030_h.md
+  session-s-032: staging/outputs/HANDOFF_S-032_mission_control_startup_and_sync_tower_runtime.md
+  session-s-033: staging/outputs/HANDOFF_S-033_sync_tower_migration_branding_and_m14_roadmap.md
+  session-s-034: staging/outputs/HANDOFF_S-034_internal_naming_phase_1_independent_review.md
+  session-s-035: staging/outputs/HANDOFF_S-035_internal_naming_phase_2_design.md
+  session-s-036: staging/outputs/HANDOFF_S-036_internal_naming_phase_2_2_validation_design.md
+  session-s-037: staging/outputs/HANDOFF_S-037_internal_naming_phase_2_3_workflow_integration.md
+  session-s-038: staging/outputs/HANDOFF_S-038_move_ai_bus_phase_2_governed_mode_intake_lifecyc.md
+  session-s-039: staging/outputs/HANDOFF_S-039_internal_naming_phase_2_6_assurance_blueprint_re.md
+  session-s-040: staging/outputs/HANDOFF_S-040_internal_naming_phase_2_6_offline_kit_accepted.md
+  session-s-041: staging/outputs/HANDOFF_S-041_internal_naming_phase_2_6_live_trials_s_041.md
+  session-s-042: staging/outputs/HANDOFF_S-042_internal_naming_phase_2_6_antigravity_cli_effort.md
+  session-s-043: staging/outputs/HANDOFF_S-043_internal_naming_phase_2_6_antigravity_restart_co.md
+  session-s-044: staging/outputs/HANDOFF_S-044_oracle_moe_pinning_and_resource_check_drift.md
+  session-s-045: staging/outputs/HANDOFF_S-045_internal_naming_phase_2_6_hermes_cli_routing_dia.md
+  session-s-046: staging/outputs/HANDOFF_S-046_internal_naming_phase_2_6_hermes_repair_a1_retry.md
+  session-s-047: staging/outputs/HANDOFF_S-047_internal_naming_1_0_0_rollout_committed_and_push.md
+  session-s-048: staging/outputs/HANDOFF_S-048_oi_native_skill_discovery_closed_and_learn_rules.md
+  session-s-049: staging/outputs/HANDOFF_S-049_move_whole_system_naming_realignment_sandbox_com.md
+  session-s-050: staging/outputs/HANDOFF_S-050_move_whole_system_naming_realignment_dec_06_revi.md
+  session-s-051: staging/outputs/HANDOFF_S-051_wave_9_sibling_workspace_naming_baseline_alignme.md
+  session-s-052: staging/outputs/HANDOFF_S-052_tier_0_ai_bus_intake_triage_and_disposition.md
+  session-s-053: staging/outputs/HANDOFF_S-053_m16_wave_1_dual_deck_architecture_universal_sess.md
+  session-s-054: staging/outputs/HANDOFF_S-054_oi_governance_plain_language_naming_phase_3_comp.md
+  session-s-055: staging/outputs/HANDOFF_S-055_oi_governance_plain_language_naming_dec_06_indep.md
+  session-s-056: staging/outputs/HANDOFF_S-056_notebooklm_global_move_skill_resource_update_gal.md
+  session-s-057: staging/outputs/HANDOFF_S-057_oi_mcp_router_model_rules_vetting_phase_3_comple.md
+  session-s-058: staging/outputs/HANDOFF_S-058_oi_mcp_router_model_rules_vetting_dec_06_accept_.md
+  session-s-059: staging/outputs/HANDOFF_S-059_delegation_mcp_mounted_galileo_free_api_audit_ro.md
+  session-s-060: staging/outputs/HANDOFF_S-060_antigravity_models_synced_move_common_pushed_oi_.md
+  session-s-061: staging/outputs/HANDOFF_S-061_mermaid_as_sot_workflow_diagrams_extension_cap_w.md
+  session-s-062: staging/outputs/HANDOFF_S-062_oi_a2a_acp_inter_agent_protocol_gate_2_approved_.md
+  session-s-063: staging/outputs/HANDOFF_S-063_oi_a2a_acp_inter_agent_protocol_gate_4_dec_06_cl.md
+  session-s-064: staging/outputs/HANDOFF_S-064_free_api_pool_sync_hermes_free_only_filtering_an.md
+  session-s-065: staging/outputs/HANDOFF_S-065_parallel_teamwork_live_spikes_mcp_delegation_rou.md
+  session-s-066: staging/outputs/HANDOFF_S-066_move_common_pushed_oi_mermaid_sot_convention_dec.md
+  session-s-067: staging/outputs/HANDOFF_S-067_mid_failover_lease_re_check_in_mcp_delegation_ro.md
+  session-s-068: staging/outputs/HANDOFF_S-068_cap_ux_ui_engineer_and_cap_devops_pod_gate_4_clo.md
+  session-s-069: staging/outputs/HANDOFF_S-069_sync_tower_dual_deck_alignment_gate_4_closed_at_.md
+  session-s-070: staging/outputs/HANDOFF_S-070_council_s_068_oi_mermaid_sot_convention_closed_o.md
+  session-s-071: staging/outputs/HANDOFF_S-071_oi_enforce_rule12_research_gate_gate_4_closed_at.md
+  session-s-072: staging/outputs/HANDOFF_S-072_oi_aside_skill_cap_aside_gate_4_closed_at_5f2896.md
+  session-s-073: staging/outputs/HANDOFF_S-073_session_close_devops_ux_skills_evaluation_rule_9.md
+  session-s-074: staging/outputs/HANDOFF_S-074_lead_routing_governance_rule_13_fast_track_patch.md
+  session-s-075: staging/outputs/HANDOFF_S-075_continuity_assurance_session_banner_two_deck_das.md
+  session-s-076: staging/outputs/HANDOFF_S-076_s_075_closeout_continuity_assurance_two_deck_das.md
+  session-s-077: staging/outputs/HANDOFF_S-077_backlog_reconciliation_session_start_greeting_an.md
+  session-s-078: staging/outputs/HANDOFF_S-078_harness_first_session_start_deployment_spine_wir.md
+  session-s-079: staging/outputs/HANDOFF_S-079_wave_2_gate_4_closeout_strict_task_arrival_routi.md
+  session-s-080: staging/outputs/HANDOFF_S-080_oi_automated_deployment_gate_phase_1_3_build_com.md
+  session-s-081: staging/outputs/HANDOFF_S-081_oi_automated_deployment_gate_independent_review_.md
+  session-s-082: staging/outputs/HANDOFF_S-082_locked_zero_waste_system_audit_self_heal_plan_fe.md
+  session-s-083: staging/outputs/HANDOFF_S-083_zero_waste_system_audit_and_heal.md
+  session-s-084: staging/outputs/HANDOFF_S-084_harvest_s079_s083_and_phase3_clutter_archive.md
+  session-s-085: staging/outputs/HANDOFF_S-085_delegation_telemetry_and_governance_cleanup.md
+  session-s-086: staging/outputs/HANDOFF_S-086_oi_delegation_visibility_telemetry_review_and_cl.md
+  session-s-087: staging/outputs/HANDOFF_S-087_galileo_free_first_enforcement_and_oi_artifact_i.md
+  session-s-088: staging/outputs/HANDOFF_S-088_s088_telemetry_gate_realignment_and_artifact_lin.md
+  session-s-089: staging/outputs/HANDOFF_S-089_oi_artifact_inspection_links_gate4_closed_and_pu.md
+  session-s-090: staging/outputs/HANDOFF_S-090_sync_tower_mvp_branched_test_v02_and_p1_backlog_.md
+  session-s-091: staging/outputs/HANDOFF_S-091_conductor_delegation_points_dp1_dp5_and_s091_har.md
+  session-s-092: staging/outputs/HANDOFF_S-092_oi_workflow_first_closed_bind_spike_define_first.md
+  session-s-093: staging/outputs/HANDOFF_S-093_sync_tower_dynamic_item_logs.md
+  session-s-094: staging/outputs/HANDOFF_S-094_s093_hermes_review_and_bookkeeping_cleanup.md
+  session-s-095: staging/outputs/HANDOFF_S-095_oi_seed_module_review_gate4_closed_and_combo_b_p.md
+  session-s-096: staging/outputs/HANDOFF_S-096_oi_plain_language_governance_sweep_waves_1_to_2_.md
+  session-s-097: staging/outputs/HANDOFF_S-097_oi_plain_language_wave3_closed_sync_tower_f1_f3_.md
+  session-s-098: staging/outputs/HANDOFF_S-098_q1_q2_q3_session_start_sync_tower_v1_cutover_pus.md
+  session-s-099: staging/outputs/HANDOFF_S-099_sync_tower_v1_1_dispatch_outbox_5_layer_protocol.md
+  session-s-100: staging/outputs/HANDOFF_S-100_move_comms_hub_sprint_3_live_on_oracle_behind_cl.md
+  session-s-101: staging/outputs/HANDOFF_S-101_whatsapp_bridge_refactor_baseline_and_locked_spe.md
+  session-s-102: staging/outputs/HANDOFF_S-102_s100_harvest_s097_s099_fast_track_takeover_and_o.md
+  session-s-103: staging/outputs/HANDOFF_S-103_whatsapp_bridge_v2_promoted_and_universal_pre_fl.md
+  session-s-104: staging/outputs/HANDOFF_S-104_s103_push_20902ad_s100_s101_sealed_docs_audit_an.md
+  session-s-105: staging/outputs/HANDOFF_S-105_oi_live_session_coordination_atomic_s_xxx_claims.md
+  session-s-106: staging/outputs/HANDOFF_S-106_s106_docs_catalog_7b24903_and_ollama_lock_pid_fi.md
+  session-s-107: staging/outputs/HANDOFF_S-107_sync_tower_ai_bus_inbox_q3_dispatch_fix_scriba_h.md
+  session-s-108: staging/outputs/HANDOFF_S-108_s_108_ledger_reconcile_b7359b5_review_fixes_inta.md
+  session-s-111: staging/outputs/HANDOFF_S-111_s_111_review_transition_guard_ops_in_flight_bann.md
+  session-s-110: staging/outputs/HANDOFF_S-110_close_oi_sync_tower_refactoring_add_13_lens_syst.md
+  session-s-114: staging/outputs/HANDOFF_S-114_run_1_spike_business_holon_onboarding_protocol_d.md
+  session-s-113: staging/outputs/HANDOFF_S-113_unblock_pre_push_gate_53554ee_ack_ignore_whatsap.md
+  session-s-112: staging/outputs/HANDOFF_S-112_s_112_push_77217d7_ollama_no_think_fix_determini.md
+  session-s-116: staging/outputs/HANDOFF_S-116_s_116_independent_review_of_22e2602_minor_fixes_.md
+  session-s-115: staging/outputs/HANDOFF_S-115_harvest_s_108_s_113_seals_preflight_hygiene_and_.md
+  session-s-117: staging/outputs/HANDOFF_S-117_sync_tower_move_logo_operations_first_ui_and_hyb.md
+  session-s-120: staging/outputs/HANDOFF_S-120_interactive_inline_html_move_hud_and_sync_tower_.md
+  session-s-119: staging/outputs/HANDOFF_S-119_move_email_bridge_spike_oracle_deployment_multi_.md
+  session-s-123: staging/outputs/HANDOFF_S-123_restore_always_on_hybrid_delegation_visibility_r.md
+  session-s-122: staging/outputs/HANDOFF_S-122_night_crew_v1_fixes_v2_pool_aware_auto_scheduler.md
+  session-s-125: staging/outputs/HANDOFF_S-125_sync_tower_unified_inbox_blueprint_slices_1_2.md
+  session-s-126: staging/outputs/HANDOFF_S-126_staging_inbox_full_triage_10_to_0_and_sort_out.md
+  session-s-127: staging/outputs/HANDOFF_S-127_oi_staging_inbox_sortout_and_automation_closed.md
+  session-s-129: staging/outputs/HANDOFF_S-129_s_e_e_d_vault_vetting_19_to_4_active_seed_019_co.md
+  session-s-128: staging/outputs/HANDOFF_S-128_ai_bus_attention_fix_sync_tower_seed_roadmap_ux_.md
+  session-s-130: staging/outputs/HANDOFF_S-130_resources_bridges_hub_slices_1_2_shipped_at_ee66.md
+  session-s-131: staging/outputs/HANDOFF_S-131_m13_4_oracle_hermes_hmac_v2_webhook_wired_sprint.md
+  session-s-132: staging/outputs/HANDOFF_S-132_oi_deterministic_realignment_closed_c8c2e5b_oi_s.md
+  session-s-134: staging/outputs/HANDOFF_S-134_mode_a_vetting_of_headroom_ccr_context_compressi.md
+  session-s-135: staging/outputs/HANDOFF_S-135_oi_evolve_feedback_loop_slices_1_3_shipped_9d24a.md
+  session-s-136: staging/outputs/HANDOFF_S-136_promote_oi_artifact_slicer_ccr_add_oi_tracker_en.md
+  session-s-137: staging/outputs/HANDOFF_S-137_oi_evolve_feedback_loop_gate_4_closed_dec_06_acc.md
+  session-s-138: staging/outputs/HANDOFF_S-138_deploy_2_stage_tracker_routing_item_booter_opera.md
+  session-s-139: staging/outputs/HANDOFF_S-139_backlog_anchor_backfill_sync_tower_ui_alignment_.md
+  session-s-140: staging/outputs/HANDOFF_S-140_harvest_l_002_l_003_realign_6_skills_3_lens_coun.md
+  session-s-142: staging/outputs/HANDOFF_S-142_dec_06_review_push_4165b33_follow_up_bbc8c3f_clo.md
+  session-s-141: staging/outputs/HANDOFF_S-141_dec_06_review_of_4165b33_track_mc_move_py_fix_sy.md
+  session-s-144: staging/outputs/HANDOFF_S-144_night_crew_system_audit_preflight_8_staggered_sc.md
+  session-s-145: staging/outputs/HANDOFF_S-145_galileo_memory_management_review.md
+  session-s-146: staging/outputs/HANDOFF_S-146_davinci_high_blast_radius_sizing_gate_and_l_004_.md
+  session-s-147: staging/outputs/HANDOFF_S-147_sync_tower_mvp_1_click_copy_boot_prompt_on_all_i.md
+  session-s-143: staging/outputs/HANDOFF_S-143_move_tokenomics_delegation_router_hardening_gate.md
+  session-s-148: staging/outputs/HANDOFF_S-148_s_143_tokenomics_s4_review_scriba_l1_receipt_and.md
+  session-s-149: staging/outputs/HANDOFF_S-149_role_routing_hardening_role_kind_turn_1_boot_gat.md
+  session-s-150: staging/outputs/HANDOFF_S-150_oi_artifact_slicer_ccr_build_wire_across_callers.md
+  session-s-151: staging/outputs/HANDOFF_S-151_multitask_skill_wiring_08b85b4_oi_artifact_slice.md
+  session-s-153: staging/outputs/HANDOFF_S-153_onboarding_holon_c_o_r_e_phase_1_research_refere.md
+session_count: 153
+latest_session: S-153
 last_harness: antigravity
 streams:
   oi-gdrive-organize-and-bind:
@@ -202,18 +217,20 @@ streams:
     status: closed
     updated_at: '2026-12-22T05:43:08Z'
   default:
-    current: session-s-137
-    topic: OI-evolve-feedback-loop Gate 4 closed (DEC-06 ACCEPT S-137)
-    scope: OI-evolve-feedback-loop Gate 4 closed (DEC-06 ACCEPT S-137)
+    current: session-s-151
+    topic: Multitask skill wiring (08b85b4), OI-artifact-slicer-ccr review, Option
+      A Blueprint
+    scope: Multitask skill wiring (08b85b4), OI-artifact-slicer-ccr review, Option
+      A Blueprint
     decisions_due: *id001
-    return_point: MOVE Common main @ ee2309a (4 commits unpushed, push held); OI-evolve-feedback-loop
-      CLOSED.
+    return_point: C:/src/move main @ 08b85b4 (+7 ahead of origin/main, push held);
+      BLUEPRINT_OI-staging-framework-revision.md awaiting Gate-2.
     supersedes: Supersedes S-110 return point; preserves all default spend/push/profile-write
       holds.
-    latest_session: S-137
+    latest_session: S-151
     last_harness: antigravity
     status: paused
-    updated_at: '2026-12-29T13:47:34Z'
+    updated_at: '2026-12-29T19:56:18Z'
   skill-authoring-and-galileo-research:
     current: session-s-009
     topic: MOVE contract verification extended for top-level related_skills / requires_skills
@@ -292,7 +309,7 @@ streams:
     scope: Run 1 SPIKE Business Holon Onboarding Protocol draft
     decisions_due: []
     return_point: MOVE Common main @ 04584a5 (default stream S-110 preserved); WORKFLOW_business_holon_onboarding.md
-      staged in workbench/active/
+      staged in staging/active/
     supersedes: Supersedes S-108 return point; preserves all default spend/push/profile-write
       holds.
     latest_session: S-114
@@ -326,13 +343,13 @@ streams:
     last_harness: antigravity
     status: closed
     updated_at: '2026-12-29T01:53:43Z'
-  workbench-inbox-triage:
+  staging-inbox-triage:
     current: session-s-127
-    topic: OI-workbench-inbox-sortout-and-automation closed and pushed (fast-track)
-    scope: OI-workbench-inbox-sortout-and-automation closed and pushed (fast-track)
+    topic: OI-staging-inbox-sortout-and-automation closed and pushed (fast-track)
+    scope: OI-staging-inbox-sortout-and-automation closed and pushed (fast-track)
     decisions_due: []
     return_point: 'MOVE Common origin/main @ c7865e1; Sync-Tower live on http://127.0.0.1:8787?view=inbox;
-      workbench/inbox/ at 0 files; next queued items: OI-free-model-priority-order,
+      staging/inbox/ at 0 files; next queued items: OI-free-model-priority-order,
       OI-galileo-facts-not-priors, or S-125 fresh review.'
     supersedes: Supersedes S-110 return point; preserves all default spend/push/profile-write
       holds.
@@ -375,7 +392,7 @@ streams:
       Harvest S-126/127/129 sealed (e3cafc1)
     decisions_due: []
     return_point: MOVE Common main @ e3cafc1 (1 commit ahead of origin/main, push
-      held); SPRINT-M13 CLOSED; workbench/inbox/ at 0 files; 2 quarantine seals remain
+      held); SPRINT-M13 CLOSED; staging/inbox/ at 0 files; 2 quarantine seals remain
       pending_audit (S-128, S-130).
     supersedes: Supersedes S-110 return point; preserves all default spend/push/profile-write
       holds.
@@ -390,7 +407,7 @@ streams:
     decisions_due: []
     return_point: C:/src/seed-vault @ 07c6dd6 (5/5 active concepts, 0 lint warnings);
       MOVE Common main @ 46d4a6a (VET_2026-12-28-headroom-context-compression.md staged
-      in workbench/active/).
+      in staging/active/).
     supersedes: Supersedes S-110 return point; preserves all default spend/push/profile-write
       holds.
     latest_session: S-134
@@ -412,6 +429,33 @@ streams:
     last_harness: antigravity
     status: closed
     updated_at: '2026-12-29T13:42:36Z'
+  tokenomics-s4-and-push:
+    current: session-s-148
+    topic: S-143 tokenomics S4 review, SCRIBA L1 receipt, and origin/main push
+    scope: S-143 tokenomics S4 review, SCRIBA L1 receipt, and origin/main push
+    decisions_due: []
+    return_point: main@7e59e09 (origin/main synced)
+    supersedes: Supersedes S-110 return point; preserves all default spend/push/profile-write
+      holds.
+    latest_session: S-148
+    last_harness: antigravity
+    status: closed
+    updated_at: '2026-12-29T18:01:10Z'
+  onboarding-holon-conceive:
+    current: session-s-153
+    topic: Onboarding Holon C.O.R.E. Phase 1 research, Reference Library, Gate-1 Concept
+      Brief
+    scope: Stages 1-4 CONCEIVE research (Tracks A-D, NotebookLM, Red-Team A/B, Critic),
+      Reference Library, Gate-1 Concept Brief (uncommitted)
+    decisions_due: []
+    return_point: C:/src/move main @ 809c183 (+8 ahead of origin/main, push held);
+      CONCEPT_OI-onboarding-holon-v2.md AWAITING_GATE_1 (uncommitted).
+    supersedes: Supersedes S-110 return point; preserves all default spend/push/profile-write
+      holds.
+    latest_session: S-153
+    last_harness: antigravity
+    status: paused
+    updated_at: '2026-12-30T01:04:02Z'
 open_items:
 - id: OI-four-pillar-design-core
   priority: P2-medium

@@ -24,7 +24,7 @@ created_at: "2026-12-29T12:54:00Z"
 ## 1. Architecture Summary
 
 ```text
-In-session correction/trap ──► workbench/inbox/YYYY-MM-DD-lesson-<slug>.md
+In-session correction/trap ──► staging/inbox/YYYY-MM-DD-lesson-<slug>.md
                                             │
 Closeout (<2s, mission_control_handoff.py) ─┴─► continuity/quarantine/S-XXX.json
                                                  • auto-attaches staged lesson files
@@ -34,7 +34,7 @@ Closeout (<2s, mission_control_handoff.py) ─┴─► continuity/quarantine/S-
                                             │
 Harvest / Curator (cap-harvest, HITL-gated) ┴─► Incremental delta edits to:
                                                  • docs/knowledge/lessons.json (tier-0-public)
-                                                 • <user>/workbench/active/lessons.json (tier-1)
+                                                 • <user>/staging/active/lessons.json (tier-1)
                                                  • capabilities/skills/ | governance/ | profile/memory/
                                             │
 Future session (progressive disclosure) ────┴─► lesson_store.py query --tags <domain>
@@ -67,23 +67,23 @@ Future session (progressive disclosure) ────┴─► lesson_store.py qu
 
 ### Slice 3 — Live Wiring (`No Shelfware`)
 - **Modify** `scripts/mission_control_handoff.py`:
-  - Auto-discover unclosed `workbench/inbox/` files matching `*lesson*.md` or `CANDIDATE_*.md` (in addition to explicit `--candidate`).
+  - Auto-discover unclosed `staging/inbox/` files matching `*lesson*.md` or `CANDIDATE_*.md` (in addition to explicit `--candidate`).
   - Support optional `--lesson-signal` and `--method-trace`.
   - Flip default `harvest_status`: `"pending_audit"` **only** when `eff_candidates` is non-empty or `lesson_signal` is true; otherwise `"none"`.
 - **Modify** `scripts/test_mission_control_quarantine.py`:
   - Verify diff-only session with `0` candidates → `"none"`.
-  - Verify auto-discovered `workbench/inbox/*lesson*.md` → attached to `candidate_paths` + `"pending_audit"`.
+  - Verify auto-discovered `staging/inbox/*lesson*.md` → attached to `candidate_paths` + `"pending_audit"`.
 - **Modify** `capabilities/skills/session-closeout-sync/SKILL.md`:
   - Remove stale `git diff`-based Harvest wording; align Stage 3.5 with `SCRIBA` (Git SoT) vs. `Harvest` (`Curator`).
 - **Modify** `capabilities/skills/harvest/SKILL.md`:
   - Wire **ACE Curator** actions to `scripts/lesson_store.py` (`add`, `supersede`, `record-outcome`, `retire`) under Proposal-Before-Edit approval.
 - **Modify** `AGENTS.md` *(1-2 lines in Rule 10, keeping root file lean)*:
-  - Add in-the-moment capture cue (`workbench/inbox/YYYY-MM-DD-lesson-<slug>.md`) and tag-based lookup cue (`lesson_store.py query --tags ...`).
+  - Add in-the-moment capture cue (`staging/inbox/YYYY-MM-DD-lesson-<slug>.md`) and tag-based lookup cue (`lesson_store.py query --tags ...`).
 - **Update** `scripts/verify_move_contracts.py`:
   - Validate `docs/knowledge/lessons.json` when present (reusing `lesson_store.py validate`).
 
 ### Slice 4 — Optional Async `Reflector` (Local Ollama Only — *Decide at Gate 2*)
-- **Optional / Phase 2:** `scripts/lesson_reflector.py` — reads *real session transcripts* (never `git diff`) on `local_owned` Ollama **only** when a session is flagged high-friction, and stages candidate notes in `workbench/inbox/`. Zero paid credits, zero auto-promotion, never blocks closeout.
+- **Optional / Phase 2:** `scripts/lesson_reflector.py` — reads *real session transcripts* (never `git diff`) on `local_owned` Ollama **only** when a session is flagged high-friction, and stages candidate notes in `staging/inbox/`. Zero paid credits, zero auto-promotion, never blocks closeout.
 
 ---
 

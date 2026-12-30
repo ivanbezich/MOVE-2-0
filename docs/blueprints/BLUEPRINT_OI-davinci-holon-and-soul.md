@@ -15,7 +15,7 @@ corestream_state:
 
 # Gate-2 Execution Blueprint — DAVINCI Holon, Principal Holon ("Soul"), & 4-Layer Operating Model
 
-- **Source:** Gate-1 Approved Concept Brief (`workbench/active/CONCEPT_OI-davinci-holon-and-soul.md`, approved `2026-12-12` by `ivan-bezich`) + `capabilities/skills/davinci/SKILL.md` (`v0.2.2`) + `capabilities/skills/solution-architect/SKILL.md`
+- **Source:** Gate-1 Approved Concept Brief (`staging/active/CONCEPT_OI-davinci-holon-and-soul.md`, approved `2026-12-12` by `ivan-bezich`) + `capabilities/skills/davinci/SKILL.md` (`v0.2.2`) + `capabilities/skills/solution-architect/SKILL.md`
 - **Target Repo & Mode:** `C:\src\move\` (`public-engine`, `tier-0-public`, zero `personal-intelligence` dependency)
 - **Privacy Tier & Plane:** `tier-0-public` | `common-engine` (Principal Holon `"Soul"` remains strictly in sibling `C:\src\users\<user>\` at `tier-1-personal-private`; Org workspaces remain in sibling `C:\src\organizations\<org>\` at `tier-1-org-private`)
 - **Compute Route:** `R0` (JSON Schema validation, deterministic Python CLIs `mc_transition.py`, `galileo_index.py`, `provision_workspace.py`, `unittest`, and `verify_move_contracts.py --strict`); active harness (`antigravity` or `hermes` per `009`) owns LLM routing
@@ -34,7 +34,7 @@ corestream_state:
    - Codify the `DAVINCI` vs. `Venture VP/PM` (Federated GM) boundary per Decision `2A`: DAVINCI owns strategic framing, Council convening, oversight Levels 1–3, and Gate discipline; `Venture VP/PM` (and `cap-product-manager` / delivery lead) owns live post-acceptance operations under an approved mandate (v2+ Federated GM cascade hook noted).
    - Document the **Session-Bound Captain (`1A`)** operating loop (reads `mission-control-snapshot.json` and `current-state.yaml` on demand) and the **Principal Holon ("Soul")** mount contract (`workspaces/descriptors/<user>.yaml` -> `C:\src\users\<user>\`).
 2. **Harvest & Learning Path Alignment (`governance/harvest-protocol.md`):**
-   - Reconcile learning/memory filing with GALILEO's `006` 3-permission boundary (`return_report` -> `file_approved_finding` -> `adopt_as_authoritative`) so candidate lessons stage in `workbench/inbox/` and never mutate `profile/memory/` or `profile/identity/` without Principal approval (`profile_write: approval_required`).
+   - Reconcile learning/memory filing with GALILEO's `006` 3-permission boundary (`return_report` -> `file_approved_finding` -> `adopt_as_authoritative`) so candidate lessons stage in `staging/inbox/` and never mutate `profile/memory/` or `profile/identity/` without Principal approval (`profile_write: approval_required`).
 3. **Org Tier, Declarative `acl`, & Provisioner-Template Alignment:**
    - Extend `config/schema/workspace.schema.json` with `tier-1-org-private` in `isolation_tier`, optional declarative `acl` (`owners`, `members`, `roles`) per Decision `3A`, and optional `knowledge_index.drive_folders.tier1_org_private`.
    - Fix `workspaces/_template/` vs. `scripts/provision_workspace.py` drift: add `profile/identity/.gitkeep`, `profile/memory/.gitkeep`, and `continuity/receipts/.gitkeep` to `_template/`; emit `knowledge_index` in `provision_workspace.py`; support `--privacy-tier tier-1-org-private`, `--workspace`, `--owner`/`--acl`, and `--register-descriptor` in `provision_workspace.py`.
@@ -58,7 +58,7 @@ corestream_state:
 | :--- | :--- | :--- |
 | `[EDIT]` | `C:\src\move\capabilities\skills\davinci\SKILL.md` | Declare `R0` tool bindings (`mc_transition.py`, `galileo_index.py`, `provision_workspace.py --workspace`), add `session-closeout-sync` & `system-evaluator` to `related_skills`, clean up `009` Hermes-only text, codify `1A` Captain, `2A` Mandate-Only Org DO + `Venture VP/PM` boundary, and Soul mount contract. |
 | `[EDIT]` | `C:\src\move\capabilities\skills\davinci\references\evaluation-and-dispatch.md` | Add `R0` CLI invocation examples and `Venture VP/PM` post-acceptance oversight / Federated GM handoff boundary. |
-| `[EDIT]` | `C:\src\move\governance\harvest-protocol.md` | Route lesson/memory candidates through `workbench/inbox/` + GALILEO `006` 3-permission boundary (`return_report` -> `file_approved_finding` -> `adopt_as_authoritative`) + `profile_write: approval_required`. |
+| `[EDIT]` | `C:\src\move\governance\harvest-protocol.md` | Route lesson/memory candidates through `staging/inbox/` + GALILEO `006` 3-permission boundary (`return_report` -> `file_approved_finding` -> `adopt_as_authoritative`) + `profile_write: approval_required`. |
 | `[EDIT]` | `C:\src\move\config\schema\workspace.schema.json` | Add `"tier-1-org-private"` to `isolation_tier`, add optional `acl` (`owners`, `members`, `roles`), and support `tier1_org_private` in `knowledge_index.drive_folders`. |
 | `[CREATE]` | `C:\src\move\workspaces\_template\profile\identity\.gitkeep` | Align `_template/` with `provision_workspace.py` directory layout. |
 | `[CREATE]` | `C:\src\move\workspaces\_template\profile\memory\.gitkeep` | Align `_template/` with `provision_workspace.py` directory layout. |
@@ -77,7 +77,7 @@ corestream_state:
 - **Mount Semantics (per Session, `1A`):**
   1. Exactly one active workspace descriptor is mounted per session (Constitutional Rule 1).
   2. `external_repo_path` points to the sibling repo (e.g., `C:/src/users/ivan-bezich/`). Missing destination = HALT (never fall back to another user's Soul or create a silent copy in `C:\src\move\`).
-  3. `profile_write: "approval_required"` governs `profile/identity/` and `profile/memory/` — DAVINCI and GALILEO stage candidates in `workbench/inbox/` (`workbench_write: "autonomous"`) and promote only on explicit Principal approval.
+  3. `profile_write: "approval_required"` governs `profile/identity/` and `profile/memory/` — DAVINCI and GALILEO stage candidates in `staging/inbox/` (`staging_write: "autonomous"`) and promote only on explicit Principal approval.
   4. **Org Isolation (`2A`):** An organization workspace (`workspace_type: "organization"`, `isolation_tier: "tier-1-org-private"`) mounts its own `workspace.yaml` mandate and `acl` sponsors; it **never** mounts or inherits a principal's private `profile/` Soul.
 
 ### B. `tier-1-org-private` & Declarative `acl` JSON Schema Contract (`config/schema/workspace.schema.json`)
@@ -145,7 +145,7 @@ corestream_state:
 - **Key Risks:**
   1. **Schema Breakage on Existing Descriptors:** Relaxing `drive_folders` to allow `tier1_org_private` must not invalidate `ivan-bezich.yaml` or `_template/workspace.yaml`. *Mitigation:* Regression-tested by `verify_move_contracts.py --strict` and `test_provision_workspace.py`.
   2. **Stale `opusmorph.yaml` Tier:** `workspaces/descriptors/opusmorph.yaml` currently has `isolation_tier: "tier-1-personal-private"` with `provisioning_status: "schema-only-deferred"`. Left untouched in v1 to avoid unrequested scope; can be updated to `tier-1-org-private` when OpusMorph is provisioned.
-  3. **Harvest Protocol Confusion:** Contributors accustomed to direct `profile/memory/` edits may bypass `workbench/inbox/` + GALILEO `006`. *Mitigation:* Explicit `workbench/inbox/` staging step and `profile_write: approval_required` guard in `governance/harvest-protocol.md`.
+  3. **Harvest Protocol Confusion:** Contributors accustomed to direct `profile/memory/` edits may bypass `staging/inbox/` + GALILEO `006`. *Mitigation:* Explicit `staging/inbox/` staging step and `profile_write: approval_required` guard in `governance/harvest-protocol.md`.
 
 ---
 

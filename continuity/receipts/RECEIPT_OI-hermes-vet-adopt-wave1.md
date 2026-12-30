@@ -13,7 +13,7 @@ harvest_audit:
   prompt_pattern: "Line-by-line pre-promotion inspection of ADOPT candidates caught 2 Tier-2 security bugs in gui-secret-handoff, a Rule #6 violation in skills-first-check, and a reversed diff in carrollton-permit-pipeline; encoded into precanon-vet Mode B Step 2."
   template_boilerplate: "Added stdlib-only precanon-vet/scripts/vet_scan.py (secret-safe scanning, SHA-256 dedup, canon-extra diff, constitutional pre-screen) and harness-neutral grounded-citations/scripts/sources.py (removed _hermes_home.py)."
   decision_lesson: "Isolated .worktrees/ branch delivery enabled zero-collision parallel capability work while OI-gdrive-organize-and-bind ran in another session; companion citation/vetting skills require only surgical cross-refs in galileo."
-  identity_context: "none - MOVE Common tier-0-public rollout; no profile/ delta required (hermes-provider-quirks.md and GALILEO_HERMES_MOVE_AUDIT.md staged in workbench/active/ only)."
+  identity_context: "none - MOVE Common tier-0-public rollout; no profile/ delta required (hermes-provider-quirks.md and GALILEO_HERMES_MOVE_AUDIT.md staged in staging/active/ only)."
 lessons_learned:
   - "Never promote skills on filename, byte size, or frontmatter version alone: line-by-line inspection caught plaintext secret exposure in gui-secret-handoff, a Rule #6 drive/web-UI leak in skills-first-check, and a reversed diff on carrollton-permit-pipeline."
   - "Deterministic R0 scanners and tests inside C:/src/move/ must dynamically construct any legacy-repo regex or test tokens so verify_move_contracts.py Check 4 stays green without false positives."
@@ -29,10 +29,10 @@ sources_checked:
   - "C:/src/move/capabilities/skills/galileo/SKILL.md"
   - "C:/src/move/capabilities/skills/galileo/references/true-seeker-and-citations.md"
   - "C:/src/move/scripts/verify_move_contracts.py"
-  - "C:/src/users/ivan-bezich/workbench/active/GALILEO_HERMES_MOVE_AUDIT.md"
+  - "C:/src/users/ivan-bezich/staging/active/GALILEO_HERMES_MOVE_AUDIT.md"
 findings_vs_decisions:
   findings:
-    - "Audited 109 unique Hermes skills and non-skill MOVE trees (patterns/, move-v2/, kanban.db, cron/jobs.json, memories/, profiles/) read-only under GALILEO 006 return_report and staged the 4-bucket disposition report at C:/src/users/ivan-bezich/workbench/active/GALILEO_HERMES_MOVE_AUDIT.md."
+    - "Audited 109 unique Hermes skills and non-skill MOVE trees (patterns/, move-v2/, kanban.db, cron/jobs.json, memories/, profiles/) read-only under GALILEO 006 return_report and staged the 4-bucket disposition report at C:/src/users/ivan-bezich/staging/active/GALILEO_HERMES_MOVE_AUDIT.md."
     - "Implemented Wave 1 in isolated worktree C:/src/move/.worktrees/sprint-hermes-vet-adopt (commit 53eefd4) and fast-forward merged to master after DEC-06 Fresh Reviewer (76ea19e9-f618-48c2-a20c-ad5adc3e649d != 22c49b99-19f4-42fa-9ce0-2bcde7dcede5) returned VERDICT: ACCEPT."
     - "All R0 checks passed on master: test_sources.py (5/5 OK), test_vet_scan.py (5/5 OK), verify_move_contracts.py --strict PASS (34 active capabilities), and vet_scan.py smoke scan (34 skills, 0 constitutional flags)."
     - "Targeted post-rollout system-evaluator (03106742-ab3c-4734-9ecc-bbd6c5d71dc5) returned VERDICT: PASS on 007 Cold-Boot Navigation, cross-skill drift/Rules #1-#8, Check 8 parity, and R0 checks (0 P0 / 0 P1; 2 minor P2 editorial notes)."

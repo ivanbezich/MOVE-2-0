@@ -37,7 +37,7 @@ class MoveAiBusTests(unittest.TestCase):
         self.base = Path(self.tmp.name)
         self.tier0 = self.base / "drive_tier0"
         self.tier1 = self.base / "drive_tier1"
-        self.staging = self.base / "workbench" / "inbox" / "ai-bus"
+        self.staging = self.base / "staging" / "inbox" / "ai-bus"
         self.tier0.mkdir(parents=True)
         self.tier1.mkdir(parents=True)
 
@@ -576,7 +576,7 @@ class MoveAiBusTests(unittest.TestCase):
             yaml.safe_dump({
                 "workspace_id": "ivan-bezich",
                 "external_repo_path": str(self.base / "nonexistent_repo"),
-                "ai_bus": {"staging_inbox_path": "workbench/inbox/ai-bus"},
+                "ai_bus": {"staging_inbox_path": "staging/inbox/ai-bus"},
             }),
             encoding="utf-8",
         )
@@ -611,7 +611,7 @@ class MoveAiBusTests(unittest.TestCase):
         self.assertEqual(rc, 2)
 
         # MOVE Common fake root must remain untouched
-        self.assertFalse((fake_common / "workbench").exists())
+        self.assertFalse((fake_common / "staging").exists())
 
     def test_intake_check_ttl_cache_and_force(self) -> None:
         status_out = self.base / "ai-bus-ttl-status.json"

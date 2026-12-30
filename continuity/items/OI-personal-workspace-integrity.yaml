@@ -18,7 +18,7 @@ blueprint_ref: null
 receipt_ref: continuity/receipts/RECEIPT_OI-personal-workspace-integrity.md
 depends_on: []
 related_items: [OI-pr-ai-bus, OI-async-ai-bus, OI-future-repos]
-evidence_ref: workbench/active/GALILEO_personal_holon.md
+evidence_ref: staging/active/GALILEO_personal_holon.md
 open_questions:
   - "Deferred: Which local actions remain verifiable without Common schemas? Keep unverifiable transitions deferred."
 updated_at: "2026-12-21T08:34:00-06:00"

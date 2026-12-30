@@ -6,7 +6,7 @@ Use the zero-LLM stdlib CLI `scripts/artifact_slicer.py` whenever GALILEO needs 
 
 ## Common GALILEO Payloads
 - `docs/knowledge/galileo-index.json` (`>16 KB` — inspect schema/entries via `--json-path`).
-- `<active_workspace>/workbench/active/web-extract-*.md` (`>16 KB` — inspect heading tree, then `peek` target sections).
+- `<active_workspace>/staging/active/web-extract-*.md` (`>16 KB` — inspect heading tree, then `peek` target sections).
 - Large JSON evidence dumps, evaluation outputs (`EVAL_*.json`), or build/runtime logs.
 
 ## Commands
@@ -25,6 +25,6 @@ py -3 -B scripts/artifact_slicer.py gc --workspace <active_workspace> --ttl-hour
 ```
 
 ## Guardrails
-- **Workspace isolation:** Always pass `--workspace <active_workspace>` so Tier-1 private blobs stay in that workspace's `workbench/.cache/raw/` (never spilled into `C:\src\move\`).
-- **Ephemeral hashes only:** Never cite a `.cache/raw/<hash>.dat` hash as a permanent source in `galileo-index.json`, `continuity/receipts/`, or `workbench/outputs/`. Cite the underlying file/URL instead.
+- **Workspace isolation:** Always pass `--workspace <active_workspace>` so Tier-1 private blobs stay in that workspace's `staging/.cache/raw/` (never spilled into `C:\src\move\`).
+- **Ephemeral hashes only:** Never cite a `.cache/raw/<hash>.dat` hash as a permanent source in `galileo-index.json`, `continuity/receipts/`, or `staging/outputs/`. Cite the underlying file/URL instead.
 - **No blind slicing for quote verification:** Skeletons summarize structure; always verify exact quotes against the full source or a `peek --lines` verbatim slice before tagging a claim `VERIFIED`.

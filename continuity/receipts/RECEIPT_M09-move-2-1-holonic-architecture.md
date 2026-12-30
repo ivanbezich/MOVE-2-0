@@ -29,7 +29,7 @@ findings_vs_decisions:
   open_items:
     - OPUSMORPH provisioning (OI-future-repos) and OI-participant-onboarding remain parked pending separate mandates.
   permitted_next:
-    - Provision isolated personal project workspaces via scripts/provision_workspace.py --type project --descriptor-dir C:/src/users/ivan-bezich/workbench/projects and operate via MOVE 2.1 Dual-Lens Visualizer and Subsystem Managers.
+    - Provision isolated personal project workspaces via scripts/provision_workspace.py --type project --descriptor-dir C:/src/users/ivan-bezich/staging/projects and operate via MOVE 2.1 Dual-Lens Visualizer and Subsystem Managers.
 created_at: "2026-12-21T23:49:00Z"
 ---
 

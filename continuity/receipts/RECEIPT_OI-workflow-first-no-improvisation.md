@@ -18,7 +18,7 @@ builder_session_id: "9d913684-de2d-43f8-8689-85e29daba51b"
 reviewer_session_id: "62bed2da-ed3c-45b2-b801-2855254a1f24"
 reviewer_verdict: "ACCEPT"
 blueprint_ref: "docs/blueprints/BLUEPRINT_OI-workflow-first-no-improvisation.md"
-design_brief_ref: "workbench/active/DESIGN_BRIEF_OI-workflow-first-no-improvisation.md"
+design_brief_ref: "staging/active/DESIGN_BRIEF_OI-workflow-first-no-improvisation.md"
 harvest_status: "complete"
 harvest_audit:
   skill_workflow: "Updated davinci (v0.3.5), lifecycle-gate-router (v0.2.6), devops-pod Gate A, harvest (v0.2.3); added AGENTS.md Rule 14."

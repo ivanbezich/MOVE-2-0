@@ -10,7 +10,7 @@ privacy_tier: "tier-0-public"
 builder_session_id: "5075fc98-55aa-43c2-bb82-18db5f0e1de3"
 reviewer_session_id: "1215edb6-553a-4c62-9f67-805e1a13a150"
 blueprint_ref: "docs/blueprints/BLUEPRINT_OI-seed-migration-seed-onboarding.md"
-vet_brief_ref: "workbench/active/VET_2026-12-21-seed-pipeline.md"
+vet_brief_ref: "staging/active/VET_2026-12-21-seed-pipeline.md"
 harvest_status: "complete"
 harvest_audit:
   skill_workflow: "Created thin cap-seed wrapper (capabilities/skills/seed/SKILL.md) and registered in capabilities/registry.yaml."

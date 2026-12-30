@@ -162,11 +162,11 @@ sys.exit(mission_control_transition.main())
 
     def _pickup_fixture(self):
         base = self.tmp / "continuity"
-        note = self.tmp / "workbench/outputs/return.md"
+        note = self.tmp / "staging/outputs/return.md"
         note.parent.mkdir(parents=True)
         note.write_text("Original checkpoint", encoding="utf-8")
         (base / "pickup.yaml").write_text(yaml.safe_dump({
-            "current": "MC1", "sources": {"MC1": "workbench/outputs/return.md"},
+            "current": "MC1", "sources": {"MC1": "staging/outputs/return.md"},
             "holds": ["No dispatch"], "return_point": "Check evidence",
             "supersedes": "Old instructions",
         }), encoding="utf-8")

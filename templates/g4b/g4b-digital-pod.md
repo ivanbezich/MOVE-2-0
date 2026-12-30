@@ -29,6 +29,6 @@ seat_posture: "<All-AI | Hybrid | All-Human>"
 
 Complete Sections 1–6 of `templates/g4b/g4b-base.md`, then apply Pod 1 specifics:
 
-- **Digital domain benchmarks (`galileo`):** Verified research findings land in `workbench/inbox/DOMAIN_RULES.md` under `galileo`'s 3-permission boundary.
-- **Workbench & CI flow:** Active builds run in `workbench/active/` (or isolated Git worktrees via `git-worktree-isolation`); verified artifacts land in `workbench/outputs/`.
+- **Digital domain benchmarks (`galileo`):** Verified research findings land in `staging/inbox/DOMAIN_RULES.md` under `galileo`'s 3-permission boundary.
+- **Staging & CI flow:** Active builds run in `staging/active/` (or isolated Git worktrees via `git-worktree-isolation`); verified artifacts land in `staging/outputs/`.
 - **Continuous Learning Loop:** At `EVOLVE` (`session-closeout-sync`), harvest reusable scripts, skills, and failure modes per `governance/harvest-protocol.md` and emit `projection-delta.schema.json` deltas via `scriba` for `davinci`, `galileo`, and org memory.

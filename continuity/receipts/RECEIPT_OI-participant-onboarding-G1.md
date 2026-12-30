@@ -24,4 +24,4 @@ findings_vs_decisions:
 
 # Participant Onboarding and Runtime Recognition | Gate 1
 
-Ivan approved the [concept](../../workbench/active/CONCEPT_OI-participant-onboarding.md) as presented in 0638a24. The [identity decision](RECEIPT_OI-participant-onboarding-identity.md) stands. This commission authorizes design only.
+Ivan approved the [concept](../../staging/active/CONCEPT_OI-participant-onboarding.md) as presented in 0638a24. The [identity decision](RECEIPT_OI-participant-onboarding-identity.md) stands. This commission authorizes design only.

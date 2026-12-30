@@ -5,15 +5,15 @@ Use this sub-module when a `task_envelope` asks GALILEO (`cap-galileo`) to inves
 ## 1. Topology & Depth Cap
 
 - **Depth 1 — GALILEO (Orchestrator):** Decomposes the objective into `2–5` independent, non-overlapping sub-questions; dispatches parallel workers; reconciles findings; hunts contradictions (`True Seeker`); and emits the final `citation-packet` / `continuation-receipt`.
-- **Depth 2 — Parallel Extraction Workers (`web-extract` / `cap-web-extract`):** Each worker handles one assigned sub-question or URL batch using the active harness's parallel worker delegation capability, writes clean extracted Markdown to `<active_workspace>/workbench/active/`, and returns only a bounded summary.
+- **Depth 2 — Parallel Extraction Workers (`web-extract` / `cap-web-extract`):** Each worker handles one assigned sub-question or URL batch using the active harness's parallel worker delegation capability, writes clean extracted Markdown to `<active_workspace>/staging/active/`, and returns only a bounded summary.
 - **Hard Cap:** Workers at Depth 2 are **atomic leaves**—they never spawn sub-workers, never invoke other orchestrators, and never mutate `galileo-index.json`, `continuity/`, or `profile/`.
 
-## 2. Deterministic Workbench Handoffs
+## 2. Deterministic Staging Handoffs
 
 Avoid passing large raw page dumps through conversational memory. Use a shared run slug (`<run-id>`):
 
-1. **Worker Outputs:** `<active_workspace>/workbench/active/dr-<run-id>-w<n>-<slug>.md` (produced via `web-extract`, using `mode: verbatim-text` when verbatim quote checks are required).
-2. **Task Citation Ledger:** Pass `--ledger <active_workspace>/workbench/active/dr-<run-id>-ledger.json` to `capabilities/skills/grounded-citations/scripts/sources.py` so every URL across all workers shares one deduplicated `[n]` numbering space.
+1. **Worker Outputs:** `<active_workspace>/staging/active/dr-<run-id>-w<n>-<slug>.md` (produced via `web-extract`, using `mode: verbatim-text` when verbatim quote checks are required).
+2. **Task Citation Ledger:** Pass `--ledger <active_workspace>/staging/active/dr-<run-id>-ledger.json` to `capabilities/skills/grounded-citations/scripts/sources.py` so every URL across all workers shares one deduplicated `[n]` numbering space.
 3. **Never write transient research extracts into `C:\src\move\`** (`tier-0-public`).
 
 ## 3. Execution Protocol
@@ -21,10 +21,10 @@ Avoid passing large raw page dumps through conversational memory. Use a shared r
 1. **Decompose (GALILEO):** Split the `task_envelope.objective` into `2–5` bounded sub-questions covering distinct source angles (e.g., official docs/specs, changelogs/releases, code/issues, independent benchmarks/community reports). Respect `task_envelope.allowed_sources` and `privacy_tier`.
 2. **Fan-Out (Parallel Depth-2 Workers):** Dispatch one worker per sub-question with:
    - Exact sub-question and allowed source types (`web_reference`, `gdrive_file`, `repo_doc`).
-   - Exact output file path(s) in `<active_workspace>/workbench/active/`.
+   - Exact output file path(s) in `<active_workspace>/staging/active/`.
    - Instruction to run `web-extract` for web URLs and stop with `status: blocked` + `block_reason` on any CAPTCHA, anti-bot challenge, login wall, or paywall.
 3. **Converge & Register (GALILEO):**
-   - Inspect worker summaries and read the clean `workbench/active/` files.
+   - Inspect worker summaries and read the clean `staging/active/` files.
    - Register verified URLs into the task ledger (`sources.py add` / `sources.py quote --from <file>`) and, for durable knowledge, index verified excerpts via `scripts/galileo_index.py add-entry`.
    - Record every `status: blocked` source or missing platform angle in `gaps[]`—never fabricate coverage.
 4. **True Seeker Pass (GALILEO):**

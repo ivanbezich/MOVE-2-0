@@ -27,7 +27,7 @@
     "scripts/install_git_hooks.py",
     "scripts/mc_move.py",
     "scripts/test_deployment_gate.py",
-    "workbench/active/RESEARCH_OI-automated-deployment-gate.md"
+    "staging/active/RESEARCH_OI-automated-deployment-gate.md"
   ],
   "execution_mode": "collaboration",
   "harvest_status": "harvested",

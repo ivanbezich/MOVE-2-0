@@ -11,7 +11,7 @@ status: "CLOSED"
 gate_status: "CLOSED"
 harvest_status: "deferred"
 lessons_learned:
-  - "Staged workbench/inbox/2026-12-29-lesson-davinci-intake-tokenomics-sizing.md: high-blast-radius domains (tokenomics, routing, delegation) must force a sizing question instead of dropping into Express/L1."
+  - "Staged staging/inbox/2026-12-29-lesson-davinci-intake-tokenomics-sizing.md: high-blast-radius domains (tokenomics, routing, delegation) must force a sizing question instead of dropping into Express/L1."
   - "DEC-06 round-1 REJECT caught pool-default clamping mismatch affecting legacy/unscoped callers."
 findings_vs_decisions:
   findings:
@@ -47,7 +47,7 @@ Hardened the MOVE delegation router (`C:\src\mcp-delegation-router\`) and MOVE C
 - **Re-Review after Remediation:** **`ACCEPT_WITH_NOTES`**
   - `py -3 -B -m unittest discover -s C:\src\mcp-delegation-router\tests -v` → **EXIT 0** (18/18 OK)
   - `py -3 -B -m unittest scripts/test_mission_control_router.py scripts/test_delegation_telemetry.py scripts/test_routing_maintenance.py` → **EXIT 0** (22/22 OK)
-  - `py -3 -B scripts/routing_maintenance.py telemetry-digest --runtime-dir workbench/active/dispatch` → **EXIT 0**
+  - `py -3 -B scripts/routing_maintenance.py telemetry-digest --runtime-dir staging/active/dispatch` → **EXIT 0**
   - `py -3 -B scripts/verify_move_contracts.py --root "C:\src\move" --strict` → **EXIT 0**
 
 ## Non-Blocking Notes (Follow-Up)

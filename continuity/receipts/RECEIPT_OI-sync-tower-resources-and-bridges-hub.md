@@ -9,7 +9,7 @@ reviewer_session_id: S-142
 closed_at: "2026-12-29T16:53:00Z"
 privacy_tier: tier-0-public
 execution_mode: governed
-blueprint_ref: workbench/active/BLUEPRINT_sync_tower_resources_and_bridges_hub.md
+blueprint_ref: staging/active/BLUEPRINT_sync_tower_resources_and_bridges_hub.md
 harvest_status: none-needed
 lessons_learned:
   - "Independent DEC-06 review confirmed Slices 1-2 enforce boolean-only env checks and active-workspace-only resources.json scoping."

@@ -110,9 +110,9 @@ The active harness routes each requested output separately. Use `system-naming` 
 
 ## Session Wake-Up, Soul Mount & Deterministic CLI Bindings
 - **Wake-Up Check (Deduplicated):** Reuse the session initialization above. Never repeat intake or promote inbox items on invocation.
-- **Soul & Workspace Mount:** Mount one active workspace per session. Stage candidate lessons in `workbench/inbox/` (`workbench_write: autonomous`) via GALILEO Research Authority Boundary.
+- **Soul & Workspace Mount:** Mount one active workspace per session. Stage candidate lessons in `staging/inbox/` (`staging_write: autonomous`) via GALILEO Research Authority Boundary.
 - **Deterministic CLI Tools:**
-  - `scripts/mc_intake.py`: 2-stage work-item intake (`--item-id <OI-ID> --title "<title>" --track {sprint,runtime,ops}`; `--pre-workbench` routes exploratory ideas to S.E.E.D.; `ops` feeds Operations Glidepaths Layer A).
+  - `scripts/mc_intake.py`: 2-stage work-item intake (`--item-id <OI-ID> --title "<title>" --track {sprint,runtime,ops}`; `--pre-staging` routes exploratory ideas to S.E.E.D.; `ops` feeds Operations Glidepaths Layer A).
   - `scripts/mc_boot.py`: item-attached Continuation Booter (`--item <OI-ID> [--format {md,json}]`).
   - `scripts/mc_move.py`: one-command item transition wrapper (`<item-id> <to-lane> ...`, enforces `DEP_BLOCKED` guard).
   - `scripts/lesson_store.py`: `query --store docs/knowledge/lessons.json --tags <domain>` before working in a tagged domain (`add | supersede | retire | validate` for Harvest/Curator).

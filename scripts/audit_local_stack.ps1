@@ -12,7 +12,7 @@
 
 .PARAMETER OutputDir
     Directory where local-stack-audit.md and local-stack-audit.json are written.
-    Defaults to <repo-root>\out (gitignored) or caller-supplied workbench outputs path.
+    Defaults to <repo-root>\out (gitignored) or caller-supplied staging outputs path.
 
 .PARAMETER WorkspaceRoot
     Parent folder containing MOVE 2.0 repositories. Defaults to C:\src.

@@ -22,6 +22,6 @@ findings_vs_decisions:
 
 # Gate 2 amendment · isolated environment
 
-Ivan approved the coordinator's explicit design, build and test request in chat. This supersedes only the earlier exclusion of a minimal sandbox. DAVINCI remains accountable. The original onboarding builder remains recorded on the card. See the [qualification report](../../workbench/outputs/OI-participant-onboarding-isolation.md).
+Ivan approved the coordinator's explicit design, build and test request in chat. This supersedes only the earlier exclusion of a minimal sandbox. DAVINCI remains accountable. The original onboarding builder remains recorded on the card. See the [qualification report](../../staging/outputs/OI-participant-onboarding-isolation.md).
 
 The [issuance](RECEIPT_OI-participant-onboarding-issuance-001.md) retains its original expiry. No session association, destination recognition, mandate, outcome reuse permission, Gate 3 or pilot dispatch was granted.

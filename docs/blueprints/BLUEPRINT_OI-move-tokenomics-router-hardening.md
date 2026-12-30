@@ -8,7 +8,7 @@ corestream_state:
   active_agent: "antigravity"
   builder_session_id: "S-143"
   reviewer_session_id: "0b5fd230-4e5f-4fc0-8779-fecd686f7387"
-  research_ref: "workbench/active/RESEARCH_GALILEO_ai_os_model_orchestration_tokenomics.md"
+  research_ref: "staging/active/RESEARCH_GALILEO_ai_os_model_orchestration_tokenomics.md"
   artifact_pointer: "docs/blueprints/BLUEPRINT_OI-move-tokenomics-router-hardening.md"
 ---
 
@@ -16,7 +16,7 @@ corestream_state:
 
 `[COREpulse | ORGANIZE | Gate 2 Pending]`
 
-- **Source:** `OI-move-tokenomics-router-hardening` (approved Fork A review: `workbench/active/REVIEW_MOVE_tokenomics_and_delegation_economics.md` + GALILEO research: `workbench/active/RESEARCH_GALILEO_ai_os_model_orchestration_tokenomics.md` + S-143 empirical audit)
+- **Source:** `OI-move-tokenomics-router-hardening` (approved Fork A review: `staging/active/REVIEW_MOVE_tokenomics_and_delegation_economics.md` + GALILEO research: `staging/active/RESEARCH_GALILEO_ai_os_model_orchestration_tokenomics.md` + S-143 empirical audit)
 - **Target Repos & Mode:**
   - `C:\src\mcp-delegation-router\` (`standard`, sibling repo — router engine & tests)
   - `C:\src\move\` (`public-engine`, `tier-0-public` — scope policy, maintenance & telemetry contracts)
@@ -100,7 +100,7 @@ Preserves existing keys (`id, ts, scope, privacy_tier, resource_id, ms, valid, e
 ## Deterministic Verification Commands (`R0` for Phase 3 SMOKE-TEST)
 1. `py -3 -B -m pytest C:\src\mcp-delegation-router` *(or `unittest` matching existing suite in `C:\src\mcp-delegation-router`)*
 2. `py -3 -B -m unittest scripts/test_mission_control_router.py scripts/test_delegation_telemetry.py`
-3. `py -3 -B scripts/routing_maintenance.py telemetry-digest --runtime-dir workbench/active/dispatch`
+3. `py -3 -B scripts/routing_maintenance.py telemetry-digest --runtime-dir staging/active/dispatch`
 4. `py -3 -B scripts/verify_move_contracts.py --root "C:\src\move" --strict`
 
 ---

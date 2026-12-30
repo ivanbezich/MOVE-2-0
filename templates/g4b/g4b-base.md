@@ -33,7 +33,7 @@ Every provisioned sibling workspace under `<SRC_ROOT>` (`C:\src\users\<slug>\` o
 | Workspace Contract & Manifest | `AGENTS.md`, `manifest.yaml`, `workspace.yaml` | Constitutional rules, workspace mode, privacy tier, capability mounts |
 | Identity & Durable Memory | `profile/identity/`, `profile/memory/` | Human-approved (`profile_write: approval_required`) identity, lessons, domain rules |
 | Local Capabilities | `skills/` | Workspace-specific skills (tier-0 candidates promoted via Harvest) |
-| Autonomous Workbench | `workbench/inbox/`, `workbench/active/`, `workbench/outputs/` | Autonomous scratchpad, incoming proposals, active work, deliverables |
+| Autonomous Staging | `staging/inbox/`, `staging/active/`, `staging/outputs/` | Autonomous scratchpad, incoming proposals, active work, deliverables |
 | Continuity & Receipts | `continuity/current-state.yaml`, `continuity/receipts/` | C.O.R.E. gate state, `RECEIPT_*.md` closeout records |
 | Live Operations *(organization only)* | `operations/` | Runbooks, KPI dashboards, fulfillment logs, capacity schedules |
 | External / Stakeholder Data Rooms *(organization only)* | `data-rooms/` | Partner/vendor comms, regulatory/permitting records, shared artifacts |
@@ -43,7 +43,7 @@ Every provisioned sibling workspace under `<SRC_ROOT>` (`C:\src\users\<slug>\` o
 - **Lifecycle Engine:** Ideation (`CONCEIVE`) → **Gate 1** → Blueprint Planning (`ORGANIZE`) → **Gate 2** → Implementation (`RENDER`) → **Gate 3** → Independent Verification (`EVOLVE`) → **Gate 4**.
 - **Independent Implementation Review Fresh-Context Separation:** `builder_session_id != reviewer_session_id` on all `CLOSED` blueprints and closeout receipts.
 - **Hybrid Human-AI Autonomy Classifications:**
-  - `[AI-AUTO]`: Autonomous execution within `workbench/` or approved Gate-2 blueprint.
+  - `[AI-AUTO]`: Autonomous execution within `staging/` or approved Gate-2 blueprint.
   - `[AI-ASSIST]`: Drafted by agent, async human review before `profile/` or external commit.
   - `[HITL-GATE]`: Hard execution pause requiring explicit human approval (Macro-Gates 1–4, `profile_write`, irreversible releases).
 
@@ -59,7 +59,7 @@ Every provisioned sibling workspace under `<SRC_ROOT>` (`C:\src\users\<slug>\` o
 ## 4. Three-Tier Workflows
 
 - **Meta (lifecycle engine):** State updates in `continuity/current-state.yaml`; deterministic script verification via `scripts/verify_move_contracts.py --strict`; escalation to `davinci` on architectural trade-offs.
-- **Technical (`workbench/`):** Proposals & research findings land in `workbench/inbox/`; active execution in `workbench/active/`; verified deliverables in `workbench/outputs/`.
+- **Technical (`staging/`):** Proposals & research findings land in `staging/inbox/`; active execution in `staging/active/`; verified deliverables in `staging/outputs/`.
 - **Operational (`operations/`):** Daily ops pulse, KPI scorecards, vendor/client coordination, and escalation management.
 
 ## 5. Verification, Risk & Independent Implementation Review Review (`ORGANIZE` → `RENDER`)
@@ -71,7 +71,7 @@ Every provisioned sibling workspace under `<SRC_ROOT>` (`C:\src\users\<slug>\` o
 
 Every completed milestone runs `governance/harvest-protocol.md` at `EVOLVE` (`session-closeout-sync`) so the organization, MOVE Common, and all major players (`davinci`, `galileo`, `scriba`, `systems-analyst`, `solution-architect`, `product-manager`, `technical-writer`, `folio`) continuously improve:
 
-1. **Org & Player Harvest:** Capture validated domain rules, failure modes, and prompt/workflow improvements in `workbench/inbox/` (or `profile/memory/` upon human approval).
+1. **Org & Player Harvest:** Capture validated domain rules, failure modes, and prompt/workflow improvements in `staging/inbox/` (or `profile/memory/` upon human approval).
 2. **MOVE Common Promotion:** Sanitize reusable skills, templates, and schemas to `tier-0-public` and promote into `C:\src\move\capabilities\` + `capabilities/registry.yaml`.
 3. **Adapter Seam (`projection-delta.schema.json`):** `scriba` emits `config/schema/projection-delta.schema.json` deltas (`target_adapter`: `notion | linear | obsidian | karpathy-memory | custom`) for external knowledge graphs without coupling Git SoT to any single tool.
 4. **Verify:** Run `python "C:\src\move\scripts\verify_move_contracts.py" --root "C:\src\move" --strict` before Gate 4 closeout.

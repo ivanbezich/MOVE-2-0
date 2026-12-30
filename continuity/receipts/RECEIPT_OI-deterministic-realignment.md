@@ -15,7 +15,7 @@ execution_mode: governed
 phase: EVOLVE
 gate_status: CLOSED
 blueprint_ref: docs/blueprints/BLUEPRINT_OI-deterministic-realignment-phase-2.md
-research_ref: workbench/active/GALILEO_REPORT_deterministic_realignment_phase2_evals_2026-12-28.md
+research_ref: staging/active/GALILEO_REPORT_deterministic_realignment_phase2_evals_2026-12-28.md
 checkpoint_date: "2026-12-29"
 closed_at: "2026-12-29T05:00:00Z"
 base_revision: e5430ac
@@ -44,14 +44,14 @@ lessons_learned:
   - `config/schema/knowledge-index.schema.json`: optional `system_revision` (git short SHA) property added (backwards-compatible).
   - `scripts/galileo_index.py`, `scripts/delegation_telemetry.py`, `scripts/deployment_gate.py`: optional `system_revision` tagging and report output.
 - **Phase 2 — Golden intent-routing eval suite (`22e2602` + `3bf3b1d`, pushed to `origin/main`):**
-  - Research: [GALILEO_REPORT_deterministic_realignment_phase2_evals_2026-12-28.md](../../workbench/active/GALILEO_REPORT_deterministic_realignment_phase2_evals_2026-12-28.md) (`return_report`).
+  - Research: [GALILEO_REPORT_deterministic_realignment_phase2_evals_2026-12-28.md](../../staging/active/GALILEO_REPORT_deterministic_realignment_phase2_evals_2026-12-28.md) (`return_report`).
   - Blueprint: [BLUEPRINT_OI-deterministic-realignment-phase-2.md](../../docs/blueprints/BLUEPRINT_OI-deterministic-realignment-phase-2.md).
   - Runner & tests: `scripts/eval_intent_routing.py`, `scripts/test_eval_intent_routing.py` (`7/7` PASS), `config/evals/intent-routing-v1.json`, `config/schema/intent-routing-eval.schema.json`.
   - Independent Review (`S-116`): addressed 4 minor findings in `3bf3b1d`.
 - **Three-Run Local `gemma4:e4b` Baseline History:**
   | Revision | Artifact | Exact Match | Critical Slice | Macro F1 | p95 Latency |
   |---|---|---|---|---|---|
-  | `5157b98` | `workbench/active/eval-results/intent-routing-v1.0.0-5157b98.json` | 33/36 (91.7%) | 8/8 (100.0%) | 0.8857 | 1357 ms |
-  | `49788c0` | `workbench/active/eval-results/intent-routing-v1.0.0-22e2602-fixed.json` | 35/36 (97.2%) | 8/8 (100.0%) | 1.0 | 1325 ms |
-  | `e5430ac` | `workbench/active/eval-results/intent-routing-v1.0.0-e5430ac.json` | 35/36 (97.2%) | 8/8 (100.0%) | 1.0 | 3030 ms |
+  | `5157b98` | `staging/active/eval-results/intent-routing-v1.0.0-5157b98.json` | 33/36 (91.7%) | 8/8 (100.0%) | 0.8857 | 1357 ms |
+  | `49788c0` | `staging/active/eval-results/intent-routing-v1.0.0-22e2602-fixed.json` | 35/36 (97.2%) | 8/8 (100.0%) | 1.0 | 1325 ms |
+  | `e5430ac` | `staging/active/eval-results/intent-routing-v1.0.0-e5430ac.json` | 35/36 (97.2%) | 8/8 (100.0%) | 1.0 | 3030 ms |
 - **Explicitly Deferred Out of Scope:** OpenTelemetry collector infrastructure, stateless webhook/MCP runtime version-rejection proxies, live session kill/re-hydrate daemons.

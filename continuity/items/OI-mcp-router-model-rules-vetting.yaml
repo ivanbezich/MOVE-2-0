@@ -24,9 +24,9 @@ blueprint_ref: docs/blueprints/BLUEPRINT_OI-mcp-router-model-rules-vetting.md
 receipt_ref: continuity/receipts/RECEIPT_OI-mcp-router-model-rules-vetting.md
 depends_on: []
 source_doc_url: https://docs.google.com/document/d/1SYS5oks0yUC0fl4do_xrjt9fuDF-CUsjWixM1x_S5wE/edit?usp=drivesdk
-staged_path: workbench/inbox/mcp-router-model-rules-v0.2.md
+staged_path: staging/inbox/mcp-router-model-rules-v0.2.md
 settled_framing:
-- Independent proposal (v0.2, 2026-12-25) staged at workbench/inbox/mcp-router-model-rules-v0.2.md
+- Independent proposal (v0.2, 2026-12-25) staged at staging/inbox/mcp-router-model-rules-v0.2.md
   for formal vetting before any design or build authorization.
 - 'Proposal defines a mounted declarative policy module (modules/model-rules/) plus
   a local Python MCP sidecar (mcp-delegation-router) with 4 V&V patches: capability

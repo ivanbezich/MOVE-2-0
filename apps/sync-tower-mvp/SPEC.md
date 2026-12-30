@@ -16,7 +16,7 @@ Upgrade the v0.1 alternative visualizer on `exp/sync-tower-mvp` to resolve all 5
    - **Operations (Kanban)** — continuous flow for `track: ops` work (`Intake → Queued → Active → Verification → On Hold → Completed`).
    - **Mission Control (Scrumban)** — engineering workshop for `track: sprint | runtime` work with explicit **Sprint** vs. **Runtime** swimlane grouping, milestone tags, and WIP counters.
 4. **Roadmap & Sprints View:** Display MOVE's canonical roadmap milestones (`M10`–`M16` parsed from `docs/ROADMAP.md`), sprint progress (`continuity/sprints/SPRINT-*.yaml`), and linked work items per milestone.
-5. **Session History View:** Display a searchable chronological history of MOVE sessions (`S-089` → `S-001` from `continuity/pickup.yaml`, `workbench/outputs/HANDOFF_S-*.md`, and `continuity/quarantine/S-*.json`) with harness badge, anchored SHA, summary, seal status, and 1-click **"Open Handoff"** into the Artifact Inspector.
+5. **Session History View:** Display a searchable chronological history of MOVE sessions (`S-089` → `S-001` from `continuity/pickup.yaml`, `staging/outputs/HANDOFF_S-*.md`, and `continuity/quarantine/S-*.json`) with harness badge, anchored SHA, summary, seal status, and 1-click **"Open Handoff"** into the Artifact Inspector.
 
 ---
 

@@ -38,8 +38,8 @@ sources_checked:
   - "C:/src/move/continuity/events.jsonl"
   - "C:/src/move/continuity/items/OI-harness-tool-sync.yaml"
   - "C:/src/move/continuity/pickup.yaml"
-  - "C:/src/move/workbench/outputs/HANDOFF_S-005_oi_harness_tool_sync_implemented_and_closed.md"
-  - "C:/src/move/workbench/outputs/HANDOFF_S-006_oi_skill_candidates_catalog_catalog_mode_a_vets.md"
+  - "C:/src/move/staging/outputs/HANDOFF_S-005_oi_harness_tool_sync_implemented_and_closed.md"
+  - "C:/src/move/staging/outputs/HANDOFF_S-006_oi_skill_candidates_catalog_catalog_mode_a_vets.md"
 findings_vs_decisions:
   findings:
     - "All four S-005 lifecycle transitions verified present and correctly chained in continuity/events.jsonl (version 1 -> 5, gate PENDING -> CLOSED)."
@@ -85,8 +85,8 @@ This receipt was written after S-005 closed; the item previously had `receipt_re
 - `continuity/events.jsonl`
 - `continuity/items/OI-harness-tool-sync.yaml`
 - `continuity/pickup.yaml`
-- `workbench/outputs/HANDOFF_S-005_oi_harness_tool_sync_implemented_and_closed.md`
-- `workbench/outputs/HANDOFF_S-006_oi_skill_candidates_catalog_catalog_mode_a_vets.md`
+- `staging/outputs/HANDOFF_S-005_oi_harness_tool_sync_implemented_and_closed.md`
+- `staging/outputs/HANDOFF_S-006_oi_skill_candidates_catalog_catalog_mode_a_vets.md`
 
 ## Permitted next
 

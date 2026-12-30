@@ -19,7 +19,7 @@ anchored_sha: "ea934ae"
 closed_at: "2026-12-27T04:08:00-06:00"
 harvest_status: "deferred"
 lessons_learned:
-  - "Enforce ALLOWED_SUFFIXES inside DraftService._resolve_sandboxed() as well as list_drafts() so direct /api/drafts/content and /api/drafts/diff requests cannot read non-allowed suffixes or dotfiles (e.g., workbench/.env or docs/reference/ignored.bin) inside allowed roots."
+  - "Enforce ALLOWED_SUFFIXES inside DraftService._resolve_sandboxed() as well as list_drafts() so direct /api/drafts/content and /api/drafts/diff requests cannot read non-allowed suffixes or dotfiles (e.g., staging/.env or docs/reference/ignored.bin) inside allowed roots."
   - "Restart the local Sync-Tower process (scripts/sync_tower.py stop && ensure) after backend or frontend dist changes; sync_tower.py ensure returns already_listening without reloading a stale process."
   - "Hermes CLI (rich.markdown.Markdown / markdown-it-py) renders http:// Sync-Tower preview links as clickable OSC 8 hyperlinks and inline repo-relative paths cleanly, while file:/// Markdown links degrade to literal text — confirming the Q1+Q2+Q4 harness-adaptive link design."
 findings_vs_decisions:
@@ -47,7 +47,7 @@ Fresh-context Independent Implementation Review and local Gate-4 closeout for `O
 - **Builder Session:** `527c0f02-b086-4a82-901d-b3a2e6ffe590`
 - **Fresh Reviewer Session:** `0221a0cc-9509-47f6-a27f-241d6c271b26` (`ACCEPT` after 3 bounded remediations)
 - **Remediations Applied Prior to Closure:**
-  1. `apps/sync-tower/backend/app/services/draft_service.py` & `apps/sync-tower/backend/tests/test_api_outbox_and_drafts.py` — Enforced `ALLOWED_SUFFIXES` (`.json`, `.md`, `.yaml`, `.yml`) inside `_resolve_sandboxed()` so direct reads/diffs of non-allowed files inside allowed roots return HTTP 403; added regression assertions for `docs/reference/ignored.bin`, `workbench/.env`, absolute Windows paths, and `/etc/passwd`.
+  1. `apps/sync-tower/backend/app/services/draft_service.py` & `apps/sync-tower/backend/tests/test_api_outbox_and_drafts.py` — Enforced `ALLOWED_SUFFIXES` (`.json`, `.md`, `.yaml`, `.yml`) inside `_resolve_sandboxed()` so direct reads/diffs of non-allowed files inside allowed roots return HTTP 403; added regression assertions for `docs/reference/ignored.bin`, `staging/.env`, absolute Windows paths, and `/etc/passwd`.
   2. `docs/operational/artifact-links.md` & `AGENTS.md` — Documented the canonical Q1–Q4 harness-adaptive link convention and CLI usage (`scripts/artifact_links.py`) and linked it from `AGENTS.md` (No-Shelfware operationalization).
   3. Live Sync-Tower runtime (`127.0.0.1:8787`) — Restarted via `scripts/sync_tower.py stop` and `scripts/sync_tower.py ensure --strict` so the live server loads the updated `ALLOWED_ROOTS`, suffix guard, and rebuilt frontend SPA (`dist/assets/index-CniVgFT9.js`).
 - **S-088 Bundled Consumer Audit (`deployment_gate.py`):** Verified `scripts/install_git_hooks.py` (parses `FAIL:` lines on `pre-push`, skips delegation check on `pre-commit`) and `capabilities/skills/devops-pod/references/stage-handoff-contracts.md` (`--mode gate3` contract unchanged) are fully compatible with Check 6 (`delegation_telemetry`). Recorded `Ack-Consumer:` trailers on the closeout commit.
@@ -65,7 +65,7 @@ Fresh-context Independent Implementation Review and local Gate-4 closeout for `O
 - `py -3 -B -m unittest scripts/test_artifact_links.py scripts/test_deployment_gate.py scripts/test_mission_control_handoff.py scripts/test_delegation_telemetry.py -v` → **29/29 PASS**
 - `py -3 -B scripts/verify_move_contracts.py --root "C:\src\move" --strict` → **PASSED (`strict=True`)**
 - `py -3 -B scripts/compile_mission_control.py --root "C:\src\move" --verify` → **PASSED**
-- Live Sync-Tower probes (`http://127.0.0.1:8787`) → **11/11 PASS** (HTTP 200 for `docs/architecture/`, `docs/reference/`, `docs/knowledge/`, `docs/blueprints/`, and `/?tab=drafts&draft=...`; HTTP 403 for `.env`, `docs/blueprints/../../.env`, `docs/reference/ignored.bin`, `workbench/.env`, and absolute paths; SPA bundle contains `docs/architecture` and `URLSearchParams`/`draft` parser).
+- Live Sync-Tower probes (`http://127.0.0.1:8787`) → **11/11 PASS** (HTTP 200 for `docs/architecture/`, `docs/reference/`, `docs/knowledge/`, `docs/blueprints/`, and `/?tab=drafts&draft=...`; HTTP 403 for `.env`, `docs/blueprints/../../.env`, `docs/reference/ignored.bin`, `staging/.env`, and absolute paths; SPA bundle contains `docs/architecture` and `URLSearchParams`/`draft` parser).
 - `py -3 -B scripts/deployment_gate.py --root "C:\src\move" --mode pre-push --base origin/main --head HEAD` & `--mode gate3` → verified after closeout commit with `Ack-Consumer:` trailers.
 
 ## 5. Rollback Plan & Active Holds

@@ -8,13 +8,13 @@ corestream_state:
   reviewer_session_id: "422feee5-53c7-42e5-888d-f7ba6add49ce"
   privacy_tier: "tier-0-public"
   active_agent: "unassigned"
-  research_ref: "workbench/active/parallel-teamwork/run-s077-intake-ranking-routing/result_B_compounding_ranker.md"
+  research_ref: "staging/active/parallel-teamwork/run-s077-intake-ranking-routing/result_B_compounding_ranker.md"
   artifact_pointer: "docs/blueprints/BLUEPRINT_OI-compounding-ranker-wave2.md"
 ---
 
 # Gate-2 Execution Blueprint — Lean Compounding Ranker (Wave 2)
 
-- **Source:** Parallel Teamwork Council (`workbench/active/parallel-teamwork/run-s077-intake-ranking-routing/SUMMARY.md`, Critic Verdict `PASS_WITH_REVISIONS` / Decision D6)
+- **Source:** Parallel Teamwork Council (`staging/active/parallel-teamwork/run-s077-intake-ranking-routing/SUMMARY.md`, Critic Verdict `PASS_WITH_REVISIONS` / Decision D6)
 - **Target Repo & Mode:** `C:\src\move` (`public-engine`)
 - **Privacy Tier & Plane:** `tier-0-public` | `engine`
 - **Prerequisite:** Execute Wave 1a (backlog hygiene) first so post-build dry-run validates against clean open items (`OI-documentation-system` reconciled, `OI-future-repos` parked at `P3-low`).
@@ -124,4 +124,4 @@ Add inside `properties` (neither field is added to `required`):
 - [x] **Blind-Execution Ready:** Exact schema snippet, constants, dedup rules, tie-breaker, output keys, and `R0` verification commands locked.
 - [x] **Delegation Pre-Flight (`config/delegation-scopes.yaml`):** Every slice tagged with abstract scope and zero hardcoded model/provider names; S2/S3 marked disjoint.
 - [x] **Operationalization & Deployment Wiring (No Shelfware):** Live callers verified (`compile_mission_control.py`, `mc_ranker.py`, tests).
-- [x] **Rule 12 Pre-Design Research:** `research_ref` points to existing council design report `workbench/active/parallel-teamwork/run-s077-intake-ranking-routing/result_B_compounding_ranker.md`.
+- [x] **Rule 12 Pre-Design Research:** `research_ref` points to existing council design report `staging/active/parallel-teamwork/run-s077-intake-ranking-routing/result_B_compounding_ranker.md`.

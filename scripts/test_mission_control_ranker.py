@@ -422,8 +422,8 @@ class TestMissionControlDashboardCLI(unittest.TestCase):
 
     def test_expired_lease_not_masked_by_saved_compiled_at(self) -> None:
         # Create minimal pickup.yaml so --pickup can run end-to-end.
-        (self.tmp / "workbench" / "outputs").mkdir(parents=True)
-        (self.tmp / "workbench" / "outputs" / "HANDOFF.md").write_text("# Handoff\n", encoding="utf-8")
+        (self.tmp / "staging" / "outputs").mkdir(parents=True)
+        (self.tmp / "staging" / "outputs" / "HANDOFF.md").write_text("# Handoff\n", encoding="utf-8")
         (self.tmp / "continuity" / "pickup.yaml").write_text(
             yaml.safe_dump(
                 {
@@ -433,7 +433,7 @@ class TestMissionControlDashboardCLI(unittest.TestCase):
                     "return_point": "Test return point",
                     "supersedes": "None",
                     "holds": [],
-                    "sources": {"main": "workbench/outputs/HANDOFF.md"},
+                    "sources": {"main": "staging/outputs/HANDOFF.md"},
                 },
                 sort_keys=False,
             ),

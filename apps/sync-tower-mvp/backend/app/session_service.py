@@ -84,7 +84,7 @@ def _load_leases_by_session(common_root: Path) -> dict[str, list[dict[str, Any]]
 
 def _load_delegations_by_session(move_root: Path, per_session_limit: int = 20) -> dict[str, list[dict[str, Any]]]:
     by_session: dict[str, list[dict[str, Any]]] = {}
-    tel_path = move_root / "workbench" / "active" / "dispatch" / "routing_telemetry.jsonl"
+    tel_path = move_root / "staging" / "active" / "dispatch" / "routing_telemetry.jsonl"
     if not tel_path.is_file():
         return by_session
     try:
@@ -227,7 +227,7 @@ class SessionService:
                 pass
 
         # 2. Also include any HANDOFF_S-*.md files on disk not yet in pickup.yaml
-        outputs_dir = move_root / "workbench" / "outputs"
+        outputs_dir = move_root / "staging" / "outputs"
         if outputs_dir.exists():
             for p in outputs_dir.glob("HANDOFF_S-*.md"):
                 m = SESSION_NUM_RE.search(p.name)
@@ -238,7 +238,7 @@ class SessionService:
                     continue
                 meta = _parse_handoff_meta(p)
                 seal = seals_by_id.get(sid, {})
-                rel_str = f"workbench/outputs/{p.name}"
+                rel_str = f"staging/outputs/{p.name}"
                 sessions[sid] = {
                     "session_id": sid,
                     "topic": meta.get("topic") or p.stem,
@@ -270,7 +270,7 @@ class SessionService:
         else:
             parts.append("s:none")
         parts.append(f"e:{_stat_sig(common_root / 'continuity' / '.mc-local' / 'session-events.jsonl')}")
-        parts.append(f"t:{_stat_sig(move_root / 'workbench' / 'active' / 'dispatch' / 'routing_telemetry.jsonl')}")
+        parts.append(f"t:{_stat_sig(move_root / 'staging' / 'active' / 'dispatch' / 'routing_telemetry.jsonl')}")
         return "|".join(parts)
 
     def list_live_sessions(self, limit_events: int = 40) -> dict[str, Any]:

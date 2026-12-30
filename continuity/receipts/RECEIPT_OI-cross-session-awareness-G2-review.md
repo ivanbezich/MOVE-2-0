@@ -25,7 +25,7 @@ findings_vs_decisions:
 
 # Gate 2 review | Coordination rehearsal
 
-[Gate 1 receipt](RECEIPT_OI-cross-session-awareness-G1.md) · [Concept](../../workbench/active/CONCEPT_OI-cross-session-awareness.md) · [Execution blueprint v0.2](../../workbench/active/BLUEPRINT_OI-cross-session-awareness.md)
+[Gate 1 receipt](RECEIPT_OI-cross-session-awareness-G1.md) · [Concept](../../staging/active/CONCEPT_OI-cross-session-awareness.md) · [Execution blueprint v0.2](../../staging/active/BLUEPRINT_OI-cross-session-awareness.md)
 
 The Solution Architect agent authored v0.1. DAVINCI requested a worked comparison, a retained handoff for an independent reader and explicit boundaries for later adoption. A separate Security agent reviewed the written draft and challenged three gaps. The architect revised the design and Security checked v0.2 again.
 

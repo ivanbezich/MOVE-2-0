@@ -153,7 +153,7 @@ def main() -> int:
     parser.add_argument(
         "--descriptor-dir",
         default=None,
-        help="Optional directory for private project descriptors (e.g. C:/src/users/<user>/workbench/projects)",
+        help="Optional directory for private project descriptors (e.g. C:/src/users/<user>/staging/projects)",
     )
     parser.add_argument(
         "--parent-workspace",
@@ -214,17 +214,17 @@ def main() -> int:
     roots: dict[str, str] = {
         "profile": "profile/",
         "skills": "skills/",
-        "workbench_inbox": "workbench/inbox/",
-        "workbench_active": "workbench/active/",
-        "workbench_outputs": "workbench/outputs/",
+        "staging_inbox": "staging/inbox/",
+        "staging_active": "staging/active/",
+        "staging_outputs": "staging/outputs/",
     }
     dirs = [
         "profile/identity",
         "profile/memory",
         "skills",
-        "workbench/inbox",
-        "workbench/active",
-        "workbench/outputs",
+        "staging/inbox",
+        "staging/active",
+        "staging/outputs",
         "continuity/items",
         "continuity/receipts",
     ]
@@ -248,12 +248,12 @@ def main() -> int:
         "isolation_tier": args.privacy_tier,
         "engine_version": engine_version,
         "profile_write": "approval_required",
-        "workbench_write": "autonomous",
+        "staging_write": "autonomous",
         "secret_env_path": "${MOVE_WORKSPACE_ENV_PATH}",
         "roots": roots,
         "knowledge_index": {
             "drive_folders": drive_folders,
-            "index_path": "workbench/active/galileo-index.json",
+            "index_path": "staging/active/galileo-index.json",
         },
     }
     try:
@@ -287,7 +287,7 @@ def main() -> int:
     ):
         print(
             "ERROR: Data Classification & Per-Plane Isolation privacy guard: refusing to register non-public project descriptor in tier-0-public MOVE Common. "
-            "Pass --descriptor-dir <USER_WORKSPACE>/workbench/projects instead.",
+            "Pass --descriptor-dir <USER_WORKSPACE>/staging/projects instead.",
             file=sys.stderr,
         )
         return 2

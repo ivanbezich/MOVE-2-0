@@ -10,7 +10,7 @@ privacy_tier: "tier-0-public"
 builder_session_id: "e20dd044-b77b-49ba-8091-526de0380693"
 reviewer_session_id: "827eb121-a1c8-46c7-9fa2-0fd677b54e1c"
 blueprint_ref: "docs/blueprints/BLUEPRINT_OI-plain-language-governance-sweep.md"
-research_ref: "workbench/active/oi_plain_language_full_inventory.md"
+research_ref: "staging/active/oi_plain_language_full_inventory.md"
 harvest_status: "complete"
 harvest_audit:
   skill_workflow: "Built glossary-driven linter scripts/lint_plain_language.py and promoted its check to a strict error in scripts/verify_move_contracts.py --strict."

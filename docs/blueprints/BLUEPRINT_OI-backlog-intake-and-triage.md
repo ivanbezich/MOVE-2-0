@@ -13,7 +13,7 @@ corestream_state:
 
 # Gate-2 Execution Blueprint — Hybrid Banded DAG Pending Ranker & In-Session Project Dashboard (`OI-backlog-intake-and-triage`)
 
-- **Source:** Gate-1 Inline Concept Brief approved by Ivan on 2026-12-21 + local Ollama draft (`workbench/active/DRAFT_project_dashboard_skill.md`, reviewed and corrected for frontmatter and `R0` CLI contracts)
+- **Source:** Gate-1 Inline Concept Brief approved by Ivan on 2026-12-21 + local Ollama draft (`staging/active/DRAFT_project_dashboard_skill.md`, reviewed and corrected for frontmatter and `R0` CLI contracts)
 - **Target Repo & Mode:** `C:\src\move` (`public-engine`, `tier-0-public`, zero `personal-intelligence` dependency)
 - **Privacy Tier & Plane:** `tier-0-public` | `engine` (reusable via `--root <ROOT>` across MOVE Common and bootstrapped `user` / `project` / `organization` workspaces under `LAW-06` single-workspace isolation)
 - **Compute Route (`009`-compliant):** Active harness owns model routing (`R0` deterministic Python engine + unit tests + contract verification; `R2` local Ollama already completed the initial `project-dashboard` skill draft; `R4` Frontier handles blueprint/build/review per active harness)
@@ -30,7 +30,7 @@ corestream_state:
    - 5 strict priority bands (zero priority inversion), within-band leverage score, explainable `reasons[]`, `critical_holds[]`, and non-inverting `stale_alerts[]`.
    - Clock-drift-safe `--verify` / `--pickup` comparison (anchoring comparison evaluation to `existing_snapshot["compiled_at"]` while `projection_hash` remains Git SoT-only).
    - Strictly read-only `--dashboard` CLI mode (`--dashboard-format md|json`, `--top N`, `--as-of ISO`) that works on both MOVE Common and any bootstrapped workspace (gracefully handling workspaces without `continuity/pickup.yaml`).
-3. **Portable `<150-line` `project-dashboard` skill** (`capabilities/skills/project-dashboard/SKILL.md` + `capabilities/registry.yaml` entry `cap-project-dashboard`), distilled and repaired from `workbench/active/DRAFT_project_dashboard_skill.md`.
+3. **Portable `<150-line` `project-dashboard` skill** (`capabilities/skills/project-dashboard/SKILL.md` + `capabilities/registry.yaml` entry `cap-project-dashboard`), distilled and repaired from `staging/active/DRAFT_project_dashboard_skill.md`.
 4. **Full `R0` regression suite** (`scripts/test_mc_ranker.py`) and recompiled derived views (`continuity/views/`).
 
 ### Out of Scope (Explicitly Deferred)
@@ -48,7 +48,7 @@ corestream_state:
 - `[EDIT]` `config/schema/mission-control-snapshot.schema.json` — Add optional `ranking` property schema (`as_of`, `ranked_queue`, `waiting_on_upstream`, `critical_holds`, `stale_alerts`, `dependency_health`).
 - `[EDIT]` `scripts/compile_mission_control.py` — Wire `mc_ranker.evaluate_pending_ranker()` into `_build_snapshot()`, add read-only `--dashboard` / `--dashboard-format` / `--top` / `--as-of` CLI flags, anchor `_verify_mission_control()` comparison clock to `existing_snapshot["compiled_at"]`, and add concise Ranked Next & Dependency Health sections to `render_board_md()`.
 - `[EDIT]` `scripts/mc_pickup.py` — Support passing/anchoring `saved["compiled_at"]` when comparing saved vs. fresh snapshot in `report()` so `--pickup` never reports false-positive staleness solely from wall-clock rollover.
-- `[CREATE]` `capabilities/skills/project-dashboard/SKILL.md` — Canonical `<150-line`, `tier-0-public`, `009`-compliant read-only skill wrapping `compile_mission_control.py --root <ROOT> --dashboard` (fixing frontmatter, CLI invocation, holds/closure-gap surfacing, and cross-platform metadata from `workbench/active/DRAFT_project_dashboard_skill.md`).
+- `[CREATE]` `capabilities/skills/project-dashboard/SKILL.md` — Canonical `<150-line`, `tier-0-public`, `009`-compliant read-only skill wrapping `compile_mission_control.py --root <ROOT> --dashboard` (fixing frontmatter, CLI invocation, holds/closure-gap surfacing, and cross-platform metadata from `staging/active/DRAFT_project_dashboard_skill.md`).
 - `[EDIT]` `capabilities/registry.yaml` — Register `cap-project-dashboard` (`name: project-dashboard`, `status: active`, `privacy_tier: tier-0-public`).
 - `[CREATE]` `scripts/test_mc_ranker.py` — Unit & CLI integration tests covering DAG eligibility, priority/deadline inheritance, zero priority inversion, cycle/missing-ref detection, `critical_holds`, `stale_alerts`, `pinned_rank`, `--dashboard` (`md` & `json`) read-only guarantee, `--verify`/`--pickup` clock-drift immunity, and bootstrapped project workspaces without `pickup.yaml`.
 - `[EDIT]` `continuity/views/mission-control-snapshot.json`, `continuity/views/board.md`, `continuity/views/roadmap.mmd` — Recompiled cleanly by `compile_mission_control.py --root .` during Phase 3 `SMOKE-TEST`.

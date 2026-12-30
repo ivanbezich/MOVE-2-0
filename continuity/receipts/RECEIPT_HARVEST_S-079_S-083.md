@@ -20,7 +20,7 @@ harvest_audit:
 findings_vs_decisions:
   findings:
     - "S-079..S-083 diffs already committed on main (d9b18bd..077ec93) with zero candidate_paths inside the quarantine seals."
-    - "workbench/inbox/ contained 2 already-resolved/superseded items and 2 partially addressed S-077/S-078 follow-ups."
+    - "staging/inbox/ contained 2 already-resolved/superseded items and 2 partially addressed S-077/S-078 follow-ups."
   approved_decisions:
     - "Sealed S-079 through S-083 as harvested against RECEIPT_HARVEST_S-079_S-083.md."
     - "Updated author-skill/SKILL.md with <=250-char description budget from S-083."
@@ -48,7 +48,7 @@ lessons_learned:
 | `S-082` | `75bbf2f..75bbf2f` | `harvested` | Locked zero-waste system audit & self-heal plan (no code diff). |
 | `S-083` | `75bbf2f..077ec93` | `harvested` | Trimmed `AGENTS.md` `-64.6%`, trimmed 25 `SKILL.md` descriptions `<=250` chars, extracted 5 `docs/operational/*.md` docs, reconciled 6 ledger mismatches, cleaned critical Python lints (`34/50 -> 43/50 PASS`). |
 
-## Inbox Disposition (`workbench/inbox/`)
+## Inbox Disposition (`staging/inbox/`)
 
 | File | Disposition |
 | :--- | :--- |

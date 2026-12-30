@@ -5,7 +5,7 @@ Zero-LLM Python stdlib CLI that shrinks oversized (>16 KB) JSON, JSONL, log,
 and Markdown/web-extract payloads into compact structural skeletons (~500-1500
 tokens) while atomically caching redacted originals under:
 
-    <active_workspace>/workbench/.cache/raw/<sha256[:16]>.dat
+    <active_workspace>/staging/.cache/raw/<sha256[:16]>.dat
 
 Subcommands:
     skeletonize   Redact, hash, cache, and emit a structural skeleton stub.
@@ -97,7 +97,7 @@ JSON_PATH_TOKEN_RE = re.compile(
 
 
 def cache_raw_dir(workspace: Path) -> Path:
-    return workspace.resolve() / "workbench" / ".cache" / "raw"
+    return workspace.resolve() / "staging" / ".cache" / "raw"
 
 
 def resolve_common_root(workspace: Path) -> Path:
@@ -695,7 +695,7 @@ def cmd_skeletonize(args: argparse.Namespace) -> int:
                     "bytes": byte_count,
                     "lines": line_count,
                     "redacted": redactions,
-                    "cache_rel": f"workbench/.cache/raw/{hash16}.dat",
+                    "cache_rel": f"staging/.cache/raw/{hash16}.dat",
                     "raw_est_tokens": raw_tok,
                     "skeleton_est_tokens": est_tok,
                     "compression_ratio": ratio,
@@ -709,7 +709,7 @@ def cmd_skeletonize(args: argparse.Namespace) -> int:
     else:
         print(
             f"[ARTIFACT_SKELETON hash={hash16} format={fmt} bytes={byte_count} "
-            f"lines={line_count} redacted={redactions} cache=workbench/.cache/raw/{hash16}.dat]"
+            f"lines={line_count} redacted={redactions} cache=staging/.cache/raw/{hash16}.dat]"
         )
         print(
             f"Hint: Use `py -3 -B scripts/artifact_slicer.py peek --hash {hash16} "
@@ -978,7 +978,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_peek.add_argument("--max-bytes", type=int, default=DEFAULT_PEEK_MAX_BYTES)
     p_peek.set_defaults(func=cmd_peek)
 
-    p_gc = sub.add_parser("gc", help="Lease-aware TTL garbage collection for workbench/.cache/raw/.")
+    p_gc = sub.add_parser("gc", help="Lease-aware TTL garbage collection for staging/.cache/raw/.")
     p_gc.add_argument("--workspace", "-w", default=".", help="Active workspace root (default: cwd).")
     p_gc.add_argument("--ttl-hours", type=float, default=DEFAULT_TTL_HOURS)
     p_gc.add_argument("--force", action="store_true", help="Ignore active session leases.")

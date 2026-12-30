@@ -12,7 +12,7 @@ def _yaml_load(raw: str | bytes) -> object:
     return yaml.load(raw, Loader=_YAML_LOADER)
 
 
-ALLOWED_RECEIPT_DIRS = ("continuity/receipts", "workbench/inbox", "workbench/outputs")
+ALLOWED_RECEIPT_DIRS = ("continuity/receipts", "staging/inbox", "staging/outputs")
 
 
 def digest(data):
@@ -104,7 +104,7 @@ def pickup_inputs(root: Path, state, items, events):
     for key, ref in index.get("sources", {}).items():
         if not isinstance(ref, str) or Path(ref).is_absolute():
             raise ValueError("Expected workspace-relative pickup reference")
-        content = local_bytes(root, ref, ("workbench/active", "workbench/outputs", "governance"))
+        content = local_bytes(root, ref, ("staging/active", "staging/outputs", "governance"))
         sources[key] = digest(content) if content is not None else None
     versions["sources"] = sources
     receipts = {}

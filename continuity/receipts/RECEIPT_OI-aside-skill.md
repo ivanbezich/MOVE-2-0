@@ -21,13 +21,13 @@ findings_vs_decisions:
   findings:
     - "Created capabilities/skills/aside/SKILL.md (81 lines, <150 budget) with Mode A, Mode B, Disjoint-File Collision Guard, LAW-06 privacy gate, and 009 harness-owned routing."
     - "Registered cap-aside in capabilities/registry.yaml and wired operational triggers into capabilities/skills/davinci/SKILL.md (111 lines) and AGENTS.md."
-    - "Executed live Mode A isolated subagent spike (573867cc-d2c3-45d0-8d21-b95e9fd06c45) and Mode B bounded capture (workbench/active/aside-spike-capture.md), recorded in workbench/active/SPIKE_OI-aside-skill.md."
+    - "Executed live Mode A isolated subagent spike (573867cc-d2c3-45d0-8d21-b95e9fd06c45) and Mode B bounded capture (staging/active/aside-spike-capture.md), recorded in staging/active/SPIKE_OI-aside-skill.md."
     - "Fresh DEC-06 reviewer (63805dfc-d18d-4788-8033-fff8ff89c2c1) returned VERDICT: ACCEPT with zero defects."
   approved_decisions:
     - "Ivan approved Gate-1 (2026-12-26), Gate-2 (2026-12-26), and Gate-4 local closure (2026-12-26, remote push held) for OI-aside-skill."
   open_items:
     - "Gate-4 Commander sign-off, local git commit, and optional remote push."
-    - "Parked follow-up: workbench/inbox/FOLLOWUP_lead_routing_governance_gap.md."
+    - "Parked follow-up: staging/inbox/FOLLOWUP_lead_routing_governance_gap.md."
   permitted_next:
     - "Present consolidated Gate-4 review package for Ivan's sign-off."
 ---
@@ -42,7 +42,7 @@ Implemented, registered, operationalized, and live-spike-tested the `aside` (`ca
 - `capabilities/registry.yaml` (`cap-aside` registered as `active`)
 - `capabilities/skills/davinci/SKILL.md` (`111` lines, wired into Dynamic Delegation Protocol & `related_skills`)
 - `AGENTS.md` (Operational Conventions: `Lightweight Side-Delegation (cap-aside)`)
-- `workbench/active/SPIKE_OI-aside-skill.md` (Mode A + Mode B live spike evidence)
+- `staging/active/SPIKE_OI-aside-skill.md` (Mode A + Mode B live spike evidence)
 - `docs/blueprints/BLUEPRINT_OI-aside-skill.md` (`EVOLVE` / `AWAITING_GATE_4`)
 
 ## 3. Independent Verification (`DEC-06`)

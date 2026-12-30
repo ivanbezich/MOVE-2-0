@@ -8,7 +8,7 @@ corestream_state:
   active_agent: "antigravity"
   builder_session_id: "243a1233-717b-4ff5-a63f-62c2a669a459"
   reviewer_session_id: "f1518065-8df5-4041-9f80-815b3dfa6249"
-  research_ref: "workbench/active/RESEARCH_OI-seed-module-review.md"
+  research_ref: "staging/active/RESEARCH_OI-seed-module-review.md"
   artifact_pointer: "docs/blueprints/BLUEPRINT_OI-seed-module-review.md"
 ---
 

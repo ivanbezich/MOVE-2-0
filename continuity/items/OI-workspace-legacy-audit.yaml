@@ -23,7 +23,7 @@ depends_on: []
 settled_framing:
 - The retired legacy personal workspace folder under C:\Workspace\ was audited and
   deleted on 2026-12-20 after its 4 tier-0-public skill-vetting reports were SHA-256
-  verified and moved to workbench/inbox/skill-candidates-2026-12-15/ (tracked under
+  verified and moved to staging/inbox/skill-candidates-2026-12-15/ (tracked under
   OI-skill-candidates-catalog).
 - 'Remaining top-level directories observed in C:\Workspace\ on 2026-12-20: .agents,
   free-ai-resource-scout, HKCR, move-sidecar-viewer, proposal_intake, reports, _quarantine.'

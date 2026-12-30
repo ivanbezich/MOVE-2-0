@@ -42,7 +42,7 @@ If the assigned approver is absent and no alternate is confirmed, **hold all app
 6. Return unresolved authority, compliance or economics questions to the coordinator. Identify the requirements ready for technical analysis and those blocked by missing decisions.
 
 ## Outputs
-Return a process map, ownership and decision table, SOP, acceptance examples, measures and open decisions. For each handoff include sender, recipient, payload, acceptance signal and timeout action. Return inline unless a permitted active-workspace workbench destination is named.
+Return a process map, ownership and decision table, SOP, acceptance examples, measures and open decisions. For each handoff include sender, recipient, payload, acceptance signal and timeout action. Return inline unless a permitted active-workspace staging destination is named.
 
 ## Guardrails
 Atomic advisory work only. Do not delegate, appoint people, grant access, contact vendors, commit funds, approve policy, change production state or prescribe software. Never infer consent or access from a proposed role.

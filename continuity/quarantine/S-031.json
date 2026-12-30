@@ -13,7 +13,7 @@
     "continuity/quarantine/S-028.json",
     "continuity/quarantine/S-029.json",
     "continuity/quarantine/S-030.json",
-    "workbench/outputs/HANDOFF_S-030_oi_multiharness_protocol_closure_and_session_clo.md"
+    "staging/outputs/HANDOFF_S-030_oi_multiharness_protocol_closure_and_session_clo.md"
   ],
   "execution_mode": "governed",
   "harvest_status": "harvested",

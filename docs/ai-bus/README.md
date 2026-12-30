@@ -9,7 +9,7 @@ Vendor-neutral asynchronous postal protocol (**Layer 4 / Q3** in [`governance/in
 | Lane | Env Var Binding (Immutable Drive ID) | Local Mount Fallback Env Var | Allowed Content |
 | :--- | :--- | :--- | :--- |
 | **Lane 0 (`tier0`)** | `MOVE_AI_BUS_TIER0_FOLDER_ID` | `MOVE_AI_BUS_TIER0_LOCAL_DIR` | Strictly `tier-0-public` charter (`AGENTS.md`), sanitized `01_Digests/`, `02_Outbox/`, and `03_Inbox/` drops. Safe for free-tier tools. |
-| **Lane 1 (`tier1`)** | `MOVE_PERSONAL_GDRIVE_TIER1_INTAKE_FOLDER_ID` | `MOVE_PERSONAL_GDRIVE_TIER1_INTAKE_LOCAL_DIR` | Personal `tier-1-personal-private` drops (e.g., personal brand guides) destined for a user workspace's `workbench/inbox/ai-bus/`. Never shared with free tiers. |
+| **Lane 1 (`tier1`)** | `MOVE_PERSONAL_GDRIVE_TIER1_INTAKE_FOLDER_ID` | `MOVE_PERSONAL_GDRIVE_TIER1_INTAKE_LOCAL_DIR` | Personal `tier-1-personal-private` drops (e.g., personal brand guides) destined for a user workspace's `staging/inbox/ai-bus/`. Never shared with free tiers. |
 
 | **Pre-Intake (`raw`)** | *(none — human-only)* | *(none — never scanned)* | `00_MOVE_Engine/00_Raw_Staging/` — rough, unstamped, pre-`R0` drafts (`RAW-YYYY-MM-DD-<slug>`). Never scanned by `ai_bus.py` or indexed by `cap-galileo`. Sanitize, convert to `.md`, add `ai_bus_stamp:`, then route to Lane 0 or Lane 1 and archive the original in `09_Archive/`. |
 
@@ -42,7 +42,7 @@ python "C:\src\move\scripts\ai_bus.py" dispatch `
   --workspace-descriptor "C:\src\move\workspaces\descriptors\ivan-bezich.yaml" `
   --title "Vendor Architecture Comparison" `
   --objective "Compare two public caching patterns for MOVE CLI." `
-  --prompt-file "C:\src\users\ivan-bezich\workbench\active\prompt.md" `
+  --prompt-file "C:\src\users\ivan-bezich\staging\active\prompt.md" `
   --item-id "OI-async-ai-bus" `
   --print-paste-bundle
 ```
@@ -78,4 +78,4 @@ python "C:\src\move\scripts\ai_bus.py" ingest `
 1. Run `dispatch ... --print-paste-bundle` (or attach `01_AI_Bus/AGENTS.md` + `01_Digests/*.md` + `02_Outbox/ENV-*.md`).
 2. Paste the bundle into any web chat (ChatGPT, Claude, Copilot, DeepSeek, Gemini).
 3. Save the AI's stamped Markdown response into `03_Inbox/` (`tier-0-public`) or your `tier-1-personal-private` intake folder (for personal assets).
-4. Run `ingest` (or let Mission Control `intake-check` alert you on next session start) to vet and stage the package into `<workspace>/workbench/inbox/ai-bus/<lane>/<drop_id>/` with `approval_status: pending_human_review`.
+4. Run `ingest` (or let Mission Control `intake-check` alert you on next session start) to vet and stage the package into `<workspace>/staging/inbox/ai-bus/<lane>/<drop_id>/` with `approval_status: pending_human_review`.

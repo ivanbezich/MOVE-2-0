@@ -38,7 +38,7 @@ lessons_learned:
 - **Verdict:** `ACCEPT` (`reviewer_session_id: f57da6a8-ba03-4c76-bab0-90bfbf5d64c6` != `builder_session_id: 11e6eb76-e77f-4ec7-bec0-0e20023d5d08`)
 - **Compliance Verified:**
   - MOVE `Rule 5` (no hardcoded model/provider routing in tracked Git files; abstract `lane` and `pool` identifiers only; optional `local_profile_hint` strictly in gitignored `continuity/.mc-local/`).
-  - Strictly report-only off-hours safety (all 7 catalog tasks read-only; writes only to `workbench/outputs/MORNING_BRIEF.md` and `continuity/.mc-local/night-crew/`).
+  - Strictly report-only off-hours safety (all 7 catalog tasks read-only; writes only to `staging/outputs/MORNING_BRIEF.md` and `continuity/.mc-local/night-crew/`).
   - Zero-HTTP-`schtasks` boundary (`--install-schtasks` is CLI-only).
 
 ## Verification Evidence

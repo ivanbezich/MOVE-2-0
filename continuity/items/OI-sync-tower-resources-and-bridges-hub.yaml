@@ -20,7 +20,7 @@ domain_lead: cap-devops-pod
 needs_ivan: false
 builder_session_id: S-130
 reviewer_session_id: S-142
-blueprint_ref: workbench/active/BLUEPRINT_sync_tower_resources_and_bridges_hub.md
+blueprint_ref: staging/active/BLUEPRINT_sync_tower_resources_and_bridges_hub.md
 next_action: Run fresh DEC-06 Independent Implementation Review on ee66cb0 (Slices
   1-2) and wire remaining bridge config entrypoints.
 receipt_ref: continuity/receipts/RECEIPT_OI-sync-tower-resources-and-bridges-hub.md
@@ -34,7 +34,7 @@ updated_at: '2026-12-29T16:53:01Z'
 version: 5
 last_session_id: S-130
 anchored_sha: ee66cb0
-handoff_ref: workbench/outputs/HANDOFF_S-130_resources_bridges_hub_slices_1_2_shipped_at_ee66.md
+handoff_ref: staging/outputs/HANDOFF_S-130_resources_bridges_hub_slices_1_2_shipped_at_ee66.md
 provenance:
   source: seed-vault-vetting
   source_ref: SEED-017

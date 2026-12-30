@@ -15,7 +15,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 
 from .artifact_service import ArtifactAccessError, ArtifactService
 from .config import MvpSettings, get_anchored_sha
-from .inbox_service import InboxService, OracleBridgeError, WorkbenchMoveError
+from .inbox_service import InboxService, OracleBridgeError, StagingMoveError
 from .night_crew_service import NightCrewService
 from .outbox_service import OutboxService
 from .resources_hub_service import ResourcesHubService
@@ -182,12 +182,12 @@ class SyncTowerMvpHandler(BaseHTTPRequestHandler):
 
             if path == "/api/inbox":
                 limit_receipts = max(1, min(int(qs.get("limit_receipts", ["20"])[0]), 100))
-                limit_workbench = max(1, min(int(qs.get("limit_workbench", ["50"])[0]), 200))
+                limit_staging = max(1, min(int(qs.get("limit_staging", ["50"])[0]), 200))
                 force_refresh = qs.get("force", ["0"])[0].lower() in {"1", "true", "yes"}
                 self._send_json(
                     InboxService(cfg).get_inbox_state(
                         limit_receipts=limit_receipts,
-                        limit_workbench=limit_workbench,
+                        limit_staging=limit_staging,
                         force_refresh=force_refresh,
                     )
                 )
@@ -335,8 +335,8 @@ class SyncTowerMvpHandler(BaseHTTPRequestHandler):
                 self._send_json({"transition": result, "overview": snap_svc.get_overview(active_id)})
                 return
 
-            if path == "/api/inbox/workbench/move":
-                result = InboxService(cfg).move_workbench_item(
+            if path == "/api/inbox/staging/move":
+                result = InboxService(cfg).move_staging_item(
                     str(body.get("path") or ""),
                     str(body.get("destination") or ""),
                     on_conflict=str(body.get("on_conflict") or "error"),
@@ -354,7 +354,7 @@ class SyncTowerMvpHandler(BaseHTTPRequestHandler):
             self._send_json({"error": f"Unknown POST endpoint: {path}"}, HTTPStatus.NOT_FOUND)
         except OracleBridgeError as exc:
             self._send_json({"error": str(exc)}, exc.status_code)
-        except WorkbenchMoveError as exc:
+        except StagingMoveError as exc:
             self._send_json({"error": str(exc)}, exc.status_code)
         except KeyError as exc:
             self._send_json({"error": str(exc)}, HTTPStatus.NOT_FOUND)

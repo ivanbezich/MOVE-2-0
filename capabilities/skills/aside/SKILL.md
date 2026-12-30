@@ -49,7 +49,7 @@ Invoke whenever the user prefixes a side-request with `/aside`, *"on the side"*,
 
 1. **Classify Mode & Enforce Gates:**
    - **Mode A (`read_only`):** Side-questions, governance spot-audits, or quick file checks. Strictly zero writes.
-   - **Mode B (`bounded_write`):** Non-overlapping housekeeping (e.g., logging to `workbench/inbox/` or `seed.py new`). Enforce the 5 Red Lines (no `profile/` writes, no Tier-2 secrets, no remote push, no external spend, no destructive ops).
+   - **Mode B (`bounded_write`):** Non-overlapping housekeeping (e.g., logging to `staging/inbox/` or `seed.py new`). Enforce the 5 Red Lines (no `profile/` writes, no Tier-2 secrets, no remote push, no external spend, no destructive ops).
    - **Privacy Gate:** If `privacy_tier` is `tier-1-*`, restrict dispatch to local, private-tunneled, or approved ZDR endpoints — never external free/logging APIs.
 
 2. **Build Minimal Side-Contract (`<=500` tokens):**
@@ -78,4 +78,4 @@ Invoke whenever the user prefixes a side-request with `/aside`, *"on the side"*,
 - **Disjoint-File Collision Guard:** Mode B never touches `forbidden_paths` or in-flight main-thread files.
 - **Zero Destructive Git Ops:** Side-workers never run `git checkout`, `git reset`, `git stash`, or `git push`.
 - **Harness-Owned Routing:** Zero hardcoded model or provider names.
-- **No `./.tmp/` Scratch Files:** Write transient artifacts only to `<active_workspace>/workbench/{inbox,active,outputs}/`.
+- **No `./.tmp/` Scratch Files:** Write transient artifacts only to `<active_workspace>/staging/{inbox,active,outputs}/`.

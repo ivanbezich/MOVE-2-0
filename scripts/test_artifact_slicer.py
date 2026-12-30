@@ -35,7 +35,7 @@ class TestArtifactSlicer(unittest.TestCase):
             rc, out, err = _run_cli(["skeletonize", "--input", str(small), "--workspace", str(ws)])
             self.assertEqual(rc, 0, err)
             self.assertEqual(out, "INFO hello world\n")
-            self.assertFalse((ws / "workbench" / ".cache" / "raw").exists())
+            self.assertFalse((ws / "staging" / ".cache" / "raw").exists())
 
     def test_secret_redaction_before_caching(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -178,7 +178,7 @@ class TestArtifactSlicer(unittest.TestCase):
     def test_gc_respects_active_leases_and_ttl(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             ws = Path(tmp)
-            raw_dir = ws / "workbench" / ".cache" / "raw"
+            raw_dir = ws / "staging" / ".cache" / "raw"
             raw_dir.mkdir(parents=True)
             old_blob = raw_dir / "1111111111111111.dat"
             new_blob = raw_dir / "2222222222222222.dat"
@@ -219,7 +219,7 @@ class TestArtifactSlicer(unittest.TestCase):
     def test_gc_respects_active_sessions(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             ws = Path(tmp)
-            raw_dir = ws / "workbench" / ".cache" / "raw"
+            raw_dir = ws / "staging" / ".cache" / "raw"
             raw_dir.mkdir(parents=True)
             old_blob = raw_dir / "3333333333333333.dat"
             old_blob.write_bytes(b"stale")

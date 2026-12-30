@@ -28,7 +28,7 @@ class SyncTowerMvpBackendTests(unittest.TestCase):
         (self.root / "continuity" / "receipts").mkdir(parents=True)
         (self.root / "continuity" / "sprints").mkdir(parents=True)
         (self.root / "docs" / "blueprints").mkdir(parents=True)
-        (self.root / "workbench" / "outputs").mkdir(parents=True)
+        (self.root / "staging" / "outputs").mkdir(parents=True)
         (self.root / "workspaces" / "descriptors").mkdir(parents=True)
 
         # Seed snapshot
@@ -110,10 +110,10 @@ class SyncTowerMvpBackendTests(unittest.TestCase):
             json.dumps(snapshot), encoding="utf-8"
         )
         (self.root / "continuity" / "pickup.yaml").write_text(
-            "current: session-s-089\nlatest_session: S-089\nlast_harness: antigravity\nholds:\n  - No push\nsources:\n  session-s-089: workbench/outputs/HANDOFF_S-089_test.md\n",
+            "current: session-s-089\nlatest_session: S-089\nlast_harness: antigravity\nholds:\n  - No push\nsources:\n  session-s-089: staging/outputs/HANDOFF_S-089_test.md\n",
             encoding="utf-8",
         )
-        (self.root / "workbench" / "outputs" / "HANDOFF_S-089_test.md").write_text(
+        (self.root / "staging" / "outputs" / "HANDOFF_S-089_test.md").write_text(
             "---\nsession_id: S-089\ntopic: test-topic\nharness: antigravity\nanchored_sha: 0e03c5b\ncreated_at: 2026-12-27T10:00:00Z\n---\n- **Goal** — Ship v0.2\n",
             encoding="utf-8",
         )
@@ -226,8 +226,8 @@ class SyncTowerMvpBackendTests(unittest.TestCase):
             move_root = base / "move"
             (move_root / "workspaces" / "descriptors").mkdir(parents=True)
 
-            # Sibling <parent>/users/<user>/workbench/projects descriptor
-            sibling_projects = base / "users" / "sample-user" / "workbench" / "projects"
+            # Sibling <parent>/users/<user>/staging/projects descriptor
+            sibling_projects = base / "users" / "sample-user" / "staging" / "projects"
             sibling_projects.mkdir(parents=True)
             sibling_ws_root = base / "sibling-ws"
             sibling_ws_root.mkdir()
@@ -333,7 +333,7 @@ class SyncTowerMvpBackendTests(unittest.TestCase):
         self.assertEqual(code, 200)
         self.assertEqual(sess["total"], 1)
         self.assertEqual(sess["sessions"][0]["session_id"], "S-089")
-        self.assertEqual(sess["sessions"][0]["handoff_path"], "workbench/outputs/HANDOFF_S-089_test.md")
+        self.assertEqual(sess["sessions"][0]["handoff_path"], "staging/outputs/HANDOFF_S-089_test.md")
         self.assertEqual(sess["sessions"][0]["quarantine_status"], "pending_audit")
 
     def test_transition_cli_contract_per_action(self) -> None:
@@ -392,7 +392,7 @@ class SyncTowerMvpBackendTests(unittest.TestCase):
         self.assertEqual(code, 200)
         self.assertEqual(sess["total"], 1)
         self.assertEqual(sess["sessions"][0]["session_id"], "S-089")
-        self.assertEqual(sess["sessions"][0]["handoff_path"], "workbench/outputs/HANDOFF_S-089_test.md")
+        self.assertEqual(sess["sessions"][0]["handoff_path"], "staging/outputs/HANDOFF_S-089_test.md")
         self.assertEqual(sess["sessions"][0]["quarantine_status"], "pending_audit")
 
     def test_outbox_dispatch_and_q3_privacy_guard(self) -> None:
@@ -587,7 +587,7 @@ class SyncTowerMvpBackendTests(unittest.TestCase):
                 {
                     "status": "completed",
                     "resolution_note": "Done in test",
-                    "receipt_path": f"workbench/active/dispatch/receipts/{msg_id}.json",
+                    "receipt_path": f"staging/active/dispatch/receipts/{msg_id}.json",
                 }
             ).encode("utf-8"),
             headers={"Content-Type": "application/json"},
@@ -598,7 +598,7 @@ class SyncTowerMvpBackendTests(unittest.TestCase):
             body = json.loads(resp.read().decode("utf-8"))
         self.assertEqual(body["message"]["status"], "completed")
         self.assertEqual(body["message"]["resolution_note"], "Done in test")
-        self.assertEqual(body["message"]["receipt_path"], f"workbench/active/dispatch/receipts/{msg_id}.json")
+        self.assertEqual(body["message"]["receipt_path"], f"staging/active/dispatch/receipts/{msg_id}.json")
         self.assertIn("updated_at", body["message"])
 
         # Invalid status -> 400
@@ -631,7 +631,7 @@ class SyncTowerMvpBackendTests(unittest.TestCase):
 
         active_dir = self.root / "continuity" / ".mc-local" / "active-sessions"
         leases_dir = self.root / "continuity" / "leases"
-        dispatch_dir = self.root / "workbench" / "active" / "dispatch"
+        dispatch_dir = self.root / "staging" / "active" / "dispatch"
         active_dir.mkdir(parents=True, exist_ok=True)
         leases_dir.mkdir(parents=True, exist_ok=True)
         dispatch_dir.mkdir(parents=True, exist_ok=True)
@@ -649,7 +649,7 @@ class SyncTowerMvpBackendTests(unittest.TestCase):
                     "mode": "writer",
                     "branch": "main",
                     "start_sha": "oldsha1",
-                    "handoff_ref": "workbench/outputs/HANDOFF_S-089_test.md",
+                    "handoff_ref": "staging/outputs/HANDOFF_S-089_test.md",
                     "active_lead": "davinci",
                     "active_items": ["OI-alpha"],
                     "resource_claims": ["pickup.yaml"],

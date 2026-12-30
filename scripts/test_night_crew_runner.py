@@ -17,7 +17,7 @@ class TestNightCrewRunner(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = Path(tempfile.mkdtemp(prefix="move-night-crew-"))
         (self.tmp / "continuity" / "quarantine").mkdir(parents=True, exist_ok=True)
-        (self.tmp / "workbench" / "outputs").mkdir(parents=True, exist_ok=True)
+        (self.tmp / "staging" / "outputs").mkdir(parents=True, exist_ok=True)
 
     def test_default_config_initializes_all_catalog_tasks(self) -> None:
         cfg = ncr.load_config(self.tmp)

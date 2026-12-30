@@ -13,7 +13,7 @@ anchored_sha: "96cfbc8"
 harvest_status: "complete"
 harvest_audit:
   skill_workflow: "Created and registered cap-project-dashboard (capabilities/skills/project-dashboard/SKILL.md, 82 lines) as a strictly read-only, 009/LAW-01/LAW-06-compliant in-session dashboard over compile_mission_control.py --dashboard."
-  prompt_pattern: "Delegated the initial tier-0-public skill draft to local Ollama (qwen3:8b, profile=code, node=local) in workbench/active/DRAFT_project_dashboard_skill.md while executing COREspark/COREpulse design interactively, saving frontier credits."
+  prompt_pattern: "Delegated the initial tier-0-public skill draft to local Ollama (qwen3:8b, profile=code, node=local) in staging/active/DRAFT_project_dashboard_skill.md while executing COREspark/COREpulse design interactively, saving frontier credits."
   template_boilerplate: "Extended work-item.schema.json (priority with legacy alias normalization, appetite, due_at, pinned_rank, consequence_of_waiting) and mission-control-snapshot.schema.json (ranking section) with full backwards compatibility."
   decision_lesson: "Keep lease expiry evaluation strictly on the live UTC clock while anchoring only derived ranking comparisons to saved compiled_at during --verify/--pickup, preventing both clock-rollover staleness and expired-lease masking."
   identity_context: "No profile/ updates needed; MOVE Common tier-0-public engine changes only (profile_write: approval_required preserved)."

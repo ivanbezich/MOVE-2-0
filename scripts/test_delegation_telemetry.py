@@ -160,7 +160,7 @@ class TestDelegationTelemetry(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             (root / "continuity").mkdir(parents=True)
-            (root / "workbench" / "outputs").mkdir(parents=True)
+            (root / "staging" / "outputs").mkdir(parents=True)
             pickup = {
                 "current": "mission-control",
                 "scope": "Initial",
@@ -192,7 +192,7 @@ class TestDelegationTelemetry(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             (root / "continuity" / ".mc-local").mkdir(parents=True)
-            (root / "workbench" / "outputs").mkdir(parents=True)
+            (root / "staging" / "outputs").mkdir(parents=True)
             pickup = {
                 "current": "mission-control",
                 "scope": "Initial",
@@ -214,7 +214,7 @@ class TestDelegationTelemetry(unittest.TestCase):
                 ),
                 encoding="utf-8",
             )
-            rt = root / "workbench" / "active" / "dispatch"
+            rt = root / "staging" / "active" / "dispatch"
             delegation_telemetry.record_delegation_event(
                 rt,
                 scope="coding",
@@ -314,7 +314,7 @@ class TestDelegationTelemetry(unittest.TestCase):
             with mock.patch.dict(os.environ, {"MOVE_DISPATCH_DIR": str(env_override)}):
                 self.assertEqual(
                     mission_control_dispatch.default_runtime_dir(root=explicit_root),
-                    explicit_root.resolve() / "workbench" / "active" / "dispatch",
+                    explicit_root.resolve() / "staging" / "active" / "dispatch",
                 )
                 self.assertEqual(
                     mission_control_dispatch.default_runtime_dir(),
@@ -328,7 +328,7 @@ class TestDelegationTelemetry(unittest.TestCase):
             with mock.patch.dict(os.environ, {"MOVE_DISPATCH_DIR": str(env_override)}):
                 self.assertEqual(
                     delegation_telemetry.default_runtime_dir(root=explicit_root),
-                    explicit_root.resolve() / "workbench" / "active" / "dispatch",
+                    explicit_root.resolve() / "staging" / "active" / "dispatch",
                 )
                 self.assertEqual(
                     delegation_telemetry.default_runtime_dir(),

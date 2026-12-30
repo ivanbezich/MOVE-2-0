@@ -79,14 +79,14 @@
     "scripts/sync_tower.py",
     "scripts/test_move_ai_bus.py",
     "scripts/test_sync_tower.py",
-    "workbench/active/BLUEPRINT_OI-cross-session-awareness.md",
-    "workbench/active/CONCEPT_OI-cross-session-awareness.md",
-    "workbench/outputs/G4_MC1_return.md"
+    "staging/active/BLUEPRINT_OI-cross-session-awareness.md",
+    "staging/active/CONCEPT_OI-cross-session-awareness.md",
+    "staging/outputs/G4_MC1_return.md"
   ],
   "execution_mode": "fast-track",
   "harvest_status": "harvested",
   "candidate_paths": [],
   "created_at": "2026-12-24T12:54:55Z",
   "harvested_at": "2026-12-25T09:23:24Z",
-  "harvest_receipt_ref": "workbench/outputs/HARVEST_S-032_to_S-047_summary.md"
+  "harvest_receipt_ref": "staging/outputs/HARVEST_S-032_to_S-047_summary.md"
 }

@@ -11,7 +11,7 @@ corestream_state:
 
 # Gate-2 Execution Blueprint — Sync-Tower Dual-Deck Alignment (`OI-sync-tower-dual-deck-alignment`)
 
-- **Source:** `workbench/active/oi_sync_tower_dual_deck_scope_plan.md`, `continuity/items/OI-sync-tower-dual-deck-alignment.yaml`, and `cap-ux-ui-engineer` (`OI-move-ui-module` Gate-4 CLOSED — Proving Ground #1).
+- **Source:** `staging/active/oi_sync_tower_dual_deck_scope_plan.md`, `continuity/items/OI-sync-tower-dual-deck-alignment.yaml`, and `cap-ux-ui-engineer` (`OI-move-ui-module` Gate-4 CLOSED — Proving Ground #1).
 - **Target Repo & Mode:** `C:\src\move` (`public-engine`, `tier-0-public`, zero `personal-intelligence` dependency).
 - **Privacy Tier & Plane:** `tier-0-public` | `engine`.
 - **Execution Mode & Hints (`009`):** `governed` (5 Red Lines + `DEC-06`) | `execution_hints` per slice below.

@@ -5,7 +5,7 @@ status: CLOSED
 verdict: ACCEPT
 builder_session_id: "S-125"
 reviewer_session_id: "0e58d26e-a164-45b2-9ee6-0ddc2f772fbf"
-blueprint_ref: workbench/active/BLUEPRINT_sync_tower_unified_inbox.md
+blueprint_ref: staging/active/BLUEPRINT_sync_tower_unified_inbox.md
 harvest_status: "complete"
 closed_at: "2026-12-29T02:53:00Z"
 harvest_audit:

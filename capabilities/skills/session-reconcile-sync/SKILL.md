@@ -1,7 +1,7 @@
 ---
 name: session-reconcile-sync
 capability_id: cap-session-reconcile-sync
-description: "Use at start or during reconciliation to sync Git, inspect continuity files, check workbench, reconcile skipped work, curate inbox with Ivan, and update Notion."
+description: "Use at start or during reconciliation to sync Git, inspect continuity files, check staging, reconcile skipped work, curate inbox with Ivan, and update Notion."
 version: "0.2.0"
 author: hermes-agent
 license: MIT
@@ -40,13 +40,13 @@ Ensures Hermes behaves as a stateless reconciler over shared MOVE 2.0 Git, `cont
    - Run read-only AI Bus intake check: `python "C:\src\move\scripts\ai_bus.py" intake-check --workspace-descriptor "C:\src\move\workspaces\descriptors\<your-workspace>.yaml" --write-status "C:\src\move\continuity\views\ai-bus-intake-status.json" --allow-unconfigured`.
    - Check `git -C "C:\src\move" status --short` and `git -C "C:\src\move" log -n 10 --oneline` (plus `git -C "C:\src\users\<user>" status --short` for the active user workspace).
    - Read `C:\src\move\continuity\current-state.yaml` and recent receipts in `C:\src\move\continuity\receipts\`.
-   - List and read any pending files in `C:\src\users\<user>\workbench\inbox\` (plus check `active/` and `outputs/`).
+   - List and read any pending files in `C:\src\users\<user>\staging\inbox\` (plus check `active/` and `outputs/`).
 3. **Compute & Privacy Routing:**
    - The active harness decides model routing. Never prescribe models or `config/routing.yaml`; never send `tier-1-personal-private` data to AutoClaw or free/logging endpoints.
 4. **Present a Compact Delta Brief to Ivan:**
-   - Summarize: (a) `OI-*` / milestone items closed or updated since the last Hermes run, (b) newly added `open_items` or `permitted_next` in `continuity/current-state.yaml`, (c) pending `workbench/inbox/` proposals and pending AI Bus intake packages (`ai-bus-intake-status.json`) awaiting vetting, promotion, or discard, and (d) any Notion Command Center drift.
+   - Summarize: (a) `OI-*` / milestone items closed or updated since the last Hermes run, (b) newly added `open_items` or `permitted_next` in `continuity/current-state.yaml`, (c) pending `staging/inbox/` proposals and pending AI Bus intake packages (`ai-bus-intake-status.json`) awaiting vetting, promotion, or discard, and (d) any Notion Command Center drift.
 5. **Curate & Sync (After Ivan Confirms):**
-   - Promote approved `workbench/inbox/` items to `workbench/active/` or `workbench/outputs/` (never write `profile/` without explicit approval — `profile_write: approval_required`).
+   - Promote approved `staging/inbox/` items to `staging/active/` or `staging/outputs/` (never write `profile/` without explicit approval — `profile_write: approval_required`).
    - Update `C:\src\move\continuity\current-state.yaml` and write/update `C:\src\move\continuity\receipts\` when closing a milestone.
    - Re-run `python "C:\src\move\scripts\verify_move_contracts.py" --root "C:\src\move" --strict` and invoke `C:\src\move\capabilities\skills\scriba\SKILL.md` to truth-check, emit projection deltas, or process `Sync-Needed` commits.
 6. **Isolation & Token Budget Guardrails:**

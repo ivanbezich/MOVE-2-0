@@ -25,7 +25,7 @@ class Case:
     limits: str = field(init=False, default=(
         "Advisory only. No tools, workspace use, writes, external calls, delegation or gate decisions."
     ))
-    source: str = field(init=False, default="workbench/active/WALKTHROUGH_OI-cross-session-awareness.md")
+    source: str = field(init=False, default="staging/active/WALKTHROUGH_OI-cross-session-awareness.md")
     premise: int = field(init=False, default=1)
     tick: int = field(init=False, default=10)
     deadline: int = field(init=False, default=20)

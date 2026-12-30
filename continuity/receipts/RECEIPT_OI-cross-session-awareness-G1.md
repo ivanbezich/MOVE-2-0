@@ -32,6 +32,6 @@ findings_vs_decisions:
 
 Ivan answered “yes” to “Ivan, do you approve Gate 1 for Mission Control — Multi-Topic Orchestration & Continuity?” in this Codex session. The digest above identifies the presented draft before its status update.
 
-[Approved concept](../../workbench/active/CONCEPT_OI-cross-session-awareness.md) · [Coordination card](../items/OI-cross-session-awareness.yaml) · [Prior checkpoint](RECEIPT_OI-pr-ai-bus.md)
+[Approved concept](../../staging/active/CONCEPT_OI-cross-session-awareness.md) · [Coordination card](../items/OI-cross-session-awareness.yaml) · [Prior checkpoint](RECEIPT_OI-pr-ai-bus.md)
 
 HARVEST found no additional candidate in the approval exchange. MC7 remains provisional, as do the earlier 29 handles. No unseen conversations were assessed.

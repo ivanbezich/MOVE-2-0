@@ -13,7 +13,7 @@ corestream_state:
 
 # Gate-2 Execution Blueprint — S.E.E.D. (`seed-pipeline`) Onboarding & MOVE 2.0 Alignment
 
-- **Source:** `OI-seed-migration` + `workbench/active/VET_2026-12-21-seed-pipeline.md` + Commander request ("run it through CORE, vet to guarantee alignment")
+- **Source:** `OI-seed-migration` + `staging/active/VET_2026-12-21-seed-pipeline.md` + Commander request ("run it through CORE, vet to guarantee alignment")
 - **Target Repo & Mode:** `C:\src\seed-pipeline` (`mode: public-engine`) + `C:\src\move` (`tier-0-public` registry/skill registration). `C:\src\seed-vault` (`mode: private-vault`) stays strictly local-only and out of Common.
 - **Privacy Tier & Plane:** `tier-0-public` | `personal` (engine & capability wrapper only; zero `tier-1-personal-private` drafts touched or copied)
 - **Compute Route:** `R0` deterministic CLI/lint/contract checks + active harness execution (`009` neutral)

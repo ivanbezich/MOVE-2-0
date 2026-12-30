@@ -77,7 +77,7 @@ python3 -B scripts/ai_bus.py project --workspace-descriptor workspaces/descripto
 
 ### Personal AI Bus (tier-1-personal-private)
 
-**From `<user-workspace>/workbench/active/`:**
+**From `<user-workspace>/staging/active/`:**
 
 ```powershell
 python project_personal_ai_bus.py

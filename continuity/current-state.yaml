@@ -168,7 +168,7 @@ permitted_next:
   - "M11-zero-tax-guardrails-ipc-cockpit is CLOSED (RECEIPT_M11-zero-tax-guardrails-ipc-cockpit.md)."
   - "M10-move-2-1-unification is CLOSED (RECEIPT_M10-move-2-1-unification.md); OI-participant-onboarding and OI-topic-handoff-pilot are archived (0 remaining HALTED items)."
   - "OI-backlog-intake-and-triage is CLOSED (RECEIPT_OI-backlog-intake-and-triage.md): use compile_mission_control.py --root <ROOT> --dashboard --top 5 or cap-project-dashboard read-only across MOVE Common and bootstrapped projects."
-  - "MOVE 2.1 (M09-move-2-1-holonic-architecture) is CLOSED and active: provision isolated personal project workspaces via scripts/provision_workspace.py --type project --descriptor-dir C:/src/users/ivan-bezich/workbench/projects and operate within the 5 Red Lines."
+  - "MOVE 2.1 (M09-move-2-1-holonic-architecture) is CLOSED and active: provision isolated personal project workspaces via scripts/provision_workspace.py --type project --descriptor-dir C:/src/users/ivan-bezich/staging/projects and operate within the 5 Red Lines."
   - "Use governance/everyday-continuity.md and scripts/mc_handoff.py for everyday coordinator handoffs."
   - "Holds remain active on unapproved external spending, unauthorized remote git push, and unattended code-edit daemons."
 

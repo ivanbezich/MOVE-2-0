@@ -36,10 +36,10 @@ findings_vs_decisions:
 
 # Increment 1 closed | Offline coordination rehearsal
 
-Ivan approved Gate 4 for the [reviewed implementation](../../workbench/active/BLUEPRINT_OI-cross-session-awareness.md) after the [independent retest](RECEIPT_OI-cross-session-awareness-retest.md) resolved the [original hold](../../workbench/active/EVAL_OI-cross-session-awareness.md). The retained summaries and their hashes remain exercise evidence only.
+Ivan approved Gate 4 for the [reviewed implementation](../../staging/active/BLUEPRINT_OI-cross-session-awareness.md) after the [independent retest](RECEIPT_OI-cross-session-awareness-retest.md) resolved the [original hold](../../staging/active/EVAL_OI-cross-session-awareness.md). The retained summaries and their hashes remain exercise evidence only.
 
-The [walkthrough](../../workbench/active/WALKTHROUGH_OI-cross-session-awareness.md) records the manual baseline. Both readers recovered seven facts. No measured human productivity benefit, automatic recognition quality or real cross-provider interoperability follows from this result.
+The [walkthrough](../../staging/active/WALKTHROUGH_OI-cross-session-awareness.md) records the manual baseline. Both readers recovered seven facts. No measured human productivity benefit, automatic recognition quality or real cross-provider interoperability follows from this result.
 
 The closure changes project records only. No additional rollout evaluation was triggered. No adapter, skill, governance, profile or private inbox change was proposed. The AI Bus was unconfigured at closeout, so remote contents were unknown. HARVEST found no additional distinct candidate in the authorized closeout discussion. The 30 provisional handles remain unpromoted.
 
-Continue with [Increment 2](../../workbench/active/CONCEPT_OI-topic-handoff-pilot.md). Its approval is independent of this closure.
+Continue with [Increment 2](../../staging/active/CONCEPT_OI-topic-handoff-pilot.md). Its approval is independent of this closure.

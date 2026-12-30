@@ -64,7 +64,7 @@ Use a zero-cost, local, read-only Mermaid validator with a deterministic non-zer
 ## Artifact Placement & `.gitignore`
 
 - Mermaid sources (`.mmd` or inline fenced blocks in Markdown): committed in Git.
-- Rendered outputs (`.excalidraw`, `.svg`, `.png`): disposable build artifacts under `workbench/outputs/diagrams/` (gitignored). `workbench/outputs/diagrams/` is added to the repository `.gitignore`.
+- Rendered outputs (`.excalidraw`, `.svg`, `.png`): disposable build artifacts under `staging/outputs/diagrams/` (gitignored). `staging/outputs/diagrams/` is added to the repository `.gitignore`.
 
 ## Non-Goals
 

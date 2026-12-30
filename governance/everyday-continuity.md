@@ -12,7 +12,7 @@ The three coordinator trials covered context recovery, continuation of unfinishe
 
 ## At session close
 
-Write one short note per topic in the active workspace’s workbench/outputs directory. Give the next coordinator its path. Respect the workspace’s privacy tier and link to authorized evidence without copying private context or chat history.
+Write one short note per topic in the active workspace’s staging/outputs directory. Give the next coordinator its path. Respect the workspace’s privacy tier and link to authorized evidence without copying private context or chat history.
 
 ### Reusable handoff
 

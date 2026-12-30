@@ -86,9 +86,9 @@
     "scripts/test_devops_pod.py",
     "scripts/test_routing_maintenance.py",
     "scripts/test_ux_ui_engineer.py",
-    "workbench/active/CONCEPT_OI-move-ui-module.md",
-    "workbench/active/RESEARCH_OI-builder-devops-pod_agentic-devops.md",
-    "workbench/active/SPIKE_OI-move-ui-module_impeccable-vs-ui-ux-pro-max.md"
+    "staging/active/CONCEPT_OI-move-ui-module.md",
+    "staging/active/RESEARCH_OI-builder-devops-pod_agentic-devops.md",
+    "staging/active/SPIKE_OI-move-ui-module_impeccable-vs-ui-ux-pro-max.md"
   ],
   "execution_mode": "governed",
   "harvest_status": "harvested",

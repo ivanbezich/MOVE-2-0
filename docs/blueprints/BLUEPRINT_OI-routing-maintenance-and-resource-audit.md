@@ -13,7 +13,7 @@ corestream_state:
 
 # Gate-2 Execution Blueprint — Routing Maintenance & Resource Audit
 
-- **Source:** `OI-routing-maintenance-and-resource-audit` (`workbench/active/CONCEPT_OI-routing-maintenance-and-resource-audit.md`, Gate-1 approved 2026-12-26)
+- **Source:** `OI-routing-maintenance-and-resource-audit` (`staging/active/CONCEPT_OI-routing-maintenance-and-resource-audit.md`, Gate-1 approved 2026-12-26)
 - **Target Repo & Mode:** `C:\src\move` (`public-engine`)
 - **Privacy Tier & Plane:** `tier-0-public` | `engine`
 - **Execution Mode & Hints (`009`):** `governed` (5 Red Lines + `DEC-06`)

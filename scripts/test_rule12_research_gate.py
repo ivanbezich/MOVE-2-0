@@ -27,16 +27,16 @@ class Rule12ResearchGateTests(unittest.TestCase):
         bp_path.write_text(f"---\n{frontmatter.strip()}\n---\n\n# Blueprint\n", encoding="utf-8")
         return bp_path
 
-    def test_valid_workbench_research_ref_passes(self) -> None:
+    def test_valid_staging_research_ref_passes(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self._write_bp(
                 root,
-                "BLUEPRINT_OI-test-workbench.md",
+                "BLUEPRINT_OI-test-staging.md",
                 """
 corestream_state:
-  item_id: "OI-test-workbench"
-  research_ref: "workbench/active/RESEARCH_OI-test-workbench.md"
+  item_id: "OI-test-staging"
+  research_ref: "staging/active/RESEARCH_OI-test-staging.md"
 """,
             )
             errors: list[str] = []

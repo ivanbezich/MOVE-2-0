@@ -22,7 +22,7 @@ harvest_status: deferred
 adoption:
   distributed: "0d271ff..b929386 pushed to origin/main; c999105 and L-001 seed local-only (push blocked by unrelated working-tree errors)"
   live_caller: "mission_control_handoff.py sealed S-135/S-137 (harvest_status none); lesson_store.py add/query/validate exercised on real lesson L-001 (PowerShell 5.1 UTF-8 BOM trap)"
-  routing_eval: "re-run at ee2309a: 35/36 exact, 8/8 critical, macro_f1 1.0 (workbench/active/eval-results/intent-routing-v1.0.0-ee2309a.json)"
+  routing_eval: "re-run at ee2309a: 35/36 exact, 8/8 critical, macro_f1 1.0 (staging/active/eval-results/intent-routing-v1.0.0-ee2309a.json)"
 findings_vs_decisions:
   findings:
     - "Commits 46d4a6a (Harvest/SCRIBA role separation docs) and 9d24aaa (Slices 1-3) match the Gate-2 touchlist; no unplanned files."

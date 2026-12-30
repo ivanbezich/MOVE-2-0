@@ -5,7 +5,7 @@ Supports pluggable transport (GDriveTransport via verified `gdrive` CLI flags an
 LocalTransport for local directories / offline runs / unit tests), split
 tier-0-public and tier-1-personal-private lanes bound via ${VAR_NAME} env vars,
 one-way Charter/Digest projection, immutable envelopes with sidecar claims, and
-zero-trust deterministic intake vetting into <workspace>/workbench/inbox/ai-bus/.
+zero-trust deterministic intake vetting into <workspace>/staging/inbox/ai-bus/.
 """
 
 from __future__ import annotations
@@ -439,7 +439,7 @@ def resolve_runtime_context(args: argparse.Namespace) -> dict[str, Any]:
             "Refusing to fall back to MOVE Common."
         )
     else:
-        staging_root = (root / "workbench" / "inbox" / "ai-bus").resolve()
+        staging_root = (root / "staging" / "inbox" / "ai-bus").resolve()
 
     return {
         "root": root,
@@ -1275,7 +1275,7 @@ def cmd_ingest(args: argparse.Namespace) -> int:
                                     (payload_dir / f"{staged_filename}.stamp.yaml.todo").write_text(
                                         yaml.safe_dump(todo_stamp, sort_keys=False), encoding="utf-8"
                                     )
-                    # Temp dir exits here; raw secret payloads are never persisted to workbench.
+                    # Temp dir exits here; raw secret payloads are never persisted to staging.
 
             # Cross-channel content dedup: flag identical sha256 seen in any prior drop.
             duplicate_of: str | None = None

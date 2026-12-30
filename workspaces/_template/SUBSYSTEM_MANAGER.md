@@ -25,4 +25,4 @@ Run routine backlog triage, execution, testing, and fresh-session `DEC-06` revie
 5. Final Gate-4 milestone closure (`LAW-01`) or unresolved conflict
 
 ## 3. MOVE Re-Entry Upgrade Loop
-When this subsystem requires structural engine changes, new shared `SKILL.md` capabilities, or major architectural redesign, write a concise upgrade brief to `workbench/outputs/UPGRADE_REQUEST_{{WORKSPACE_ID}}.md` and escalate to **`davinci`** (MOVE Middleware Captain).
+When this subsystem requires structural engine changes, new shared `SKILL.md` capabilities, or major architectural redesign, write a concise upgrade brief to `staging/outputs/UPGRADE_REQUEST_{{WORKSPACE_ID}}.md` and escalate to **`davinci`** (MOVE Middleware Captain).

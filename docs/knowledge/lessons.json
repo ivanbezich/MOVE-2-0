@@ -112,7 +112,7 @@
       "scope_tags": [
         "cli",
         "galileo",
-        "workbench-hygiene"
+        "staging-hygiene"
       ],
       "source_session": "S-145",
       "source_type": "method_trace",

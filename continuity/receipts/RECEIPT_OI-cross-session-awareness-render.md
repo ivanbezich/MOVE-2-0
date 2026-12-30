@@ -26,7 +26,7 @@ findings_vs_decisions:
 
 # Increment 1 | Evidence for Gate 3
 
-[Authorization](RECEIPT_OI-cross-session-awareness-G2.md) · [Blueprint](../../workbench/active/BLUEPRINT_OI-cross-session-awareness.md) · [Driver](../../scripts/topic_rehearsal.py) · [Tests](../../scripts/test_topic_rehearsal.py) · [Walkthrough and scoring](../../workbench/active/WALKTHROUGH_OI-cross-session-awareness.md)
+[Authorization](RECEIPT_OI-cross-session-awareness-G2.md) · [Blueprint](../../staging/active/BLUEPRINT_OI-cross-session-awareness.md) · [Driver](../../scripts/topic_rehearsal.py) · [Tests](../../scripts/test_topic_rehearsal.py) · [Walkthrough and scoring](../../staging/active/WALKTHROUGH_OI-cross-session-awareness.md)
 
 The exercise used a disposable SQLite journal, two fictional read-only slots and one local writer. There was no real inbox, private workspace, commissioned background service, provider connection or assignment. Only project tracking and evidence were updated outside the simulation.
 
@@ -52,8 +52,8 @@ Audience is the exercise reader. Verify exact SHA-256 before handoff. The string
 | Artifact | SHA-256 |
 |---|---|
 | Driver | 39c01c13c86729124a0eda7aad1583ff371c46127db41e68122e5bc0850eb385 |
-| [Example T1](../../workbench/active/RESUME_OI-cross-session-awareness.md) | b7cc6da3418f28ff3698547dafa191ca68f7515c0a10567ea7aa2721b872ce26 |
-| [Alternate Cedar](../../workbench/active/BLIND_OI-cross-session-awareness.md) | 712778d6bf12e89fedc1c90dff67c04f9f265ee023eea2a88edca953de0069e1 |
+| [Example T1](../../staging/active/RESUME_OI-cross-session-awareness.md) | b7cc6da3418f28ff3698547dafa191ca68f7515c0a10567ea7aa2721b872ce26 |
+| [Alternate Cedar](../../staging/active/BLIND_OI-cross-session-awareness.md) | 712778d6bf12e89fedc1c90dff67c04f9f265ee023eea2a88edca953de0069e1 |
 
 The manual control came first. Separate fresh readers blind_control and blind_cedar received the same prompt with only their respective Cedar summary. Both identified all seven facts in one reply with zero restatements. There was no timed human trial. Scripts exercise supplied cues, simulated time, fixed privileges and a single trusted driver. No claim about recognition quality, real identity, multi-host synchronization, provider performance or saved effort follows. Driver loss requires a fresh simulation.
 

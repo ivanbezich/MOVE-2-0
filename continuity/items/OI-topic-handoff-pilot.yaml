@@ -16,7 +16,7 @@ reviewer_session_id: null
 blueprint_ref: docs/blueprints/BLUEPRINT_OI-topic-handoff-pilot.md
 receipt_ref: null
 dec06_waiver: Principal descoped and archived in S-014 (upstream OI-participant-onboarding descoped; superseded by MOVE 2.1 everyday-continuity + Quarantine seals)
-concept_ref: workbench/active/CONCEPT_OI-topic-handoff-pilot.md
+concept_ref: staging/active/CONCEPT_OI-topic-handoff-pilot.md
 depends_on:
 - OI-cross-session-awareness
 - OI-participant-onboarding

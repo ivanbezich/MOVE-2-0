@@ -12,9 +12,9 @@ corestream_state:
 
 # Gate-2 Execution Blueprint — One question across two sessions
 
-**Amendment for renewed Gate 2.** [v0.1 stopped before dispatch](../../workbench/outputs/OI-topic-handoff-pilot.md). This proposal applies [MC-TRUST-01](../../governance/federated-participant-trust.md) to reader eligibility. The same question, timing, answer key, comparison and advisory limits apply in both modes. No participant has qualified yet.
+**Amendment for renewed Gate 2.** [v0.1 stopped before dispatch](../../staging/outputs/OI-topic-handoff-pilot.md). This proposal applies [MC-TRUST-01](../../governance/federated-participant-trust.md) to reader eligibility. The same question, timing, answer key, comparison and advisory limits apply in both modes. No participant has qualified yet.
 
-- **Source** — [Approved concept](../../workbench/active/CONCEPT_OI-topic-handoff-pilot.md) and [Gate 1](../../continuity/receipts/RECEIPT_OI-topic-handoff-pilot-G1.md).
+- **Source** — [Approved concept](../../staging/active/CONCEPT_OI-topic-handoff-pilot.md) and [Gate 1](../../continuity/receipts/RECEIPT_OI-topic-handoff-pilot-G1.md).
 - **Target Repo & Mode** — C:\src\move (public-engine), existing checkout.
 - **Privacy Tier & Plane** — tier-0-public, move-common engine only.
 - **Compute Route** — R0 local checks. The active harness selects eligible participants under 009.
@@ -30,9 +30,9 @@ corestream_state:
 |---|---|---|
 | Edit | scripts/topic_handoff_pilot.py | Add a local eligibility decision and bind it to both arms. No discovery, tools, network, persistence or participant launch. |
 | Edit | scripts/test_topic_handoff_pilot.py | Add mode, recognition, expiry, revocation and changed-access cases. Retain prior coverage. |
-| Append | workbench/outputs/OI-topic-handoff-pilot.md | Preserve v0.1. Add a dated v0.2 preflight, timing record and verdict using public-safe references only. |
+| Append | staging/outputs/OI-topic-handoff-pilot.md | Preserve v0.1. Add a dated v0.2 preflight, timing record and verdict using public-safe references only. |
 
-Normal gate bookkeeping stays with DAVINCI via the [card](../../continuity/items/OI-topic-handoff-pilot.yaml), transition log, current state and gate receipts. Leave existing skills, registry, simulator and register contracts unchanged. Reuse the canonical JSON digest in scripts/topic_rehearsal.py and the [walkthrough](../../workbench/active/WALKTHROUGH_OI-cross-session-awareness.md) as the rule source. No simulator scheduling assumptions transfer to live work.
+Normal gate bookkeeping stays with DAVINCI via the [card](../../continuity/items/OI-topic-handoff-pilot.yaml), transition log, current state and gate receipts. Leave existing skills, registry, simulator and register contracts unchanged. Reuse the canonical JSON digest in scripts/topic_rehearsal.py and the [walkthrough](../../staging/active/WALKTHROUGH_OI-cross-session-awareness.md) as the rule source. No simulator scheduling assumptions transfer to live work.
 
 ## Eligibility before dispatch and reliance
 

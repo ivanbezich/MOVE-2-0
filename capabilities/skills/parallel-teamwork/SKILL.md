@@ -51,8 +51,8 @@ Use whenever a task splits cleanly into **2+ non-overlapping workstreams** or be
 2. **Delegation-Router Pre-Flight (Always-On):** Before dispatching **any** Worker or Critic, check live supply and route delegatable scopes (`compression`, `triage`, `drafting`, `bulk_synthesis`, `deep_reasoning`, read-only review/audit) via **`mcp-delegation-router:delegate_task`** (`local_owned -> always_free -> free -> payg_always_free -> paid`). *(Note: `delegate_task` is single-shot and has no shell/test loop, so use it for bounded synthesis/drafting/audit rather than forcing multi-turn repo-edit loops through it; if a paid Worker or Critic runs instead, record a 1-line `cost_justification` before dispatch.)*
 3. **Disjoint Ownership Check (`build` mode):** Verify zero overlapping `target_files` across parallel Workers. Reserve shared control files (`capabilities/registry.yaml`, `continuity/pickup.yaml`, `continuity/current-state.yaml`, barrel/index files) as **Lead-only serialized updates** after workers finish. If overlap exists, re-partition or run serially.
 4. **Workspace Isolation (`build` mode):** Invoke `capabilities/skills/git-worktree-isolation/SKILL.md` (or harness-native branch/worktree isolation) so worktrees live **outside** the repository tree (zero nested `.git` directories).
-5. **Initialize Durable Run State:** Create `<active_workspace>/workbench/active/parallel-teamwork/<run_id>/run_state.json` recording `run_id`, `trace_id`, `mode`, `privacy_tier`, and each task's `status` (`pending | running | completed | passed | failed | halted`), `attempt`, `assigned_provider`, `model_family`, and `worktree_path`. On resume after a crash or quota hit, skip `passed` tasks and run only `pending`/`failed` ones.
-6. **Write Transport-Neutral Task Contracts:** Write one contract per worker to `<active_workspace>/workbench/active/parallel-teamwork/<run_id>/task_<id>.md` containing:
+5. **Initialize Durable Run State:** Create `<active_workspace>/staging/active/parallel-teamwork/<run_id>/run_state.json` recording `run_id`, `trace_id`, `mode`, `privacy_tier`, and each task's `status` (`pending | running | completed | passed | failed | halted`), `attempt`, `assigned_provider`, `model_family`, and `worktree_path`. On resume after a crash or quota hit, skip `passed` tasks and run only `pending`/`failed` ones.
+6. **Write Transport-Neutral Task Contracts:** Write one contract per worker to `<active_workspace>/staging/active/parallel-teamwork/<run_id>/task_<id>.md` containing:
    - Envelope metadata: `run_id`, `trace_id`, `task_id`, `privacy_tier`, `depth: 2 (atomic)`, `mode`.
    - Least-privilege boundary: read-only (`council` / `red-team` / Critic) or exact `target_files` (`build`), zero secret injection.
    - FinOps bounds: `max_attempts: 2`, `max_tool_turns` ceiling, `allow_paid_escalation: false` (default).
@@ -73,12 +73,12 @@ Map roles to abstract delegation scopes (`config/delegation-scopes.yaml`); let t
 ### 3. Parallel Execution & Completeness Quorum (Workers — Depth 2)
 - Dispatch Workers using the active harness's native primitive, MCP delegation router, or verified inter-agent transport (see `references/harness-adapters.md`; degrade cleanly to serial execution when parallel spawning is unavailable).
 - **Mandatory Visibility Stamp:** On dispatch and completion, report a compact table showing **Who/What** (worker role/capability/tool), **Model & Cost Tier** (exact model or `inherited: <model>` + `local_owned | always_free | free | paid`), **Scope & Mode** (`delegation-scopes.yaml` scope + `parallel | sequential | read_only | bounded_write`), and **Target & Status** (disjoint path/slice + `queued | running | done | failed`).
-- Each Worker writes only to its assigned paths (`build`) or findings artifact (`council` / `red-team`) and emits `<active_workspace>/workbench/active/parallel-teamwork/<run_id>/result_<id>.md` with `status`, `assigned_provider`, `model_family`, changed files, and summary.
+- Each Worker writes only to its assigned paths (`build`) or findings artifact (`council` / `red-team`) and emits `<active_workspace>/staging/active/parallel-teamwork/<run_id>/result_<id>.md` with `status`, `assigned_provider`, `model_family`, changed files, and summary.
 - **Completeness Quorum:** Lead verifies every `task_<id>.md` has a matching `result_<id>.md` with `status: completed` before advancing. If a Worker fails or hits a rate limit, fail over to a *different* eligible provider—never silently drop a task or hallucinate missing results.
 
 ### 4. Deterministic deterministic script Gate Before Independent Critic
 - **`build` mode (Mandatory):** Run deterministic deterministic script verification (unit tests, linters, schema validators, `verify_move_contracts.py --strict`) on each Worker's diff **before** invoking the LLM Critic. Failing deterministic script checks short-circuit directly to the Fixer loop without wasting Critic tokens.
-- **Fresh Read-Only Critic:** Provide *only* `task_<id>.md`, deterministic script command output, and the Worker's diff/result. Critic writes `<active_workspace>/workbench/active/parallel-teamwork/<run_id>/audit_<id>.json` with `{"trace_id": "...", "status": "PASS" | "FAIL", "defects": [...]}`.
+- **Fresh Read-Only Critic:** Provide *only* `task_<id>.md`, deterministic script command output, and the Worker's diff/result. Critic writes `<active_workspace>/staging/active/parallel-teamwork/<run_id>/audit_<id>.json` with `{"trace_id": "...", "status": "PASS" | "FAIL", "defects": [...]}`.
 - In `council` / `red-team` mode, Critic also emits a contradiction, blind-spot, and rubric synthesis across all Worker outputs.
 
 ### 5. Bounded Fix Loop, Integration & HITL Gate (Lead)
@@ -89,7 +89,7 @@ Map roles to abstract delegation scopes (`config/delegation-scopes.yaml`); let t
 
 ## Outputs
 
-- Durable workbench run folder: `<active_workspace>/workbench/active/parallel-teamwork/<run_id>/` containing `run_state.json`, `task_<id>.md`, `result_<id>.md`, `audit_<id>.json`, and `SUMMARY.md`.
+- Durable staging run folder: `<active_workspace>/staging/active/parallel-teamwork/<run_id>/` containing `run_state.json`, `task_<id>.md`, `result_<id>.md`, `audit_<id>.json`, and `SUMMARY.md`.
 - Verified branch/worktree diffs (`build`) or synthesized decision brief (`council` / `red-team`).
 
 ## Guardrails
@@ -98,5 +98,5 @@ Map roles to abstract delegation scopes (`config/delegation-scopes.yaml`); let t
 - **Max Fractal Depth = 2:** Workers and Critics are strictly atomic and never invoke `parallel-teamwork` or spawn child agents.
 - **No Self-Grading:** A Worker never audits its own output; always run deterministic script gates before the cross-family Critic.
 - **Least Privilege & No Secret Leakage:** `council` and Critic agents stay read-only; never inject Tier-2 secrets into task contracts or untrusted worker contexts.
-- **No `./.tmp/` or Nested `.git`:** All artifacts live in `<active_workspace>/workbench/active/`; all worktrees follow `git-worktree-isolation`.
+- **No `./.tmp/` or Nested `.git`:** All artifacts live in `<active_workspace>/staging/active/`; all worktrees follow `git-worktree-isolation`.
 - **No Silent `profile/` Writes or Remote Pushes:** Human approval required for all 5 Red Lines.

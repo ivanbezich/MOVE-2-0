@@ -18,7 +18,7 @@ harvest_audit:
 findings_vs_decisions:
   findings:
     - "Fresh-context DEC-06 Independent Implementation Review (reviewer_session_id=b50adad3-b759-47b1-9794-630eb6f0d621 != builder_session_id=91f1be23-ee50-4c39-9575-d3c5f62b4bb3) issued ACCEPT on commit d54d471 across Slices 1-3."
-    - "All fresh R0 checks passed: 12/12 scripts/test_acp_host.py unittest PASS (0.131s), policy-check deny on profile/soul.md (exit 2, redline_profile_boundary) and allow on workbench/active/draft.md (exit 0, scoped_envelope_write), live read-only ACP v1 probes PASS on Antigravity ACP Server 1.6.4 (172 ms) and hermes-agent 1.1.1 (2744 ms), and verify_move_contracts.py Check 12/IPC PASS."
+    - "All fresh R0 checks passed: 12/12 scripts/test_acp_host.py unittest PASS (0.131s), policy-check deny on profile/soul.md (exit 2, redline_profile_boundary) and allow on staging/active/draft.md (exit 0, scoped_envelope_write), live read-only ACP v1 probes PASS on Antigravity ACP Server 1.6.4 (172 ms) and hermes-agent 1.1.1 (2744 ms), and verify_move_contracts.py Check 12/IPC PASS."
     - "Pre-existing unrelated Check 6/DEC-06 failure on untracked continuity/items/OI-mermaid-sot-convention.yaml remains untouched outside this item's scope."
     - "Non-blocking hardening notes for future follow-up: drain child stderr in AcpStdioClient to avoid >4KB pipe backpressure on noisy long runs, and add an explicit runtime envelope guard in run_envelope() for CLI callers."
   approved_decisions:
@@ -41,7 +41,7 @@ lessons_learned:
 - **Fresh R0 Verification Results (S-063):**
   - `py -3 -B -m unittest scripts/test_acp_host.py -v` → **12/12 OK** (0.131s)
   - `py -3 -B scripts/acp_host.py policy-check --cwd "C:\src\move" --method "fs/write_text_file" --target "profile/soul.md"` → **DENY** (`redline_profile_boundary`, exit 2)
-  - `py -3 -B scripts/acp_host.py policy-check --cwd "C:\src\move" --method "fs/write_text_file" --target "workbench/active/draft.md" --allow-glob "workbench/**"` → **ALLOW** (`scoped_envelope_write`, exit 0)
+  - `py -3 -B scripts/acp_host.py policy-check --cwd "C:\src\move" --method "fs/write_text_file" --target "staging/active/draft.md" --allow-glob "staging/**"` → **ALLOW** (`scoped_envelope_write`, exit 0)
   - `py -3 -B scripts/acp_host.py probe --harness antigravity` → **PASS** (`Antigravity ACP Server 1.6.4`, 172 ms)
   - `py -3 -B scripts/acp_host.py probe --harness hermes` → **PASS** (`hermes-agent 1.1.1`, 2744 ms)
   - `py -3 -B scripts/verify_move_contracts.py --root "C:\src\move" --strict` → **Check 12/IPC PASS** (0 errors on `OI-a2a-acp-inter-agent-protocol`; only pre-existing unrelated error is `Check 6/DEC-06` on untracked `continuity/items/OI-mermaid-sot-convention.yaml`).

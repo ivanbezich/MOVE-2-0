@@ -31,7 +31,7 @@ All 8 checks (6 deterministic scripts + 2 v2 report-only LLM pilots) perform **z
 
 ## 3. Morning Landing Spot & Template
 
-Write one overwritten summary to **`workbench/outputs/MORNING_BRIEF.md`** (read manually or via Sync-Tower Artifacts):
+Write one overwritten summary to **`staging/outputs/MORNING_BRIEF.md`** (read manually or via Sync-Tower Artifacts):
 
 ```markdown
 # Morning Brief
@@ -54,7 +54,7 @@ Write one overwritten summary to **`workbench/outputs/MORNING_BRIEF.md`** (read 
 
 ## 4. Night Manager Hard Boundaries (Pickup Hold & 5 Red Lines)
 
-- **Strictly report-only:** Off-hours crons may write only to `workbench/outputs/MORNING_BRIEF.md` or existing runtime logs (`~/.gemini/ollama-jobs/`).
+- **Strictly report-only:** Off-hours crons may write only to `staging/outputs/MORNING_BRIEF.md` or existing runtime logs (`~/.gemini/ollama-jobs/`).
 - **Zero repo mutations:** No source edits, worktree creation, `git commit`, `git merge`, or `git push`.
 - **Zero protected writes:** Never write to `continuity/`, `governance/`, `capabilities/`, or `profile/`.
 - **Zero secret / tier crossings:** Never access Tier-2 secrets or move `tier-1-*` data into `tier-0-public`.

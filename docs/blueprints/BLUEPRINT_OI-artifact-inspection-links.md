@@ -42,7 +42,7 @@ research_status: "UNVERIFIED — EXTERNAL RESEARCH SKIPPED (internal MOVE cross-
 4. **Q4 — Graceful offline fallback:** Always emit the plain repo-relative path (plus IDE `file:///` when applicable); omit the `http://127.0.0.1:8787` preview link unless Sync-Tower is verified reachable.
 
 ### Principal Approvals (`2026-12-27`)
-1. **Expand `ALLOWED_ROOTS` in `draft_service.py`:** Add `docs/architecture`, `docs/reference`, and `docs/knowledge` alongside existing `workbench`, `docs/blueprints`, and `continuity/receipts` (keeping `.env`, secrets, and all non-allowed roots blocked with HTTP 403).
+1. **Expand `ALLOWED_ROOTS` in `draft_service.py`:** Add `docs/architecture`, `docs/reference`, and `docs/knowledge` alongside existing `staging`, `docs/blueprints`, and `continuity/receipts` (keeping `.env`, secrets, and all non-allowed roots blocked with HTTP 403).
 2. **Include minimal 1-slice frontend query-param hook:** Parse `/?tab=drafts&draft=<rel-path>` in `apps/sync-tower/frontend/src/App.tsx` and forward the initial draft path to `DraftReviewPanel.tsx` inside `OI-artifact-inspection-links`, **without** unparking Sync-Tower Gate 2 (`OI-sync-tower-refactoring`).
 
 ---
@@ -62,9 +62,9 @@ research_status: "UNVERIFIED — EXTERNAL RESEARCH SKIPPED (internal MOVE cross-
 
 1. **Slice 1 — `ALLOWED_ROOTS` Expansion & Security Unit Tests (`standard`, `draft_patch`):**
    - Update `ALLOWED_ROOTS` in `apps/sync-tower/backend/app/services/draft_service.py` from:
-     `("workbench", "docs/blueprints", "continuity/receipts")`
+     `("staging", "docs/blueprints", "continuity/receipts")`
      to:
-     `("workbench", "docs/blueprints", "docs/architecture", "docs/reference", "docs/knowledge", "continuity/receipts")`.
+     `("staging", "docs/blueprints", "docs/architecture", "docs/reference", "docs/knowledge", "continuity/receipts")`.
    - Update the 403 `detail` error message in `_resolve_sandboxed` to match the updated allowlist (and update `DraftEntry.root` typing in `apps/sync-tower/backend/app/models.py` only if required by typecheck/tests).
    - Add/extend unit tests under `apps/sync-tower/backend/tests/` verifying:
      - Read/list access succeeds for files inside `docs/architecture`, `docs/reference`, and `docs/knowledge` with allowed suffixes.

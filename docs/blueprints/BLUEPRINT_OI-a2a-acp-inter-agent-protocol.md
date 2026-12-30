@@ -16,7 +16,7 @@ corestream_state:
 
 # Gate-2 Execution Blueprint — MOVE Inter-Agent Protocol Standard & Local ACP v1 Host
 
-- **Source:** `OI-a2a-acp-inter-agent-protocol` (`workbench/active/CONCEPT_OI-a2a-acp-inter-agent-protocol.md`, Gate-1 approved by Ivan on 2026-12-25 in S-060; backed by `workbench/active/GALILEO_SCOPING_OI-a2a-acp-inter-agent-protocol_2026-12-25.md`)
+- **Source:** `OI-a2a-acp-inter-agent-protocol` (`staging/active/CONCEPT_OI-a2a-acp-inter-agent-protocol.md`, Gate-1 approved by Ivan on 2026-12-25 in S-060; backed by `staging/active/GALILEO_SCOPING_OI-a2a-acp-inter-agent-protocol_2026-12-25.md`)
 - **Target Repo & Mode:** `C:\src\move\` (`public-engine`, `tier-0-public`, zero nested `.git`, zero `personal-intelligence` dependency, zero `config/routing.yaml`)
 - **Privacy Tier & Plane:** `tier-0-public` | `engine` (never mixes `personal` or `organization` planes per `LAW-06`; zero Tier-1/Tier-2 secrets in Git)
 - **Execution Mode & Hints (`009`):** `governed` (5 Red Lines + `DEC-06`)
@@ -70,7 +70,7 @@ corestream_state:
   2. `build_worker_command(...)` & `build_scrubbed_env(...)` — Verified command builder for `antigravity` (`agy acp`), `hermes` (`hermes [-p <profile>] acp`), and `codex` (`codex exec` fallback), rejecting banned flags and scrubbing un-allowlisted secret env vars.
   3. `AcpStdioClient` — Persistent-`stdin` NDJSON JSON-RPC 2.0 client (`initialize`, `session/new`, `session/prompt`, `session/close`) handling host-directed `session/request_permission` requests via `RedLinePermissionPolicy`, enforcing `timeout_seconds`, and ensuring clean process teardown.
   4. CLI subcommands: `policy-check` (offline rule evaluation), `probe` (read-only ACP v1 `initialize` handshake check), and `run-envelope` (execute a validated envelope JSON via `acp_stdio` or `cli_exec` and print a typed JSON receipt).
-- `[CREATE]` `scripts/test_acp_host.py` — Deterministic offline `unittest` suite covering: (a) fail-closed `RedLinePermissionPolicy` matrix (`profile/`, `.git/config`, `.env`, `*.pem`, `../` traversal, `git push`, unrecognized method -> `deny`; out-of-scope edit -> `step_up`; in-scope read and `workbench/` write -> `allow`), (b) `build_worker_command` & banned-flag rejection + scrubbed env, (c) `AcpStdioClient` end-to-end against a tiny stdlib mock ACP v1 `stdio` subprocess that enforces persistent `stdin` and sends both forbidden and permitted `session/request_permission` callbacks, and (d) JSON Schema validation of `acp-task-envelope.schema.json` (rejecting injected `model`/`provider` keys).
+- `[CREATE]` `scripts/test_acp_host.py` — Deterministic offline `unittest` suite covering: (a) fail-closed `RedLinePermissionPolicy` matrix (`profile/`, `.git/config`, `.env`, `*.pem`, `../` traversal, `git push`, unrecognized method -> `deny`; out-of-scope edit -> `step_up`; in-scope read and `staging/` write -> `allow`), (b) `build_worker_command` & banned-flag rejection + scrubbed env, (c) `AcpStdioClient` end-to-end against a tiny stdlib mock ACP v1 `stdio` subprocess that enforces persistent `stdin` and sends both forbidden and permitted `session/request_permission` callbacks, and (d) JSON Schema validation of `acp-task-envelope.schema.json` (rejecting injected `model`/`provider` keys).
 
 ### Slice 3 — Contract Verification Wiring (`C:\src\move\`, `tier-0-public`)
 - `[EDIT]` `scripts/verify_move_contracts.py` — Extend `check_ipc_contracts` (Check 12/IPC) to validate `config/schema/acp-task-envelope.schema.json` against Draft 2020-12 and verify `governance/inter-agent-protocol.md` exists, is non-empty, and contains zero literal user paths or forbidden concrete routing keys.
@@ -109,7 +109,7 @@ corestream_state:
 
 1. `py -3 -B -m unittest scripts/test_acp_host.py -v`
 2. `py -3 -B scripts/acp_host.py policy-check --cwd "C:\src\move" --method "fs/write_text_file" --target "profile/soul.md"` *(must exit non-zero / emit `decision: deny`)*
-3. `py -3 -B scripts/acp_host.py policy-check --cwd "C:\src\move" --method "fs/write_text_file" --target "workbench/active/draft.md" --allow-glob "workbench/**"` *(must emit `decision: allow`)*
+3. `py -3 -B scripts/acp_host.py policy-check --cwd "C:\src\move" --method "fs/write_text_file" --target "staging/active/draft.md" --allow-glob "staging/**"` *(must emit `decision: allow`)*
 4. `py -3 -B scripts/verify_move_contracts.py --root "C:\src\move" --strict`
 5. `py -3 -B scripts/compile_mission_control.py --root "C:\src\move" --verify`
 6. *(Optional live read-only smoke test during Phase 3, zero file mutations)*: `py -3 -B scripts/acp_host.py probe --harness antigravity` and `py -3 -B scripts/acp_host.py probe --harness hermes`

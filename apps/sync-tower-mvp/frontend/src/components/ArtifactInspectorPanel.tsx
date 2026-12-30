@@ -20,11 +20,11 @@ const ROOTS = [
   { id: "docs/operational", label: "docs/operational" },
   { id: "docs/ROADMAP.md", label: "docs/ROADMAP.md" },
   { id: "continuity/receipts", label: "continuity/receipts" },
-  { id: "workbench", label: "workbench (all)" },
-  { id: "workbench/inbox", label: "workbench/inbox" },
-  { id: "workbench/active", label: "workbench/active" },
-  { id: "workbench/outputs", label: "workbench/outputs" },
-  { id: "workbench/memory", label: "workbench/memory" },
+  { id: "staging", label: "staging (all)" },
+  { id: "staging/inbox", label: "staging/inbox" },
+  { id: "staging/active", label: "staging/active" },
+  { id: "staging/outputs", label: "staging/outputs" },
+  { id: "staging/memory", label: "staging/memory" },
 ];
 
 export function ArtifactInspectorPanel({ initialPath, initialRoot, onPathChange }: Props) {

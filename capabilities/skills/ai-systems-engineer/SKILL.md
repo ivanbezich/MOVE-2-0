@@ -40,7 +40,7 @@ Obtain the objective, active workspace, privacy tier, authorized evidence, basel
 6. Return unresolved decisions to the coordinator. Identify the required governance path and evidence for a fresh reviewer. Escalate missing authority, unclear destinations or incompatible requirements without proceeding.
 
 ## Outputs
-Return a report with baseline, verified facts versus assumptions, affected interfaces, alternatives, recommendation, accountable owners, tests with expected outcomes, rollback and residual risks. Include a reproducible failure case. Use the named active-workspace workbench destination only when authorized, otherwise return inline.
+Return a report with baseline, verified facts versus assumptions, affected interfaces, alternatives, recommendation, accountable owners, tests with expected outcomes, rollback and residual risks. Include a reproducible failure case. Use the named active-workspace staging destination only when authorized, otherwise return inline.
 
 ## References (Load On Demand)
 - [system-audit-and-heal.md](references/system-audit-and-heal.md): Repeatable 5-phase whole-system audit, optimization & self-heal playbook (13 scoped "skeleton & organs" lenses incl. AI OS context/cache, `CpST`/`CLEAR`, SRE/profiling, fitness/drift, hot-path MD rewrites, contract normalization, load-bearing deps, deep skill-logic & integrity audits, scripted repo hygiene, park-only evolution proposals, and `cap-security-audit`).

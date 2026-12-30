@@ -21,7 +21,7 @@
     "tools/email-bridge/src/dispatcher.mjs",
     "tools/email-bridge/src/imap-client.mjs",
     "tools/email-bridge/test/email-bridge.test.mjs",
-    "workbench/active/BLUEPRINT_sync_tower_unified_inbox.md"
+    "staging/active/BLUEPRINT_sync_tower_unified_inbox.md"
   ],
   "execution_mode": "governed",
   "harvest_status": "harvested",

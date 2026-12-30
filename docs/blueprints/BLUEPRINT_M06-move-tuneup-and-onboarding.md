@@ -28,7 +28,7 @@ corestream_state:
 1. **P0 — Realign `templates/g4b/`, Hybrid Org Layout, Continuous Learning & `provision_workspace.py`:**
    - Delete stale v0.12 `templates/g4b/g4b-move-2-0-davinci-refactor.md`.
    - Rewrite `templates/g4b/{g4b-base,g4b-digital-pod,g4b-commercial-pod,g4b-physical-pod}.md` to MOVE 2.0:
-     - Hybrid org folder layout (`profile/`, `skills/`, `workbench/{inbox,active,outputs}/`, `continuity/`, `AGENTS.md`, `manifest.yaml`, plus `operations/` and `data-rooms/` for organizations).
+     - Hybrid org folder layout (`profile/`, `skills/`, `staging/{inbox,active,outputs}/`, `continuity/`, `AGENTS.md`, `manifest.yaml`, plus `operations/` and `data-rooms/` for organizations).
      - C.O.R.E. lifecycle (`COREspark` → `COREpulse` → `COREpump` → `COREpurify`, Macro-Gates 1–4, `DEC-06`).
      - Built-in **Continuous Learning & Harvest Loop** (`governance/harvest-protocol.md` at `EVOLVE` so orgs, MOVE Common, `davinci`, `galileo`, and all major players learn; clean seam for future Obsidian/Karpathy-memory adapters).
      - Zero legacy drift (`davinci_runtime.py`, `S1_GROUND_TRUTH`, `mission-control/state.md`, `G1–G5`, `ORBIS`, `00-governance/`, `outbox/`).
@@ -60,9 +60,9 @@ corestream_state:
 | Action | Target Path | Responsibility |
 | :--- | :--- | :--- |
 | `[DELETE]` | `C:\src\move\templates\g4b\g4b-move-2-0-davinci-refactor.md` | Remove stale v0.12 point-in-time draft from active templates. |
-| `[EDIT]` | `C:\src\move\templates\g4b\g4b-base.md` | Rewrite to MOVE 2.0 hybrid org layout (`profile/`, `skills/`, `workbench/`, `operations/`, `data-rooms/`), C.O.R.E. Gates 1–4, `DEC-06`, and built-in Harvest / Continuous Learning loop. |
-| `[EDIT]` | `C:\src\move\templates\g4b\g4b-digital-pod.md` | Align to `g4b-base.md` v2.0, `workbench/inbox/`, harness-agnostic execution, and player learning loop. |
-| `[EDIT]` | `C:\src\move\templates\g4b\g4b-commercial-pod.md` | Align to `g4b-base.md` v2.0, `workbench/inbox/`, `operations/`, and player learning loop. |
+| `[EDIT]` | `C:\src\move\templates\g4b\g4b-base.md` | Rewrite to MOVE 2.0 hybrid org layout (`profile/`, `skills/`, `staging/`, `operations/`, `data-rooms/`), C.O.R.E. Gates 1–4, `DEC-06`, and built-in Harvest / Continuous Learning loop. |
+| `[EDIT]` | `C:\src\move\templates\g4b\g4b-digital-pod.md` | Align to `g4b-base.md` v2.0, `staging/inbox/`, harness-agnostic execution, and player learning loop. |
+| `[EDIT]` | `C:\src\move\templates\g4b\g4b-commercial-pod.md` | Align to `g4b-base.md` v2.0, `staging/inbox/`, `operations/`, and player learning loop. |
 | `[EDIT]` | `C:\src\move\templates\g4b\g4b-physical-pod.md` | Align to `g4b-base.md` v2.0, `data-rooms/`, `operations/`, and player learning loop. |
 | `[EDIT]` | `C:\src\move\config\schema\workspace.schema.json` | Support optional `operations` and `data_rooms` roots for `organization` workspaces. |
 | `[CREATE]` | `C:\src\move\config\schema\projection-delta.schema.json` | JSON Schema for `scriba` adapter-agnostic projection deltas. |
@@ -93,7 +93,7 @@ corestream_state:
 
 1. **`provision_workspace.py` CLI Contract:**
    - `python scripts/provision_workspace.py --type <user|organization> --id <slug> --display-name "<Name>" --dest <path> [--dry-run]`
-   - Creates `profile/{identity,memory}`, `skills/`, `workbench/{inbox,active,outputs}/`, `continuity/receipts/`, `AGENTS.md`, `manifest.yaml`, `workspace.yaml`, `continuity/current-state.yaml`, and (when `--type organization`) `operations/` and `data-rooms/`.
+   - Creates `profile/{identity,memory}`, `skills/`, `staging/{inbox,active,outputs}/`, `continuity/receipts/`, `AGENTS.md`, `manifest.yaml`, `workspace.yaml`, `continuity/current-state.yaml`, and (when `--type organization`) `operations/` and `data-rooms/`.
 2. **`projection-delta.schema.json` Contract:**
    - JSON Schema (`draft-07` / `2020-12` compatible) requiring `delta_id`, `source_repo`, `anchored_sha`, `projection_hash`, `privacy_tier`, `target_adapter` (`notion | linear | obsidian | karpathy-memory | custom`), `mode`, and `idempotency_key`.
 3. **`verify_move_contracts.py --strict` Extended Contract:**

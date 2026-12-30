@@ -48,10 +48,10 @@ Invoke when creating a **new native MOVE skill** from scratch, or when refactori
    - **Atomic Skills** perform one focused job and **never** invoke other skills or spawn subagents.
 3. **Privacy-Tier Placement:**
    - **`tier-0-public`:** Place at `C:\src\move\capabilities\skills\<slug>\SKILL.md` (use the `domain:` frontmatter key for categorization, never nested `skills/<domain>/` folders), set `dependencies: "zero personal-intelligence dependency"`, and register in `C:\src\move\capabilities\registry.yaml`.
-   - **`tier-1-personal-private`:** Place at `C:\src\users\<user>\skills\<slug>\SKILL.md` (or stage in `C:\src\users\<user>\workbench\inbox\`). **Never** add to `C:\src\move\capabilities\registry.yaml`.
+   - **`tier-1-personal-private`:** Place at `C:\src\users\<user>\skills\<slug>\SKILL.md` (or stage in `C:\src\users\<user>\staging\inbox\`). **Never** add to `C:\src\move\capabilities\registry.yaml`.
 4. **Deterministic File Handoffs:**
    - Never rely on long conversational memory between skills.
-   - Route transient or inter-skill artifacts to the active workspace's `workbench/{inbox,active,outputs}/` directory (e.g., `<active_workspace>/workbench/active/<slug>-<artifact>.json`). Never write `./.tmp/` scratch files inside `C:\src\move\`.
+   - Route transient or inter-skill artifacts to the active workspace's `staging/{inbox,active,outputs}/` directory (e.g., `<active_workspace>/staging/active/<slug>-<artifact>.json`). Never write `./.tmp/` scratch files inside `C:\src\move\`.
 5. **Human-in-the-Loop (HITL) Gate:**
    - Present the full draft `SKILL.md`, target path, privacy tier, and `registry.yaml` diff (or overwrite diff if refactoring) and wait for explicit user approval before writing any canonical file.
 6. **Due Diligence, Spike & Operationalization — No Shelfware (`AGENTS.md` Rule 12):**

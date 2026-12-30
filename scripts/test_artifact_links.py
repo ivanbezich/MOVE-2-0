@@ -16,7 +16,7 @@ import artifact_links as al  # noqa: E402
 
 class TestArtifactLinks(unittest.TestCase):
     def test_eligibility_matches_allowed_roots_and_suffixes(self) -> None:
-        self.assertTrue(al.is_sync_tower_draft_eligible("workbench/active/note.md"))
+        self.assertTrue(al.is_sync_tower_draft_eligible("staging/active/note.md"))
         self.assertTrue(al.is_sync_tower_draft_eligible("docs/blueprints/BLUEPRINT_X.md"))
         self.assertTrue(al.is_sync_tower_draft_eligible("docs/architecture/ARCH.md"))
         self.assertTrue(al.is_sync_tower_draft_eligible("docs/reference/REF.yaml"))

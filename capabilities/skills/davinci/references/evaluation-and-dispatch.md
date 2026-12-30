@@ -54,7 +54,7 @@ All deterministic script invocations run via the active harness shell tool using
   ```powershell
   python scripts/galileo_index.py validate --index docs/knowledge/galileo-index.json
   python scripts/galileo_index.py query --index docs/knowledge/galileo-index.json --status verified --tag governance
-  python scripts/galileo_index.py emit-packet --index docs/knowledge/galileo-index.json --packet-id PKT-001 --task-id OI-example --target-role technical-writer --out workbench/active/packet-001.json
+  python scripts/galileo_index.py emit-packet --index docs/knowledge/galileo-index.json --packet-id PKT-001 --task-id OI-example --target-role technical-writer --out staging/active/packet-001.json
   ```
 - **Mandated Workspace Provisioning (`scripts/provision_workspace.py`):**
   ```powershell

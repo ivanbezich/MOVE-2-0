@@ -291,7 +291,7 @@ class TestDeploymentGate(unittest.TestCase):
             _git(root, "add", "a.txt", "b.txt", "c.txt")
             _git(root, "commit", "-m", "add three files")
 
-            rt = root / "workbench" / "active" / "dispatch"
+            rt = root / "staging" / "active" / "dispatch"
             rt.mkdir(parents=True, exist_ok=True)
             event = {
                 "id": "del_test1",
@@ -324,7 +324,7 @@ class TestDeploymentGate(unittest.TestCase):
             _git(root, "add", "a.txt", "b.txt", "c.txt")
             _git(root, "commit", "-m", "add three files")
 
-            rt = root / "workbench" / "active" / "dispatch"
+            rt = root / "staging" / "active" / "dispatch"
             rt.mkdir(parents=True, exist_ok=True)
             # Empty telemetry file -> file exists, 0 matching events -> advisory_missing (non-blocking)
             (rt / "routing_telemetry.jsonl").write_text("", encoding="utf-8")

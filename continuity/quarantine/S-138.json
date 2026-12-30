@@ -53,8 +53,8 @@
     "scripts/test_mc_boot.py",
     "scripts/test_mc_intake.py",
     "scripts/verify_move_contracts.py",
-    "workbench/active/eval-results/intent-routing-v1.0.0-ee2309a.json",
-    "workbench/outputs/HANDOFF_S-137_oi_evolve_feedback_loop_gate_4_closed_dec_06_acc.md"
+    "staging/active/eval-results/intent-routing-v1.0.0-ee2309a.json",
+    "staging/outputs/HANDOFF_S-137_oi_evolve_feedback_loop_gate_4_closed_dec_06_acc.md"
   ],
   "execution_mode": "governed",
   "harvest_status": "harvested",

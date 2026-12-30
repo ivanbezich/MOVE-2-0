@@ -38,7 +38,7 @@ corestream_state:
    - Add `config/schema/quarantine-seal.schema.json`.
    - Extend `scripts/mc_handoff.py` with `init` (captures `start_sha` in `continuity/.mc-local/session-start.json`) and `--start-sha` / `seal` support (writes `continuity/quarantine/<session-id>.json` with `start_sha`, `end_sha`, `touched_paths` via `git diff --name-only <start_sha>..<end_sha>`, `execution_mode`, and `harvest_status: "pending_audit" | "harvested" | "none"` alongside `HANDOFF_S-XXX_*.md`), remaining 100% backwards-compatible with existing `mc_handoff.py` CLI flags.
    - Update `scripts/compile_mission_control.py` (`--dashboard` and `--pickup`) to count `pending_audit` quarantine seals in `R0` and display a passive health advisory when `pending_audit >= 3`.
-   - Slim `capabilities/skills/session-closeout-sync/SKILL.md` (`<130 lines`) so session close runs the `<2s` `R0` Exit-Seal and stages raw candidates in `workbench/inbox/` (`status: unconfirmed`), decoupling Harvest into on-demand/cooldown batch runs in `capabilities/skills/harvest/SKILL.md` + `governance/harvest-protocol.md` grounded in `git diff <start_sha>..<end_sha>`.
+   - Slim `capabilities/skills/session-closeout-sync/SKILL.md` (`<130 lines`) so session close runs the `<2s` `R0` Exit-Seal and stages raw candidates in `staging/inbox/` (`status: unconfirmed`), decoupling Harvest into on-demand/cooldown batch runs in `capabilities/skills/harvest/SKILL.md` + `governance/harvest-protocol.md` grounded in `git diff <start_sha>..<end_sha>`.
    - Add unit tests in `scripts/test_mc_quarantine.py`.
 4. **Slice `M10.3` — Skill Consolidation (`41 -> 37`) & AI-OS Systems Engineer Alignment (`standard`):**
    - Retire the 4 redundant station wrappers (`core-organize-analyze`, `core-organize-structure`, `core-organize-plan`, `core-organize-validate`) from `capabilities/skills/` and `capabilities/registry.yaml` (and `.hermes/skills/` if mirrored), consolidating clean delegation inside `core-organize-blueprint/SKILL.md` with zero hardcoded model/vendor names (`009`).
@@ -92,7 +92,7 @@ corestream_state:
 - `[CREATE]` `config/schema/quarantine-seal.schema.json` — JSON Schema for `continuity/quarantine/<session-id>.json`.
 - `[EDIT]` `scripts/mc_handoff.py` — Add `--init` (writes `continuity/.mc-local/session-start.json` with `start_sha`, `started_at`, `harness`) and extend handoff/seal emission with `--start-sha`, `--execution-mode`, and `--harvest-status`, automatically computing `touched_paths` (`git diff --name-only <start_sha>..<end_sha>`) and writing `continuity/quarantine/<session_id>.json`.
 - `[EDIT]` `scripts/compile_mission_control.py` — Add `quarantine_summary` (`pending_audit_count`, `pending_sessions[]`, advisory alert when `>= 3`) to snapshot and `--dashboard` output.
-- `[EDIT]` `capabilities/skills/session-closeout-sync/SKILL.md` — Slim to `<130 lines`; replace mandatory synchronous 5-question Harvest blockade with fast `R0` Exit-Seal (`mc_handoff.py`) + autonomous candidate staging in `workbench/inbox/`.
+- `[EDIT]` `capabilities/skills/session-closeout-sync/SKILL.md` — Slim to `<130 lines`; replace mandatory synchronous 5-question Harvest blockade with fast `R0` Exit-Seal (`mc_handoff.py`) + autonomous candidate staging in `staging/inbox/`.
 - `[EDIT]` `capabilities/skills/harvest/SKILL.md` & `governance/harvest-protocol.md` — Consume `continuity/quarantine/*.json` (`pending_audit`) sequentially against `git diff <start_sha>..<end_sha>`, auto-allowing only `galileo-index.json` `return_report` updates and batching `capabilities/` / `profile/` / `governance/` diffs for Principal approval.
 - `[CREATE]` `scripts/test_mc_quarantine.py` — Unit tests covering `mc_handoff.py --init`, seal generation, `start_sha..end_sha` `touched_paths`, `start_sha == end_sha` (`harvest_status: "none"`), and `--dashboard` quarantine alert threshold.
 
@@ -178,7 +178,7 @@ Written deterministically to `continuity/quarantine/<session_id>.json` by `mc_ha
     "candidate_paths": {
       "type": "array",
       "items": { "type": "string" },
-      "description": "Unconfirmed candidate artifacts staged under workbench/inbox/ during this session."
+      "description": "Unconfirmed candidate artifacts staged under staging/inbox/ during this session."
     },
     "created_at": { "type": "string", "minLength": 1 },
     "harvested_at": { "type": ["string", "null"] },

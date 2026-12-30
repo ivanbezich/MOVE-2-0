@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Deterministic auto-numbered session handoff generator for MOVE.
 
-Creates workbench/outputs/HANDOFF_S-XXX_<slug>.md using the everyday continuity
+Creates staging/outputs/HANDOFF_S-XXX_<slug>.md using the everyday continuity
 protocol, increments session_count in continuity/pickup.yaml while preserving
 existing source links, and optionally recompiles the Mission Control snapshot.
 """
@@ -123,15 +123,15 @@ def _unique_archive_target(dest: Path) -> Path:
         counter += 1
 
 
-def sweep_closed_workbench_inbox(root: Path, *, dry_run: bool = False) -> list[dict[str, str]]:
-    """Move explicitly closed/promoted/superseded workbench/inbox files to workbench/outputs/archive."""
+def sweep_closed_staging_inbox(root: Path, *, dry_run: bool = False) -> list[dict[str, str]]:
+    """Move explicitly closed/promoted/superseded staging/inbox files to staging/outputs/archive."""
     root = root.resolve()
-    inbox_dir = root / "workbench" / "inbox"
+    inbox_dir = root / "staging" / "inbox"
     if not inbox_dir.is_dir():
         return []
 
     inbox_resolved = inbox_dir.resolve()
-    archive_dir = root / "workbench" / "outputs" / "archive"
+    archive_dir = root / "staging" / "outputs" / "archive"
     moved: list[dict[str, str]] = []
 
     for p in sorted(inbox_dir.rglob("*")):
@@ -155,8 +155,8 @@ def sweep_closed_workbench_inbox(root: Path, *, dry_run: bool = False) -> list[d
         target = _unique_archive_target(archive_dir / rel)
         moved.append(
             {
-                "from": f"workbench/inbox/{rel.as_posix()}",
-                "to": f"workbench/outputs/archive/{target.relative_to(archive_dir).as_posix()}",
+                "from": f"staging/inbox/{rel.as_posix()}",
+                "to": f"staging/outputs/archive/{target.relative_to(archive_dir).as_posix()}",
                 "status": status,
             }
         )
@@ -427,7 +427,7 @@ def _is_excluded_bookkeeping_path(rel_path: str) -> bool:
         return True
     if any(norm.startswith(prefix) for prefix in BOOKKEEPING_PREFIXES):
         return True
-    if norm.startswith("workbench/outputs/HANDOFF_S-") and norm.endswith(".md"):
+    if norm.startswith("staging/outputs/HANDOFF_S-") and norm.endswith(".md"):
         return True
     return False
 
@@ -747,7 +747,7 @@ def _load_pickup(pickup_path: Path) -> dict[str, Any]:
 
 def _max_existing_handoff_num(root: Path, index: dict[str, Any]) -> int:
     highest = 0
-    outputs_dir = root / "workbench" / "outputs"
+    outputs_dir = root / "staging" / "outputs"
     if outputs_dir.is_dir():
         for path in outputs_dir.glob("HANDOFF_S-*.md"):
             match = HANDOFF_NUM_RE.match(path.name)
@@ -889,7 +889,7 @@ def create_handoff(
         else:
             next_count, eff_session_id = _next_session_number(index, root=root)
         slug = _slugify(topic)
-        rel_handoff = f"workbench/outputs/HANDOFF_{eff_session_id}_{slug}.md"
+        rel_handoff = f"staging/outputs/HANDOFF_{eff_session_id}_{slug}.md"
         handoff_path = root / rel_handoff
 
         existing_streams = index.get("streams")
@@ -936,14 +936,14 @@ def create_handoff(
         eff_end_sha = anchored_sha if len(anchored_sha) >= 7 else anchored_sha.ljust(7, "0")
 
         eff_candidates_set: set[str] = {str(p).replace("\\", "/") for p in (candidate_paths or []) if str(p).strip()}
-        inbox_dir = root / "workbench" / "inbox"
+        inbox_dir = root / "staging" / "inbox"
         if inbox_dir.is_dir():
             for entry in sorted(inbox_dir.iterdir()):
                 if not entry.is_file():
                     continue
                 low = entry.name.lower()
                 if ("lesson" in low or low.startswith("candidate_")) and entry.suffix.lower() in {".md", ".yaml", ".yml", ".json"}:
-                    eff_candidates_set.add(f"workbench/inbox/{entry.name}")
+                    eff_candidates_set.add(f"staging/inbox/{entry.name}")
         eff_candidates = sorted(eff_candidates_set)
         touched_paths = sorted(
             set(_git_touched_paths(root, eff_start_sha, eff_end_sha))
@@ -1124,7 +1124,7 @@ def create_handoff(
             touched_paths=touched_paths,
             since_ts=session_started_at,
         )
-        swept_inbox_files = sweep_closed_workbench_inbox(root, dry_run=dry_run) if sweep_inbox else []
+        swept_inbox_files = sweep_closed_staging_inbox(root, dry_run=dry_run) if sweep_inbox else []
 
         return {
             "session_count": next_count,
@@ -1217,7 +1217,7 @@ def main(argv: list[str] | None = None) -> int:
         choices=["pending_audit", "harvested", "none"],
         help="Override auto-computed harvest_status in the Stage 3.5 quarantine seal",
     )
-    parser.add_argument("--candidate", action="append", dest="candidate_paths", default=None, help="Unconfirmed candidate path staged in workbench/inbox/ (repeatable)")
+    parser.add_argument("--candidate", action="append", dest="candidate_paths", default=None, help="Unconfirmed candidate path staged in staging/inbox/ (repeatable)")
     parser.add_argument("--lesson-signal", action="store_true", help="Flag that a correction, repeated failure, or lesson occurred in-session")
     parser.add_argument("--method-trace", default=None, help="Optional JSON object with method/deviations/lesson keys")
     parser.add_argument("--no-seal", action="store_true", help="Skip writing continuity/quarantine/<session-id>.json")
@@ -1225,7 +1225,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--no-sweep",
         action="store_true",
-        help="Skip deterministic closeout auto-sweep of closed/promoted/superseded workbench/inbox/ files",
+        help="Skip deterministic closeout auto-sweep of closed/promoted/superseded staging/inbox/ files",
     )
     parser.add_argument(
         "--strict-delegation",

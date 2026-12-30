@@ -43,9 +43,9 @@ for line in sys.stdin:
         send({"jsonrpc": "2.0", "id": "perm-1", "method": "session/request_permission",
               "params": {"method": "fs/write_text_file", "params": {"path": "profile/soul.md"}}})
         r1 = json.loads(sys.stdin.readline())
-        # 2. Request permitted workbench/ write
+        # 2. Request permitted staging/ write
         send({"jsonrpc": "2.0", "id": "perm-2", "method": "session/request_permission",
-              "params": {"method": "fs/write_text_file", "params": {"path": "workbench/active/out.md"}}})
+              "params": {"method": "fs/write_text_file", "params": {"path": "staging/active/out.md"}}})
         r2 = json.loads(sys.stdin.readline())
         send({"jsonrpc": "2.0", "id": mid, "result": {"output": f"p1={r1['result']['decision']};p2={r2['result']['decision']}"}})
     elif method == "session/close":
@@ -103,24 +103,24 @@ class TestRedLinePermissionPolicy(unittest.TestCase):
         self.assertEqual(vr["decision"], "allow")
 
         vw = acp_host.RedLinePermissionPolicy.evaluate(
-            "fs/write_text_file", {"path": "workbench/active/draft.md"}, self.cwd, ["workbench/**"]
+            "fs/write_text_file", {"path": "staging/active/draft.md"}, self.cwd, ["staging/**"]
         )
         self.assertEqual(vw["decision"], "allow")
 
     def test_step_up_fails_closed_in_headless_mode(self) -> None:
         vh = acp_host.RedLinePermissionPolicy.evaluate(
-            "fs/write_text_file", {"path": "governance/core-lifecycle.md"}, self.cwd, ["workbench/**"], headless=True
+            "fs/write_text_file", {"path": "governance/core-lifecycle.md"}, self.cwd, ["staging/**"], headless=True
         )
         self.assertEqual(vh["decision"], "deny")
         self.assertEqual(vh["rule_id"], "step_up_blocked_headless")
 
         vi = acp_host.RedLinePermissionPolicy.evaluate(
-            "fs/write_text_file", {"path": "governance/core-lifecycle.md"}, self.cwd, ["workbench/**"], headless=False
+            "fs/write_text_file", {"path": "governance/core-lifecycle.md"}, self.cwd, ["staging/**"], headless=False
         )
         self.assertEqual(vi["decision"], "step_up")
 
     def test_fail_closed_on_unknown_method(self) -> None:
-        v = acp_host.RedLinePermissionPolicy.evaluate("unknown/op", {"path": "workbench/a.md"}, self.cwd, ["workbench/**"])
+        v = acp_host.RedLinePermissionPolicy.evaluate("unknown/op", {"path": "staging/a.md"}, self.cwd, ["staging/**"])
         self.assertEqual(v["decision"], "deny")
         self.assertEqual(v["rule_id"], "fail_closed_unknown_method")
 
@@ -161,7 +161,7 @@ class TestAcpStdioClientMock(unittest.TestCase):
             client = acp_host.AcpStdioClient(
                 [sys.executable, "-u", "-c", MOCK_ACP_SERVER_CODE],
                 cwd=tmp,
-                allowed_write_globs=["workbench/**"],
+                allowed_write_globs=["staging/**"],
                 headless=True,
             )
             try:
@@ -191,7 +191,7 @@ class TestEnvelopeSchema(unittest.TestCase):
             "cwd": "C:/src/move",
             "privacy_tier": "tier-0-public",
             "prompt": "Summarize README.md",
-            "allowed_write_globs": ["workbench/**"],
+            "allowed_write_globs": ["staging/**"],
             "isolation_profile": "move-worker",
             "timeout_seconds": 60,
             "headless": True,

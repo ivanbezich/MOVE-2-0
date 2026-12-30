@@ -13,11 +13,11 @@ execution_mode: governed
 
 # Phase 2.6 remediation · Gate 2 proposal
 
-Ivan owns approval. The [original plan](BLUEPRINT_OI-internal-naming-phase-2-6.md) governs scope. The [Antigravity review](../../workbench/active/dispatch/tasks/task-5153b8e42347.json) returned BLOCK for the kit and INCONCLUSIVE for certification. The direct CLI review used supplied excerpts after headless command access was denied. The dispatch entry was closed as failed without a claim or acceptance receipt. A fresh independent reviewer must check the full candidate.
+Ivan owns approval. The [original plan](BLUEPRINT_OI-internal-naming-phase-2-6.md) governs scope. The [Antigravity review](../../staging/active/dispatch/tasks/task-5153b8e42347.json) returned BLOCK for the kit and INCONCLUSIVE for certification. The direct CLI review used supplied excerpts after headless command access was denied. The dispatch entry was closed as failed without a claim or acceptance receipt. A fresh independent reviewer must check the full candidate.
 
 ## Evidence preservation
 
-The [review packet](../../workbench/outputs/REVIEW_REQUEST_S-040_internal-naming-antigravity.md) pins all six original files. Verify those hashes, the S-040 input map and the empty alias index before and after work. Preserve the original scorer, tests, schema and cases so the original JSON still validates and regenerates the original Markdown byte for byte. Keep the rejected Hermes file in quarantine and exclude it from scoring. The historical record contains 22 blocked checks and one unverified alias per harness. A repaired launcher supplies no naming evidence.
+The [review packet](../../staging/outputs/REVIEW_REQUEST_S-040_internal-naming-antigravity.md) pins all six original files. Verify those hashes, the S-040 input map and the empty alias index before and after work. Preserve the original scorer, tests, schema and cases so the original JSON still validates and regenerates the original Markdown byte for byte. Keep the rejected Hermes file in quarantine and exclude it from scoring. The historical record contains 22 blocked checks and one unverified alias per harness. A repaired launcher supplies no naming evidence.
 
 ## Proposed changes
 

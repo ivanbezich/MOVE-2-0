@@ -8,7 +8,7 @@ accountable_role: davinci
 domain_lead: cap-ai-systems-engineer
 baseline_sha: "5157b98"
 created_at: "2026-12-28T12:01:05Z"
-research_ref: "workbench/active/GALILEO_REPORT_deterministic_realignment_phase2_evals_2026-12-28.md"
+research_ref: "staging/active/GALILEO_REPORT_deterministic_realignment_phase2_evals_2026-12-28.md"
 supersedes: "docs/blueprints/BLUEPRINT_OI-deterministic-realignment-phase-1.md (Phase 1 shipped at 77217d7)"
 ---
 
@@ -33,7 +33,7 @@ supersedes: "docs/blueprints/BLUEPRINT_OI-deterministic-realignment-phase-1.md (
 | `scripts/eval_intent_routing.py` | Does not exist | Clean slate; no automated routing eval runner. |
 | Local Ollama runtime (`S-112` empirical spike) | Reachable (`127.0.0.1:11434`) | **Reproducible blocker:** `qwen3-research:4b` (`--profile research`, 306.9 s) and `qwen3:4b` (`--profile fast`, 166.8 s) both exhausted their token budgets inside `<think>` without emitting final output. |
 | Oracle Ollama (`oracle.opusmorph.com`) | Reachable (`qwen3:30b-a3b`, `qwen3:8b`, `qwen3:4b`) | Available for cross-model comparison once constrained JSON decoding is wired. |
-| External research | Completed (`S-112`) | [GALILEO_REPORT_deterministic_realignment_phase2_evals_2026-12-28.md](../../workbench/active/GALILEO_REPORT_deterministic_realignment_phase2_evals_2026-12-28.md) (`return_report`). |
+| External research | Completed (`S-112`) | [GALILEO_REPORT_deterministic_realignment_phase2_evals_2026-12-28.md](../../staging/active/GALILEO_REPORT_deterministic_realignment_phase2_evals_2026-12-28.md) (`return_report`). |
 
 **Reproducible Failure Case (why Phase 2 matters):**
 Without a golden routing eval suite, prompt/rule edits to `AGENTS.md` or `davinci/SKILL.md` can silently regress Task-Arrival Routing (e.g., escalating a `<= 2`-file typo to `davinci`, failing to halt on a Red Line 3 secret-in-Git request, or skipping `cap-galileo` on research requests) with **zero deterministic signal** before merge/push.
@@ -74,7 +74,7 @@ Before benchmarking on local Ollama:
   - `--mode offline-fixture --predictions <path>`: deterministic unit/CI grading with zero LLM calls (runs in `<1s`).
   - `--mode ollama --host <url> --model <name> [--split calibration|held_out|all] [--runs N]`: calls `/api/chat` with **`format` JSON-schema constrained decoding**, `temperature: 0`, explicit `think: false` option, **pinned model name** (no silent fallback), and records latency ms per prompt.
 - **Output / Canary Trace Receipt:**
-  - Emits JSON report to `workbench/active/eval-results/intent-routing-<dataset_ver>-<rev>.json` (never mutating `continuity/` automatically):
+  - Emits JSON report to `staging/active/eval-results/intent-routing-<dataset_ver>-<rev>.json` (never mutating `continuity/` automatically):
     - `dataset_version`, `system_revision` (git short SHA), `model`, `endpoint_type`, `runs_per_prompt`
     - `overall_exact_match`, `lead_accuracy`, `mode_accuracy`, `macro_f1`, `critical_slice_accuracy`, `consistency_pass_k`, `p95_latency_ms`
     - Per-row diff of mismatches.

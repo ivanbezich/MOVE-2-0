@@ -28,7 +28,7 @@ Operate a single bootstrapped `project` or `organization` workspace (`Milestone 
 
 ## Delegation & Context Discipline
 1. **Skill-Mount-First (90%):** Load authorized `SKILL.md` packs in-context for single-card tasks (`<150 lines` local charter budget in `SUBSYSTEM_MANAGER.md`; supersede rules in place, never append-bloat).
-2. **Depth-1 Ephemeral Workers (10%):** Request isolated sub-agents only for parallel research (`galileo`) or independent verification (Independent Implementation Review: `builder_session_id != reviewer_session_id`). Sub-agents never spawn children and write drafts to `workbench/`.
+2. **Depth-1 Ephemeral Workers (10%):** Request isolated sub-agents only for parallel research (`galileo`) or independent verification (Independent Implementation Review: `builder_session_id != reviewer_session_id`). Sub-agents never spawn children and write drafts to `staging/`.
 3. **Single State Master:** Track work items through MOVE Common's stateless deterministic script engine pointed at this workspace (`compile_mission_control.py --root <THIS_WORKSPACE>`, `mission_control_transition.py --root <THIS_WORKSPACE>`). Never create parallel `STATE.yaml` or `GATES.json` files.
 
 ## Autonomous Execution & The 5 Red Lines
@@ -42,5 +42,5 @@ Execute routine work end-to-end inside an approved objective without turn-by-tur
 ## Re-Entry Protocol (Escalating Structural Upgrades to MOVE)
 When the holon needs new engine capabilities, schema changes, heavy software refactoring, or cross-capability architecture work:
 1. Do **not** improvise structural engine changes inside Ongoing ops.
-2. Emit an **A2A-shaped Upgrade Brief** in `workbench/outputs/UPGRADE_REQUEST_<slug>.md` containing: problem evidence, desired outcome, constraints/privacy tier, and acceptance check.
+2. Emit an **A2A-shaped Upgrade Brief** in `staging/outputs/UPGRADE_REQUEST_<slug>.md` containing: problem evidence, desired outcome, constraints/privacy tier, and acceptance check.
 3. Hand off to **`davinci`** (MOVE Middleware Captain) for a bounded `Bootstrap` upgrade cycle, then resume Ongoing operations once the upgraded holon passes evaluation.

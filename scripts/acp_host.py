@@ -428,7 +428,7 @@ def _persist_envelope_result(envelope_path: Path, envelope: dict[str, Any], rece
     if env_resolved.parent.name == "outbox":
         receipts_dir = env_resolved.parent.parent / "receipts"
     else:
-        receipts_dir = base_dir / "workbench" / "active" / "dispatch" / "receipts"
+        receipts_dir = base_dir / "staging" / "active" / "dispatch" / "receipts"
     receipts_dir.mkdir(parents=True, exist_ok=True)
 
     env_id = str(receipt.get("envelope_id") or envelope.get("envelope_id") or envelope_path.stem)

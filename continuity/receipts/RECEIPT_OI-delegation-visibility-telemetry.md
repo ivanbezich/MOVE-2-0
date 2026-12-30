@@ -21,7 +21,7 @@ lessons_learned:
 findings_vs_decisions:
   findings:
     - "Commit c03ec3e is strictly bounded to 5 files (scripts/delegation_telemetry.py, scripts/test_delegation_telemetry.py, scripts/mission_control_dispatch.py, scripts/mission_control_handoff.py, continuity/items/OI-delegation-visibility-telemetry.yaml) with zero hardcoded model or provider names."
-    - "Backward compatibility with scripts/routing_maintenance.py is preserved across all 19 existing records in workbench/active/dispatch/routing_telemetry.jsonl."
+    - "Backward compatibility with scripts/routing_maintenance.py is preserved across all 19 existing records in staging/active/dispatch/routing_telemetry.jsonl."
     - "Fresh independent reviewer (557d8f37-6426-4757-98c4-d7ef45f7f469) returned ACCEPT with 2 minor non-blocking notes."
   approved_decisions:
     - "Ivan approved closing OI-delegation-visibility-telemetry locally on 2026-12-27 (remote git push held, Sync-Tower Gate 2 parked)."
@@ -51,7 +51,7 @@ Independent fresh-session review and local fast-track closure of `OI-delegation-
   - `py -3 -B scripts/verify_move_contracts.py --root . --strict` → **PASSED** (`strict=True`)
   - `py -3 -B scripts/compile_mission_control.py --root . --verify` → **PASSED**
   - `py -3 -B scripts/delegation_telemetry.py check --touched-count 3 --json` → `compliant` (19 events, 8 ok, 11 failed, 0 malformed)
-  - `py -3 -B scripts/routing_maintenance.py telemetry-digest --runtime-dir workbench/active/dispatch` → clean parse of all 19 live records
+  - `py -3 -B scripts/routing_maintenance.py telemetry-digest --runtime-dir staging/active/dispatch` → clean parse of all 19 live records
 
 ## 4. Minor Non-Blocking Notes
 1. `mission_control_handoff.py` only reads `session_started_at` from `continuity/.mc-local/session-start.json` inside `if not eff_start_sha:`. Explicit `start_sha` callers run the compliance check with `since_ts=None`.

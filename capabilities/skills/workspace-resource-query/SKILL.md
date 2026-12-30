@@ -35,9 +35,9 @@ related_skills: ['execution-blueprint-planner', 'solution-architect']
 Use this skill when an agent (`davinci`, `solution-architect`, `execution-blueprint-planner`, Antigravity, Hermes) needs to **discover active MOVE 2.0 workspaces and capabilities** for solution architecture:
 
 - "Which user/organization workspaces are registered and what are their isolation tiers?"
-- "Where does `ivan-bezich` store `skills/`, `workbench/`, and `profile/`?"
+- "Where does `ivan-bezich` store `skills/`, `staging/`, and `profile/`?"
 - "Which capabilities are currently `active` in MOVE Common?"
-- "What write permissions (`profile_write`, `workbench_write`) apply to this workspace?"
+- "What write permissions (`profile_write`, `staging_write`) apply to this workspace?"
 
 ## Registry & Descriptor Locations
 

@@ -1,7 +1,7 @@
 # Onboarding Projects (`tier-0-public`)
 
 > **Scope:** Lean base chapter (**Tier A**) for onboarding any new MOVE workspace or project (`user`, `project`, or `organization`).
-> **Business Ventures (Tier B):** Conditional sub-chapter remains staged at `run-2-draft` in [WORKFLOW_business_holon_onboarding.md](../../workbench/active/WORKFLOW_business_holon_onboarding.md) pending Rule-of-Three Run #3 validation.
+> **Business Ventures (Tier B):** Conditional sub-chapter remains staged at `run-2-draft` in [WORKFLOW_business_holon_onboarding.md](../../staging/active/WORKFLOW_business_holon_onboarding.md) pending Rule-of-Three Run #3 validation.
 
 ---
 
@@ -22,7 +22,7 @@ Use the deterministic provisioning script to create an independent sibling repos
 py -3 -B scripts/provision_workspace.py --type <user|project|organization> --id <SLUG> --display-name "<NAME>" --workspace <DEST_PATH> --privacy-tier <TIER> --descriptor-dir <DESCRIPTOR_DIR> --register-descriptor
 ```
 
-- **Private descriptor placement:** For private `project` / `organization` workspaces, place the descriptor strictly under `<USER_WORKSPACE>/workbench/projects/` — never in `C:\src\move\workspaces\descriptors\`.
+- **Private descriptor placement:** For private `project` / `organization` workspaces, place the descriptor strictly under `<USER_WORKSPACE>/staging/projects/` — never in `C:\src\move\workspaces\descriptors\`.
 
 ---
 
@@ -31,7 +31,7 @@ py -3 -B scripts/provision_workspace.py --type <user|project|organization> --id 
 Sync-Tower discovers both public and private descriptors without committing `tier-1-*` paths into MOVE Common (`WorkspaceService._descriptor_roots()` in `apps/sync-tower-mvp/backend/app/workspace_service.py`, shipped at `89ebb6f`):
 
 - `move_root/workspaces/descriptors` (and `engine_root/workspaces/descriptors` when distinct)
-- `<move_parent>/users/*/workbench/projects`
+- `<move_parent>/users/*/staging/projects`
 - Optional `MOVE_EXTRA_DESCRIPTOR_DIRS` environment variable (`os.pathsep`-delimited)
 
 Descriptor keys recognized: `root_path | local_path | external_repo_path` and `privacy_tier | isolation_tier`.
@@ -62,11 +62,11 @@ Run `--check-compat` when verifying cross-holon `engine_version` compatibility. 
 
 ## 6. Conditional Tier B Pointer — Onboarding Businesses (`run-2-draft`)
 
-Only when onboarding a real revenue-seeking venture/business holon, consult [WORKFLOW_business_holon_onboarding.md](../../workbench/active/WORKFLOW_business_holon_onboarding.md) for:
+Only when onboarding a real revenue-seeking venture/business holon, consult [WORKFLOW_business_holon_onboarding.md](../../staging/active/WORKFLOW_business_holon_onboarding.md) for:
 - **Dual-Deck Fractal** (`Operations` `track: ops` ↔ `Mission Control` `track: sprint`)
 - **2-Loop separation** (`M1` manual-first baseline → `M2`/`M3` friction-driven `UPGRADE_REQUEST` after 3–5 real customer cycles)
 - **Pre-Revenue Cutline** (blockers vs. temptations) and `cap-subsystem-manager` handoff
 
 **Tracked Operations Deck Gaps (future `OI-*`, not built in Tier A):**
 1. Recurring time-based operational triggers (`/schedule` / cron) for periodic `cap-subsystem-manager` reviews.
-2. Automated external-event → `workbench/inbox/` triage cards (calendar, sheet, email, messaging).
+2. Automated external-event → `staging/inbox/` triage cards (calendar, sheet, email, messaging).

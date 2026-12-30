@@ -17,7 +17,7 @@
     "docs/operational/workflow-menu.md",
     "governance/core-lifecycle.md",
     "scripts/mc_move.py",
-    "workbench/outputs/HARVEST_S-097_S-099.md"
+    "staging/outputs/HARVEST_S-097_S-099.md"
   ],
   "execution_mode": "fast-track",
   "harvest_status": "harvested",

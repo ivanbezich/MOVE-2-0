@@ -592,7 +592,7 @@ export type InboxChannelStatus =
   | "unconfigured"
   | "error";
 
-export interface WorkbenchInboxItem {
+export interface StagingInboxItem {
   path: string;
   name: string;
   folder: string;
@@ -603,11 +603,11 @@ export interface WorkbenchInboxItem {
   modified_at: string;
 }
 
-export interface InboxWorkbenchState {
+export interface InboxStagingState {
   status: InboxChannelStatus;
   checked_at: string;
   total: number;
-  items: WorkbenchInboxItem[];
+  items: StagingInboxItem[];
 }
 
 export interface InboxEmailSummaryItem {
@@ -681,14 +681,14 @@ export interface InboxPickupTrayState {
   items: InboxPickupTrayItem[];
 }
 
-export type WorkbenchMoveDestination = "active" | "archive";
+export type StagingMoveDestination = "active" | "archive";
 
-export interface WorkbenchMoveResponse {
+export interface StagingMoveResponse {
   ok: boolean;
   moved_from: string;
   moved_to: string;
-  destination: WorkbenchMoveDestination;
-  workbench_inbox: InboxWorkbenchState;
+  destination: StagingMoveDestination;
+  staging_inbox: InboxStagingState;
 }
 
 export interface InboxStateResponse {
@@ -697,12 +697,12 @@ export interface InboxStateResponse {
   summary: {
     actionable_total: number;
     ai_bus_attention: number;
-    workbench_count: number;
+    staging_count: number;
     pickup_queued: number;
   };
   ai_bus: AiBusInboxState;
-  workbench_inbox: InboxWorkbenchState;
-  workbench_summary?: {
+  staging_inbox: InboxStagingState;
+  staging_summary?: {
     inbox: number;
     active: number;
     outputs: number;

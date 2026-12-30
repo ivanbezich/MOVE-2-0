@@ -203,8 +203,8 @@ class SessionBannerTests(unittest.TestCase):
                 ),
                 encoding="utf-8",
             )
-            (root / "workbench" / "inbox").mkdir(parents=True)
-            (root / "workbench" / "inbox" / "SPARK_demo.md").write_text("hi", encoding="utf-8")
+            (root / "staging" / "inbox").mkdir(parents=True)
+            (root / "staging" / "inbox" / "SPARK_demo.md").write_text("hi", encoding="utf-8")
 
             now = datetime(2026, 12, 26, 19, 0, tzinfo=timezone.utc)
             out = session_banner.build_hud(
@@ -285,7 +285,7 @@ class SessionBannerTests(unittest.TestCase):
             "# branch.upstream origin/feat/opt\n"
             "# branch.ab +3 -1\n"
             "1 .M N... 100644 100644 100644 aaa bbb scripts/foo.py\n"
-            "? workbench/new.md\n"
+            "? staging/new.md\n"
         )
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(
             session_banner.subprocess, "check_output", return_value=sample_out

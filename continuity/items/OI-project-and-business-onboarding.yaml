@@ -21,7 +21,7 @@ accountable_role: cap-davinci
 needs_ivan: true
 builder_session_id: null
 reviewer_session_id: null
-blueprint_ref: workbench/active/WORKFLOW_business_holon_onboarding.md
+blueprint_ref: staging/active/WORKFLOW_business_holon_onboarding.md
 next_action: Review WORKFLOW_business_holon_onboarding.md and run Gate-2 blueprint approval for the Dual-Deck Fractal onboarding protocol.
 receipt_ref: null
 depends_on: []
@@ -30,18 +30,18 @@ updated_at: '2026-12-29T15:17:30Z'
 version: 2
 last_session_id: S-114
 anchored_sha: 89ebb6f
-handoff_ref: workbench/outputs/HANDOFF_S-114_run_1_spike_business_holon_onboarding_protocol_d.md
+handoff_ref: staging/outputs/HANDOFF_S-114_run_1_spike_business_holon_onboarding_protocol_d.md
 provenance:
   source: harvest
   created_by: cap-harvest
   session_id: S-114
-  source_ref: workbench/outputs/archive/HARVEST_S-114_onboarding_chapter.md
+  source_ref: staging/outputs/archive/HARVEST_S-114_onboarding_chapter.md
 summary:
   chapter_onboarding_projects: >
     Standardizes how new projects enter MOVE via a 7-step onboarding protocol:
     LAW-06 isolated sandbox locking before reading tier-1 sources, Sync-Tower
     discovery of private project descriptors stored strictly under
-    <USER_WORKSPACE>/workbench/projects/, R0 provision/contract verification
+    <USER_WORKSPACE>/staging/projects/, R0 provision/contract verification
     (provision_workspace.py --check-compat, compile_mission_control.py,
     verify_move_contracts.py --strict), and empirical Windows/Ollama/Drive
     tooling guardrails (gdocs readonly instead of Get-Content on .gdoc stubs,
@@ -58,4 +58,4 @@ summary:
     blocking premature websites/funnels/SaaS/custom code, cap-subsystem-manager
     operational handoff, and backlog tracking for Operations Deck gaps
     (recurring time-based triggers and automated external-event ->
-    workbench/inbox/ triage cards).
+    staging/inbox/ triage cards).

@@ -37,5 +37,5 @@ summary: |
   since the linter parses .md fenced blocks only and does not parse bare .mmd.
   Wiring mmdlint into CI/Gate 1.5 is deferred (verify_move_contracts.py has zero
   mermaid references today; mmdlint not installed locally). Fully reversible:
-  git history preserves all sources; renders under workbench/outputs/diagrams/
+  git history preserves all sources; renders under staging/outputs/diagrams/
   are gitignored disposable artifacts per workflow-diagrams SKILL.md v0.2.0.

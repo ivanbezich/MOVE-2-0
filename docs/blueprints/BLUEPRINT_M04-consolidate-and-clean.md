@@ -35,7 +35,7 @@ corestream_state:
 1. **Stage A — Archive, Distill/Migrate & Verify (Gate 2 → Gate 3):**
    - **A1 Archive (`C:\src\move-archive\`):** Clean, token-scrubbed, bloat-free historical archive of `C:\Workspace\move-2.0`, `C:\Workspace\move`, and `C:\Workspace\personal-intelligence` (checked out/snapshotted from `skill/move-workflow-diagrams` HEAD so the 11 unmerged commits are preserved; zero `personal-intelligence` dependency in `C:\src\move\`).
    - **A2 `MIGRATE_COMMON` → `C:\src\move\`:** Port and scrub 5 common artifacts (`governance/harvest-protocol.md`, `scripts/audit_local_stack.ps1`, `scripts/benchmark_ollama.ps1`, `docs/architecture/CORE_COREstream_Engine_Whitepaper.md`, `templates/g4b/`).
-   - **A3 `MIGRATE_PERSONAL` → `C:\src\users\ivan-bezich\` (HITL `profile_write: approval_required`):** Distill `profile/identity/*`, `profile/memory/*` (resolving all 8 hallucination traps), `profile/resource-registry.yaml`, `workbench/inbox/SEED-move-log-stream.md`, and `workbench/outputs/{local-stack-audit,ollama-benchmark}.{json,md}`.
+   - **A3 `MIGRATE_PERSONAL` → `C:\src\users\ivan-bezich\` (HITL `profile_write: approval_required`):** Distill `profile/identity/*`, `profile/memory/*` (resolving all 8 hallucination traps), `profile/resource-registry.yaml`, `staging/inbox/SEED-move-log-stream.md`, and `staging/outputs/{local-stack-audit,ollama-benchmark}.{json,md}`.
 2. **Stage B — Legacy Purge (ONLY AFTER Stage A passes Fresh QA, Gate 3, and explicit Commander Purge confirmation):**
    - Remove ONLY `C:\Workspace\personal-intelligence` (zero `personal-intelligence` dependency in `C:\src\move\`), `C:\Workspace\move`, `C:\Workspace\move-2.0`, and stray `C:\Workspace\=0.0.9`, `C:\Workspace\=0.9.54`.
 
@@ -87,7 +87,7 @@ All files below MUST be scrubbed of v1 `C:\Workspace\move`, `C:\Workspace\person
 | Action | Target Path | Responsibility & Scrubbing Rules |
 | :--- | :--- | :--- |
 | `[CREATE]` | `C:\src\move\governance\harvest-protocol.md` | Port harvest protocol from v1. Repoint all paths to `C:\src\move\` and `C:\src\users\<user>\`. Scrub `C:\Workspace\move`, `C:\Workspace\personal-intelligence` (zero `personal-intelligence` dependency), `compute-tiers.yaml`, `build_adapters.py`, and `model_map` (`009`) refs. |
-| `[CREATE]` | `C:\src\move\scripts\audit_local_stack.ps1` | Port local stack audit script. Scrub v1 `C:\Workspace\move` and `C:\Workspace\personal-intelligence` (no `personal-intelligence` dependency) path assumptions; parameterize output path or default to caller-supplied workbench path. |
+| `[CREATE]` | `C:\src\move\scripts\audit_local_stack.ps1` | Port local stack audit script. Scrub v1 `C:\Workspace\move` and `C:\Workspace\personal-intelligence` (no `personal-intelligence` dependency) path assumptions; parameterize output path or default to caller-supplied staging path. |
 | `[CREATE]` | `C:\src\move\scripts\benchmark_ollama.ps1` | Port Ollama benchmark script. Scrub v1 path assumptions and any `qwen3:4b` / `model_map` (`009`) routing prescriptions; keep benchmark model list configurable via parameters. |
 | `[CREATE]` | `C:\src\move\docs\architecture\CORE_COREstream_Engine_Whitepaper.md` | Port C.O.R.E. / COREstream Engine Whitepaper. Scrub v1 `C:\Workspace\move`, `C:\Workspace\personal-intelligence` (zero `personal-intelligence` dependency), `compute-tiers.yaml`, `build_adapters.py`, and `model_map` (`009`) refs. |
 | `[CREATE]` | `C:\src\move\templates\g4b\` | Port `g4b/` template directory cleanly into `C:\src\move\templates\g4b\`. Scrub any v1 paths, `compute-tiers.yaml`, `build_adapters.py`, or `model_map` (`009`) refs; exclude `__pycache__/` and `nul`. |
@@ -95,18 +95,18 @@ All files below MUST be scrubbed of v1 `C:\Workspace\move`, `C:\Workspace\person
 ### Stage A3 — `MIGRATE_PERSONAL` (`C:\src\users\ivan-bezich\`, `tier-1-personal-private`)
 
 > [!IMPORTANT]
-> **`profile_write: approval_required`:** All writes under `C:\src\users\ivan-bezich\profile\` require explicit HITL approval before finalizing. `workbench/` writes are autonomous (`workbench_write: autonomous`).
+> **`profile_write: approval_required`:** All writes under `C:\src\users\ivan-bezich\profile\` require explicit HITL approval before finalizing. `staging/` writes are autonomous (`staging_write: autonomous`).
 
 | Action | Target Path | Responsibility & Distillation Rules |
 | :--- | :--- | :--- |
 | `[CREATE/EDIT]` | `C:\src\users\ivan-bezich\profile\identity\*` | Distill v1 identity files into `C:\src\users\ivan-bezich\profile\identity\`. Scrub v1 paths (`C:\Workspace\move`, `C:\Workspace\personal-intelligence` — zero `personal-intelligence` dependency), `build_adapters.py`, `move_sync_bus.py`, and `R0-R4` model-routing prescriptions. |
 | `[CREATE/EDIT]` | `C:\src\users\ivan-bezich\profile\memory\*` | Distill v1 memory files (including `facts.md`) and **resolve all 8 hallucination traps**: (1) flag past 2026 cert dates as `[VERIFY_STATUS]`, (2) align `Domain Advisory` → `opusmorph`, (3) remove `qwen3:4b` hallucination, (4) remove `build_adapters.py` hallucination, (5) remove `move_sync_bus.py` hallucination, (6) remove `hermes/profiles/personal/` hallucination, (7) fix duplicate `## 3.` heading in `facts.md`, (8) scrub remaining v1 path / `compute-tiers.yaml` / `model_map` (`009`) / `R0-R4` stale references. |
 | `[CREATE/EDIT]` | `C:\src\users\ivan-bezich\profile\resource-registry.yaml` | Distill resource registry using `${VAR_NAME}` secret placeholders only (zero literal secrets, zero `R0-R4` model routing or `model_map`). |
-| `[CREATE]` | `C:\src\users\ivan-bezich\workbench\inbox\SEED-move-log-stream.md` | Migrate `SEED-move-log-stream.md` into personal workbench inbox; update any v1 repo path references to MOVE 2.0 paths. |
-| `[CREATE]` | `C:\src\users\ivan-bezich\workbench\outputs\local-stack-audit.json` | Migrate existing local stack audit JSON artifact. |
-| `[CREATE]` | `C:\src\users\ivan-bezich\workbench\outputs\local-stack-audit.md` | Migrate existing local stack audit Markdown report. |
-| `[CREATE]` | `C:\src\users\ivan-bezich\workbench\outputs\ollama-benchmark.json` | Migrate existing Ollama benchmark JSON artifact. |
-| `[CREATE]` | `C:\src\users\ivan-bezich\workbench\outputs\ollama-benchmark.md` | Migrate existing Ollama benchmark Markdown report. |
+| `[CREATE]` | `C:\src\users\ivan-bezich\staging\inbox\SEED-move-log-stream.md` | Migrate `SEED-move-log-stream.md` into personal staging inbox; update any v1 repo path references to MOVE 2.0 paths. |
+| `[CREATE]` | `C:\src\users\ivan-bezich\staging\outputs\local-stack-audit.json` | Migrate existing local stack audit JSON artifact. |
+| `[CREATE]` | `C:\src\users\ivan-bezich\staging\outputs\local-stack-audit.md` | Migrate existing local stack audit Markdown report. |
+| `[CREATE]` | `C:\src\users\ivan-bezich\staging\outputs\ollama-benchmark.json` | Migrate existing Ollama benchmark JSON artifact. |
+| `[CREATE]` | `C:\src\users\ivan-bezich\staging\outputs\ollama-benchmark.md` | Migrate existing Ollama benchmark Markdown report. |
 
 ### Stage B — Legacy Purge (Gated on Stage A QA Pass + Gate 3 + Explicit Purge Confirmation)
 

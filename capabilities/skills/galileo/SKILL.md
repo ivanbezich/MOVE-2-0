@@ -24,7 +24,7 @@ metadata:
 ## Purpose
 
 GALILEO (`cap-galileo`) operates as a portable Holon v1 capability (Antigravity + Hermes compatible per Harness-Owned Model Routing) across four bounded roles:
-1. **Curator:** Maintains non-authoritative knowledge indexes (`docs/knowledge/galileo-index.json` for `tier-0-public`, `workbench/active/galileo-index.json` for sibling workspaces) conforming to `config/schema/knowledge-index.schema.json`.
+1. **Curator:** Maintains non-authoritative knowledge indexes (`docs/knowledge/galileo-index.json` for `tier-0-public`, `staging/active/galileo-index.json` for sibling workspaces) conforming to `config/schema/knowledge-index.schema.json`.
 2. **Researcher:** Executes bounded, source-backed investigations across explicitly authorized `task_envelope.allowed_sources` (`gdrive_file`, `web_reference`, `repo_doc`).
 3. **True Seeker:** Hunts contradictions across sources, manages `verified | stale | contradicted` status transitions, and records `contradicts[]`, `superseded_by`, and `conflict_notes`.
 4. **Citation Authority:** Emits structured JSON/Markdown `citation-packet` handoffs conforming to `config/schema/citation-packet.schema.json` to downstream writers.
@@ -38,7 +38,7 @@ GALILEO (`cap-galileo`) operates as a portable Holon v1 capability (Antigravity 
 
 1. **`return_report`** *(default)*:
    - Investigates `task_envelope.allowed_sources`.
-   - Updates the non-authoritative workspace knowledge index (`workbench/active/galileo-index.json` or `docs/knowledge/galileo-index.json` for `tier-0-public`).
+   - Updates the non-authoritative workspace knowledge index (`staging/active/galileo-index.json` or `docs/knowledge/galileo-index.json` for `tier-0-public`).
    - Emits a `continuation-receipt` or `citation-packet`.
    - Zero canonical `continuity/`, `governance/`, or `profile/` mutations.
 2. **`file_approved_finding`**:
@@ -70,14 +70,14 @@ When an available cloud, compute, storage, SaaS, AI model, or hardware resource 
 - `python scripts/resource_register.py stage --register <active_workspace>/resources.json --id <slug> --name "<name>" --category <cat> --provider "<provider>" --cost-tier <tier> --surfaced-by galileo --source-url <https://...> [--notes "..."]`
 
 **Stage 3.5 Quarantine Harvest Verification (`continuity/quarantine/*.json`):**
-During batch Harvest (`cap-harvest` v0.2.3), start from `candidate_paths` (`workbench/inbox/`) and the seal/handoff `method_trace` — never run git-diff-only audits (`L-002`). Use `git diff <start_sha>..<end_sha>` **only to fact-check specific claims** against code or docs. Under `return_report`, `docs/knowledge/galileo-index.json` updates may proceed automatically; durable `capabilities/`, `governance/`, or `profile/` promotions remain HITL-gated (`adopt_as_authoritative`).
+During batch Harvest (`cap-harvest` v0.2.3), start from `candidate_paths` (`staging/inbox/`) and the seal/handoff `method_trace` — never run git-diff-only audits (`L-002`). Use `git diff <start_sha>..<end_sha>` **only to fact-check specific claims** against code or docs. Under `return_report`, `docs/knowledge/galileo-index.json` updates may proceed automatically; durable `capabilities/`, `governance/`, or `profile/` promotions remain HITL-gated (`adopt_as_authoritative`).
 
 **Web Extraction Handoff (`capabilities/skills/web-extract/SKILL.md`):**
-When `task_envelope.allowed_sources` authorizes `web_reference` URLs, delegate page fetching to the atomic `web-extract` (`cap-web-extract`, depth `<= 2`) skill with `output_path` in `<active_workspace>/workbench/active/web-extract-<slug>.md` (use `mode: verbatim-text` when downstream `grounded-citations` quote verification is required). Read the clean extracted file to capture `verified_excerpt` for `galileo_index.py add-entry`, and record any `status: blocked` URL and `block_reason` directly in `citation-packet.gaps[]` without attempting to bypass access gates.
+When `task_envelope.allowed_sources` authorizes `web_reference` URLs, delegate page fetching to the atomic `web-extract` (`cap-web-extract`, depth `<= 2`) skill with `output_path` in `<active_workspace>/staging/active/web-extract-<slug>.md` (use `mode: verbatim-text` when downstream `grounded-citations` quote verification is required). Read the clean extracted file to capture `verified_excerpt` for `galileo_index.py add-entry`, and record any `status: blocked` URL and `block_reason` directly in `citation-packet.gaps[]` without attempting to bypass access gates.
 
 **NotebookLM RAG Research Handoff (`capabilities/skills/notebooklm/SKILL.md`):**
 GALILEO may optionally delegate to the atomic `notebooklm` (`cap-notebooklm`, depth `<= 2`) skill for two bounded RAG workflows:
-1. **Investigate existing notebooks:** Under `return_report`, list and query authorized notebooks (`nlm notebook list|get|describe|query`) and stage results to `<active_workspace>/workbench/active/notebooklm-<slug>.md`.
+1. **Investigate existing notebooks:** Under `return_report`, list and query authorized notebooks (`nlm notebook list|get|describe|query`) and stage results to `<active_workspace>/staging/active/notebooklm-<slug>.md`.
 2. **Create RAG research notebooks:** When a multi-source investigation benefits from a dedicated grounded workspace, GALILEO may create a research notebook (`nlm notebook create`) and attach approved sources (`nlm source`) to synthesize, cross-check, and hunt contradictions across documents.
 
 Guardrails: NotebookLM is **not ZDR** — never upload secrets or unapproved `tier-1-personal-private` material, and confirm with the human operator before deleting or sharing notebooks. Keep `galileo-index.json` schema-clean: treat NotebookLM answers as synthesis leads and index the underlying `gdrive_file`, `web_reference`, or `repo_doc` source with `verified_excerpt` (never commit literal notebook IDs or personal account data to `tier-0-public` indexes).
@@ -93,6 +93,6 @@ When investigating **3+ sources**, long extracted files, or a comparison/contrad
 - [gdrive-knowledge-hosting.md](references/gdrive-knowledge-hosting.md): Workspace-scoped Google Drive folder/tier designation contract, `gdrive readonly` vs `gdrive mutate` boundaries, immutable `drive_file_id`, and `web_reference` indexing rules.
 - [true-seeker-and-citations.md](references/true-seeker-and-citations.md): Contradiction hunting (`verified | stale | contradicted`), source hierarchy, and `verified_excerpt` requirements.
 - [writer-handoffs.md](references/writer-handoffs.md): Structured `citation-packet` handoffs to `technical-writer`, `folio` (`scriba_cert_required: true`), and `scriba` without autonomous subagent spawning.
-- [deep-research-fanout.md](references/deep-research-fanout.md): Parallel multi-worker deep-research fan-out protocol (`depth <= 2`) coordinating `web-extract` leaf workers, `grounded-citations` task ledgers, and deterministic `workbench/active/` handoffs.
+- [deep-research-fanout.md](references/deep-research-fanout.md): Parallel multi-worker deep-research fan-out protocol (`depth <= 2`) coordinating `web-extract` leaf workers, `grounded-citations` task ledgers, and deterministic `staging/active/` handoffs.
 - [resource-audit.md](references/resource-audit.md): Scheduled/on-demand Research Authority Boundary (`return_report`) live `/models` & quota drift discovery handoff to `routing-maintenance`.
 - [artifact-slicing.md](references/artifact-slicing.md): On-demand `scripts/artifact_slicer.py` (`skeletonize` / `peek`) guide for `>16 KB` `galileo-index.json`, `web-extract` Markdown, and evidence dumps.

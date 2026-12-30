@@ -21,7 +21,7 @@ Pick the **lane** (ceremony & sign-off) from [core-lifecycle.md](../../governanc
 | Novel / uncharted work | **SPIKE** | 6-line **Experiment Contract** (below) | Yes, inside sandbox/branch | Actual path taken + misses |
 | High-blast-radius / shared / irreversible | **DEFINE-FIRST** | Gate-2 Blueprint + rollback + verification approved first | No | Blueprint vs. Independent Review |
 
-**Rule of Three (zero shelfware):** Run #1 = `SPIKE` (record trace) → Run #2 = draft Workflow Card in `workbench/active/` → Run #3 = promote to a canonical template via `cap-harvest`.
+**Rule of Three (zero shelfware):** Run #1 = `SPIKE` (record trace) → Run #2 = draft Workflow Card in `staging/active/` → Run #3 = promote to a canonical template via `cap-harvest`.
 
 ## 2. Live Canonical Workflows (`BIND`)
 
@@ -46,7 +46,7 @@ Pick the **lane** (ceremony & sign-off) from [core-lifecycle.md](../../governanc
 ## 4. 6-Line Experiment Contract (for `SPIKE`)
 
 - **Goal:** *(one sentence)*
-- **Sandbox / Branch:** *(isolated worktree or `workbench/active/` path)*
+- **Sandbox / Branch:** *(isolated worktree or `staging/active/` path)*
 - **Box:** *(time or turn cap)*
 - **Must-Check Invariants:** *(e.g. Brand Guide, tests, privacy tier, Red Lines)*
 - **Stop Condition:** *(when to halt/pivot)*

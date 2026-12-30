@@ -3,17 +3,19 @@ layer: layer-1
 workspace_id: move-common
 plane: engine
 privacy_tier: tier-0-public
-title: "Operations Glidepaths Layer A (Derived Flow-Health Strip for Operations Kanban)"
-summary: >
-  Compute deterministic Operations flow-health metrics (total_ops, active_wip,
-  backlog_count, blocked_count, done_count, completion_ratio, aging_over_14d,
-  health_status) in compile_mission_control.py and surface a collapsible
-  Glidepath strip in Sync-Tower's OperationsBoardPanel.tsx (Layer B
-  target-slope YAML deferred until a real Operations holon SPIKE runs).
-next_action: >
-  Run fresh-session DEC-06 Independent Implementation Review alongside
-  OI-tracker-entry-routing-and-continuation-gate against
-  BLUEPRINT_OI-tracker-entry-routing-and-continuation-gate.md, then close Gate 4.
+title: Operations Glidepaths Layer A (Derived Flow-Health Strip for Operations Kanban)
+summary: 'Compute deterministic Operations flow-health metrics (total_ops, active_wip,
+  backlog_count, blocked_count, done_count, completion_ratio, aging_over_14d, health_status)
+  in compile_mission_control.py and surface a collapsible Glidepath strip in Sync-Tower''s
+  OperationsBoardPanel.tsx (Layer B target-slope YAML deferred until a real Operations
+  holon SPIKE runs).
+
+  '
+next_action: 'Run fresh-session DEC-06 Independent Implementation Review alongside
+  OI-tracker-entry-routing-and-continuation-gate against BLUEPRINT_OI-tracker-entry-routing-and-continuation-gate.md,
+  then close Gate 4.
+
+  '
 lane: done
 phase: EVOLVE
 gate_status: CLOSED
@@ -29,17 +31,22 @@ accountable_role: cap-davinci
 domain_lead: cap-ai-systems-engineer
 needs_ivan: false
 builder_session_id: S-138
-reviewer_session_id: "589d3f55-e58a-46b1-9185-773dd971b900"
+reviewer_session_id: 589d3f55-e58a-46b1-9185-773dd971b900
 blueprint_ref: docs/blueprints/BLUEPRINT_OI-tracker-entry-routing-and-continuation-gate.md
 receipt_ref: continuity/receipts/RECEIPT_OI-operations-glidepaths.md
 depends_on: []
 settled_framing:
-  - "Promoted from SEED-019 (move:OI-operations-glidepaths) in S-138."
-  - "Layer A (zero-schema derived flow health) shipped in compile_mission_control.py + OperationsBoardPanel.tsx; Layer B (continuity/glidepaths/*.yaml) deferred until a real business/org Operations holon runs as a Rule-11 SPIKE."
+- Promoted from SEED-019 (move:OI-operations-glidepaths) in S-138.
+- Layer A (zero-schema derived flow health) shipped in compile_mission_control.py
+  + OperationsBoardPanel.tsx; Layer B (continuity/glidepaths/*.yaml) deferred until
+  a real business/org Operations holon runs as a Rule-11 SPIKE.
 open_questions: []
 created_at: '2026-12-29T14:30:00Z'
-updated_at: '2026-12-29T14:57:00Z'
+updated_at: '2026-12-29T15:02:40Z'
 version: 2
 provenance:
   source: seed:SEED-019
   session_id: S-138
+last_session_id: S-138
+anchored_sha: 216451a
+handoff_ref: staging/outputs/HANDOFF_S-138_deploy_2_stage_tracker_routing_item_booter_opera.md

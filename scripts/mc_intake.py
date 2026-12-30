@@ -2,7 +2,7 @@
 """Deterministic 2-Stage Work-Item Intake CLI for MOVE 2.1.
 
 Enforces:
-- Stage 1 (Commitment Gate): Pre-workbench ideas must go to S.E.E.D. (`seed.py new`).
+- Stage 1 (Commitment Gate): Pre-staging ideas must go to S.E.E.D. (`seed.py new`).
 - Stage 2 (Track Gate): Committed work must choose `sprint` | `runtime` | `ops`,
   rejecting `ops` items carrying `milestone_id` or `sprint_id`.
 - Continuation Gate: Requires non-placeholder `summary` (>=15 chars) and `next_action` (>=10 chars).
@@ -97,16 +97,16 @@ def intake_item(
     privacy_tier: str = "tier-0-public",
     session_id: str = "S-000",
     harness: str = "cli",
-    pre_workbench: bool = False,
+    pre_staging: bool = False,
     allow_system_wide_fast_track: bool = False,
     dry_run: bool = False,
     skip_compile: bool = False,
 ) -> dict[str, Any]:
     """Validate and create a schema-compliant MOVE work item."""
-    if pre_workbench:
+    if pre_staging:
         safe_title = title.replace('"', '\\"')
         raise ValueError(
-            "Stage 1 Commitment Gate: pre-workbench ideas belong in S.E.E.D., not continuity/items/. "
+            "Stage 1 Commitment Gate: pre-staging ideas belong in S.E.E.D., not continuity/items/. "
             f'Run: py -3 -B C:/src/seed-pipeline/scripts/seed.py --vault $env:SEED_VAULT new "{safe_title}" --note "<summary>"'
         )
 
@@ -275,7 +275,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--session-id", default="S-000")
     parser.add_argument("--harness", default="cli")
     parser.add_argument(
-        "--pre-workbench",
+        "--pre-staging",
         action="store_true",
         help="Flag indicating un-committed / exploratory idea (rejected and routed to S.E.E.D.)",
     )
@@ -313,7 +313,7 @@ def main(argv: list[str] | None = None) -> int:
             privacy_tier=args.privacy_tier,
             session_id=args.session_id,
             harness=args.harness,
-            pre_workbench=args.pre_workbench,
+            pre_staging=args.pre_staging,
             allow_system_wide_fast_track=args.allow_system_wide_fast_track,
             dry_run=args.dry_run,
             skip_compile=args.skip_compile,

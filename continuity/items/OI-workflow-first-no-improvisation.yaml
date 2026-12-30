@@ -29,7 +29,7 @@ settled_framing:
 - 'Principal directive (2026-12-27): when no defined workflow exists for a task, the first step is to define the workflow — never improvise. We watch the method so we learn.'
 - 'Observed during exp/sync-tower-mvp overnight test: agent held safety guardrails (worktree, tests, independent review, Red Lines) but bypassed C.O.R.E. Phases 1-2 and improvised a 7-step build checklist, causing missed branding, Roadmap/Sprints, Session History, and dedicated Ops/Mission Control views.'
 - 'Audit canonical MOVE workflows (C.O.R.E. Phases 1-4, fast-track, governed, /aside, devops-pod, autonomous runs), identify missing workflow definitions, and enforce a Workflow-First gate in AGENTS.md, davinci/SKILL.md, and devops-pod Gate A.'
-- 'Source inbox capture: workbench/inbox/FOLLOWUP_workflow_first_no_improvisation.md.'
+- 'Source inbox capture: staging/inbox/FOLLOWUP_workflow_first_no_improvisation.md.'
 open_questions:
 - Which recurring task types currently lack a formally defined workflow (e.g., greenfield MVP spike, overnight autonomous branch test)?
 - How should workflow binding and deviation tracking be enforced deterministically in session/process records for Harvest?

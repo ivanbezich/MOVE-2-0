@@ -24,4 +24,4 @@ findings_vs_decisions:
 
 Ivan directed “C, federated. Let's canonize that and go ahead with the Increment 2 blueprint amendment.”
 
-[MC-TRUST-01](../../governance/federated-participant-trust.md) records the decision. The [original approval](RECEIPT_OI-topic-handoff-pilot-G2.md) covered v0.1 at e696c47. Its [blocked result](../../workbench/outputs/OI-topic-handoff-pilot.md) at 12e297e stands. Return to ORGANIZE for [v0.2](../../docs/blueprints/BLUEPRINT_OI-topic-handoff-pilot.md). No participant, exception, risk acceptance or Gate 3 approval follows from this decision.
+[MC-TRUST-01](../../governance/federated-participant-trust.md) records the decision. The [original approval](RECEIPT_OI-topic-handoff-pilot-G2.md) covered v0.1 at e696c47. Its [blocked result](../../staging/outputs/OI-topic-handoff-pilot.md) at 12e297e stands. Return to ORGANIZE for [v0.2](../../docs/blueprints/BLUEPRINT_OI-topic-handoff-pilot.md). No participant, exception, risk acceptance or Gate 3 approval follows from this decision.

@@ -24,4 +24,4 @@ findings_vs_decisions:
 
 Ivan selected C, federated, and directed that Participant Onboarding and Runtime Recognition become a prerequisite for Increment 2.
 
-[MC-IDENTITY-01](../../governance/federated-participant-trust.md#federated-identity-ownership) records the decision. The [new card](../items/OI-participant-onboarding.yaml) precedes the [blocked pilot](../items/OI-topic-handoff-pilot.yaml). The [concept](../../workbench/active/CONCEPT_OI-participant-onboarding.md) awaits a separate Gate 1 decision.
+[MC-IDENTITY-01](../../governance/federated-participant-trust.md#federated-identity-ownership) records the decision. The [new card](../items/OI-participant-onboarding.yaml) precedes the [blocked pilot](../items/OI-topic-handoff-pilot.yaml). The [concept](../../staging/active/CONCEPT_OI-participant-onboarding.md) awaits a separate Gate 1 decision.

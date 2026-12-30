@@ -51,7 +51,7 @@ corestream_state:
    - Run `provision_workspace.py --check-compat` and `compile_mission_control.py --root <workspace> --verify` on both provisioned org holons; verify MOVE Sync-Tower (`apps/sync-tower/`) Workspace Switcher detects both descriptors without errors.
    - Update `continuity/items/OI-move-infra-layer0.yaml`, `continuity/items/OI-devops-capability.yaml`, `continuity/items/OI-pr-ai-bus.yaml`, and `continuity/items/OI-future-repos.yaml` (keeping `OI-future-repos` open specifically for the held `mariangeles-bezich` mandate; noting `profile/resource-registry.yaml` migration remains deferred to a separate `profile_write` approval).
 5. **Slice `M12.4` — Live Cross-Holon Dogfooding Round-Trip + Fresh `DEC-06` Review & Gate-4 Pack (`governed` / `deep`):**
-   - Execute one bounded live `subsystem-manager -> davinci` upgrade-request dry-run in `C:\src\organizations\opusmorph\workbench\outputs\UPGRADE_REQUEST_opusmorph-001.json` validated against `config/schema/upgrade-request.schema.json`.
+   - Execute one bounded live `subsystem-manager -> davinci` upgrade-request dry-run in `C:\src\organizations\opusmorph\staging\outputs\UPGRADE_REQUEST_opusmorph-001.json` validated against `config/schema/upgrade-request.schema.json`.
    - Run `cap-system-evaluator` readiness checks + fresh-context `DEC-06` verification (`reviewer_session_id != builder_session_id`).
    - Recompile `continuity/views/` in `C:\src\move\` and emit `continuity/receipts/RECEIPT_M12-real-holon-dogfooding-and-layer0.md`.
 
@@ -108,7 +108,7 @@ corestream_state:
 - `[EDIT]` `continuity/items/OI-move-infra-layer0.yaml`, `continuity/items/OI-devops-capability.yaml`, `continuity/items/OI-pr-ai-bus.yaml`, `continuity/items/OI-future-repos.yaml` — Update states/dispositions (`OI-future-repos` remains open for held `mariangeles-bezich` mandate).
 
 ### Slice `M12.4`
-- `[CREATE]` `C:\src\organizations\opusmorph\workbench\outputs\UPGRADE_REQUEST_opusmorph-001.json` — Bounded live `subsystem-manager -> davinci` upgrade-request dry-run conforming to `config/schema/upgrade-request.schema.json`.
+- `[CREATE]` `C:\src\organizations\opusmorph\staging\outputs\UPGRADE_REQUEST_opusmorph-001.json` — Bounded live `subsystem-manager -> davinci` upgrade-request dry-run conforming to `config/schema/upgrade-request.schema.json`.
 - `[EDIT]` `continuity/views/mission-control-snapshot.json`, `continuity/views/board.md`, `continuity/views/roadmap.mmd` — Recompiled via `compile_mission_control.py --root "C:\src\move"`.
 - `[CREATE]` `continuity/receipts/RECEIPT_M12-real-holon-dogfooding-and-layer0.md` — Consolidated Gate-4 review receipt stamped by fresh `DEC-06` reviewer session.
 

@@ -72,7 +72,7 @@ ALLOWED_STATUSES: tuple[str, ...] = (
 class OutboxService:
     def __init__(self, settings: MvpSettings) -> None:
         self.settings = settings
-        self.dispatch_dir: Path = settings.move_root / "workbench" / "active" / "dispatch"
+        self.dispatch_dir: Path = settings.move_root / "staging" / "active" / "dispatch"
         self.outbox_dir: Path = self.dispatch_dir / "outbox"
 
     @staticmethod
@@ -157,7 +157,7 @@ class OutboxService:
         message_id = f"out-{uuid.uuid4().hex[:12]}"
         stamp = now.strftime("%Y%m%dT%H%M%SZ")
         filename = f"{stamp}_{message_id}.json"
-        rel_path = f"workbench/active/dispatch/outbox/{filename}"
+        rel_path = f"staging/active/dispatch/outbox/{filename}"
 
         envelope: dict[str, Any] = {
             "schema_version": "1.1.0",
@@ -244,7 +244,7 @@ class OutboxService:
         return messages
 
     def list_dispatch_receipts(self, limit: int = 20) -> list[dict[str, Any]]:
-        """Read-only status/receipt polling from workbench/active/dispatch/."""
+        """Read-only status/receipt polling from staging/active/dispatch/."""
         candidates: list[Path] = []
         for subdir in (self.dispatch_dir / "tasks", self.dispatch_dir / "receipts", self.dispatch_dir):
             if subdir.is_dir():

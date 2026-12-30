@@ -30,7 +30,7 @@ settled_framing:
 - MOVE Common has no shipped multiharness tool, skill, or protocol. capabilities/registry.yaml
   (37 active capabilities) contains no cap-multiharness; every capability is single-harness.
 - OI-harness-tool-sync is CLOSED (done/EVOLVE/CLOSED v5) but delivered only a concept
-  (workbench/active/CONCEPT_OI-harness-tool-sync.md) and an R0 adapter sketch (scripts/harness_adapter.py)
+  (staging/active/CONCEPT_OI-harness-tool-sync.md) and an R0 adapter sketch (scripts/harness_adapter.py)
   — not a runtime protocol.
 - External delegation patterns indexed through GALILEO (A2A v1.0, ACP IDE/CLI, MCP-as-Subagent,
   OpenAI-compatible API proxy, event bus/queues/webhooks/blackboards) live as tier-0-public
@@ -41,7 +41,7 @@ settled_framing:
   in C:/src/move/.'
 - 'Rule 4 applies: zero personal-intelligence dependency, path reference, or runtime
   import in C:/src/move/.'
-- 'Supply-side complement: workbench/active/SPARK_tech-stack-resource-register.md
+- 'Supply-side complement: staging/active/SPARK_tech-stack-resource-register.md
   proposes upgrading resource-register.schema.json + resource_register.py (capabilities[],
   quotas{}, plan, zdr_status) so demand (execution_hints) matches live supply at claim
   time.'

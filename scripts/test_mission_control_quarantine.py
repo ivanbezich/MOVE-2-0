@@ -38,8 +38,8 @@ class TestMcQuarantine(unittest.TestCase):
         (root / "continuity" / "items").mkdir(parents=True)
         (root / "continuity" / "receipts").mkdir(parents=True)
         (root / "continuity" / "views").mkdir(parents=True)
-        (root / "workbench" / "outputs").mkdir(parents=True)
-        (root / "workbench" / "outputs" / "HANDOFF_prev.md").write_text("# prev\n", encoding="utf-8")
+        (root / "staging" / "outputs").mkdir(parents=True)
+        (root / "staging" / "outputs" / "HANDOFF_prev.md").write_text("# prev\n", encoding="utf-8")
         (root / "continuity" / "events.jsonl").write_text("", encoding="utf-8")
         (root / "continuity" / "current-state.yaml").write_text(
             yaml.safe_dump({"as_of_checkpoint": "RECEIPT_test.md", "gate_status": "GATE_2_APPROVED"}),
@@ -52,7 +52,7 @@ class TestMcQuarantine(unittest.TestCase):
             "return_point": "Return point",
             "supersedes": "None",
             "holds": [],
-            "sources": {"mission-control": "workbench/outputs/HANDOFF_prev.md"},
+            "sources": {"mission-control": "staging/outputs/HANDOFF_prev.md"},
         }
         (root / "continuity" / "pickup.yaml").write_text(yaml.safe_dump(pickup, sort_keys=False), encoding="utf-8")
         if with_git:
@@ -89,7 +89,7 @@ class TestMcQuarantine(unittest.TestCase):
                 return_point="Return",
                 next_action="Stop",
                 execution_mode="fast-track",
-                candidate_paths=["workbench/inbox/CANDIDATE_1.md"],
+                candidate_paths=["staging/inbox/CANDIDATE_1.md"],
                 compile_snapshot=False,
             )
             seal_path = Path(res["seal_path"])
@@ -101,7 +101,7 @@ class TestMcQuarantine(unittest.TestCase):
             self.assertEqual(seal["touched_paths"], ["foo.txt"])
             self.assertEqual(seal["execution_mode"], "fast-track")
             self.assertEqual(seal["harvest_status"], "pending_audit")
-            self.assertEqual(seal["candidate_paths"], ["workbench/inbox/CANDIDATE_1.md"])
+            self.assertEqual(seal["candidate_paths"], ["staging/inbox/CANDIDATE_1.md"])
 
     def test_noop_session_sets_harvest_status_none_unless_candidates(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -133,7 +133,7 @@ class TestMcQuarantine(unittest.TestCase):
                 checkpoint="C",
                 return_point="RP",
                 next_action="NA",
-                candidate_paths=["workbench/inbox/note.md"],
+                candidate_paths=["staging/inbox/note.md"],
                 compile_snapshot=False,
             )
             seal_cand = json.loads(Path(r_cand["seal_path"]).read_text(encoding="utf-8"))
@@ -166,8 +166,8 @@ class TestMcQuarantine(unittest.TestCase):
             self.assertEqual(seal_clean["harvest_status"], "none")
             self.assertFalse(seal_clean["lesson_signal"])
 
-            # Stage a lesson note in workbench/inbox/ -> auto-discovered & pending_audit
-            inbox = root / "workbench" / "inbox"
+            # Stage a lesson note in staging/inbox/ -> auto-discovered & pending_audit
+            inbox = root / "staging" / "inbox"
             inbox.mkdir(parents=True, exist_ok=True)
             (inbox / "2026-12-29-lesson-quoting.md").write_text("trap: powershell quoting\n", encoding="utf-8")
             r_auto = mission_control_handoff.create_handoff(
@@ -186,7 +186,7 @@ class TestMcQuarantine(unittest.TestCase):
             jsonschema.validate(instance=seal_auto, schema=seal_schema)
             self.assertEqual(seal_auto["harvest_status"], "pending_audit")
             self.assertTrue(seal_auto["lesson_signal"])
-            self.assertIn("workbench/inbox/2026-12-29-lesson-quoting.md", seal_auto["candidate_paths"])
+            self.assertIn("staging/inbox/2026-12-29-lesson-quoting.md", seal_auto["candidate_paths"])
             self.assertEqual(seal_auto["method_trace"]["lesson"], "quote with here-string")
 
     def test_dashboard_and_pickup_quarantine_advisory_threshold(self) -> None:
@@ -345,13 +345,13 @@ class TestMcQuarantine(unittest.TestCase):
             self.assertEqual(seal["touched_paths"], ["capabilities/skills/demo/SKILL.md", "docs/note.md"])
             self.assertEqual(seal["harvest_status"], "none")
 
-    def test_seal_ignores_workbench_untracked_and_continuity_bookkeeping(self) -> None:
+    def test_seal_ignores_staging_untracked_and_continuity_bookkeeping(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self._seed_workspace(root, with_git=True)
 
-            (root / "workbench" / "active").mkdir(parents=True, exist_ok=True)
-            (root / "workbench" / "active" / "scratch.md").write_text("scratch\n", encoding="utf-8")
+            (root / "staging" / "active").mkdir(parents=True, exist_ok=True)
+            (root / "staging" / "active" / "scratch.md").write_text("scratch\n", encoding="utf-8")
 
             res = mission_control_handoff.create_handoff(
                 root=root,

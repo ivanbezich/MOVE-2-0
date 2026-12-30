@@ -28,7 +28,7 @@ from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DATASET = REPO_ROOT / "config" / "evals" / "intent-routing-v1.json"
-DEFAULT_OUT_DIR = REPO_ROOT / "workbench" / "active" / "eval-results"
+DEFAULT_OUT_DIR = REPO_ROOT / "staging" / "active" / "eval-results"
 
 VALID_LEADS = (
     "harness",

@@ -34,7 +34,7 @@ findings_vs_decisions:
   findings:
     - "Two production milestones landed this session: (1) S-005/S-006 closeout + AGENTS.md Rule 10 + OI-harness-tool-sync receipt (commit ebcbe41); (2) cloudflare/security-audit-skill import as cap-security-audit (commit 498ca5c)."
     - "verify_move_contracts.py --root . --strict PASSES (current tree)."
-    - "git status: committed changes clean; untracked workbench files (VET briefs, DRAFTs, legacy HANDOFFs) remain excluded from the closeout commit."
+    - "git status: committed changes clean; untracked staging files (VET briefs, DRAFTs, legacy HANDOFFs) remain excluded from the closeout commit."
     - "DEC-06 same-session self-review warning applies (builder == reviewer); Commander in-session approval treated as waiver."
   approved_decisions:
     - "User approved receipt + commit for S-005/S-006 + AGENTS.md Rule 10 (option 1)."

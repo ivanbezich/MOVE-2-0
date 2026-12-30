@@ -38,7 +38,7 @@
     "candidate_paths": {
       "type": "array",
       "items": { "type": "string" },
-      "description": "Unconfirmed candidate artifacts staged under workbench/inbox/ during this session."
+      "description": "Unconfirmed candidate artifacts staged under staging/inbox/ during this session."
     },
     "created_at": { "type": "string", "minLength": 1 },
     "harvested_at": { "type": ["string", "null"] },

@@ -346,7 +346,7 @@ def _load_live_sessions(root: Path, now: datetime) -> list[dict[str, Any]]:
 
 
 def _load_queued_outbox(root: Path, now: datetime) -> list[dict[str, Any]]:
-    outbox_dir = root / "workbench" / "active" / "dispatch" / "outbox"
+    outbox_dir = root / "staging" / "active" / "dispatch" / "outbox"
     if not outbox_dir.is_dir():
         return []
     queued: list[dict[str, Any]] = []
@@ -631,7 +631,7 @@ def build_banner(
                 f"  {mid} [{age}] -> {target} ({quad}/{transport}) role={role} item={item}"
             )
         if len(queued_outbox) > 5:
-            lines.append(f"  ... and {len(queued_outbox) - 5} more queued in workbench/active/dispatch/outbox/")
+            lines.append(f"  ... and {len(queued_outbox) - 5} more queued in staging/active/dispatch/outbox/")
 
     # --- In-flight items (in-progress / review) across Operations & Mission Control ---
     if in_flight_items:
@@ -983,7 +983,7 @@ def _probe_live_supply(root: Path, active_harness: str | None = None) -> str:
 
 
 def _probe_inbox_state(root: Path, *, probe_external: bool = False) -> dict[str, Any]:
-    """Collect inbound queues & channel status (AI Bus, workbench/inbox, WhatsApp, Ollama jobs)."""
+    """Collect inbound queues & channel status (AI Bus, staging/inbox, WhatsApp, Ollama jobs)."""
     bus_data = load_json(root / "continuity" / "views" / "ai-bus-intake-status.json")
     aibus_ok = isinstance(bus_data, dict)
     aibus_rem: Any = "?"
@@ -996,7 +996,7 @@ def _probe_inbox_state(root: Path, *, probe_external: bool = False) -> dict[str,
         aibus_stamp = int(staged.get("needs_stamp") or 0)
         aibus_quar = int(staged.get("quarantined") or 0)
 
-    wb_dir = root / "workbench" / "inbox"
+    wb_dir = root / "staging" / "inbox"
     wb_count = 0
     if wb_dir.is_dir():
         wb_count = sum(1 for p in wb_dir.iterdir() if p.is_file() and not p.name.startswith("."))

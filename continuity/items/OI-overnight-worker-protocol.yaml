@@ -26,7 +26,7 @@ related_items:
 - OI-hermes-harvest-and-reinstall
 - OI-move-maintenance-visualizer
 - OI-backlog-intake-and-triage
-concept_ref: workbench/active/CONCEPT_OI-overnight-worker-protocol.md
+concept_ref: staging/active/CONCEPT_OI-overnight-worker-protocol.md
 settled_framing:
 - 'Reframed 2026-12-28 (S-121): manual crons via native harness/OS schedulers (/schedule,
   Task Scheduler, or ollama-local cooldown runner) handle scheduling — cap-overnight-sync
@@ -42,7 +42,7 @@ settled_framing:
 - MOVE sets task-class boundaries only; model and endpoint selection stay harness-owned
   (Rule 5).
 - 'All 3 v1 decisions locked 2026-12-28 (S-121) and published to docs/operational/off-hours-maintenance.md:
-  5 report-only checks, single overwritten workbench/outputs/MORNING_BRIEF.md landing
+  5 report-only checks, single overwritten staging/outputs/MORNING_BRIEF.md landing
   spot, manual / Sync-Tower Artifacts morning review, no new skill.'
 open_questions: []
 execution_hints:

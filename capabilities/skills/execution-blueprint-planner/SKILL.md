@@ -81,7 +81,7 @@ corestream_state:
   gate_status: "AWAITING_GATE_2"
   privacy_tier: "<tier-0-public | tier-1-personal-private>"
   active_agent: "<active-harness-or-unassigned>"
-  research_ref: "workbench/active/RESEARCH_<ID>.md"  # or spike_ref, or research_status: "UNVERIFIED — EXTERNAL RESEARCH SKIPPED: <reason>"
+  research_ref: "staging/active/RESEARCH_<ID>.md"  # or spike_ref, or research_status: "UNVERIFIED — EXTERNAL RESEARCH SKIPPED: <reason>"
   artifact_pointer: "docs/blueprints/BLUEPRINT_<ID>-<slug>.md"
 ---
 

@@ -1,7 +1,7 @@
 """Deterministic whitelisted Night Crew runner for MOVE off-hours maintenance.
 
 Executes strictly report-only catalog checks from docs/operational/off-hours-maintenance.md,
-writes workbench/outputs/MORNING_BRIEF.md, and retains the last 14 run records under
+writes staging/outputs/MORNING_BRIEF.md, and retains the last 14 run records under
 continuity/.mc-local/night-crew/history/.
 """
 
@@ -161,7 +161,7 @@ def history_dir(root: Path) -> Path:
 
 
 def brief_path(root: Path) -> Path:
-    return root / "workbench" / "outputs" / "MORNING_BRIEF.md"
+    return root / "staging" / "outputs" / "MORNING_BRIEF.md"
 
 
 def default_config(now: datetime | None = None) -> dict[str, Any]:
@@ -792,7 +792,7 @@ def main() -> int:
     if args.json:
         print(json.dumps(record, indent=2))
     else:
-        print(f"NIGHT_CREW {record['run_id']}: overall={record['overall_status']} brief=workbench/outputs/MORNING_BRIEF.md")
+        print(f"NIGHT_CREW {record['run_id']}: overall={record['overall_status']} brief=staging/outputs/MORNING_BRIEF.md")
         for res in record["results"]:
             print(f"  - [{res['status']}] {res['task_id']}: {res['summary']}")
     return 1 if record["overall_status"] == "FAIL" else 0

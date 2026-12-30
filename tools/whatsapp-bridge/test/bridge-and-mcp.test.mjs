@@ -668,7 +668,7 @@ test("maybeSkeletonizeOutput passes through <=16 KB and caches >16 KB inside pri
     const small = { count: 1, messages: [{ id: "m1", text: "hi" }] };
     const smallOut = maybeSkeletonizeOutput(small, { dataDir: tempDataDir, format: "json" });
     assert.deepEqual(JSON.parse(smallOut), small);
-    assert.equal(existsSync(join(tempDataDir, "workbench", ".cache", "raw")), false);
+    assert.equal(existsSync(join(tempDataDir, "staging", ".cache", "raw")), false);
 
     const messages = Array.from({ length: 180 }, (_, i) => ({
       id: `m-${i}`,
@@ -682,7 +682,7 @@ test("maybeSkeletonizeOutput passes through <=16 KB and caches >16 KB inside pri
     assert.match(bigOut, /\[ARTIFACT_SKELETON hash=([0-9a-f]{16})/);
     assert.match(bigOut, /Private cache workspace: pass --workspace/);
     const hash = bigOut.match(/hash=([0-9a-f]{16})/)[1];
-    const cachedFile = join(tempDataDir, "workbench", ".cache", "raw", `${hash}.dat`);
+    const cachedFile = join(tempDataDir, "staging", ".cache", "raw", `${hash}.dat`);
     assert.equal(existsSync(cachedFile), true);
   } finally {
     rmSync(tempDataDir, { recursive: true, force: true });

@@ -24,8 +24,8 @@ import mission_control_pickup  # noqa: E402
 class TestMcHandoff(unittest.TestCase):
     def _seed_workspace(self, root: Path) -> None:
         (root / "continuity").mkdir(parents=True)
-        (root / "workbench" / "outputs").mkdir(parents=True)
-        (root / "workbench" / "outputs" / "HANDOFF_prev.md").write_text("# prev\n", encoding="utf-8")
+        (root / "staging" / "outputs").mkdir(parents=True)
+        (root / "staging" / "outputs" / "HANDOFF_prev.md").write_text("# prev\n", encoding="utf-8")
         pickup = {
             "current": "mission-control",
             "scope": "Initial scope",
@@ -33,7 +33,7 @@ class TestMcHandoff(unittest.TestCase):
             "return_point": "Initial return point",
             "supersedes": "None",
             "holds": ["No live dispatch."],
-            "sources": {"mission-control": "workbench/outputs/HANDOFF_prev.md"},
+            "sources": {"mission-control": "staging/outputs/HANDOFF_prev.md"},
         }
         (root / "continuity" / "pickup.yaml").write_text(yaml.safe_dump(pickup, sort_keys=False), encoding="utf-8")
 
@@ -76,7 +76,7 @@ class TestMcHandoff(unittest.TestCase):
             self.assertEqual(r1["session_id"], "S-001")
             self.assertTrue((root / r1["handoff_rel"]).is_file())
             text1 = (root / r1["handoff_rel"]).read_text(encoding="utf-8")
-            self.assertIn('previous_handoff: "workbench/outputs/HANDOFF_prev.md"', text1)
+            self.assertIn('previous_handoff: "staging/outputs/HANDOFF_prev.md"', text1)
 
             r2 = mission_control_handoff.create_handoff(
                 root=root,
@@ -189,7 +189,7 @@ class TestMcHandoff(unittest.TestCase):
             root = Path(tmp)
             self._seed_workspace(root)
             self._init_git_repo_with_three_files(root)
-            rt = root / "workbench" / "active" / "dispatch"
+            rt = root / "staging" / "active" / "dispatch"
             rt.mkdir(parents=True, exist_ok=True)
             event = {
                 "id": "del_paid_1",
@@ -227,10 +227,10 @@ class TestMcHandoff(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self._seed_workspace(root)
-            inbox = root / "workbench" / "inbox"
+            inbox = root / "staging" / "inbox"
             (inbox / "nested").mkdir(parents=True)
             (inbox / "ai-bus").mkdir(parents=True)
-            archive = root / "workbench" / "outputs" / "archive"
+            archive = root / "staging" / "outputs" / "archive"
             archive.mkdir(parents=True, exist_ok=True)
 
             # Should be swept: frontmatter CLOSED, YAML promoted, JSON superseded

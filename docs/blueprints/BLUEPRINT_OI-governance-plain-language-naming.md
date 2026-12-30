@@ -55,7 +55,7 @@ Per the **MOVE Internal Naming Standard (`1.0.0`)** (`governance/internal-naming
 ## 3. Explicit Non-Goals (Scope Protection)
 
 - **Do NOT rename** JSON/YAML schema keys (`dec06_waiver`, `builder_session_id`, `reviewer_session_id`).
-- **Do NOT modify** `templates/g4b/`, `continuity/current-state.yaml` historical decision IDs, or historical `continuity/receipts/` and `workbench/outputs/HANDOFF_*.md` files.
+- **Do NOT modify** `templates/g4b/`, `continuity/current-state.yaml` historical decision IDs, or historical `continuity/receipts/` and `staging/outputs/HANDOFF_*.md` files.
 - **Do NOT** execute remote `git push` or mutate `profile/` (`profile_write: approval_required`).
 
 ---
@@ -71,7 +71,7 @@ Per the **MOVE Internal Naming Standard (`1.0.0`)** (`governance/internal-naming
 - `[EDIT]` `governance/core-lifecycle.md`, `governance/federated-participant-trust.md`, `governance/harvest-protocol.md`, `governance/holon-inheritance.md`, `governance/internal-naming.md`, `governance/mission-control-topics.md`, `governance/onboarding-protocol.md` — Align headings and first-mention prose to plain-language-first while keeping parenthetical codes.
 
 ### Slice 3 — `capabilities/skills/**/*.md` Plain-Language Alignment (`execution_hints`: `strength: standard`, `locality: local_preferred`)
-- `[EDIT]` Affected `capabilities/skills/**/*.md` files (31 files identified in `workbench/active/oi_governance_plain_language_inventory.md`) — Align headings and first-mention prose to plain-language-first with parenthetical codes, strictly preserving `<150`-line skill entry caps and YAML frontmatter.
+- `[EDIT]` Affected `capabilities/skills/**/*.md` files (31 files identified in `staging/active/oi_governance_plain_language_inventory.md`) — Align headings and first-mention prose to plain-language-first with parenthetical codes, strictly preserving `<150`-line skill entry caps and YAML frontmatter.
 
 ### Slice 4 — Verification & Fresh-Context Independent Implementation Review (`execution_hints`: `strength: r0_deterministic` + `standard`)
 - Run `py -3 -m unittest tests/test_plain_language_glossary.py`
@@ -81,8 +81,8 @@ Per the **MOVE Internal Naming Standard (`1.0.0`)** (`governance/internal-naming
 
 ---
 
-## 5. Staged Workbench Inputs & Drafts
+## 5. Staged Staging Inputs & Drafts
 
-- Occurrence Inventory (`R0`): `workbench/active/oi_governance_plain_language_inventory.md`
-- Rewrite Drafts: `workbench/active/oi_governance_plain_language_rewrite_draft.md`
-- Test Boilerplate Draft: `workbench/active/oi_governance_plain_language_test_draft.py`
+- Occurrence Inventory (`R0`): `staging/active/oi_governance_plain_language_inventory.md`
+- Rewrite Drafts: `staging/active/oi_governance_plain_language_rewrite_draft.md`
+- Test Boilerplate Draft: `staging/active/oi_governance_plain_language_test_draft.py`

@@ -34,7 +34,7 @@ corestream_state:
 
 ### Backend Stream (`apps/sync-tower-mvp/backend/`)
 - `[CREATE]` `apps/sync-tower-mvp/backend/app/roadmap_service.py` — Parse `docs/ROADMAP.md` milestones (`M10`–`M16`) and `continuity/sprints/*.yaml` with linked work-item counts.
-- `[CREATE]` `apps/sync-tower-mvp/backend/app/session_service.py` — Parse `continuity/pickup.yaml` (`sources` + `streams`), `workbench/outputs/HANDOFF_S-*.md` frontmatter, and `continuity/quarantine/S-*.json` into chronological session history.
+- `[CREATE]` `apps/sync-tower-mvp/backend/app/session_service.py` — Parse `continuity/pickup.yaml` (`sources` + `streams`), `staging/outputs/HANDOFF_S-*.md` frontmatter, and `continuity/quarantine/S-*.json` into chronological session history.
 - `[EDIT]` `apps/sync-tower-mvp/backend/app/server.py` — Wire `GET /api/roadmap` and `GET /api/sessions`.
 - `[EDIT]` `apps/sync-tower-mvp/backend/tests/test_server.py` — Add unit tests for `/api/roadmap` and `/api/sessions`.
 

@@ -23,7 +23,7 @@ settled_framing:
 - MOVE 2.0 currently has no formal skill-candidate list (capabilities/registry.yaml
   tracks active promoted skills only).
 - Four tier-0-public precanon-vet reports generated on 2026-12-15 were moved from
-  the retired legacy personal workspace candidates folder into workbench/inbox/skill-candidates-2026-12-15/
+  the retired legacy personal workspace candidates folder into staging/inbox/skill-candidates-2026-12-15/
   with SHA-256 verification on 2026-12-20.
 - 'Staged files: MOVE-skill-adoption-report.md, skill-catalog.md, precanon-vet-2026-12-15-mattpocock-skills.md,
   precanon-vet-2026-12-15-obra-superpowers.md.'

@@ -23,7 +23,7 @@ class McIntakeTests(unittest.TestCase):
     def tearDown(self) -> None:
         self._tmp.cleanup()
 
-    def test_stage1_pre_workbench_rejected(self) -> None:
+    def test_stage1_pre_staging_rejected(self) -> None:
         with self.assertRaises(ValueError) as ctx:
             mc_intake.intake_item(
                 root=self.root,
@@ -32,7 +32,7 @@ class McIntakeTests(unittest.TestCase):
                 track="sprint",
                 summary="An unshaped idea that belongs in S.E.E.D.",
                 next_action="Should be rejected before creation.",
-                pre_workbench=True,
+                pre_staging=True,
                 skip_compile=True,
             )
         self.assertIn("seed.py", str(ctx.exception))

@@ -21,7 +21,7 @@ class DispatchOutboxLifecycleTests(unittest.TestCase):
     def test_persist_envelope_result_updates_envelope_and_writes_receipt(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            outbox_dir = root / "workbench" / "active" / "dispatch" / "outbox"
+            outbox_dir = root / "staging" / "active" / "dispatch" / "outbox"
             outbox_dir.mkdir(parents=True)
 
             cases = [
@@ -49,7 +49,7 @@ class DispatchOutboxLifecycleTests(unittest.TestCase):
                 persisted = acp_host._persist_envelope_result(env_path, envelope, receipt)
 
                 self.assertEqual(persisted["envelope_status"], expected_env_status)
-                receipt_file = root / "workbench" / "active" / "dispatch" / "receipts" / f"{env_id}.json"
+                receipt_file = root / "staging" / "active" / "dispatch" / "receipts" / f"{env_id}.json"
                 self.assertTrue(receipt_file.is_file())
                 receipt_data = json.loads(receipt_file.read_text(encoding="utf-8"))
                 self.assertEqual(receipt_data["status"], receipt_status)
@@ -59,14 +59,14 @@ class DispatchOutboxLifecycleTests(unittest.TestCase):
                 self.assertEqual(updated_env["status"], expected_env_status)
                 self.assertEqual(
                     updated_env["receipt_path"],
-                    f"workbench/active/dispatch/receipts/{env_id}.json",
+                    f"staging/active/dispatch/receipts/{env_id}.json",
                 )
                 self.assertIn("updated_at", updated_env)
 
     def test_session_banner_shows_only_queued_outbox_envelopes(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            outbox_dir = root / "workbench" / "active" / "dispatch" / "outbox"
+            outbox_dir = root / "staging" / "active" / "dispatch" / "outbox"
             outbox_dir.mkdir(parents=True)
             (root / "continuity" / "views").mkdir(parents=True)
 

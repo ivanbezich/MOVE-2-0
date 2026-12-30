@@ -8,13 +8,13 @@ corestream_state:
   active_agent: "antigravity"
   builder_session_id: "antigravity-fb527b51"
   reviewer_session_id: "5d0fa9ce-eefe-4498-9a63-d6dcb6af726c"
-  research_ref: "workbench/active/RESEARCH_OI-builder-devops-pod_agentic-devops.md"
+  research_ref: "staging/active/RESEARCH_OI-builder-devops-pod_agentic-devops.md"
   artifact_pointer: "docs/blueprints/BLUEPRINT_OI-builder-devops-pod.md"
 ---
 
 # Gate-2 Execution Blueprint — Builder Software Delivery / DevOps Pod (`cap-devops-pod`)
 
-- **Source:** `continuity/items/OI-builder-devops-pod.yaml`, `workbench/active/RESEARCH_OI-builder-devops-pod_agentic-devops.md`, `continuity/receipts/RECEIPT_OI-move-ui-module.md`, and Ivan Gate-1 naming sign-off (`devops-pod` / `cap-devops-pod`, 2026-12-26).
+- **Source:** `continuity/items/OI-builder-devops-pod.yaml`, `staging/active/RESEARCH_OI-builder-devops-pod_agentic-devops.md`, `continuity/receipts/RECEIPT_OI-move-ui-module.md`, and Ivan Gate-1 naming sign-off (`devops-pod` / `cap-devops-pod`, 2026-12-26).
 - **Target Repo & Mode:** `C:\src\move` (`public-engine`, `tier-0-public`, zero `personal-intelligence` dependency).
 - **Privacy Tier & Plane:** `tier-0-public` | `engine`.
 - **Execution Mode & Hints (`009`):** `governed` (5 Red Lines + `DEC-06`) | `execution_hints` per slice below.

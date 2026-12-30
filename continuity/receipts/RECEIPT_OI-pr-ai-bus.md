@@ -74,7 +74,7 @@ lessons_learned:
 
 ## Evidence and work queue
 
-Read [GALILEO's report](../../workbench/active/GALILEO_personal_holon.md) for the earlier drafts, external sources and test conditions. Three research passes and separate architecture and security challenges completed. The reviewers inspected code. They did not certify a release or test live provider identity. The coordinator ran 18 passing fixture tests and additional disposable checks. No evidence of actual disclosure.
+Read [GALILEO's report](../../staging/active/GALILEO_personal_holon.md) for the earlier drafts, external sources and test conditions. Three research passes and separate architecture and security challenges completed. The reviewers inspected code. They did not certify a release or test live provider identity. The coordinator ran 18 passing fixture tests and additional disposable checks. No evidence of actual disclosure.
 
 | Tracking | Disposition |
 |---|---|
@@ -87,6 +87,6 @@ Read [GALILEO's report](../../workbench/active/GALILEO_personal_holon.md) for th
 
 The earlier inbox review found three public Google documents representing two submissions. The personal bus proposal is untrusted input. No submission was promoted, deleted or archived. An unconfigured intake check cannot establish remote emptiness. The available Anaconda Python environment supports the contract checks.
 
-The [approved Soul contract](../../docs/blueprints/BLUEPRINT_OI-davinci-holon-and-soul.md#L75) and [workspace rules](../../AGENTS.md) still govern. The [current gate check](../../scripts/mc_transition.py#L175) and [event schema](../../config/schema/continuity-event.schema.json#L64) contain a founder-specific label. It does not authenticate a web user. The [assessment](../../workbench/active/GALILEO_personal_holon.md) supports further synthetic evaluation only under a separate mandate.
+The [approved Soul contract](../../docs/blueprints/BLUEPRINT_OI-davinci-holon-and-soul.md#L75) and [workspace rules](../../AGENTS.md) still govern. The [current gate check](../../scripts/mc_transition.py#L175) and [event schema](../../config/schema/continuity-event.schema.json#L64) contain a founder-specific label. It does not authenticate a web user. The [assessment](../../staging/active/GALILEO_personal_holon.md) supports further synthetic evaluation only under a separate mandate.
 
 This is a public-safe continuation record. Real family assignments, private business identifiers, asset locations, proprietary examples and private profile content are excluded. No external mirror, profile write or authoritative promotion.

@@ -16,17 +16,17 @@
     "scripts/mission_control_router.py",
     "scripts/test_lesson_store.py",
     "scripts/test_mission_control_router.py",
-    "workbench/outputs/archive/FOLLOWUP_galileo_facts_not_priors.md",
-    "workbench/outputs/archive/GALILEO_SCOPING_OI-a2a-acp-inter-agent-protocol_2026-12-25.md",
-    "workbench/outputs/archive/GALILEO_personal_holon.md",
-    "workbench/outputs/archive/RESEARCH_OI-automated-deployment-gate.md",
-    "workbench/outputs/archive/RESEARCH_OI-builder-devops-pod_agentic-devops.md",
-    "workbench/outputs/archive/galileo-packet-agent-delegation.json"
+    "staging/outputs/archive/FOLLOWUP_galileo_facts_not_priors.md",
+    "staging/outputs/archive/GALILEO_SCOPING_OI-a2a-acp-inter-agent-protocol_2026-12-25.md",
+    "staging/outputs/archive/GALILEO_personal_holon.md",
+    "staging/outputs/archive/RESEARCH_OI-automated-deployment-gate.md",
+    "staging/outputs/archive/RESEARCH_OI-builder-devops-pod_agentic-devops.md",
+    "staging/outputs/archive/galileo-packet-agent-delegation.json"
   ],
   "execution_mode": "governed",
   "harvest_status": "harvested",
   "candidate_paths": [
-    "workbench/inbox/2026-12-29-lesson-davinci-intake-tokenomics-sizing.md"
+    "staging/inbox/2026-12-29-lesson-davinci-intake-tokenomics-sizing.md"
   ],
   "created_at": "2026-12-29T17:38:37Z",
   "harvested_at": "2026-12-29T17:42:26Z",

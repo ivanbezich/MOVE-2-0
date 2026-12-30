@@ -72,7 +72,7 @@ metadata:
    - *Constitutional & Invariant Check:* Check compatibility with Rules #1-#8 (`AGENTS.md`), Core Governance Laws (Human Gate Approval Authority–Data Classification & Per-Plane Isolation), Research Authority Boundary, Cold-Boot Continuation Test, Harness-Owned Model Routing, and Check 8 `registry.yaml` parity.
    - *Baseline Weakness Check:* Confirm whether the concept fixes a genuine gap in `C:\src\move\` or is already superseded.
 6. **Step 5 — Verdict (Proposed -> Ivan Ruling):** Assign `Keep` | `Adapt [SPIKE-FIRST]` | `Discard` | `Flag-for-Ivan`, plus rationale and a concrete **Revisit Trigger**.
-7. **Step 6 — Stage & Verify (deterministic script):** Save brief to `<active-workspace>/workbench/active/VET_<YYYY-MM-DD>-<slug>.md` (`workbench_write: autonomous`). Run `python C:\src\move\scripts\verify_move_contracts.py --root C:\src\move --strict`.
+7. **Step 6 — Stage & Verify (deterministic script):** Save brief to `<active-workspace>/staging/active/VET_<YYYY-MM-DD>-<slug>.md` (`staging_write: autonomous`). Run `python C:\src\move\scripts\verify_move_contracts.py --root C:\src\move --strict`.
 8. **Step 7 — Exit Gate:** Present the brief to Ivan and halt. Only on Ivan's explicit sign-off does promotion (`import-skill` / `concept-ideation` -> `execution-blueprint-planner`) or SCRIBA file cleanup run.
 
 ---
@@ -103,7 +103,7 @@ Use when vetting an entire legacy directory, external skill pack, or freeze-week
    - **`ADAPT`** *(tag `[SPIKE-FIRST]` if unproven)* — High-value concept/design requiring Rule #4/#5/#6/#7 or `C:\src\move` refactoring before promotion.
    - **`SAVE FOR LATER`** — Valid reference or non-urgent tooling parked in backups/archive until a named `OI-*` milestone opens.
    - **`REJECT`** — Superseded by `C:\src\move\`, strictly older duplicate of canon, or direct constitutional violation.
-4. **Stage & Gate:** Write the audit brief to `<active-workspace>/workbench/active/VET_<YYYY-MM-DD>-<slug>.md`, verify `verify_move_contracts.py --strict`, and halt for Ivan's HITL approval before running `import-skill` or modifying `capabilities/registry.yaml`.
+4. **Stage & Gate:** Write the audit brief to `<active-workspace>/staging/active/VET_<YYYY-MM-DD>-<slug>.md`, verify `verify_move_contracts.py --strict`, and halt for Ivan's HITL approval before running `import-skill` or modifying `capabilities/registry.yaml`.
 
 ---
 

@@ -14,7 +14,7 @@ corestream_state:
 
 # Gate-2 Execution Blueprint — Night Crew v2 LLM Job Scheduler & Auto-Stagger
 
-- **Source:** `workbench/active/CONCEPT_OI-night-crew-v2-scheduler.md` (`Gate-1 Approved`, `S-122`)
+- **Source:** `staging/active/CONCEPT_OI-night-crew-v2-scheduler.md` (`Gate-1 Approved`, `S-122`)
 - **Target Repo & Mode:** `C:\src\move` (`public-engine`)
 - **Privacy Tier & Plane:** `tier-0-public` | `engine`
 - **Execution Mode & Hints (`009`):** `governed` (5 Red Lines + Independent Implementation Review) | `execution_hints` per slice
@@ -87,8 +87,8 @@ corestream_state:
 - **Response:** `{ "proposed_tasks": {...}, "diff": [{"task_id", "old_time", "new_time", "old_days", "new_days", "lane", "pool"}], "timeline": {...}, "conflicts": [...], "schtasks_command": "py -3 -B \".../scripts/night_crew_scheduler.py\" --root \"...\" --install-schtasks" }`.
 
 ### 3. Strictly Report-Only LLM Pilot Guardrails
-- `ollama-cooldown-batch`: Invokes `run-cooldown-jobs.ps1` / `ollama_worker` in report-only mode or summarizes queue output; zero repo writes outside `workbench/outputs/MORNING_BRIEF.md` and `~/.gemini/ollama-jobs/`.
-- `hermes-overnight-review`: Invokes `hermes` in read-only review mode on `continuity/` / `workbench/outputs/` (if `hermes` is on `PATH`; `WARN` if unreachable); zero repo edits, zero commits, zero `git push`.
+- `ollama-cooldown-batch`: Invokes `run-cooldown-jobs.ps1` / `ollama_worker` in report-only mode or summarizes queue output; zero repo writes outside `staging/outputs/MORNING_BRIEF.md` and `~/.gemini/ollama-jobs/`.
+- `hermes-overnight-review`: Invokes `hermes` in read-only review mode on `continuity/` / `staging/outputs/` (if `hermes` is on `PATH`; `WARN` if unreachable); zero repo edits, zero commits, zero `git push`.
 
 ---
 

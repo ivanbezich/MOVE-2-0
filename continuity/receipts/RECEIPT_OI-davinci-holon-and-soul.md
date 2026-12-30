@@ -11,9 +11,9 @@ harvest_status: "complete"
 lessons_learned:
   - "Separating Core DAVINCI (tier-0-public in C:/src/move/) from the Principal Holon / Soul (tier-1-personal-private in C:/src/users/<user>/) and Org workspaces (tier-1-org-private in C:/src/organizations/<org>/) prevents MOVE 1 single-user lock-in while enabling per-session mounting."
   - "Binding deterministic R0 CLIs (mc_transition.py, galileo_index.py, provision_workspace.py) to cap-davinci requires verifying exact --help flags first and explicitly preserving LAW-01 gate guards (no self-approval)."
-  - "Routing harvest-protocol.md memory/lesson filing through GALILEO 006 3-permission boundary with workbench/inbox/ staging protects profile_write: approval_required."
+  - "Routing harvest-protocol.md memory/lesson filing through GALILEO 006 3-permission boundary with staging/inbox/ staging protects profile_write: approval_required."
 sources_checked:
-  - "C:/src/move/workbench/active/CONCEPT_OI-davinci-holon-and-soul.md"
+  - "C:/src/move/staging/active/CONCEPT_OI-davinci-holon-and-soul.md"
   - "C:/src/move/docs/blueprints/BLUEPRINT_OI-davinci-holon-and-soul.md"
   - "C:/src/move/capabilities/skills/davinci/SKILL.md"
   - "C:/src/move/capabilities/skills/davinci/references/evaluation-and-dispatch.md"

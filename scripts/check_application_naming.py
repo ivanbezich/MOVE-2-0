@@ -26,7 +26,7 @@ APP = "application-naming.yaml"
 CANDIDATE = "application-naming.candidate.yaml"
 LIMIT = 1024 * 1024
 VERSION = re.compile(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}")
-PRIVATE = {"profile", "profiles", "secrets", "credentials", "runtime", "workbench",
+PRIVATE = {"profile", "profiles", "secrets", "credentials", "runtime", "staging",
            "continuity", "node_modules", "private", "vault", "env", "git"}
 
 

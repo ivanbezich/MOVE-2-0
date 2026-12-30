@@ -38,8 +38,8 @@ At c662046 the expected Common registry has 46 active skills. The target identit
 | 2 | CREATE | `config/naming-assurance-cases.yaml` | Public synthetic inputs, evidence requirements, comparison rules and expected invariants for the matrix below |
 | 3 | CREATE | `scripts/evaluate_naming_assurance.py` | Local case renderer, evidence checker and deterministic report generator. No model calls or harness execution |
 | 4 | CREATE | `scripts/test_naming_assurance.py` | Positive and negative scoring fixtures and disposable application checks |
-| 5 | CREATE | `workbench/outputs/EVAL_S-038_internal-naming-phase-2-6.json` | Sanitized observations from the authorized run, including unavailable cases and reasons |
-| 6 | CREATE | `workbench/outputs/EVAL_S-038_internal-naming-phase-2-6.md` | Human-readable per-harness results, gaps and review recommendation generated from the same evidence |
+| 5 | CREATE | `staging/outputs/EVAL_S-038_internal-naming-phase-2-6.json` | Sanitized observations from the authorized run, including unavailable cases and reasons |
+| 6 | CREATE | `staging/outputs/EVAL_S-038_internal-naming-phase-2-6.md` | Human-readable per-harness results, gaps and review recommendation generated from the same evidence |
 
 Recheck all destinations and stop on conflicting ownership. Reserve these output names for S-038. A later run uses a fresh approved session identifier. No edits to existing skills, registries, profiles, resolver, validator, AI Bus work, configuration of any harness, provisioning, CI or production aliases. No package installation, new adapter, routing order or model mandate. Use Python 3.11+, PyYAML and jsonschema already available in Common.
 
@@ -110,8 +110,8 @@ Builder verification after approval:
 ```powershell
 py -3 -B scripts/test_naming_assurance.py
 py -3 -B scripts/evaluate_naming_assurance.py prompt D1
-Get-Content -Raw -Encoding utf8 workbench/outputs/EVAL_S-038_internal-naming-phase-2-6.json | py -3 -B scripts/evaluate_naming_assurance.py validate
-Get-Content -Raw -Encoding utf8 workbench/outputs/EVAL_S-038_internal-naming-phase-2-6.json | py -3 -B scripts/evaluate_naming_assurance.py report --format markdown
+Get-Content -Raw -Encoding utf8 staging/outputs/EVAL_S-038_internal-naming-phase-2-6.json | py -3 -B scripts/evaluate_naming_assurance.py validate
+Get-Content -Raw -Encoding utf8 staging/outputs/EVAL_S-038_internal-naming-phase-2-6.json | py -3 -B scripts/evaluate_naming_assurance.py report --format markdown
 py -3 -B scripts/test_trigger_aliases.py
 py -3 -B scripts/test_naming_workflows.py
 py -3 -B scripts/test_internal_naming.py

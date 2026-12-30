@@ -6,7 +6,7 @@ corestream_state:
   gate_status: "GATE_2_APPROVED"
   privacy_tier: "tier-0-public"
   active_agent: "antigravity"
-  research_ref: "workbench/active/RESEARCH_OI-automated-deployment-gate.md"
+  research_ref: "staging/active/RESEARCH_OI-automated-deployment-gate.md"
   artifact_pointer: "docs/blueprints/BLUEPRINT_OI-automated-deployment-gate.md"
 ---
 

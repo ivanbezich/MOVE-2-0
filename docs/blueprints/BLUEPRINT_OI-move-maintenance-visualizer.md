@@ -22,12 +22,12 @@ corestream_state:
   - **IN:**
     1. **6-Lane Scrumban Board + Sprints Grouping/Filter:** Renders `continuity/views/mission-control-snapshot.json`, `continuity/sprints/*.yaml`, and optional `sprint_id` on `continuity/items/*.yaml` (100% backwards-compatible with `work-item.schema.json` and `mission-control-snapshot.schema.json`).
     2. **Trigger Actions & Talk to DAVINCI (Harness-Agnostic):** Executes LAW-01 gate approvals and lane transitions via `scripts/mc_transition.py` (`--harness human-ivan`, CAS `--expected-version`, `--idempotency-key`) followed by `scripts/compile_mission_control.py` recompile; dispatches conversational prompts via an Outbox + Harness Adapter (`AntigravityAdapter`, `HermesAdapter`, `CliAdapter`) writing to a gitignored runtime outbox (no `config/routing.yaml`, `009`-compliant).
-    3. **In-Session Draft Review (Read-Only):** Markdown + `git diff` viewer strictly sandboxed to `workbench/`, `docs/blueprints/`, and `continuity/receipts/` (path-canonicalized against traversal).
-    4. **Live Session & Collaboration View over SSE:** Merges `continuity/leases/*.lease.json`, recent `continuity/events.jsonl`, optional Antigravity ConversationService (when `${ANTIGRAVITY_CONVERSATION_SERVICE_URL}` is set), and local/Hermes heartbeat files (`workbench/active/sessions/*.json`).
+    3. **In-Session Draft Review (Read-Only):** Markdown + `git diff` viewer strictly sandboxed to `staging/`, `docs/blueprints/`, and `continuity/receipts/` (path-canonicalized against traversal).
+    4. **Live Session & Collaboration View over SSE:** Merges `continuity/leases/*.lease.json`, recent `continuity/events.jsonl`, optional Antigravity ConversationService (when `${ANTIGRAVITY_CONVERSATION_SERVICE_URL}` is set), and local/Hermes heartbeat files (`staging/active/sessions/*.json`).
     5. **"Subagents Only" Filter & Drawer:** One-click button/drawer filtering live sessions where `is_subagent == true || parent_session_id != null`.
   - **OUT (Deferred Phase 2):**
     1. Cloudflare Tunnel (`cloudflared`) + Cloudflare Access remote exposure (MVP binds strictly to `127.0.0.1`).
-    2. Direct in-UI editing of `profile/` or `workbench/`, multi-user auth, and full bidirectional streaming chat.
+    2. Direct in-UI editing of `profile/` or `staging/`, multi-user auth, and full bidirectional streaming chat.
 
 ---
 
@@ -35,7 +35,7 @@ corestream_state:
 1. **Localhost-Only Binding:** FastAPI backend binds strictly to `127.0.0.1` (default port `8787`, configurable via `${VISUALIZER_PORT}`). No `0.0.0.0` binding in MVP.
 2. **Git SoT Authority:** The visualizer never mutates `continuity/items/*.yaml` or `continuity/events.jsonl` directly. All state transitions shell out to `scripts/mc_transition.py` and recompile via `scripts/compile_mission_control.py`.
 3. **009 Compliance:** No `config/routing.yaml` and no hardcoded model/provider selection. Harness adapters (`AntigravityAdapter`, `HermesAdapter`, `CliAdapter`) only format and enqueue outbox payloads for the active harness.
-4. **Path Sandboxing:** Draft & diff endpoints canonicalize paths with `Path.resolve()` and reject any path outside `workbench/`, `docs/blueprints/`, or `continuity/receipts/` with HTTP `403`.
+4. **Path Sandboxing:** Draft & diff endpoints canonicalize paths with `Path.resolve()` and reject any path outside `staging/`, `docs/blueprints/`, or `continuity/receipts/` with HTTP `403`.
 5. **Secret Hygiene:** Zero secrets in Git or frontend bundles. External endpoints use `${VAR_NAME}` environment variables only.
 
 ---
@@ -43,7 +43,7 @@ corestream_state:
 ## Exact File Touchlist
 
 ### Root & Continuity Contracts (`C:\src\move\`)
-- `[EDIT]` `.gitignore` — Ignore `workbench/active/outbox/`, `workbench/active/sessions/`, `apps/sync-tower/backend/.venv/`, `apps/sync-tower/backend/__pycache__/`, `apps/sync-tower/backend/.pytest_cache/`, `apps/sync-tower/frontend/node_modules/`, and `apps/sync-tower/frontend/dist/`.
+- `[EDIT]` `.gitignore` — Ignore `staging/active/outbox/`, `staging/active/sessions/`, `apps/sync-tower/backend/.venv/`, `apps/sync-tower/backend/__pycache__/`, `apps/sync-tower/backend/.pytest_cache/`, `apps/sync-tower/frontend/node_modules/`, and `apps/sync-tower/frontend/dist/`.
 - `[EDIT]` `config/schema/work-item.schema.json` — Add optional `sprint_id` property (`{"type": ["string", "null"], "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"}`) without adding it to `required`.
 - `[EDIT]` `config/schema/mission-control-snapshot.schema.json` — Add optional `sprints` property (array of sprint objects) without adding it to `required`.
 - `[CREATE]` `config/schema/sprint.schema.json` — JSON Schema (Draft 2020-12) defining `continuity/sprints/*.yaml`.
@@ -58,14 +58,14 @@ corestream_state:
 - `[CREATE]` `apps/sync-tower/backend/app/models.py` — Pydantic v2 models for `TransitionRequest`, `TransitionResponse`, `OutboxDispatchRequest`, `OutboxMessage`, `LiveSession`, `DraftEntry`, `DraftContentResponse`, `DraftDiffResponse`, and `SprintSummary`.
 - `[CREATE]` `apps/sync-tower/backend/app/services/snapshot_service.py` — Reads `continuity/views/mission-control-snapshot.json` (auto-compiling if missing) and `continuity/sprints/*.yaml`, exposes snapshot + sprint-filtered views.
 - `[CREATE]` `apps/sync-tower/backend/app/services/transition_service.py` — Invokes `scripts/mc_transition.py transition` with `--harness human-ivan`, CAS `--expected-version`, `--idempotency-key`, and runs `scripts/compile_mission_control.py --root <MOVE_ROOT> --format all` on success.
-- `[CREATE]` `apps/sync-tower/backend/app/services/outbox_service.py` — Harness adapter registry (`AntigravityAdapter`, `HermesAdapter`, `CliAdapter`) writing validated `OutboxMessage` JSON files to gitignored `workbench/active/outbox/`.
-- `[CREATE]` `apps/sync-tower/backend/app/services/draft_service.py` — Sandboxed lister, Markdown reader, and `git diff` runner strictly restricted to `workbench/`, `docs/blueprints/`, and `continuity/receipts/`.
-- `[CREATE]` `apps/sync-tower/backend/app/services/session_service.py` — Merges `continuity/leases/*.lease.json`, recent `continuity/events.jsonl`, `workbench/active/sessions/*.json`, and optional Antigravity ConversationService into unified `LiveSession` records (preserving `is_subagent` and `parent_session_id`).
+- `[CREATE]` `apps/sync-tower/backend/app/services/outbox_service.py` — Harness adapter registry (`AntigravityAdapter`, `HermesAdapter`, `CliAdapter`) writing validated `OutboxMessage` JSON files to gitignored `staging/active/outbox/`.
+- `[CREATE]` `apps/sync-tower/backend/app/services/draft_service.py` — Sandboxed lister, Markdown reader, and `git diff` runner strictly restricted to `staging/`, `docs/blueprints/`, and `continuity/receipts/`.
+- `[CREATE]` `apps/sync-tower/backend/app/services/session_service.py` — Merges `continuity/leases/*.lease.json`, recent `continuity/events.jsonl`, `staging/active/sessions/*.json`, and optional Antigravity ConversationService into unified `LiveSession` records (preserving `is_subagent` and `parent_session_id`).
 - `[CREATE]` `apps/sync-tower/backend/app/services/sse_service.py` — Async SSE broadcaster polling/watching `mission-control-snapshot.json`, `events.jsonl`, `leases/`, `sessions/`, and `outbox/` and emitting typed events (`snapshot_updated`, `sessions_updated`, `outbox_updated`, `heartbeat`).
 - `[CREATE]` `apps/sync-tower/backend/app/main.py` — FastAPI app factory, CORS (`http://127.0.0.1:5173`, `http://localhost:5173`), REST + SSE routes, and `uvicorn` `127.0.0.1` entrypoint.
 - `[CREATE]` `apps/sync-tower/backend/tests/conftest.py` — Temp MOVE workspace fixture with schemas, sample item, sprint YAML, lease, heartbeat session, and allowed/disallowed draft files.
 - `[CREATE]` `apps/sync-tower/backend/tests/test_api_board_and_transitions.py` — Tests `/api/health`, `/api/snapshot`, `/api/sprints`, `/api/items/{item_id}/transition` (CAS success, CAS `409` conflict, `mc_transition.py` error handling).
-- `[CREATE]` `apps/sync-tower/backend/tests/test_api_outbox_and_drafts.py` — Tests `/api/outbox/dispatch` across `antigravity`, `hermes`, `cli` adapters, and `/api/drafts/*` path-traversal rejection (`403`) vs allowed roots (`workbench/`, `docs/blueprints/`, `continuity/receipts/`).
+- `[CREATE]` `apps/sync-tower/backend/tests/test_api_outbox_and_drafts.py` — Tests `/api/outbox/dispatch` across `antigravity`, `hermes`, `cli` adapters, and `/api/drafts/*` path-traversal rejection (`403`) vs allowed roots (`staging/`, `docs/blueprints/`, `continuity/receipts/`).
 - `[CREATE]` `apps/sync-tower/backend/tests/test_api_sessions_and_sse.py` — Tests `/api/sessions` merge logic, `?subagents_only=true` filtering (`is_subagent == true || parent_session_id != null`), and `/api/events/stream` SSE handshake/payload.
 
 ### Frontend (`C:\src\move\apps\sync-tower\frontend\`)
@@ -80,7 +80,7 @@ corestream_state:
 - `[CREATE]` `apps/sync-tower/frontend/src/components/ScrumbanBoard.tsx` — 6-lane Scrumban board (`backlog`, `ready`, `in-progress`, `review`, `blocked`, `done`), WIP limit badges, Sprint filter/grouping bar, and item cards.
 - `[CREATE]` `apps/sync-tower/frontend/src/components/TransitionModal.tsx` — LAW-01 gate approval & lane transition modal (displays current `version`, `gate_status`, `needs_ivan`, and submits CAS transition).
 - `[CREATE]` `apps/sync-tower/frontend/src/components/OutboxDrawer.tsx` — "Talk to DAVINCI" prompt composer with harness selector (`antigravity`, `hermes`, `cli`), optional `item_id` context, and outbox queue status.
-- `[CREATE]` `apps/sync-tower/frontend/src/components/DraftReviewPanel.tsx` — Sandboxed file browser (`workbench/`, `docs/blueprints/`, `continuity/receipts/`), Markdown renderer, and `git diff` viewer.
+- `[CREATE]` `apps/sync-tower/frontend/src/components/DraftReviewPanel.tsx` — Sandboxed file browser (`staging/`, `docs/blueprints/`, `continuity/receipts/`), Markdown renderer, and `git diff` viewer.
 - `[CREATE]` `apps/sync-tower/frontend/src/components/LiveSessionsDrawer.tsx` — Live session & collaboration feed with **"Subagents Only"** toggle button/drawer (`is_subagent === true || parent_session_id !== null`).
 - `[CREATE]` `apps/sync-tower/frontend/src/App.tsx` — Top-level shell integrating SSE live updates, Scrumban board, Outbox drawer, Draft Review panel, and Live Sessions / Subagents Only drawer.
 
@@ -128,7 +128,7 @@ corestream_state:
 ```
 - **Subagents Only Filter Rule:** `session.is_subagent is True or session.parent_session_id is not None`.
 
-### 3. Outbox Command Schema (`workbench/active/outbox/<timestamp>_<message_id>.json`)
+### 3. Outbox Command Schema (`staging/active/outbox/<timestamp>_<message_id>.json`)
 ```json
 {
   "message_id": "out-<12-hex>",
@@ -176,9 +176,9 @@ On `CAS_MISMATCH:` / `LEASE_CONFLICT:` / `LAW_01_GATE_AUTHORITY_REQUIRED:` / `DE
 - `GET /api/snapshot?sprint_id=<optional>` -> Full `mission-control-snapshot.json` (plus filtered `items` when `sprint_id` is provided).
 - `GET /api/sprints` -> `{ "sprints": SprintSummary[] }`
 - `POST /api/items/{item_id}/transition` -> Body: `TransitionRequest` -> Executes `mc_transition.py` + `compile_mission_control.py` -> Returns `{ "ok": true, "stdout": "...", "snapshot": ... }`.
-- `GET /api/outbox` -> Lists recent outbox messages from `${VISUALIZER_OUTBOX_DIR}` (default `workbench/active/outbox/`).
+- `GET /api/outbox` -> Lists recent outbox messages from `${VISUALIZER_OUTBOX_DIR}` (default `staging/active/outbox/`).
 - `POST /api/outbox/dispatch` -> Body: `OutboxDispatchRequest` -> Enqueues via selected `HarnessAdapter` -> Returns `201 OutboxMessage`.
-- `GET /api/drafts/list?root=<workbench|docs/blueprints|continuity/receipts>` -> Lists `.md` / `.yaml` / `.json` files under allowed sandboxed roots.
+- `GET /api/drafts/list?root=<staging|docs/blueprints|continuity/receipts>` -> Lists `.md` / `.yaml` / `.json` files under allowed sandboxed roots.
 - `GET /api/drafts/content?path=<repo_relative_path>` -> Returns read-only file content (`403` if outside allowed roots).
 - `GET /api/drafts/diff?path=<repo_relative_path>` -> Returns `git diff HEAD -- <path>` (`403` if outside allowed roots).
 - `GET /api/sessions?subagents_only=<bool>` -> Returns `{ "sessions": LiveSession[] }`.
@@ -188,8 +188,8 @@ On `CAS_MISMATCH:` / `LEASE_CONFLICT:` / `LAW_01_GATE_AUTHORITY_REQUIRED:` / `DE
 - `${MOVE_ROOT}` (defaults to `C:\src\move`)
 - `${VISUALIZER_HOST}` (defaults to `127.0.0.1`)
 - `${VISUALIZER_PORT}` (defaults to `8787`)
-- `${VISUALIZER_OUTBOX_DIR}` (defaults to `${MOVE_ROOT}/workbench/active/outbox`)
-- `${VISUALIZER_SESSIONS_DIR}` (defaults to `${MOVE_ROOT}/workbench/active/sessions`)
+- `${VISUALIZER_OUTBOX_DIR}` (defaults to `${MOVE_ROOT}/staging/active/outbox`)
+- `${VISUALIZER_SESSIONS_DIR}` (defaults to `${MOVE_ROOT}/staging/active/sessions`)
 - `${ANTIGRAVITY_CONVERSATION_SERVICE_URL}` (optional; skipped if unset)
 - `${ANTIGRAVITY_CONVERSATION_TOKEN}` (optional; never logged or serialized to frontend)
 

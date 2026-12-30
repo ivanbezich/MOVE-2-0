@@ -31,7 +31,7 @@ related_skills: ['galileo', 'import-skill']
 `/learn <topic>` teaches Hermes about a topic. It commissions GALILEO
 (`cap-galileo`, `return_report` permission) to run a bounded,
 source-backed investigation, records the findings to the workspace
-knowledge index (`workbench/active/galileo-index.json` for tier-0-public
+knowledge index (`staging/active/galileo-index.json` for tier-0-public
 workspaces), and returns a bounded summary plus a continuation-receipt to
 the user.
 
@@ -55,7 +55,7 @@ only.
    PII, or credentials).
 3. Commission GALILEO with `return_report`: objective = topic,
    `allowed_sources` = [`web_reference`, `repo_doc`, `gdrive_file`] as
-   authorized, write target = `workbench/active/galileo-index.json`.
+   authorized, write target = `staging/active/galileo-index.json`.
 4. GALILEO returns a `continuation-receipt` / `citation-packet` and
    updates the index.
 5. Present a bounded summary to the user with citations and the receipt id.
@@ -63,7 +63,7 @@ only.
 ## Boundaries
 - Research executes exclusively through GALILEO (Research Authority Boundary, 3-permission model). This skill does not search the web itself.
 - Zero writes to `continuity/`, `governance/`, or `profile/`. Index writes
-  go to the active workspace only (`workbench/active/`).
+  go to the active workspace only (`staging/active/`).
 - `profile_write: approval_required` — nothing here silently becomes
   memory.
 - Zero personal-intelligence dependency.

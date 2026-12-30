@@ -26,7 +26,7 @@ updated_at: '2026-12-29T04:39:37Z'
 version: 2
 provenance:
   source: inbox-triage
-  source_ref: workbench/outputs/archive/FOLLOWUP_free_model_priority_order.md
+  source_ref: staging/outputs/archive/FOLLOWUP_free_model_priority_order.md
 summary: 'Prefer local_owned -> always_free -> other free providers before gemini-ai-studio-free
   in mcp-delegation-router pool ordering / personal workspace resources.json (outside
   C:\src\move\ per Harness-Owned Model Routing).

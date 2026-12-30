@@ -35,7 +35,7 @@ class TestMcParallel(unittest.TestCase):
         (self.tmp / ".gitignore").write_text(".worktrees/\ncontinuity/leases/\ncontinuity/.mc-local/\ncontinuity/views/\n", encoding="utf-8")
         (self.tmp / "config" / "schema").mkdir(parents=True)
         (self.tmp / "continuity" / "items").mkdir(parents=True)
-        (self.tmp / "workbench" / "outputs").mkdir(parents=True)
+        (self.tmp / "staging" / "outputs").mkdir(parents=True)
         for name in (
             "work-item.schema.json",
             "continuity-event.schema.json",
@@ -48,7 +48,7 @@ class TestMcParallel(unittest.TestCase):
             encoding="utf-8",
         )
         (self.tmp / "continuity" / "events.jsonl").write_text("", encoding="utf-8")
-        (self.tmp / "workbench" / "outputs" / "HANDOFF_prev.md").write_text("# prev\n", encoding="utf-8")
+        (self.tmp / "staging" / "outputs" / "HANDOFF_prev.md").write_text("# prev\n", encoding="utf-8")
         (self.tmp / "continuity" / "pickup.yaml").write_text(
             yaml.safe_dump({
                 "current": "main-stream",
@@ -57,7 +57,7 @@ class TestMcParallel(unittest.TestCase):
                 "return_point": "Main return point",
                 "supersedes": "None",
                 "holds": ["No dispatch."],
-                "sources": {"main-stream": "workbench/outputs/HANDOFF_prev.md"},
+                "sources": {"main-stream": "staging/outputs/HANDOFF_prev.md"},
             }, sort_keys=False),
             encoding="utf-8",
         )
@@ -223,7 +223,7 @@ class TestMcParallel(unittest.TestCase):
         self.assertEqual(idx["streams"]["alpha"]["status"], "ready-to-merge")
         self.assertEqual(idx["streams"]["beta"]["branch"], "feat/beta")
         # Both distinct handoff files must exist.
-        handoffs = sorted((self.tmp / "workbench" / "outputs").glob("HANDOFF_S-*.md"))
+        handoffs = sorted((self.tmp / "staging" / "outputs").glob("HANDOFF_S-*.md"))
         self.assertEqual(len(handoffs), 2)
 
     def test_merge_events_and_merge_pickup(self) -> None:

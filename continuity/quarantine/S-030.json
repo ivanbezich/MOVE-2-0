@@ -11,7 +11,7 @@
     "continuity/pickup.yaml",
     "continuity/quarantine/S-029.json",
     "docs/ROADMAP.md",
-    "workbench/outputs/HANDOFF_S-029_oi_documentation_system_commit_dec_06_sign_off_h.md"
+    "staging/outputs/HANDOFF_S-029_oi_documentation_system_commit_dec_06_sign_off_h.md"
   ],
   "execution_mode": "governed",
   "harvest_status": "harvested",

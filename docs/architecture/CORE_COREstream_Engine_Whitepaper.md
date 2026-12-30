@@ -90,7 +90,7 @@ flowchart TD
 - **`DEC-06` Fresh-Context Reviewer Check (Step 0 of `INSPECT`):** Verifies the QA reviewer is a fresh session, subagent, or participant distinct from the `COREpump` builder (if running in the same session, emits `[DEC-06 Warning: Same-Session Self-Review]` and requests a fresh reviewer or explicit Commander waiver).
 - **4-Pillar Closeout (`CERTIFY`):**
   1. **Git:** Policy-gated commit + push with MOVE trailers (`Agent:`, `Item:`, `Handoff-To:`, `Sync-Needed:`).
-  2. **Local Continuity:** Update `C:\src\move\continuity\current-state.yaml` / `C:\src\users\<user>\workbench\` and mark active blueprint `corestream_state.gate_status: CLOSED`.
+  2. **Local Continuity:** Update `C:\src\move\continuity\current-state.yaml` / `C:\src\users\<user>\staging\` and mark active blueprint `corestream_state.gate_status: CLOSED`.
   3. **Contract Verification:** Run `python "C:\src\move\scripts\verify_move_contracts.py" --root "C:\src\move" --strict`.
   4. **Projection Deltas (`SCRIBA`):** Emit adapter-agnostic projection deltas conforming to `config/schema/projection-delta.schema.json` (with Option B Drift Guard) and record sync receipts in `C:\src\move\continuity\receipts\`.
 - **Harvest & Receipt (`HARVEST`):** Run the 5-question `C:\src\move\governance\harvest-protocol.md` check, route next-cycle sparks to `seed-vault`, and emit the mandatory 4-line **Checkpoint Receipt**.

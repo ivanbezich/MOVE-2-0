@@ -16,7 +16,7 @@ closed_at: "2026-12-26T10:33:00-06:00"
 harvest_status: "deferred"
 lessons_learned:
   - "Shifting prompt-only rules to deterministic CI/script checks with a frozen legacy allowlist prevents LLM implicit policy bypassing without breaking historical blueprints."
-  - "Checking disk existence only for tracked repo prefixes preserves local workbench/ compatibility in remote CI."
+  - "Checking disk existence only for tracked repo prefixes preserves local staging/ compatibility in remote CI."
 findings_vs_decisions:
   findings:
     - "Added LEGACY_BLUEPRINTS_NO_RESEARCH_GATE (35 legacy blueprints) and check_rule12_research_gate to scripts/verify_move_contracts.py, wired into main() so --strict fails closed."

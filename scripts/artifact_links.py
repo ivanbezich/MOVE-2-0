@@ -24,7 +24,7 @@ from typing import Any
 
 DEFAULT_SYNC_TOWER_URL = "http://127.0.0.1:8787"
 ALLOWED_ROOTS: tuple[str, ...] = (
-    "workbench",
+    "staging",
     "docs/blueprints",
     "docs/architecture",
     "docs/reference",

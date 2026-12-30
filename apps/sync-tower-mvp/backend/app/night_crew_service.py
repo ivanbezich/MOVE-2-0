@@ -46,7 +46,7 @@ class NightCrewService:
             "lanes": list(ncr.LANE_TO_POOL.keys()),
             "lane_pools": dict(ncr.LANE_TO_POOL),
             "config": config,
-            "latest_brief_path": "workbench/outputs/MORNING_BRIEF.md",
+            "latest_brief_path": "staging/outputs/MORNING_BRIEF.md",
             "latest_brief_markdown": brief_md,
             "latest_run": latest_run,
             "history": [

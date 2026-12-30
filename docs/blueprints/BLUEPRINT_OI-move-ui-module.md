@@ -13,7 +13,7 @@ corestream_state:
 
 # Gate-2 Execution Blueprint — MOVE General-Purpose UX/UI Capability (`cap-ux-ui-engineer`)
 
-- **Source:** `workbench/active/CONCEPT_OI-move-ui-module.md`, `workbench/active/SPIKE_OI-move-ui-module_impeccable-vs-ui-ux-pro-max.md`, and Ivan Gate-1 sign-off (`ux-ui-engineer` / `cap-ux-ui-engineer`, 2026-12-26).
+- **Source:** `staging/active/CONCEPT_OI-move-ui-module.md`, `staging/active/SPIKE_OI-move-ui-module_impeccable-vs-ui-ux-pro-max.md`, and Ivan Gate-1 sign-off (`ux-ui-engineer` / `cap-ux-ui-engineer`, 2026-12-26).
 - **Target Repo & Mode:** `C:\src\move` (`public-engine`, `tier-0-public`, zero `personal-intelligence` dependency).
 - **Privacy Tier & Plane:** `tier-0-public` | `engine`.
 - **Execution Mode & Hints (`009`):** `governed` (5 Red Lines + `DEC-06`) | `execution_hints` per slice below.
@@ -27,7 +27,7 @@ corestream_state:
 1. **Slice `UI.1` — Core Skill & Adapted Playbooks (`standard`, `draft_patch`):**
    - Author `capabilities/skills/ux-ui-engineer/SKILL.md` (`<150` lines) defining the general-purpose UX/UI engineering role inside MOVE's Builder Software Delivery team, 4 surface modes (`Operate`, `Read`, `Persuade`, `Experience`), 5-stage workflow, 2-layer memory/learning loop, post-build handoff to `cap-deployment-operations`, and 5 Red Lines.
    - Author `references/craft-and-critique.md` (distilled Apache-2.0 craft floor, critique rubric, WCAG 2.2 baseline, Chrome DevTools MCP + `a11y-debugging` closed-loop QA; attributed to `pbakaus/impeccable` `db524262`).
-   - Author `references/memory-and-handoff.md` (per-workspace `PRODUCT.md` + `DESIGN.md` + W3C DTCG `tokens.json` schema/template, `workbench/inbox/` → `harvest` learning loop, and deterministic `R0` post-build handoff contract to `cap-deployment-operations`).
+   - Author `references/memory-and-handoff.md` (per-workspace `PRODUCT.md` + `DESIGN.md` + W3C DTCG `tokens.json` schema/template, `staging/inbox/` → `harvest` learning loop, and deterministic `R0` post-build handoff contract to `cap-deployment-operations`).
 2. **Slice `UI.2` — Vendored `R0` Pre-Code Lookup & W3C DTCG Generator (`standard`, `draft_patch`):**
    - Vendor Python 3 stdlib `search.py`, `core.py`, `design_system.py`, `reasoning_contract.py`, CSV datasets, and `LICENSE-MIT-ui-ux-pro-max.txt` from `nextlevelbuilder/ui-ux-pro-max-skill` (`05005b89`, MIT) into `capabilities/skills/ux-ui-engineer/{scripts,data}/`.
    - Create `scripts/test_ux_ui_engineer.py` (`unittest`) verifying stdlib-only execution, valid W3C DTCG JSON (`--tokens dtcg`), `<150`-line `SKILL.md` budget, and required frontmatter/sections.
@@ -61,7 +61,7 @@ corestream_state:
 
 - `[CREATE]` `capabilities/skills/ux-ui-engineer/SKILL.md` — `<150`-line entry contract (`capability_id: cap-ux-ui-engineer`, modes, workflow, 2-layer memory, `deployment-operations` handoff, 5 Red Lines).
 - `[CREATE]` `capabilities/skills/ux-ui-engineer/references/craft-and-critique.md` — Distilled Apache-2.0 craft floor, critique rubric, WCAG 2.2 baseline, and Chrome DevTools MCP + `a11y-debugging` closed-loop QA.
-- `[CREATE]` `capabilities/skills/ux-ui-engineer/references/memory-and-handoff.md` — Per-workspace `PRODUCT.md` + `DESIGN.md` + W3C DTCG `tokens.json` pattern, `workbench/inbox/` → `harvest` learning loop, and `R0` post-build handoff contract to `cap-deployment-operations`.
+- `[CREATE]` `capabilities/skills/ux-ui-engineer/references/memory-and-handoff.md` — Per-workspace `PRODUCT.md` + `DESIGN.md` + W3C DTCG `tokens.json` pattern, `staging/inbox/` → `harvest` learning loop, and `R0` post-build handoff contract to `cap-deployment-operations`.
 - `[CREATE]` `capabilities/skills/ux-ui-engineer/scripts/{search.py,core.py,design_system.py,reasoning_contract.py}` — Vendored MIT Python stdlib lookup & DTCG generator (`05005b89`).
 - `[CREATE]` `capabilities/skills/ux-ui-engineer/data/*.csv` — Vendored MIT design-intelligence CSV datasets (`05005b89`).
 - `[CREATE]` `capabilities/skills/ux-ui-engineer/LICENSE-MIT-ui-ux-pro-max.txt` — Upstream MIT license attribution.

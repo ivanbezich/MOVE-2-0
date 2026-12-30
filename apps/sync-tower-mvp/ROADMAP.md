@@ -24,5 +24,5 @@
     - **Q2 Peer Harnesses (`scripts/acp_host.py`):** `antigravity`, `hermes` (`acp_stdio`), and `codex` (`cli_exec`). *(Track fix for `hermes acp` `admitted_turn_failed` observed in S-098.)*
     - **Q3 Async Postal (`scripts/ai_bus.py`):** Queue immutable `tier-0-public` `02_Outbox/` envelopes for web-chat participants (e.g., `gemini-web`).
   - Keep role selector (`DAVINCI`, `SUBSYSTEM_MANAGER`, Builder, Independent Reviewer, custom).
-  - Write auditable queued JSON envelopes with command hints first; add live read-only status/receipt polling from `continuity/` and `workbench/active/dispatch/`.
+  - Write auditable queued JSON envelopes with command hints first; add live read-only status/receipt polling from `continuity/` and `staging/active/dispatch/`.
 - **Non-Goal:** Zero direct `profile/` writes, zero unapproved remote `git push`, zero hardcoded model/provider names (Rule 5 / Harness-Owned Model Routing).

@@ -19,7 +19,7 @@ Exit 0 means the saved snapshot matches the checked local inputs. Holds and evid
 ## Constitutional Rules (`AGENTS.md`)
 
 1. **One Active Workspace Per Session:** Strictly one active workspace per session; zero cross-workspace `profile/` merging or symlinks.
-2. **Write Boundaries:** `profile_write: approval_required` (human-approved writes only); `workbench_write: autonomous` (`workbench/{inbox,active,outputs}/`).
+2. **Write Boundaries:** `profile_write: approval_required` (human-approved writes only); `staging_write: autonomous` (`staging/{inbox,active,outputs}/`).
 3. **Zero Nested `.git` Directories:** All MOVE 2.0 repositories under `<SRC_ROOT>` (`C:\src\` on Windows; `~/src/` on Unix) are independent sibling repositories.
 4. **Zero `personal-intelligence` Dependency:** `C:\src\move\` has zero `personal-intelligence` dependency, path reference, or runtime import.
 5. **Harness-Owned Model Routing (`009` & `P-02`):** The active harness decides model routing. `config/routing.yaml` is prohibited.

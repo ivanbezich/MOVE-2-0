@@ -71,7 +71,7 @@ updated_at: '2026-12-29T15:58:00Z'
 version: 4
 last_session_id: S-132
 anchored_sha: e45f74a
-handoff_ref: workbench/outputs/HANDOFF_S-132_oi_deterministic_realignment_closed_c8c2e5b_oi_s.md
+handoff_ref: staging/outputs/HANDOFF_S-132_oi_deterministic_realignment_closed_c8c2e5b_oi_s.md
 impact_scope: system_wide
 accelerates: []
 domain_lead: cap-ai-systems-engineer

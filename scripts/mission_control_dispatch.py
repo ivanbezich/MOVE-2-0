@@ -43,7 +43,7 @@ else:
 
 MOVE_ROOT = Path(__file__).resolve().parent.parent
 _DISPATCH_ENV = os.environ.get("MOVE_DISPATCH_DIR")
-DISPATCH_DIR = Path(_DISPATCH_ENV) if _DISPATCH_ENV else MOVE_ROOT / "workbench" / "active" / "dispatch"
+DISPATCH_DIR = Path(_DISPATCH_ENV) if _DISPATCH_ENV else MOVE_ROOT / "staging" / "active" / "dispatch"
 TASKS_DIR = DISPATCH_DIR / "tasks"
 RECEIPTS_DIR = DISPATCH_DIR / "receipts"
 WORKTREES_DIR = DISPATCH_DIR / "worktrees"
@@ -63,11 +63,11 @@ def utc_iso(dt: datetime) -> str:
 def default_runtime_dir(root: Path | None = None) -> Path:
     """Resolve dispatch runtime dir; honor MOVE_DISPATCH_DIR only when root is omitted."""
     if root is not None:
-        return root.resolve() / "workbench" / "active" / "dispatch"
+        return root.resolve() / "staging" / "active" / "dispatch"
     env_dir = os.environ.get("MOVE_DISPATCH_DIR")
     if env_dir:
         return Path(env_dir)
-    return MOVE_ROOT / "workbench" / "active" / "dispatch"
+    return MOVE_ROOT / "staging" / "active" / "dispatch"
 
 
 def ensure_dirs() -> None:
@@ -127,7 +127,7 @@ def create_worktree(task_id: str) -> Path:
     Uses a plain directory (not a git worktree) to avoid creating nested
     .git directories, per Constitutional Rule 3 (zero nested .git dirs).
 
-    Returns the path under workbench/active/dispatch/worktrees/<task_id>/.
+    Returns the path under staging/active/dispatch/worktrees/<task_id>/.
     """
     ensure_dirs()
     worktree_path = WORKTREES_DIR / task_id

@@ -31,7 +31,7 @@ class WorkspaceService:
 
         move_parent = self._initial.move_root.resolve().parent
         if move_parent.is_dir():
-            candidates.extend(sorted(move_parent.glob("users/*/workbench/projects")))
+            candidates.extend(sorted(move_parent.glob("users/*/staging/projects")))
 
         extra_dirs = os.environ.get("MOVE_EXTRA_DESCRIPTOR_DIRS", "")
         for raw_dir in extra_dirs.split(os.pathsep):

@@ -98,7 +98,7 @@ corestream_state:
 - **True Seeker fields (optional):** `claims[]`, `tags[]`, `contradicts[]` (`entry_id` list), `superseded_by` (`entry_id | null`), `conflict_notes`.
 
 ### C. Catalog Autonomy vs. Canonical Authority (`006` 3-Permission Boundary)
-1. **`return_report` *(default)*:** GALILEO investigates `allowed_sources`, updates the non-authoritative workspace knowledge index (`workbench/active/galileo-index.json` or `docs/knowledge/galileo-index.json` for `tier-0-public`), and emits a `continuation-receipt` or `citation-packet`. Zero canonical `continuity/`, `governance/`, or `profile/` mutations.
+1. **`return_report` *(default)*:** GALILEO investigates `allowed_sources`, updates the non-authoritative workspace knowledge index (`staging/active/galileo-index.json` or `docs/knowledge/galileo-index.json` for `tier-0-public`), and emits a `continuation-receipt` or `citation-packet`. Zero canonical `continuity/`, `governance/`, or `profile/` mutations.
 2. **`file_approved_finding`:** Writes an explicitly Ivan-approved PDF to the designated Drive folder (`gdrive mutate upload/cp`) and indexes its returned immutable `drive_file_id`, verifying retrieval (`gdrive readonly info <file_id>`).
 3. **`adopt_as_authoritative`:** Promotes a filed finding into canonical `continuity/` or `governance/` status only after explicit Ivan gate sign-off (`LAW-01`).
 
@@ -155,4 +155,4 @@ corestream_state:
 1. **Approve Gate-2 Blueprint:** Authorize transition of `OI-galileo-holon-gdrive-index` from `ORGANIZE` (`AWAITING_GATE_2`) to `RENDER` (`COREpump`).
 2. **Designate Google Drive Folder IDs (Runtime Env / Local Workspace Config):**
    - Provide or confirm the Drive folder IDs under `MOVE ECOSYSTEM/MOVE-Assets` to bind to `${MOVE_PERSONAL_GDRIVE_TIER0_FOLDER_ID}` (`tier-0-public` assets) and `${MOVE_PERSONAL_GDRIVE_TIER1_FOLDER_ID}` (`tier-1-personal-private` assets) in your local `${MOVE_PERSONAL_ENV_PATH}` / sibling `C:\src\users\ivan-bezich\` workspace (never committed to `C:\src\move\`).
-3. **Confirm Seed Index Location:** Confirm `docs/knowledge/galileo-index.json` as the canonical `tier-0-public` index path in `C:\src\move\` and `workbench/active/galileo-index.json` as the default non-authoritative index path for sibling workspaces.
+3. **Confirm Seed Index Location:** Confirm `docs/knowledge/galileo-index.json` as the canonical `tier-0-public` index path in `C:\src\move\` and `staging/active/galileo-index.json` as the default non-authoritative index path for sibling workspaces.

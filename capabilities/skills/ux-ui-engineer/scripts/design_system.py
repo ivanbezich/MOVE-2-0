@@ -189,7 +189,7 @@ _HIGH_DENSITY_THRESHOLD = 7
 
 _INTERNAL_TOOL_QUERY_MARKERS = (
     "admin", "back-office", "back office", "backoffice", "operations",
-    "dispatch", "erp", "internal tool", "console", "workbench",
+    "dispatch", "erp", "internal tool", "console", "staging",
     "control panel",
 )
 

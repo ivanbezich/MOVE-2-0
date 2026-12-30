@@ -3,9 +3,9 @@ continuity/leases/
 continuity/.mc-local/
 scripts/__pycache__/
 .worktrees/
-workbench/active/outbox/
-workbench/active/sessions/
-workbench/.cache/
+staging/active/outbox/
+staging/active/sessions/
+staging/.cache/
 apps/sync-tower/backend/.venv/
 **/__pycache__/
 *.tsbuildinfo
@@ -13,7 +13,7 @@ apps/sync-tower/backend/.pytest_cache/
 apps/sync-tower/frontend/node_modules/
 apps/sync-tower/frontend/dist/
 apps/sync-tower/frontend/.env.local
-workbench/outputs/*.bundle
-workbench/outputs/diagrams/
+staging/outputs/*.bundle
+staging/outputs/diagrams/
 tools/whatsapp-bridge/node_modules/
 tools/email-bridge/node_modules/

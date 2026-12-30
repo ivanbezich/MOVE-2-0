@@ -40,7 +40,7 @@ settled_framing:
 - 'Q4 locked (2026-12-27): Always emit plain repo-relative path (plus IDE file:///);
   omit http://127.0.0.1:8787 link unless Sync-Tower is verified reachable.'
 - 'ALLOWED_ROOTS ruling approved (2026-12-27): Add docs/architecture, docs/reference,
-  and docs/knowledge to Sync-Tower ALLOWED_ROOTS alongside workbench, docs/blueprints,
+  and docs/knowledge to Sync-Tower ALLOWED_ROOTS alongside staging, docs/blueprints,
   and continuity/receipts; keep .env/secrets/non-allowed roots blocked with HTTP 403.'
 - 'Minimal frontend URL hook approved (2026-12-27): Include a 1-slice query-param
   parser (?tab=drafts&draft=<rel-path> in App.tsx + DraftReviewPanel.tsx) inside OI-artifact-inspection-links

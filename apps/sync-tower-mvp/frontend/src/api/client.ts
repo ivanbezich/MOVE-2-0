@@ -18,8 +18,8 @@ import type {
   RoadmapResponse,
   SeedOverlayResponse,
   SessionHistoryResponse,
-  WorkbenchMoveDestination,
-  WorkbenchMoveResponse,
+  StagingMoveDestination,
+  StagingMoveResponse,
   WorkspaceSummary,
 } from "../types/mvp";
 
@@ -54,9 +54,9 @@ export const api = {
     fetchJson<OutboxStateResponse>(`/api/outbox?limit=${limit}`),
   getAiBusInbox: (limit = 20) =>
     fetchJson<AiBusInboxState>(`/api/ai-bus/inbox?limit=${limit}`),
-  getInbox: (limitReceipts = 20, limitWorkbench = 50, force = false) =>
+  getInbox: (limitReceipts = 20, limitStaging = 50, force = false) =>
     fetchJson<InboxStateResponse>(
-      `/api/inbox?limit_receipts=${limitReceipts}&limit_workbench=${limitWorkbench}&force=${force ? "1" : "0"}`
+      `/api/inbox?limit_receipts=${limitReceipts}&limit_staging=${limitStaging}&force=${force ? "1" : "0"}`
     ),
   getResourcesHub: (includeProbes = false) =>
     fetchJson<ResourcesHubResponse>(
@@ -66,12 +66,12 @@ export const api = {
     fetchJson<{ checked_at: string; bridges: ResourcesHubResponse["bridges"] }>(
       "/api/resources-hub/probes"
     ),
-  moveWorkbenchItem: (
+  moveStagingItem: (
     path: string,
-    destination: WorkbenchMoveDestination,
+    destination: StagingMoveDestination,
     onConflict: "error" | "rename" = "error"
   ) =>
-    fetchJson<WorkbenchMoveResponse>("/api/inbox/workbench/move", {
+    fetchJson<StagingMoveResponse>("/api/inbox/staging/move", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ path, destination, on_conflict: onConflict }),

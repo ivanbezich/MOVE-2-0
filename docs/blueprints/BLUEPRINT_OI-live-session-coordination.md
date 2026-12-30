@@ -29,14 +29,14 @@ spike_ref: "grounded stress-test ef41de3a + scripts/test_live_sessions.py (19/19
 
 ## 2. Target Architecture (3 Minimal Layers on Existing Primitives)
 
-No new daemon, broker, or database. All live state stays inside local gitignored `continuity/.mc-local/` and existing `workbench/active/dispatch/routing_telemetry.jsonl`.
+No new daemon, broker, or database. All live state stays inside local gitignored `continuity/.mc-local/` and existing `staging/active/dispatch/routing_telemetry.jsonl`.
 
 ### Layer 1 — Atomic `S-XXX` Claim & Live Session Registry (Scoped Blackboard)
 - **File (SHARED across linked worktrees):** `resolve_common_root(root) / "continuity" / ".mc-local" / "active-sessions" / "<S-XXX>.json"` — **never** worktree-local `state` (matches `shared_leases_dir()` at `mission_control_storage.py:39-41`). Per-session file avoids single-file write contention.
 - **Schema fields:**
   - `session_id` (`"S-103"`), `harness` (`"antigravity" | "hermes" | "codex"`), `conversation_id` (optional)
   - `mode` (`"read_only" | "writer" | "worktree"`), `branch`, `worktree_path` (optional)
-  - `start_sha`, `handoff_ref` (e.g., `workbench/outputs/HANDOFF_S-102_...md`)
+  - `start_sha`, `handoff_ref` (e.g., `staging/outputs/HANDOFF_S-102_...md`)
   - `active_lead` (e.g., `"davinci+ai-systems-engineer"` or `null`)
   - `active_items[]` (e.g., `["OI-sync-tower-refactoring"]`)
   - `resource_claims[]` (e.g., `["pickup.yaml", "branch:main", "ollama-queue"]`)
@@ -57,7 +57,7 @@ No new daemon, broker, or database. All live state stays inside local gitignored
 - **File (SHARED across linked worktrees):** `resolve_common_root(root) / "continuity" / ".mc-local" / "session-events.jsonl"`
 - **Event record:** `{ ts, session_id, harness, event_type, sha, detail }`
   - `event_type`: `started | updated | delegation | committed | pushed | queue_run | closed`
-- **Delegations joined (zero duplication):** Read directly from existing `workbench/active/dispatch/routing_telemetry.jsonl`, grouped by `session_id`.
+- **Delegations joined (zero duplication):** Read directly from existing `staging/active/dispatch/routing_telemetry.jsonl`, grouped by `session_id`.
 
 ### Layer 3 — Drift & Fencing Checks (OCC)
 - **At `session-start`:**
@@ -72,7 +72,7 @@ No new daemon, broker, or database. All live state stays inside local gitignored
 - **`session_service.py`:** Add `list_live_sessions(limit_events=40)` reading:
   - `continuity/.mc-local/active-sessions/*.json` (derive `live_status: "active" | "stale" | "closed"` using `heartbeat_at + ttl_seconds >= now`)
   - `continuity/leases/*.lease.json` (attach active item leases matching `session_id`)
-  - `workbench/active/dispatch/routing_telemetry.jsonl` (attach recent delegations matching `session_id`)
+  - `staging/active/dispatch/routing_telemetry.jsonl` (attach recent delegations matching `session_id`)
   - `continuity/.mc-local/session-events.jsonl` (last `limit_events` signals)
   - Live `git HEAD` SHA so UI can badge any session where `start_sha != head_sha`
 - **`server.py`:**

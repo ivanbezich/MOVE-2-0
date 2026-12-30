@@ -21,7 +21,7 @@ import type {
   InboxPickupTrayItem,
   InboxStateResponse,
   PickupTrayStatus,
-  WorkbenchMoveDestination,
+  StagingMoveDestination,
 } from "../types/mvp";
 
 interface Props {
@@ -93,8 +93,8 @@ export function InboxPanel({
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [busyPickupId, setBusyPickupId] = useState<string | null>(null);
-  const [busyWorkbenchPath, setBusyWorkbenchPath] = useState<string | null>(null);
-  const [workbenchNotice, setWorkbenchNotice] = useState<string | null>(null);
+  const [busyStagingPath, setBusyStagingPath] = useState<string | null>(null);
+  const [stagingNotice, setStagingNotice] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -150,32 +150,32 @@ export function InboxPanel({
     }
   };
 
-  const handleMoveWorkbench = async (
+  const handleMoveStaging = async (
     path: string,
-    destination: WorkbenchMoveDestination
+    destination: StagingMoveDestination
   ) => {
-    setBusyWorkbenchPath(path);
+    setBusyStagingPath(path);
     setError(null);
-    setWorkbenchNotice(null);
+    setStagingNotice(null);
     try {
-      const res = await api.moveWorkbenchItem(
+      const res = await api.moveStagingItem(
         path,
         destination,
         destination === "archive" ? "rename" : "error"
       );
-      setWorkbenchNotice(`Moved ${res.moved_from} → ${res.moved_to}`);
+      setStagingNotice(`Moved ${res.moved_from} → ${res.moved_to}`);
       await loadInbox(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
-      setBusyWorkbenchPath(null);
+      setBusyStagingPath(null);
     }
   };
 
   const q = searchQuery.trim().toLowerCase();
 
-  const filteredWorkbenchItems = useMemo(() => {
-    const items = data?.workbench_inbox.items ?? [];
+  const filteredStagingItems = useMemo(() => {
+    const items = data?.staging_inbox.items ?? [];
     if (!q) return items;
     return items.filter(
       (item) =>
@@ -244,7 +244,7 @@ export function InboxPanel({
             </span>
           </div>
           <p className="mt-1 text-xs text-st-muted-fg">
-            Read-only triage across AI Bus, Workbench Inbox, and Oracle comms. Open native Gmail or WhatsApp to read full threads or send replies.
+            Read-only triage across AI Bus, Staging Inbox, and Oracle comms. Open native Gmail or WhatsApp to read full threads or send replies.
           </p>
         </div>
 
@@ -298,12 +298,12 @@ export function InboxPanel({
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-xs font-mono text-st-muted-fg">
               <FolderOpen className="w-3.5 h-3.5 text-st-copper-soft" />
-              Workbench Inbox
+              Staging Inbox
             </span>
-            <ChannelPill status={data?.workbench_inbox.status} />
+            <ChannelPill status={data?.staging_inbox.status} />
           </div>
           <div className="mt-2 font-mono text-lg font-bold text-st-fg">
-            {data?.workbench_inbox.total ?? 0}{" "}
+            {data?.staging_inbox.total ?? 0}{" "}
             <span className="text-xs font-normal text-st-muted-fg">items</span>
           </div>
           <div className="mt-0.5 text-[11px] font-mono text-st-muted-fg">
@@ -445,41 +445,41 @@ export function InboxPanel({
           )}
         </section>
 
-        {/* Column 2: Workbench Inbox */}
+        {/* Column 2: Staging Inbox */}
         <section className="rounded-xl border border-st-border bg-st-card p-4 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <FileText className="w-4 h-4 text-st-copper-soft" />
-              <h2 className="text-sm font-semibold text-st-fg">Workbench Inbox</h2>
+              <h2 className="text-sm font-semibold text-st-fg">Staging Inbox</h2>
             </div>
             <span className="text-[11px] font-mono text-st-muted-fg">
-              workbench/inbox/
+              staging/inbox/
             </span>
           </div>
 
-          {workbenchNotice && (
+          {stagingNotice && (
             <div className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-[11px] font-mono text-emerald-300">
-              {workbenchNotice}
+              {stagingNotice}
             </div>
           )}
 
-          {filteredWorkbenchItems.length === 0 ? (
+          {filteredStagingItems.length === 0 ? (
             <div className="rounded-lg border border-dashed border-st-border p-6 text-center space-y-2">
               <div className="text-xs font-mono text-st-fg/85">
                 {q
-                  ? "No Workbench Inbox files match your filter."
-                  : "All caught up — 0 untriaged drops in workbench/inbox/."}
+                  ? "No Staging Inbox files match your filter."
+                  : "All caught up — 0 untriaged drops in staging/inbox/."}
               </div>
-              {!q && data?.workbench_summary && (
+              {!q && data?.staging_summary && (
                 <div className="text-[11px] font-mono text-st-muted-fg">
-                  Other workbench folders remain available in Artifact Inspector.
+                  Other staging folders remain available in Artifact Inspector.
                 </div>
               )}
             </div>
           ) : (
             <div className="space-y-2 max-h-96 overflow-y-auto pr-1">
-              {filteredWorkbenchItems.map((item) => {
-                const busy = busyWorkbenchPath === item.path;
+              {filteredStagingItems.map((item) => {
+                const busy = busyStagingPath === item.path;
                 return (
                   <div
                     key={item.path}
@@ -510,7 +510,7 @@ export function InboxPanel({
                       <button
                         type="button"
                         disabled={busy}
-                        onClick={() => handleMoveWorkbench(item.path, "active")}
+                        onClick={() => handleMoveStaging(item.path, "active")}
                         className="inline-flex items-center gap-1 text-[11px] font-mono px-2.5 py-1 rounded-md border border-st-border bg-st-card hover:border-st-mission text-st-fg disabled:opacity-50"
                       >
                         <ArrowRight className="w-3 h-3 text-st-mission" />
@@ -519,7 +519,7 @@ export function InboxPanel({
                       <button
                         type="button"
                         disabled={busy}
-                        onClick={() => handleMoveWorkbench(item.path, "archive")}
+                        onClick={() => handleMoveStaging(item.path, "archive")}
                         className="inline-flex items-center gap-1 text-[11px] font-mono px-2.5 py-1 rounded-md border border-st-border bg-st-card hover:border-st-copper-soft text-st-muted-fg hover:text-st-fg disabled:opacity-50"
                       >
                         <Archive className="w-3 h-3" />
@@ -532,21 +532,21 @@ export function InboxPanel({
             </div>
           )}
 
-          {data?.workbench_summary && (
+          {data?.staging_summary && (
             <div className="pt-2 border-t border-st-border flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-st-muted-fg">
-              <span>Browse workbench:</span>
+              <span>Browse staging:</span>
               <div className="flex flex-wrap items-center gap-1.5">
                 {(
                   [
-                    ["active", data.workbench_summary.active],
-                    ["outputs", data.workbench_summary.outputs],
-                    ["memory", data.workbench_summary.memory],
+                    ["active", data.staging_summary.active],
+                    ["outputs", data.staging_summary.outputs],
+                    ["memory", data.staging_summary.memory],
                   ] as const
                 ).map(([sub, count]) => (
                   <button
                     key={sub}
                     type="button"
-                    onClick={() => onOpenArtifactRoot?.(`workbench/${sub}`)}
+                    onClick={() => onOpenArtifactRoot?.(`staging/${sub}`)}
                     disabled={!onOpenArtifactRoot}
                     className="px-2 py-0.5 rounded border border-st-border bg-st-surface hover:border-st-mission hover:text-st-fg transition-colors disabled:opacity-60"
                   >

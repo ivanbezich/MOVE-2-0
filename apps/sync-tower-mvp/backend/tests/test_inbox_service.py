@@ -27,26 +27,26 @@ class SyncTowerInboxTests(unittest.TestCase):
         self._tmp = tempfile.TemporaryDirectory()
         self.root = Path(self._tmp.name)
         (self.root / "continuity" / "views").mkdir(parents=True)
-        (self.root / "workbench" / "inbox" / "nested").mkdir(parents=True)
-        (self.root / "workbench" / "inbox" / "ai-bus" / "tier0" / "drop-t0").mkdir(parents=True)
-        (self.root / "workbench" / "inbox" / "ai-bus" / "tier1" / "drop-t1-secret").mkdir(parents=True)
+        (self.root / "staging" / "inbox" / "nested").mkdir(parents=True)
+        (self.root / "staging" / "inbox" / "ai-bus" / "tier0" / "drop-t0").mkdir(parents=True)
+        (self.root / "staging" / "inbox" / "ai-bus" / "tier1" / "drop-t1-secret").mkdir(parents=True)
 
-        # Workbench inbox files (one markdown with heading, one nested yaml, one disallowed .env)
-        (self.root / "workbench" / "inbox" / "SPARK_sample.md").write_text(
+        # Staging inbox files (one markdown with heading, one nested yaml, one disallowed .env)
+        (self.root / "staging" / "inbox" / "SPARK_sample.md").write_text(
             "# Sample Spark Heading\n\nBody text.\n",
             encoding="utf-8",
         )
-        (self.root / "workbench" / "inbox" / "nested" / "candidate.yaml").write_text(
+        (self.root / "staging" / "inbox" / "nested" / "candidate.yaml").write_text(
             "id: candidate-1\n",
             encoding="utf-8",
         )
-        (self.root / "workbench" / "inbox" / ".env").write_text(
+        (self.root / "staging" / "inbox" / ".env").write_text(
             "SECRET_KEY=do-not-expose\n",
             encoding="utf-8",
         )
 
         # AI Bus status + tier0/tier1 staged receipts
-        staging_root = self.root / "workbench" / "inbox" / "ai-bus"
+        staging_root = self.root / "staging" / "inbox" / "ai-bus"
         (self.root / "continuity" / "views" / "ai-bus-intake-status.json").write_text(
             json.dumps(
                 {
@@ -100,12 +100,12 @@ class SyncTowerInboxTests(unittest.TestCase):
         self.assertEqual(payload["whatsapp_bridge"]["status"], "unconfigured")
         self.assertEqual(payload["pickup_tray"]["status"], "unconfigured")
 
-        # Workbench inbox: includes .md and nested .yaml, excludes .env
-        wb_items = payload["workbench_inbox"]["items"]
+        # Staging inbox: includes .md and nested .yaml, excludes .env
+        wb_items = payload["staging_inbox"]["items"]
         wb_paths = {item["path"] for item in wb_items}
-        self.assertIn("workbench/inbox/SPARK_sample.md", wb_paths)
-        self.assertIn("workbench/inbox/nested/candidate.yaml", wb_paths)
-        self.assertNotIn("workbench/inbox/.env", wb_paths)
+        self.assertIn("staging/inbox/SPARK_sample.md", wb_paths)
+        self.assertIn("staging/inbox/nested/candidate.yaml", wb_paths)
+        self.assertNotIn("staging/inbox/.env", wb_paths)
 
         spark = next(item for item in wb_items if item["name"] == "SPARK_sample.md")
         self.assertEqual(spark["title"], "Sample Spark Heading")
@@ -263,7 +263,7 @@ class SyncTowerInboxTests(unittest.TestCase):
 
     def _post_move(self, payload: dict) -> tuple[int, dict]:
         req = Request(
-            f"http://127.0.0.1:{self.port}/api/inbox/workbench/move",
+            f"http://127.0.0.1:{self.port}/api/inbox/staging/move",
             data=json.dumps(payload).encode("utf-8"),
             headers={"Content-Type": "application/json"},
             method="POST",
@@ -274,43 +274,43 @@ class SyncTowerInboxTests(unittest.TestCase):
         except HTTPError as exc:
             return exc.code, json.loads(exc.read().decode("utf-8"))
 
-    def test_workbench_move_active_archive_and_safety_guards(self) -> None:
-        # Move SPARK_sample.md -> workbench/active/
-        status, body = self._post_move({"path": "workbench/inbox/SPARK_sample.md", "destination": "active"})
+    def test_staging_move_active_archive_and_safety_guards(self) -> None:
+        # Move SPARK_sample.md -> staging/active/
+        status, body = self._post_move({"path": "staging/inbox/SPARK_sample.md", "destination": "active"})
         self.assertEqual(status, 200)
         self.assertTrue(body["ok"])
-        self.assertEqual(body["moved_to"], "workbench/active/SPARK_sample.md")
-        self.assertTrue((self.root / "workbench" / "active" / "SPARK_sample.md").is_file())
-        self.assertFalse((self.root / "workbench" / "inbox" / "SPARK_sample.md").exists())
+        self.assertEqual(body["moved_to"], "staging/active/SPARK_sample.md")
+        self.assertTrue((self.root / "staging" / "active" / "SPARK_sample.md").is_file())
+        self.assertFalse((self.root / "staging" / "inbox" / "SPARK_sample.md").exists())
 
-        # Move nested/candidate.yaml -> workbench/outputs/archive/ and prune empty nested/
-        status2, body2 = self._post_move({"path": "workbench/inbox/nested/candidate.yaml", "destination": "archive"})
+        # Move nested/candidate.yaml -> staging/outputs/archive/ and prune empty nested/
+        status2, body2 = self._post_move({"path": "staging/inbox/nested/candidate.yaml", "destination": "archive"})
         self.assertEqual(status2, 200)
-        self.assertEqual(body2["moved_to"], "workbench/outputs/archive/nested/candidate.yaml")
-        self.assertTrue((self.root / "workbench" / "outputs" / "archive" / "nested" / "candidate.yaml").is_file())
-        self.assertFalse((self.root / "workbench" / "inbox" / "nested").exists())
+        self.assertEqual(body2["moved_to"], "staging/outputs/archive/nested/candidate.yaml")
+        self.assertTrue((self.root / "staging" / "outputs" / "archive" / "nested" / "candidate.yaml").is_file())
+        self.assertFalse((self.root / "staging" / "inbox" / "nested").exists())
 
         # Conflict 409 on active, vs rename on archive
-        (self.root / "workbench" / "inbox" / "SPARK_sample.md").write_text("# Duplicate\n", encoding="utf-8")
-        c_status, _ = self._post_move({"path": "workbench/inbox/SPARK_sample.md", "destination": "active"})
+        (self.root / "staging" / "inbox" / "SPARK_sample.md").write_text("# Duplicate\n", encoding="utf-8")
+        c_status, _ = self._post_move({"path": "staging/inbox/SPARK_sample.md", "destination": "active"})
         self.assertEqual(c_status, 409)
 
         # Archive with on_conflict=rename
-        (self.root / "workbench" / "outputs" / "archive" / "SPARK_sample.md").write_text("# Old\n", encoding="utf-8")
+        (self.root / "staging" / "outputs" / "archive" / "SPARK_sample.md").write_text("# Old\n", encoding="utf-8")
         r_status, r_body = self._post_move(
-            {"path": "workbench/inbox/SPARK_sample.md", "destination": "archive", "on_conflict": "rename"}
+            {"path": "staging/inbox/SPARK_sample.md", "destination": "archive", "on_conflict": "rename"}
         )
         self.assertEqual(r_status, 200)
-        self.assertEqual(r_body["moved_to"], "workbench/outputs/archive/SPARK_sample_2.md")
-        self.assertTrue((self.root / "workbench" / "outputs" / "archive" / "SPARK_sample_2.md").is_file())
+        self.assertEqual(r_body["moved_to"], "staging/outputs/archive/SPARK_sample_2.md")
+        self.assertTrue((self.root / "staging" / "outputs" / "archive" / "SPARK_sample_2.md").is_file())
 
         # Rejections: bad destination (400), traversal (400), .env (403), missing (404), ai-bus (403)
-        self.assertEqual(self._post_move({"path": "workbench/inbox/x.md", "destination": "trash"})[0], 400)
-        self.assertEqual(self._post_move({"path": "workbench/inbox/../secret.md", "destination": "archive"})[0], 400)
-        self.assertEqual(self._post_move({"path": "workbench/inbox/.env", "destination": "archive"})[0], 403)
-        self.assertEqual(self._post_move({"path": "workbench/inbox/missing.md", "destination": "archive"})[0], 404)
+        self.assertEqual(self._post_move({"path": "staging/inbox/x.md", "destination": "trash"})[0], 400)
+        self.assertEqual(self._post_move({"path": "staging/inbox/../secret.md", "destination": "archive"})[0], 400)
+        self.assertEqual(self._post_move({"path": "staging/inbox/.env", "destination": "archive"})[0], 403)
+        self.assertEqual(self._post_move({"path": "staging/inbox/missing.md", "destination": "archive"})[0], 404)
         self.assertEqual(
-            self._post_move({"path": "workbench/inbox/ai-bus/tier0/drop-t0/INTAKE_RECEIPT.yaml", "destination": "archive"})[0],
+            self._post_move({"path": "staging/inbox/ai-bus/tier0/drop-t0/INTAKE_RECEIPT.yaml", "destination": "archive"})[0],
             403,
         )
 

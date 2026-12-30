@@ -39,14 +39,14 @@ Invoke when you need clean, boilerplate-free Markdown extracted from one or more
 ## Inputs
 
 - One or more target `url` values (public web pages, docs, articles, changelogs).
-- `output_path`: Target file path inside the active workspace's workbench (default: `<active_workspace>/workbench/active/web-extract-<slug>.md`).
+- `output_path`: Target file path inside the active workspace's staging (default: `<active_workspace>/staging/active/web-extract-<slug>.md`).
 - Optional `mode`: `clean-markdown` *(default)* or `verbatim-text` (preserves exact page text for downstream `grounded-citations` quote verification).
 
 ## Execution Steps
 
 1. **Validate Inputs & Output Path:**
    - Confirm each URL is well-formed (`http://` or `https://`).
-   - Confirm `output_path` is inside `<active_workspace>/workbench/{inbox,active,outputs}/` (never inside `C:\src\move\` or `./.tmp/`).
+   - Confirm `output_path` is inside `<active_workspace>/staging/{inbox,active,outputs}/` (never inside `C:\src\move\` or `./.tmp/`).
 2. **Run Harness-Agnostic Extraction Ladder:**
    - **Step A (Lightweight Fetch / Markdown Extractor):** Use the active harness's HTTP/Markdown page extractor (e.g., clean HTML-to-Markdown CLI or URL reader) to fetch the page and strip navigation, ads, and chrome.
    - **Step B (JS-Rendered Fallback):** If Step A returns empty content, a client-side shell ("Enable JavaScript"), or truncated SPA markup, retry using the active harness's JS-capable browser/page renderer.
@@ -57,11 +57,11 @@ Invoke when you need clean, boilerplate-free Markdown extracted from one or more
    - Keep body content clean Markdown (or unedited verbatim text when `mode: verbatim-text`), preserving headings, tables, code blocks, and exact figures/dates.
 4. **Return Bounded Summary (Skeletonize if `>16 KB`):**
    - Report only the `output_path`, `status`, `title`, `word_count`, and any `block_reason` to the caller so raw page text stays on disk rather than bloating conversational context.
-   - If `output_path` exceeds `16 KB`, run `py -3 -B scripts/artifact_slicer.py skeletonize --input <output_path> --workspace <active_workspace>` and return the resulting Markdown heading-tree skeleton and claim-ticket hash (leaving raw bytes in `<active_workspace>/workbench/.cache/raw/<hash>.dat`). Callers read targeted slices with `py -3 -B scripts/artifact_slicer.py peek --hash <hash> (--lines START:END | --grep PATTERN)`.
+   - If `output_path` exceeds `16 KB`, run `py -3 -B scripts/artifact_slicer.py skeletonize --input <output_path> --workspace <active_workspace>` and return the resulting Markdown heading-tree skeleton and claim-ticket hash (leaving raw bytes in `<active_workspace>/staging/.cache/raw/<hash>.dat`). Callers read targeted slices with `py -3 -B scripts/artifact_slicer.py peek --hash <hash> (--lines START:END | --grep PATTERN)`.
 
 ## Outputs
 
-- Deterministic Markdown file at `<active_workspace>/workbench/active/web-extract-<slug>.md` with structured YAML frontmatter + clean extracted body.
+- Deterministic Markdown file at `<active_workspace>/staging/active/web-extract-<slug>.md` with structured YAML frontmatter + clean extracted body.
 - Compact status summary returned to the caller (`output_path`, `status`, `word_count`, `block_reason`).
 
 ## Guardrails

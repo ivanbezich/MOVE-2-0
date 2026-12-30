@@ -26,8 +26,8 @@ findings_vs_decisions:
     - "Return findings to Ivan for remediation authorization. No release."
 ---
 
-Ivan's instruction was “yes, approve Gate 3 and go ahead with independent verification”. [Build submission](RECEIPT_OI-cross-session-awareness-render.md) · [Reviewed blueprint](../../workbench/active/BLUEPRINT_OI-cross-session-awareness.md)
+Ivan's instruction was “yes, approve Gate 3 and go ahead with independent verification”. [Build submission](RECEIPT_OI-cross-session-awareness-render.md) · [Reviewed blueprint](../../staging/active/BLUEPRINT_OI-cross-session-awareness.md)
 
 The reviewer identifier is the canonical fresh Codex agent path for this review. The reviewer received the verification assignment and artifact references without the builder conversation. A different fresh reader received only the verified T1 handoff and neutral prompt.
 
-[Independent evaluation and retest criteria](../../workbench/active/EVAL_OI-cross-session-awareness.md). Gate 3 remains approved. The coordination item is blocked in EVOLVE. HARVEST linked these findings to existing MC2 and S1 without promoting any candidate. No additional topic surfaced in the authorized materials.
+[Independent evaluation and retest criteria](../../staging/active/EVAL_OI-cross-session-awareness.md). Gate 3 remains approved. The coordination item is blocked in EVOLVE. HARVEST linked these findings to existing MC2 and S1 without promoting any candidate. No additional topic surfaced in the authorized materials.

@@ -13,7 +13,7 @@ corestream_state:
 
 # Gate-2 Execution Blueprint — 3-Layer Multi-Tool Resource Hub & Quota-Aware Delegation Router (Phase 1)
 
-- **Source:** `OI-mcp-router-model-rules-vetting` (vetted from `workbench/inbox/mcp-router-model-rules-v0.2.md` + `workbench/active/GALILEO_REPORT_mcp_router_resource_hub_2026-12-25.md`; Gate-1 3-Layer Hub ruling locked by Principal on 2026-12-25)
+- **Source:** `OI-mcp-router-model-rules-vetting` (vetted from `staging/inbox/mcp-router-model-rules-v0.2.md` + `staging/active/GALILEO_REPORT_mcp_router_resource_hub_2026-12-25.md`; Gate-1 3-Layer Hub ruling locked by Principal on 2026-12-25)
 - **Target Repos & Modes:**
   - Layer 1 (Scope Policy, Boot Summary & R0 Guards): `C:\src\move\` (`public-engine`, `tier-0-public`)
   - Layer 2 (Live Resource Hub — A2A-aligned): `C:\src\users\ivan-bezich\` (`standard`, `tier-1-personal-private`, optional metadata extension to existing `resources.json`)

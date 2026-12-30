@@ -29,7 +29,7 @@ seat_posture: "<All-AI | Hybrid | All-Human>"
 
 Complete Sections 1–6 of `templates/g4b/g4b-base.md`, then apply Pod 3 specifics:
 
-- **Commercial domain benchmarks (`galileo`):** Verified market/GTM findings land in `workbench/inbox/DOMAIN_RULES.md`.
+- **Commercial domain benchmarks (`galileo`):** Verified market/GTM findings land in `staging/inbox/DOMAIN_RULES.md`.
 - **Operations & Data Rooms:** Service delivery runbooks and capacity schedules live in `operations/`; client-facing proposals and commercial data rooms live in `data-rooms/`.
 - **Financial baseline:** Unit economics and margin baseline verified before Gate-2 / Operational Readiness approval.
 - **Continuous Learning Loop:** At `EVOLVE` (`session-closeout-sync`), harvest sales/service playbooks and client-delivery lessons per `governance/harvest-protocol.md` and emit `projection-delta.schema.json` deltas via `scriba`.

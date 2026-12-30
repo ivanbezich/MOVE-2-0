@@ -434,7 +434,7 @@ def main() -> int:
     parser.add_argument(
         "--slice",
         action="store_true",
-        help="Opt-in: skeletonize >16 KB output via scripts/artifact_slicer.py (writes workbench/.cache/raw/)",
+        help="Opt-in: skeletonize >16 KB output via scripts/artifact_slicer.py (writes staging/.cache/raw/)",
     )
     args = parser.parse_args()
 

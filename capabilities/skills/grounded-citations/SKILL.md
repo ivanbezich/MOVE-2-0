@@ -78,7 +78,7 @@ python "$S" verify draft.md --strict --min-coverage 0.5
 ## Specialized Workflows (Load [workflows-and-fact-checking.md](references/workflows-and-fact-checking.md) When Applicable)
 
 - **Reconcile internal architecture proposals:** Local anchor keying, loading live `capabilities/skills/*/SKILL.md` contracts directly on disk, comparing phase vs. posture, preserving approved rulings until Ivan explicitly revises them, and checking decision vs. source coverage separately.
-- **Preserve reusable research in MOVE:** Registering durable `src:` / `entry_id` sources via `scripts/galileo_index.py` (`docs/knowledge/galileo-index.json` for `tier-0-public`; active workspace `workbench/active/galileo-index.json` for `tier-1-personal-private`) + `verify_move_contracts.py --strict`.
+- **Preserve reusable research in MOVE:** Registering durable `src:` / `entry_id` sources via `scripts/galileo_index.py` (`docs/knowledge/galileo-index.json` for `tier-0-public`; active workspace `staging/active/galileo-index.json` for `tier-1-personal-private`) + `verify_move_contracts.py --strict`.
 - **Multi-Platform Sweeps:** Fanning out across open web, community forums, changelogs, video transcripts, code/issues, and social channels while separating user sentiment from primary measurement.
 - **Fact-Checking Mode:** Attaching verbatim quotes (`quote <id> --text ... --from page.txt`), flagging unsourced claims `[unverified]`, cross-checking disputed facts, and gating with `verify --evidence --min-coverage 0.5` + `render --style evidence --replace-in`.
 

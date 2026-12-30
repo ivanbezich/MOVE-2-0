@@ -266,7 +266,7 @@ $md.Add("")
 $md.Add("## 3. Notes")
 $md.Add("")
 $md.Add("- Active harness decides model routing per MOVE 2.0 governance (`009` & `P-02`).")
-$md.Add("- Save benchmark outputs to your personal workbench outputs directory (`C:\src\users\<user>\workbench\outputs\`) when recording machine baselines.")
+$md.Add("- Save benchmark outputs to your personal staging outputs directory (`C:\src\users\<user>\staging\outputs\`) when recording machine baselines.")
 
 $md -join "`r`n" | Set-Content -Path $mdPath -Encoding UTF8
 

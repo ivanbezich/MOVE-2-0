@@ -127,7 +127,7 @@ See [governance/core-lifecycle.md](../../governance/core-lifecycle.md) for the c
 ### 6.2 Stage 3.5 Session Exit-Seal & Quarantine (`continuity/quarantine/`)
 To prevent premature memory poisoning and moving-target harvest races without slowing down session close, MOVE 2.1 inserts a deterministic script-tier (`R0`) **Stage 3.5 Exit-Seal** between `session-closeout-sync` and asynchronous `cap-harvest`:
 1. **Session Init (`--init`):** Captures `start_sha` in `continuity/.mc-local/session-start.json`.
-2. **Exit-Seal (`mission_control_handoff.py`):** Emits an immutable receipt `continuity/quarantine/<session-id>.json` (`config/schema/quarantine-seal.schema.json`) recording `start_sha`, `end_sha`, `touched_paths` (`git diff --name-only <start_sha>..<end_sha>`), `execution_mode`, `candidate_paths` (staged in `workbench/inbox/` as `unconfirmed`), and `harvest_status` (`pending_audit | harvested | none`). Pure Q&A sessions (`start_sha == end_sha` with zero candidates) auto-mark `harvest_status: "none"`.
+2. **Exit-Seal (`mission_control_handoff.py`):** Emits an immutable receipt `continuity/quarantine/<session-id>.json` (`config/schema/quarantine-seal.schema.json`) recording `start_sha`, `end_sha`, `touched_paths` (`git diff --name-only <start_sha>..<end_sha>`), `execution_mode`, `candidate_paths` (staged in `staging/inbox/` as `unconfirmed`), and `harvest_status` (`pending_audit | harvested | none`). Pure Q&A sessions (`start_sha == end_sha` with zero candidates) auto-mark `harvest_status: "none"`.
 3. **Async Trace-Grounded Harvest (`cap-harvest`):** Consumes `pending_audit` seals sequentially against `git diff <start_sha>..<end_sha>`, auto-allowing only `docs/knowledge/galileo-index.json` (`return_report`) updates while batching `capabilities/`, `governance/`, and `profile/` deltas for explicit Principal approval (`adopt_as_authoritative`).
 
 ---
@@ -135,7 +135,7 @@ To prevent premature memory poisoning and moving-target harvest races without sl
 ## 7. Multi-Workspace Isolation & Dual-Lens Visualizer
 
 - **Workspace Types (`config/schema/workspace.schema.json`):**
-  - `user` (`C:\src\users\<id>\`, `tier-1-personal-private`) — Principal Soul + private project registry (`workbench/projects/*.yaml`).
+  - `user` (`C:\src\users\<id>\`, `tier-1-personal-private`) — Principal Soul + private project registry (`staging/projects/*.yaml`).
   - `project` (`C:\src\projects\<id>\`, `tier-1-personal-private` or `tier-0-public`) — Isolated sibling project holon with its own `continuity/` board and `SUBSYSTEM_MANAGER.md` charter; private project descriptors stay inside the owning `user` workspace (zero leak into public `C:\src\move\`).
   - `organization` (`C:\src\organizations\<id>\`, `tier-1-org-private`) — Isolated org holon with `operations/`, `data-rooms/`, declarative `acl`, and `SUBSYSTEM_MANAGER.md` (zero personal Soul mount).
   - **Shared Substrate, Per-Plane Isolation (Data Classification & Per-Plane Isolation (`LAW-06`) Amendment, M12):** `C:\src\organizations\move-infra\` (informal "Layer 0", `tier-1-org-private`) may serve `ivan-bezich` and `opusmorph` via per-plane namespaces and secrets (zero personal Soul mount, clients excluded). See `governance/holon-inheritance.md` for bounded holon lineage and inheritance rules.

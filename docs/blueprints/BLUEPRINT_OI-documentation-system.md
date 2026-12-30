@@ -10,7 +10,7 @@ corestream_state:
 ---
 # Gate-2 Execution Blueprint — MOVE Documentation Operating Model (`OI-documentation-system`)
 
-- **Source:** Gate-1 Promotion Brief `PROMOTION_BRIEF_OI-documentation-system.md` (`docs/reference/`, promoted 2026-12-23) + candidate brief `workbench/inbox/2026-12-12-move-doc-operating-model.md`
+- **Source:** Gate-1 Promotion Brief `PROMOTION_BRIEF_OI-documentation-system.md` (`docs/reference/`, promoted 2026-12-23) + candidate brief `staging/inbox/2026-12-12-move-doc-operating-model.md`
 - **Target Repo & Mode:** `C:\src\move` (`public-engine`, `tier-0-public`, zero `personal-intelligence` dependency)
 - **Privacy Tier & Plane:** `tier-0-public` | `engine` (reusable via `--root <ROOT>` across MOVE Common and bootstrapped `user` / `project` / `organization` workspaces under `LAW-06` single-workspace isolation)
 - **Compute Route (`009`-compliant):** Active harness owns model routing (`009` neutrality; `config/routing.yaml` prohibited in `C:\src\move\`). All artifacts in this blueprint are deterministic: YAML/JSON files, Python scripts, `verify_move_contracts.py --strict`. No LLM-generated prose is committed to `docs/`.

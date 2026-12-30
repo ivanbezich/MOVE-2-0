@@ -110,4 +110,4 @@ For applicable naming changes, separate technical findings and collision counter
   - Verify `capabilities/registry.yaml` ↔ `SKILL.md` parity, `continuity/quarantine/*.json` seal validity, `docs/knowledge/lessons.json` (`py -3 -B scripts/lesson_store.py validate --store docs/knowledge/lessons.json`), and `continuity/receipts/RECEIPT_*.md` compliance.
 - **For Onboarded Organizations:**
   - Validate `workspace.yaml` against `config/schema/workspace.schema.json`.
-  - Verify required org directories (`operations/`, `data-rooms/`, `profile/`, `skills/`, `workbench/`, `continuity/`) and `governance/harvest-protocol.md` alignment.
+  - Verify required org directories (`operations/`, `data-rooms/`, `profile/`, `skills/`, `staging/`, `continuity/`) and `governance/harvest-protocol.md` alignment.

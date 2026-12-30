@@ -11,7 +11,7 @@ privacy_tier: "tier-0-public"
 builder_session_id: "243a1233-717b-4ff5-a63f-62c2a669a459"
 reviewer_session_id: "f1518065-8df5-4041-9f80-815b3dfa6249"
 blueprint_ref: "docs/blueprints/BLUEPRINT_OI-seed-module-review.md"
-research_ref: "workbench/active/RESEARCH_OI-seed-module-review.md"
+research_ref: "staging/active/RESEARCH_OI-seed-module-review.md"
 harvest_status: "complete"
 harvest_audit:
   skill_workflow: "Upgraded cap-seed to v0.2.0 (Default-Safe Intake Router, Phase-1 + lightweight Phase-2A boundary, scripts/seed_to_move_item.py handoff) and wired hooks in cap-davinci and cap-concept-ideation."
@@ -36,7 +36,7 @@ findings_vs_decisions:
   permitted_next:
     - "Principal Gate-4 sign-off to close OI-seed-module-review locally (and commit C:/src/seed-pipeline + C:/src/move cleanly; remote push remains held unless authorized)."
     - "Optional polish of the 4 non-blocking edge-case notes before or after Gate-4 closure."
-    - "Pull #1 OI-dec06-plain-language-cleanup (Combo B inventory & risk scan already staged in workbench/active/oi_dec06_categorized_plan.md)."
+    - "Pull #1 OI-dec06-plain-language-cleanup (Combo B inventory & risk scan already staged in staging/active/oi_dec06_categorized_plan.md)."
 lessons_learned: "Always run GALILEO external research (Rule 8 & Rule 12) before recommending architectural options, and stay strictly in Socratic critique mode whenever the Principal is actively participating in a review."
 method_trace:
   method: "BIND:C.O.R.E. Governed"

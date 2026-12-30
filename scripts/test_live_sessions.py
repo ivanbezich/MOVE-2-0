@@ -35,7 +35,7 @@ def _git(root: Path, *args: str) -> str:
 
 def _seed_workspace(root: Path, *, with_git: bool = False) -> None:
     (root / "continuity").mkdir(parents=True, exist_ok=True)
-    (root / "workbench" / "outputs").mkdir(parents=True, exist_ok=True)
+    (root / "staging" / "outputs").mkdir(parents=True, exist_ok=True)
     pickup = {
         "session_count": 100,
         "latest_session": "S-100",
@@ -181,7 +181,7 @@ class TestLiveSessions(unittest.TestCase):
                 )
                 self.assertEqual(closed_hi["session_id"], "S-102")
                 self.assertEqual(closed_hi["start_sha"], hi_sha)
-                self.assertTrue((hi_root / "workbench" / "outputs").glob("HANDOFF_S-102_*.md"))
+                self.assertTrue((hi_root / "staging" / "outputs").glob("HANDOFF_S-102_*.md"))
 
                 # S-101 must STILL be active with its original start_sha and session-start.json intact
                 active_left = mch.list_active_sessions(lo_root, include_closed=False)

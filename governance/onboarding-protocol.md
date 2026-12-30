@@ -22,7 +22,7 @@ Frame the problem, define scope, and identify the privacy tier. Gate 1 approves 
 Produce `BLUEPRINT_<id>-<slug>.md` in the project's `docs/blueprints/`. Gate 2 approves the blueprint. Required before creating any sibling workspace repo.
 
 ### 5. RENDER — provision workspace
-Run `scripts/provision_workspace.py --type project ...` with `--descriptor-dir` outside MOVE Common for tier-1-private projects (Data Classification & Per-Plane Isolation). Independent sibling repository under `C:\src\` with zero nested `.git`. `profile_write: approval_required`, `workbench_write: autonomous`. Secrets as `${VAR_NAME}` placeholders only.
+Run `scripts/provision_workspace.py --type project ...` with `--descriptor-dir` outside MOVE Common for tier-1-private projects (Data Classification & Per-Plane Isolation). Independent sibling repository under `C:\src\` with zero nested `.git`. `profile_write: approval_required`, `staging_write: autonomous`. Secrets as `${VAR_NAME}` placeholders only.
 
 ### 6. EVOLVE — Gate 3/4 (verification & closeout)
 Run `verify_move_contracts.py --strict` and `compile_mission_control.py --verify`. Fresh-session continuation check (M2-4a) in a separate reviewer context. Gate 4 approves release/promotion to authoritative status.

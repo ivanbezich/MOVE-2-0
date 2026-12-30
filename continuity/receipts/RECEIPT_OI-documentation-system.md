@@ -19,7 +19,7 @@ harvest_audit:
   identity_context: "No profile/ updates needed; MOVE Common tier-0-public engine changes only (profile_write: approval_required preserved)."
 findings_vs_decisions:
   findings:
-    - "Gate-1: PROMOTION_BRIEF_OI-documentation-system.md promoted from candidate brief (workbench/inbox/2026-12-12-move-doc-operating-model.md) to formal mandate; candidate brief remains as origin reference."
+    - "Gate-1: PROMOTION_BRIEF_OI-documentation-system.md promoted from candidate brief (staging/inbox/2026-12-12-move-doc-operating-model.md) to formal mandate; candidate brief remains as origin reference."
     - "Gate-2: docs/blueprints/BLUEPRINT_OI-documentation-system.md written with MVP cutline, exact file touchlist, data contracts, R0 verification commands, DEC-06 builder/reviewer assignment, Station 4 QA checklist, and Commander decisions required."
     - "Gate-3: scripts/docs_staleness.py (deterministic R0 staleness checker, report-only, exit 0), scripts/test_docs_staleness.py (5/5 unittest OK), capabilities/skills/docs-staleness/SKILL.md (<150 lines, tier-0-public), cap-docs-staleness registered in capabilities/registry.yaml, docs/catalog.yaml baselines set (all 5 Living System Docs fresh: MOVE_2_0_SYSTEM_MANUAL.md, MOVE_2_1_HOLONIC_ARCHITECTURE.md, CORE_COREstream_Engine_Whitepaper.md, ROADMAP.md, galileo-index.json), docs/architecture/MOVE_2_0_SYSTEM_MANUAL.md §6 added."
     - "R0 verification: verify_move_contracts.py --strict PASS; docs_staleness.py reports checked=5, stale=0, unverified=0, fresh=5."

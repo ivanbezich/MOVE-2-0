@@ -12,7 +12,7 @@ builder_session_id: "e20dd044-b77b-49ba-8091-526de0380693"
 reviewer_session_id: "827eb121-a1c8-46c7-9fa2-0fd677b54e1c"
 method_path: "DEFINE-FIRST"
 baseline_sha: "a67b169"
-research_ref: "workbench/active/oi_plain_language_full_inventory.md"
+research_ref: "staging/active/oi_plain_language_full_inventory.md"
 spike_ref: "scripts/test_lint_plain_language.py"
 created_at: "2026-12-27"
 ---
@@ -25,10 +25,10 @@ created_at: "2026-12-27"
   - `OI-*` durable work-item IDs (traceability keys)
   - `Gate 0–4b` numbered lifecycle stage names
   - `governance/plain-language-glossary.yaml` (single authoritative alias table)
-  - Historical `continuity/receipts/`, `continuity/quarantine/`, `workbench/outputs/`, `workbench/active/`
+  - Historical `continuity/receipts/`, `continuity/quarantine/`, `staging/outputs/`, `staging/active/`
   - Negative test fixtures that intentionally assert code detection (e.g., `scripts/test_internal_naming.py`, `config/naming-assurance-cases.yaml`)
   - Third-party virtualenvs (`.venv/`, `node_modules/`, `dist/`, `__pycache__/`)
-- **Active-Surface Baseline (from [oi_plain_language_full_inventory.md](../../workbench/active/oi_plain_language_full_inventory.md)):**
+- **Active-Surface Baseline (from [oi_plain_language_full_inventory.md](../../staging/active/oi_plain_language_full_inventory.md)):**
   - `122` real active files (excluding `.venv/pygments/murphy.py`), `727` hits:
     - **Wave 1 (`apps/` + `AGENTS.md`):** `10` files, `36` hits
     - **Wave 2 (`capabilities/`, `governance/`, `templates/`):** `67` files, `519` hits
@@ -37,7 +37,7 @@ created_at: "2026-12-27"
 ## 2. Glossary-Driven Linter Design (Single Source of Truth)
 - **New Script:** `scripts/lint_plain_language.py` (+ `scripts/test_lint_plain_language.py`)
   - Reads **only** `governance/plain-language-glossary.yaml` to build its match rules (no duplicate banned-word list).
-  - Skips code blocks (`` ``` ``), inline code spans where flagged as machine identifiers, URLs, `.venv/`, `node_modules/`, `dist/`, `receipts/`, `quarantine/`, `outputs/`, `workbench/`, and explicit `# plain-language: allow-code` / `<!-- plain-language: allow-code -->` escape comments (used only for intentional fixture/alias lines).
+  - Skips code blocks (`` ``` ``), inline code spans where flagged as machine identifiers, URLs, `.venv/`, `node_modules/`, `dist/`, `receipts/`, `quarantine/`, `outputs/`, `staging/`, and explicit `# plain-language: allow-code` / `<!-- plain-language: allow-code -->` escape comments (used only for intentional fixture/alias lines).
   - Supports `--root`, `--paths`, `--format text|json`, and `--strict`.
 - **Verifier Wiring:** Wire `check_plain_language()` into `scripts/verify_move_contracts.py`:
   - **Waves 1–2:** Report as **advisory warning** (non-strict) so active work is not blocked mid-migration.

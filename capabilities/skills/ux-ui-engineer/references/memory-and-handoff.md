@@ -41,7 +41,7 @@ Uses `$schema`, `$value`, and `$type` so both human/agent readers and CSS/Tailwi
 
 ## 2. Layer B — Shared Cross-Project Learning (`harvest` Gate)
 
-1. **During a Build (`workbench_write: autonomous`):** Whenever a reusable UX pattern, accessibility gotcha, or stack pitfall surfaces, stage a short note in `<active_workspace>/workbench/inbox/UX_LESSON_<slug>.md` with source evidence.
+1. **During a Build (`staging_write: autonomous`):** Whenever a reusable UX pattern, accessibility gotcha, or stack pitfall surfaces, stage a short note in `<active_workspace>/staging/inbox/UX_LESSON_<slug>.md` with source evidence.
 2. **At Closeout / Harvest (`profile_write: approval_required`):** Run `cap-harvest` to review staged lessons. Only after explicit Principal approval may a generalizable `tier-0-public` lesson be promoted into `capabilities/skills/ux-ui-engineer/references/`.
 
 ---

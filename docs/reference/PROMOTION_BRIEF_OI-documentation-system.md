@@ -8,7 +8,7 @@
 Establish the MOVE 2.0 Documentation Operating Model as a formal Gate-1 capability, replacing the staged candidate brief with a promoted mandate that gates all documentation work through Minimum Gate Floor, Proportionality Tiers, Phase-Entry Readiness Pull, BLOCKING_GAP/NON_BLOCKING_DOC triage, Living System Docs with deterministic R0 staleness detection, and unidirectional Git→platform projection with a per-project FOLIO target.
 
 ## Source
-Candidate brief staged at `workbench/inbox/2026-12-12-move-doc-operating-model.md` (DRAFT, not previously a mandate). Zero writes to `profile/` or `C:/src/move/` were made during drafting.
+Candidate brief staged at `staging/inbox/2026-12-12-move-doc-operating-model.md` (DRAFT, not previously a mandate). Zero writes to `profile/` or `C:/src/move/` were made during drafting.
 
 ## Six Components (promoted as Gate-1 mandate)
 

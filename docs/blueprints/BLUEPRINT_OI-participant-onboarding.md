@@ -15,7 +15,7 @@ corestream_state:
 
 **Decision.** Authorize a local implementation and tests. Separately authorize a controlled demonstration only when the evidence below is available. Success means that a known participant can return without Ivan repeating enrollment or context, while the previous session's grant stays closed.
 
-- **Source** — [Approved concept](../../workbench/active/CONCEPT_OI-participant-onboarding.md), [Gate 1](../../continuity/receipts/RECEIPT_OI-participant-onboarding-G1.md), [identity and trust rules](../../governance/federated-participant-trust.md).
+- **Source** — [Approved concept](../../staging/active/CONCEPT_OI-participant-onboarding.md), [Gate 1](../../continuity/receipts/RECEIPT_OI-participant-onboarding-G1.md), [identity and trust rules](../../governance/federated-participant-trust.md).
 - **Target Repo & Mode** — C:\src\move, public-engine, existing checkout.
 - **Privacy Tier & Plane** — tier-0-public, move-common engine. Use public exercise material and opaque public references only.
 - **Compute Route** — R0 local deterministic checks. The active harness controls model routing.
@@ -29,7 +29,7 @@ corestream_state:
 |---|---|---|
 | Create | scripts/participant_onboarding.py | In-memory identity and grant checks, mapping to the existing evaluator, lifecycle and decision reasons. No tools, persistence or network. |
 | Create | scripts/test_participant_onboarding.py | Deterministic fixtures with injected UTC times, denial cases and reconnect checks. |
-| Create | workbench/outputs/OI-participant-onboarding.md | Public evidence matrix, real and fictional outcomes separated, measurements, exception owner and next action. |
+| Create | staging/outputs/OI-participant-onboarding.md | Public evidence matrix, real and fictional outcomes separated, measurements, exception owner and next action. |
 
 DAVINCI maintains the usual gate records separately. Reuse [evaluate_eligibility](../../scripts/topic_handoff_pilot.py) without changing its interface or importing pilot questions. No edits to skills, contracts, the [harness sync backlog](../../continuity/items/OI-harness-tool-sync.yaml) or the pilot. Use the existing [hand-off](../../capabilities/skills/hand-off/SKILL.md) check-in whenever that route applies.
 

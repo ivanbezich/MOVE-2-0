@@ -76,7 +76,7 @@ class TestProvisionWorkspace(unittest.TestCase):
                 "tier1_personal_private": "${MOVE_GDRIVE_TIER1_FOLDER_ID}",
             },
         )
-        self.assertEqual(ws["knowledge_index"]["index_path"], "workbench/active/galileo-index.json")
+        self.assertEqual(ws["knowledge_index"]["index_path"], "staging/active/galileo-index.json")
         self.assertTrue((dest / "profile" / "identity" / ".gitkeep").is_file())
         self.assertTrue((dest / "profile" / "memory" / ".gitkeep").is_file())
         self.assertTrue((dest / "continuity" / "receipts" / ".gitkeep").is_file())
@@ -210,7 +210,7 @@ class TestProvisionWorkspace(unittest.TestCase):
         self.assertFalse(dest.exists())
 
         # Registering into a private user descriptor directory succeeds
-        private_desc_dir = self.tmp_path / "users" / "alice-dev" / "workbench" / "projects"
+        private_desc_dir = self.tmp_path / "users" / "alice-dev" / "staging" / "projects"
         ok_rc = self._run_main([
             "--type", "project",
             "--id", "demo-project",

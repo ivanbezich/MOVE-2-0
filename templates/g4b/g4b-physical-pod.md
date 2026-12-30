@@ -30,6 +30,6 @@ seat_posture: "<All-AI | Hybrid | All-Human>"
 
 Complete Sections 1–6 of `templates/g4b/g4b-base.md`, then apply Pod 2 specifics:
 
-- **Physical domain benchmarks (`galileo`):** Verified regulatory and engineering benchmarks land in `workbench/inbox/DOMAIN_RULES.md`.
+- **Physical domain benchmarks (`galileo`):** Verified regulatory and engineering benchmarks land in `staging/inbox/DOMAIN_RULES.md`.
 - **Operations & Data Rooms:** Field SOPs and maintenance logs live in `operations/`; permitting, compliance, and vendor records live in `data-rooms/`.
 - **Continuous Learning Loop:** At `EVOLVE` (`session-closeout-sync`), harvest field SOP refinements, vendor lessons, and compliance checklists per `governance/harvest-protocol.md` and emit `projection-delta.schema.json` deltas via `scriba`.

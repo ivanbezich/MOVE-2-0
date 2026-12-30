@@ -1,6 +1,6 @@
 # Harness & Transport Adapters (Advisory Reference)
 
-Keep the core `parallel-teamwork` protocol harness-agnostic. Because task contracts (`task_<id>.md`), results (`result_<id>.md`), and audits (`audit_<id>.json`) are transport-neutral files in `<active_workspace>/workbench/active/parallel-teamwork/<run_id>/`, any supported runtime or inter-agent transport can execute Depth-2 Workers and Critics:
+Keep the core `parallel-teamwork` protocol harness-agnostic. Because task contracts (`task_<id>.md`), results (`result_<id>.md`), and audits (`audit_<id>.json`) are transport-neutral files in `<active_workspace>/staging/active/parallel-teamwork/<run_id>/`, any supported runtime or inter-agent transport can execute Depth-2 Workers and Critics:
 
 | Runtime / Transport | Worker Spawn Primitive | Isolation & Least Privilege | Critic Primitive | Degraded / Serial Fallback |
 | :--- | :--- | :--- | :--- | :--- |

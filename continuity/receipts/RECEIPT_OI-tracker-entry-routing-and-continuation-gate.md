@@ -2,7 +2,7 @@
 receipt_id: RECEIPT_OI-tracker-entry-routing-and-continuation-gate
 item_id: OI-tracker-entry-routing-and-continuation-gate
 task_id: OI-tracker-entry-routing-and-continuation-gate
-title: "Unified Pre-Workbench vs. Active Tracker Routing & Continuation Gate (S.E.E.D. Incubator vs. Mission Control Scrumban vs. Operations Kanban)"
+title: "Unified Pre-Staging vs. Active Tracker Routing & Continuation Gate (S.E.E.D. Incubator vs. Mission Control Scrumban vs. Operations Kanban)"
 capability_id: cap-ai-systems-engineer
 active_workspace: move-common
 privacy_tier: tier-0-public

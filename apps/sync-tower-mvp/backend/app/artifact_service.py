@@ -9,7 +9,7 @@ from typing import Any
 from .config import MvpSettings
 
 ALLOWED_ROOTS = (
-    "workbench",
+    "staging",
     "docs/blueprints",
     "docs/architecture",
     "docs/reference",
@@ -81,7 +81,7 @@ class ArtifactService:
         if cleaned_filter and ".." in Path(cleaned_filter).parts:
             raise ArtifactAccessError("Path traversal rejected in root_filter.")
 
-        # Support both exact allowed roots and allowed sub-prefixes (e.g., "workbench/active").
+        # Support both exact allowed roots and allowed sub-prefixes (e.g., "staging/active").
         scan_targets: list[tuple[str, Path, str, int]] = []
         for root_prefix in ALLOWED_ROOTS:
             if root_prefix == "apps/sync-tower-mvp":

@@ -40,7 +40,7 @@ Use when reading, listing, summarizing, or querying Google NotebookLM notebooks 
 
 - Target notebook ID or title (discover via `nlm notebook list`).
 - Query prompt or requested action (`list`, `get`, `describe`, `query`, `source`, `note`).
-- Optional active workspace output path under `<active_workspace>/workbench/{inbox,active,outputs}/` when saving extracted content.
+- Optional active workspace output path under `<active_workspace>/staging/{inbox,active,outputs}/` when saving extracted content.
 
 ## Execution Steps
 
@@ -52,12 +52,12 @@ Use when reading, listing, summarizing, or querying Google NotebookLM notebooks 
    - `nlm notebook describe <NOTEBOOK_ID>` — get AI-generated summary and suggested topics.
    - `nlm notebook query <NOTEBOOK_ID> "<question>"` — query grounded notebook sources.
    - `nlm source --help` / `nlm note --help` / `nlm --ai` — discover additional subcommands.
-4. **Stage Outputs Deterministically:** When feeding results to downstream MOVE skills, write outputs to `<active_workspace>/workbench/active/notebooklm-<slug>.md` (or `.json`) rather than leaving transient scratch files in `C:\src\move\`.
+4. **Stage Outputs Deterministically:** When feeding results to downstream MOVE skills, write outputs to `<active_workspace>/staging/active/notebooklm-<slug>.md` (or `.json`) rather than leaving transient scratch files in `C:\src\move\`.
 
 ## Outputs
 
 - Structured CLI/MCP results or grounded notebook answers.
-- Optional saved artifact at `<active_workspace>/workbench/active/notebooklm-<slug>.md`.
+- Optional saved artifact at `<active_workspace>/staging/active/notebooklm-<slug>.md`.
 
 ## Guardrails
 

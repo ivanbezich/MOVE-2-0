@@ -26,7 +26,7 @@ updated_at: '2026-12-29T04:39:38Z'
 version: 2
 provenance:
   source: inbox-triage
-  source_ref: workbench/outputs/archive/FOLLOWUP_galileo_facts_not_priors.md
+  source_ref: staging/outputs/archive/FOLLOWUP_galileo_facts_not_priors.md
 summary: 'Tighten AGENTS.md / davinci/SKILL.md critique & recommendation guardrails
   so comparative claims about external practice either cite a verified GALILEO source
   in the same turn or carry the UNVERIFIED — EXTERNAL RESEARCH SKIPPED stamp, with

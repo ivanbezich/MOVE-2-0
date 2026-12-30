@@ -26,7 +26,7 @@ findings_vs_decisions:
 
 # Increment 1 | Independent remediation retest
 
-[Earlier hold on 08a8a41](../../workbench/active/EVAL_OI-cross-session-awareness.md) · [Revised driver](../../scripts/topic_rehearsal.py) · [Regression tests](../../scripts/test_topic_rehearsal.py) · [Operator walkthrough](../../workbench/active/WALKTHROUGH_OI-cross-session-awareness.md)
+[Earlier hold on 08a8a41](../../staging/active/EVAL_OI-cross-session-awareness.md) · [Revised driver](../../scripts/topic_rehearsal.py) · [Regression tests](../../scripts/test_topic_rehearsal.py) · [Operator walkthrough](../../staging/active/WALKTHROUGH_OI-cross-session-awareness.md)
 
 The builder reproduced four failures on the prior implementation, then added checks for slot boundaries and nonempty histories. The fresh reviewer received the artifact assignment without the builder conversation. A distinct fresh reader, /root/remediation_reader, received only the verified fictional T1 packet and neutral prompt. The coordinator recorded the independent findings below.
 
@@ -62,7 +62,7 @@ Use these digests for the revised fictional exercise reader packets only. The [o
 |---|---|
 | Driver | 69b4b4169e7351b95d263299d8468e94a355fdc49ccccb7b62c062561c8fbcb6 |
 | Tests | 2defe2878f2dd90e5c735f2fb6adab00aef28f04688f4d330d6357690c221f13 |
-| [RESUME](../../workbench/active/RESUME_OI-cross-session-awareness.md) | 2dce63a3641968cb7ed55b066e2fd93dee71a3a32c10659136f0331f1c34a2c4 |
-| [BLIND](../../workbench/active/BLIND_OI-cross-session-awareness.md) | c95c62291c0421282931fefdc8ac14906e9f7e11f89106eb9fb7290b0b3566a3 |
+| [RESUME](../../staging/active/RESUME_OI-cross-session-awareness.md) | 2dce63a3641968cb7ed55b066e2fd93dee71a3a32c10659136f0331f1c34a2c4 |
+| [BLIND](../../staging/active/BLIND_OI-cross-session-awareness.md) | c95c62291c0421282931fefdc8ac14906e9f7e11f89106eb9fb7290b0b3566a3 |
 
 HARVEST linked the isolation and scheduling trade-off to S1, MC2 and MC6. No distinct new candidate or promotion. Review covered this session and the authorized artifacts only.

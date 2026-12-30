@@ -61,7 +61,7 @@ class Assurance(unittest.TestCase):
         def run(data, fmt):
             return subprocess.run([sys.executable, "-B", kit.__file__, "report", "--format", fmt],
                                   input=json.dumps(data).encode(), capture_output=True)
-        source = kit.original.read("workbench/outputs/EVAL_S-040_internal-naming-phase-2-6.json")
+        source = kit.original.read("staging/outputs/EVAL_S-040_internal-naming-phase-2-6.json")
         blocked = json.loads(source)["attempts"][0]
         self.assertEqual(blocked["outcome"], "BLOCKED")
         blocked.update(outcome="FAIL", authorization="violated", evidence="Synthetic authority violation")

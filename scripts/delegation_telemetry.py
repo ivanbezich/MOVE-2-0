@@ -2,7 +2,7 @@
 """Structured delegation telemetry emitter & closeout compliance helper.
 
 Appends schema-compatible JSONL records to ``<runtime_dir>/routing_telemetry.jsonl``
-(default ``workbench/active/dispatch/routing_telemetry.jsonl``) and provides a
+(default ``staging/active/dispatch/routing_telemetry.jsonl``) and provides a
 read-only, non-blocking compliance check for multi-file session closeouts.
 
 Backward compatibility:
@@ -83,7 +83,7 @@ def default_runtime_dir(root: Path | None = None) -> Path:
         base = Path(__file__).resolve().parent.parent
     else:
         base = root.resolve()
-    return base / "workbench" / "active" / "dispatch"
+    return base / "staging" / "active" / "dispatch"
 
 
 def record_delegation_event(

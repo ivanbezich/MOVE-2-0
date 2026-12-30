@@ -33,7 +33,7 @@ Check and ingest incoming asynchronous postal packages from AI participants acro
 ## Modes
 
 1. **Mode 1 — Quick Peek (`intake-check`):** Report local staging separately. Reuse successful remote observations for up to five minutes with `--ttl-seconds 300` and `--write-status`. Label cached counts. If `status` differs from `ok` or `pending_remote_known` is false, report remote count unknown even if numeric placeholders are zero. Never auto-ingest or auto-promote.
-2. **Mode 2 — On-Demand Ingest & Vet (`ingest`):** Read-only Drive fetch + deterministic zero-trust vetting into `<workspace>/workbench/inbox/ai-bus/`, followed by a concise human-review summary.
+2. **Mode 2 — On-Demand Ingest & Vet (`ingest`):** Read-only Drive fetch + deterministic zero-trust vetting into `<workspace>/staging/inbox/ai-bus/`, followed by a concise human-review summary.
 
 ## Action Calls
 

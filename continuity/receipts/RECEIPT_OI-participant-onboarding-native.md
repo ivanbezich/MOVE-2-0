@@ -23,6 +23,6 @@ findings_vs_decisions:
 
 # Gate 2 amendment · native qualification
 
-Ivan approved the [native preflight proposal](../../workbench/outputs/OI-participant-onboarding-native-preflight.md) in chat. The exception covers the proposed local synthetic integration only. DAVINCI remains accountable. No live participant assignment, external service, model download, policy exception, Gate 3 or pilot is authorized. No independent reviewer or independently verified builder identifier is recorded for this continuation.
+Ivan approved the [native preflight proposal](../../staging/outputs/OI-participant-onboarding-native-preflight.md) in chat. The exception covers the proposed local synthetic integration only. DAVINCI remains accountable. No live participant assignment, external service, model download, policy exception, Gate 3 or pilot is authorized. No independent reviewer or independently verified builder identifier is recorded for this continuation.
 
-See the [runtime result](../../workbench/outputs/OI-participant-onboarding-native-result.md). Identity validity remains governed by the original issuance.
+See the [runtime result](../../staging/outputs/OI-participant-onboarding-native-result.md). Identity validity remains governed by the original issuance.

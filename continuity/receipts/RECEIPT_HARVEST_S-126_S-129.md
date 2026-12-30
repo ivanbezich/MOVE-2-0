@@ -18,7 +18,7 @@ harvest_audit:
 findings_vs_decisions:
   findings:
     - "S-126..S-129 diffs already committed on main (3ff3778..96543f0) with zero candidate_paths inside the quarantine seals."
-    - "workbench/inbox/ confirmed empty (0 files) after S-126 triage and S-127 sort-out automation."
+    - "staging/inbox/ confirmed empty (0 files) after S-126 triage and S-127 sort-out automation."
     - "DP-5 local triage (ollama:local:gemma4:e4b) confirmed zero uncaptured mutations to capabilities/, governance/, or profile/."
   approved_decisions:
     - "Sealed S-126, S-127, and S-129 as harvested against RECEIPT_HARVEST_S-126_S-129.md."
@@ -27,7 +27,7 @@ findings_vs_decisions:
   permitted_next:
     - "Commit Harvest receipt and sealed quarantine files via cap-scriba, or run session-closeout-sync for S-131."
 lessons_learned:
-  - "Combining deterministic closeout auto-sweep (mission_control_handoff.py), Sync-Tower 1-click Move API, and Harvest 4-way disposition prevents workbench/inbox/ drift (S-127)."
+  - "Combining deterministic closeout auto-sweep (mission_control_handoff.py), Sync-Tower 1-click Move API, and Harvest 4-way disposition prevents staging/inbox/ drift (S-127)."
   - "Periodic S.E.E.D. vault vetting (19 -> 4 active concepts) keeps backlog intake sharp while parking long-horizon ideas like SEED-019 cleanly (S-129)."
 ---
 
@@ -37,12 +37,12 @@ lessons_learned:
 
 | Session | SHA Range | Status | Grounded Summary |
 | :--- | :--- | :--- | :--- |
-| `S-126` | `3ff3778..636c9e3` | `harvested` | Triaged 10 `workbench/inbox/` files to 0 (archived to `workbench/outputs/archive/`, updated 3 live refs), parked Operations Glidepaths spark in `seed-vault` as `SEED-019`, and promoted `OI-free-model-priority-order.yaml`, `OI-galileo-facts-not-priors.yaml`, and `OI-workbench-inbox-sortout-and-automation.yaml`. |
-| `S-127` | `636c9e3..c7865e1` | `harvested` | Closed `OI-workbench-inbox-sortout-and-automation` (fast-track): shipped `mission_control_handoff.py` closed-item auto-sweep, Sync-Tower `POST /api/inbox/workbench/move` + UI Move buttons, and 4-way Harvest inbox disposition in `harvest/SKILL.md` and `governance/harvest-protocol.md`. |
+| `S-126` | `3ff3778..636c9e3` | `harvested` | Triaged 10 `staging/inbox/` files to 0 (archived to `staging/outputs/archive/`, updated 3 live refs), parked Operations Glidepaths spark in `seed-vault` as `SEED-019`, and promoted `OI-free-model-priority-order.yaml`, `OI-galileo-facts-not-priors.yaml`, and `OI-staging-inbox-sortout-and-automation.yaml`. |
+| `S-127` | `636c9e3..c7865e1` | `harvested` | Closed `OI-staging-inbox-sortout-and-automation` (fast-track): shipped `mission_control_handoff.py` closed-item auto-sweep, Sync-Tower `POST /api/inbox/staging/move` + UI Move buttons, and 4-way Harvest inbox disposition in `harvest/SKILL.md` and `governance/harvest-protocol.md`. |
 | `S-129` | `c7865e1..96543f0` | `harvested` | Vetted `C:\src\seed-vault` from 19 to 4 active concepts (`SEED-019` shaped to concept, `SEED-020` renamed Reverse Engineer Engine, `SEED-018`/`021` raw) and added `OI-sync-tower-resources-and-bridges-hub.yaml` to MOVE backlog. |
 
-## Inbox Disposition (`workbench/inbox/`)
-- `workbench/inbox/` is empty (**0 files**).
+## Inbox Disposition (`staging/inbox/`)
+- `staging/inbox/` is empty (**0 files**).
 
 ## Applied Deltas
 1. **`continuity/receipts/RECEIPT_HARVEST_S-126_S-129.md`** — Created Harvest receipt covering `S-126`, `S-127`, and `S-129`.

@@ -26,4 +26,4 @@ findings_vs_decisions:
     - "Build and test only the offline rehearsal with fictional data. Submit evidence for review."
 ---
 
-Ivan's instruction was “yes, approve Gate 2 and go ahead with implementation and testing”. Scope is the [reviewed v0.2 blueprint](../../workbench/active/BLUEPRINT_OI-cross-session-awareness.md). No live registration, provider connection, production release or real assignment is authorized.
+Ivan's instruction was “yes, approve Gate 2 and go ahead with implementation and testing”. Scope is the [reviewed v0.2 blueprint](../../staging/active/BLUEPRINT_OI-cross-session-awareness.md). No live registration, provider connection, production release or real assignment is authorized.

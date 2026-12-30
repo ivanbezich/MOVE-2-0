@@ -56,7 +56,7 @@ Invoke when a reusable skill, prompt, or template exists outside MOVE 2.0 and ne
 
 Classify before importing:
 - **`tier-0-public`:** Placed in `C:\src\move\capabilities\skills\<slug>\SKILL.md` and registered in `C:\src\move\capabilities\registry.yaml` with `dependencies: "zero personal-intelligence dependency"`.
-- **`tier-1-personal-private`:** Placed in `C:\src\users\<user>\skills\<slug>\SKILL.md` (or staged in `C:\src\users\<user>\workbench\inbox\`) and **NEVER** added to `C:\src\move\capabilities\registry.yaml`.
+- **`tier-1-personal-private`:** Placed in `C:\src\users\<user>\skills\<slug>\SKILL.md` (or staged in `C:\src\users\<user>\staging\inbox\`) and **NEVER** added to `C:\src\move\capabilities\registry.yaml`.
 - Never import secrets, `.env` values, API keys, OAuth tokens, or client-confidential skills into Git.
 
 ## Registry Entry Block (template for `tier-0-public`)

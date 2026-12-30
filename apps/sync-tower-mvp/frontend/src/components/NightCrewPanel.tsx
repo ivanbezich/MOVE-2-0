@@ -810,7 +810,7 @@ export function NightCrewPanel({
                 </div>
               ) : (
                 <div className="py-12 text-center text-xs font-mono text-st-muted-fg">
-                  No <code>workbench/outputs/MORNING_BRIEF.md</code> yet. Click{" "}
+                  No <code>staging/outputs/MORNING_BRIEF.md</code> yet. Click{" "}
                   <strong>Run Enabled Now</strong> to generate the first brief.
                 </div>
               )}

@@ -34,7 +34,7 @@ SKIP_PARTS = frozenset({
     "receipts",
     "quarantine",
     "outputs",
-    "workbench",
+    "staging",
 })
 SCAN_EXTS = frozenset({".md", ".yaml", ".yml", ".json", ".py", ".ts", ".tsx", ".js", ".jsx", ".css", ".html"})
 ALLOW_MARKER = "plain-language: allow-code"

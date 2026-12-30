@@ -2,7 +2,7 @@
 
 Aggregates:
   - MOVE Async AI Bus (continuity/views/ai-bus-intake-status.json + staged receipts)
-  - Workbench Inbox (workbench/inbox/)
+  - Staging Inbox (staging/inbox/)
   - Ephemeral Oracle Comms Hub summaries (email_bridge, whatsapp_bridge, pickup_tray)
     fetched via COMMS_HUB_BASE_URL with 3s timeout, 15s RAM-only TTL cache, and
     two-layer PII scrubbing (zero tier-1 persistence on C:\\src\\move).
@@ -47,8 +47,8 @@ class OracleBridgeError(RuntimeError):
         self.status_code = status_code
 
 
-class WorkbenchMoveError(RuntimeError):
-    """Raised when moving/archiving a workbench/inbox item fails."""
+class StagingMoveError(RuntimeError):
+    """Raised when moving/archiving a staging/inbox item fails."""
 
     def __init__(self, message: str, status_code: int = 400) -> None:
         super().__init__(message)
@@ -116,9 +116,9 @@ class InboxService:
             pass
         return path.stem
 
-    def list_workbench_inbox(self, limit: int = 50) -> dict[str, Any]:
+    def list_staging_inbox(self, limit: int = 50) -> dict[str, Any]:
         checked_at = self._utc_now_iso()
-        inbox_dir = self.settings.move_root / "workbench" / "inbox"
+        inbox_dir = self.settings.move_root / "staging" / "inbox"
         if not inbox_dir.is_dir():
             return {
                 "status": "ok",
@@ -159,7 +159,7 @@ class InboxService:
 
             items.append(
                 {
-                    "path": f"workbench/inbox/{rel_posix}",
+                    "path": f"staging/inbox/{rel_posix}",
                     "name": resolved.name,
                     "folder": folder,
                     "suffix": resolved.suffix.lower(),
@@ -179,7 +179,7 @@ class InboxService:
             "items": items[:limit],
         }
 
-    def move_workbench_item(
+    def move_staging_item(
         self,
         rel_path: str,
         destination: str,
@@ -188,44 +188,44 @@ class InboxService:
     ) -> dict[str, Any]:
         dest = str(destination or "").strip().lower()
         if dest not in {"active", "archive"}:
-            raise WorkbenchMoveError("destination must be 'active' or 'archive'.", 400)
+            raise StagingMoveError("destination must be 'active' or 'archive'.", 400)
 
         conflict_mode = str(on_conflict or "error").strip().lower()
         if conflict_mode not in {"error", "rename"}:
-            raise WorkbenchMoveError("on_conflict must be 'error' or 'rename'.", 400)
+            raise StagingMoveError("on_conflict must be 'error' or 'rename'.", 400)
 
         normalized = str(rel_path or "").replace("\\", "/").strip()
-        if not normalized.startswith("workbench/inbox/"):
-            raise WorkbenchMoveError("path must start with 'workbench/inbox/'.", 400)
-        rel_part = normalized[len("workbench/inbox/") :]
+        if not normalized.startswith("staging/inbox/"):
+            raise StagingMoveError("path must start with 'staging/inbox/'.", 400)
+        rel_part = normalized[len("staging/inbox/") :]
         if not rel_part or ".." in Path(rel_part).parts:
-            raise WorkbenchMoveError("Invalid workbench inbox relative path.", 400)
+            raise StagingMoveError("Invalid staging inbox relative path.", 400)
 
-        inbox_dir = self.settings.move_root / "workbench" / "inbox"
+        inbox_dir = self.settings.move_root / "staging" / "inbox"
         inbox_resolved = inbox_dir.resolve()
         candidate = inbox_dir / rel_part
 
         if candidate.is_symlink():
-            raise WorkbenchMoveError("Symlinks in workbench/inbox cannot be moved.", 403)
+            raise StagingMoveError("Symlinks in staging/inbox cannot be moved.", 403)
         try:
             resolved = candidate.resolve()
             rel = resolved.relative_to(inbox_resolved)
         except (OSError, ValueError) as exc:
-            raise WorkbenchMoveError("Path escapes workbench/inbox.", 403) from exc
+            raise StagingMoveError("Path escapes staging/inbox.", 403) from exc
 
         if any(part in (EXCLUDED_PARTS | {"ai-bus"}) for part in rel.parts):
-            raise WorkbenchMoveError("Protected or excluded workbench/inbox path.", 403)
+            raise StagingMoveError("Protected or excluded staging/inbox path.", 403)
         if not resolved.exists() or not resolved.is_file():
-            raise WorkbenchMoveError(f"Workbench inbox file not found: {normalized}", 404)
+            raise StagingMoveError(f"Staging inbox file not found: {normalized}", 404)
         if resolved.suffix.lower() not in ALLOWED_SUFFIXES:
-            raise WorkbenchMoveError(f"File type not allowed: {resolved.suffix}", 403)
+            raise StagingMoveError(f"File type not allowed: {resolved.suffix}", 403)
 
         if dest == "active":
-            dest_root = self.settings.move_root / "workbench" / "active"
-            dest_prefix = "workbench/active"
+            dest_root = self.settings.move_root / "staging" / "active"
+            dest_prefix = "staging/active"
         else:
-            dest_root = self.settings.move_root / "workbench" / "outputs" / "archive"
-            dest_prefix = "workbench/outputs/archive"
+            dest_root = self.settings.move_root / "staging" / "outputs" / "archive"
+            dest_prefix = "staging/outputs/archive"
 
         target = dest_root / rel
         if target.exists():
@@ -237,7 +237,7 @@ class InboxService:
                     target = target.with_name(f"{stem}_{counter}{suffix}")
                     counter += 1
             else:
-                raise WorkbenchMoveError(
+                raise StagingMoveError(
                     f"Destination already exists: {dest_prefix}/{rel.as_posix()}",
                     409,
                 )
@@ -258,10 +258,10 @@ class InboxService:
         moved_to_rel = target.relative_to(dest_root).as_posix()
         return {
             "ok": True,
-            "moved_from": f"workbench/inbox/{rel.as_posix()}",
+            "moved_from": f"staging/inbox/{rel.as_posix()}",
             "moved_to": f"{dest_prefix}/{moved_to_rel}",
             "destination": dest,
-            "workbench_inbox": self.list_workbench_inbox(),
+            "staging_inbox": self.list_staging_inbox(),
         }
 
     @staticmethod
@@ -467,9 +467,9 @@ class InboxService:
             _ORACLE_CACHE.pop(base_url, None)
         return data
 
-    def get_workbench_summary(self) -> dict[str, int]:
-        """Count files in each workbench/ subfolder without reading file contents."""
-        wb_dir = self.settings.move_root / "workbench"
+    def get_staging_summary(self) -> dict[str, int]:
+        """Count files in each staging/ subfolder without reading file contents."""
+        wb_dir = self.settings.move_root / "staging"
         counts: dict[str, int] = {}
         for sub in ("inbox", "active", "outputs", "memory"):
             sub_dir = wb_dir / sub
@@ -485,13 +485,13 @@ class InboxService:
     def get_inbox_state(
         self,
         limit_receipts: int = 20,
-        limit_workbench: int = 50,
+        limit_staging: int = 50,
         force_refresh: bool = False,
     ) -> dict[str, Any]:
         now_iso = self._utc_now_iso()
         ai_bus = OutboxService(self.settings).get_ai_bus_inbox_state(limit_receipts=limit_receipts)
-        workbench_inbox = self.list_workbench_inbox(limit=limit_workbench)
-        workbench_summary = self.get_workbench_summary()
+        staging_inbox = self.list_staging_inbox(limit=limit_staging)
+        staging_summary = self.get_staging_summary()
         oracle = self._fetch_oracle_channels(force_refresh=force_refresh)
 
         pending_remote_total = int(((ai_bus.get("pending_remote") or {}).get("total")) or 0)
@@ -499,7 +499,7 @@ class InboxService:
         needs_stamp = int(staged.get("needs_stamp") or 0)
         quarantined = int(staged.get("quarantined") or 0)
         ai_bus_attention = pending_remote_total + needs_stamp + quarantined
-        workbench_count = int(workbench_inbox.get("total") or 0)
+        staging_count = int(staging_inbox.get("total") or 0)
         pickup_queued = int((oracle["pickup_tray"]).get("queued_count") or 0)
         has_oracle = oracle["pickup_tray"]["status"] not in ("unconfigured",)
 
@@ -507,14 +507,14 @@ class InboxService:
             "privacy_mode": "hybrid-ephemeral" if has_oracle else "tier-0-local-only",
             "generated_at": now_iso,
             "summary": {
-                "actionable_total": ai_bus_attention + workbench_count + pickup_queued,
+                "actionable_total": ai_bus_attention + staging_count + pickup_queued,
                 "ai_bus_attention": ai_bus_attention,
-                "workbench_count": workbench_count,
+                "staging_count": staging_count,
                 "pickup_queued": pickup_queued,
             },
             "ai_bus": ai_bus,
-            "workbench_inbox": workbench_inbox,
-            "workbench_summary": workbench_summary,
+            "staging_inbox": staging_inbox,
+            "staging_summary": staging_summary,
             "email_bridge": oracle["email_bridge"],
             "whatsapp_bridge": oracle["whatsapp_bridge"],
             "pickup_tray": oracle["pickup_tray"],

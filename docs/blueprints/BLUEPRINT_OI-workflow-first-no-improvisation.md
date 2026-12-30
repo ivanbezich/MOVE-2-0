@@ -13,9 +13,9 @@ execution_mode: "governed"
 baseline_sha: "db6d8ee"
 accountable_role: "cap-davinci"
 domain_lead: "cap-ai-systems-engineer"
-source_brief: "workbench/active/DESIGN_BRIEF_OI-workflow-first-no-improvisation.md"
-research_ref: "workbench/active/DESIGN_BRIEF_OI-workflow-first-no-improvisation.md#3-external-research-rule-12--schema-decision"
-spike_ref: "workbench/active/CONDUCTOR_BRIEF_workflow_first_and_delegation_points.md"
+source_brief: "staging/active/DESIGN_BRIEF_OI-workflow-first-no-improvisation.md"
+research_ref: "staging/active/DESIGN_BRIEF_OI-workflow-first-no-improvisation.md#3-external-research-rule-12--schema-decision"
+spike_ref: "staging/active/CONDUCTOR_BRIEF_workflow_first_and_delegation_points.md"
 created_at: "2026-12-27"
 ---
 
@@ -64,5 +64,5 @@ Replace ad-hoc improvisation and stacked intake rituals with a lean, proportiona
 
 ## 6. Post-Completion State Updates (Phase 4)
 - Mark `OI-workflow-first-no-improvisation` `done` with `RECEIPT_OI-workflow-first-no-improvisation.md` and fresh reviewer ID.
-- Archive/mark `workbench/inbox/HARVEST_S-091_new_topic_intake_domain_and_matrix.md` and `workbench/inbox/FOLLOWUP_workflow_first_no_improvisation.md` as folded/promoted.
+- Archive/mark `staging/inbox/HARVEST_S-091_new_topic_intake_domain_and_matrix.md` and `staging/inbox/FOLLOWUP_workflow_first_no_improvisation.md` as folded/promoted.
 - Record the **3-line Method Trace** in the closeout handoff.

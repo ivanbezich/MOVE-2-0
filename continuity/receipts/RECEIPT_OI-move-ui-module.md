@@ -46,7 +46,7 @@ Ivan approved Gate-4 closure for `OI-move-ui-module` on 2026-12-26, delivering M
 ## 2. Delivered Artifacts
 - `capabilities/skills/ux-ui-engineer/SKILL.md` (60 lines, `<150` budget, `009` compliant, 4 surface modes, 5-stage workflow, 2-layer memory, post-build `cap-deployment-operations` handoff)
 - `capabilities/skills/ux-ui-engineer/references/craft-and-critique.md` (Apache-2.0 distilled from `pbakaus/impeccable` `db524262`, zero Rust binary/telemetry)
-- `capabilities/skills/ux-ui-engineer/references/memory-and-handoff.md` (per-workspace `PRODUCT.md` / `DESIGN.md` / W3C DTCG `tokens.json`, `workbench/inbox/` → `harvest` learning loop, `R0` handoff contract)
+- `capabilities/skills/ux-ui-engineer/references/memory-and-handoff.md` (per-workspace `PRODUCT.md` / `DESIGN.md` / W3C DTCG `tokens.json`, `staging/inbox/` → `harvest` learning loop, `R0` handoff contract)
 - `capabilities/skills/ux-ui-engineer/scripts/` + `references/data/` + `references/LICENSE-MIT-ui-ux-pro-max.txt` (vendored MIT Python stdlib lookup & DTCG generator from `nextlevelbuilder/ui-ux-pro-max-skill` `05005b89`)
 - `scripts/test_ux_ui_engineer.py` (4/4 passing stdlib `unittest` suite)
 - Operationalized in `capabilities/registry.yaml`, `.agents/skills/ux-ui-engineer`, `capabilities/skills/davinci/references/primary-council-roster.md`, and `capabilities/skills/deployment-operations/SKILL.md`

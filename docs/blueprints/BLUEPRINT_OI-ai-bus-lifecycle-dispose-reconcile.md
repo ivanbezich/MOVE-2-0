@@ -124,7 +124,7 @@ open  --(superseded by new envelope)-->  superseded
 
 5. **`dispose` Dry-Run Smoke Check (must exit `0`):**
    ```powershell
-   python "C:\src\move\scripts\move_ai_bus.py" dispose --root "C:\src\move" --staging-root "C:\src\move\workbench\inbox\ai-bus" --lane tier0 --drop-id TEST-DROP-ID --status approved --disposition-by test-reviewer --dry-run --json
+   python "C:\src\move\scripts\move_ai_bus.py" dispose --root "C:\src\move" --staging-root "C:\src\move\staging\inbox\ai-bus" --lane tier0 --drop-id TEST-DROP-ID --status approved --disposition-by test-reviewer --dry-run --json
    ```
 
 ---
@@ -172,6 +172,6 @@ open  --(superseded by new envelope)-->  superseded
 3. `unittest test_provision_workspace.py test_mission_control.py` → **0** (PASS — 29 regression tests)
 4. `compile_mission_control.py --root . --verify` → **1** (FAIL — pre-existing stale snapshot from sessions S-031–S-037, not an AI Bus defect; recompile snapshot without `--verify` to clear)
 
-**Residual risks (non-blocking, tracked):** see `workbench/outputs/REVIEW_DEC-06-ai-bus-lifecycle-dispose-reconcile.md` — reconcile tier-mismatch gap, `duplicate_of` not populated, `disposition_dest` case-sensitivity, snapshot staleness. None block rollout.
+**Residual risks (non-blocking, tracked):** see `staging/outputs/REVIEW_DEC-06-ai-bus-lifecycle-dispose-reconcile.md` — reconcile tier-mismatch gap, `duplicate_of` not populated, `disposition_dest` case-sensitivity, snapshot staleness. None block rollout.
 
-**Review report:** `workbench/outputs/REVIEW_DEC-06-ai-bus-lifecycle-dispose-reconcile.md`
+**Review report:** `staging/outputs/REVIEW_DEC-06-ai-bus-lifecycle-dispose-reconcile.md`

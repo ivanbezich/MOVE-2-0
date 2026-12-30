@@ -58,8 +58,8 @@
                           "tools/whatsapp-bridge/src/bridge.mjs",
                           "tools/whatsapp-bridge/src/router.mjs",
                           "tools/whatsapp-bridge/test/router.test.mjs",
-                          "workbench/active/BLUEPRINT_sync_tower_resources_and_bridges_hub.md",
-                          "workbench/active/eval-results/intent-routing-v1.0.0-e5430ac.json"
+                          "staging/active/BLUEPRINT_sync_tower_resources_and_bridges_hub.md",
+                          "staging/active/eval-results/intent-routing-v1.0.0-e5430ac.json"
                       ],
     "execution_mode":  "governed",
     "harvest_status":  "none",

@@ -15,7 +15,7 @@ corestream_state:
 
 - **Source:** Commander-Approved Gate-1 Concept Brief (`OI-async-ai-bus`, Appetite: `1–2d`, "Full Postal v1")
 - **Target Repo & Mode:** `C:\src\move\` (`public-engine`, `tier-0-public`, zero `personal-intelligence` dependency)
-- **Privacy Tier & Plane:** `tier-0-public` (MOVE Common engine + `01_AI_Bus/` lane) + runtime-bound `tier-1-personal-private` personal intake lane (staged strictly to sibling user workspace `workbench/inbox/ai-bus/`) | `personal`
+- **Privacy Tier & Plane:** `tier-0-public` (MOVE Common engine + `01_AI_Bus/` lane) + runtime-bound `tier-1-personal-private` personal intake lane (staged strictly to sibling user workspace `staging/inbox/ai-bus/`) | `personal`
 - **Compute Route:** `R0` deterministic Python CLI (`scripts/move_ai_bus.py`), JSON Schema validation, `unittest`, `compile_mission_control.py --verify`, and `verify_move_contracts.py --strict`; active harness (`antigravity` / `hermes` per `009`) owns LLM routing
 - **Phase-3 Builder Agent (`COREpump`):** Fresh Antigravity Pro IDE session (`builder_session_id` recorded on execution; distinct from Organizer and Reviewer)
 - **Fresh Phase-4 Reviewer Agent (`COREpurify`, per `DEC-06`):** Independent fresh reviewer session (`reviewer_session_id != builder_session_id`)
@@ -33,7 +33,7 @@ corestream_state:
    - `config/schema/ai-bus-stamp.schema.json`: Validates intake/return stamps (`ai_bus_stamp`, inline YAML frontmatter or `<filename>.stamp.yaml`) and local staging receipts (`INTAKE_RECEIPT.yaml`).
    - Extend `config/schema/workspace.schema.json` with an **optional** top-level `ai_bus` property (`tier0_bus_folder`, optional `tier1_intake_folder`, optional `tier0_local_dir`/`tier1_local_dir`, `staging_inbox_path`) enforcing `^\$\{[A-Z0-9_]+\}$` on all folder references.
 3. **Deterministic `R0` Async Bus & Universal Intake CLI + Unit Tests (`scripts/`):**
-   - `scripts/move_ai_bus.py`: Pluggable `BusTransport` (`auto | gdrive | local`) supporting `init`, `project`, `dispatch`, `claim`, `intake-check`, and `ingest`. Enforces split privacy lanes, pre-upload secret/Tier-1 leak blocks, zero-trust `R0` intake vetting (`vetted_clean | needs_stamp | quarantined`), native Google Docs Markdown export, idempotent local staging to `<workspace>/workbench/inbox/ai-bus/`, and zero autonomous writes to `profile/`, `continuity/`, or `governance/`.
+   - `scripts/move_ai_bus.py`: Pluggable `BusTransport` (`auto | gdrive | local`) supporting `init`, `project`, `dispatch`, `claim`, `intake-check`, and `ingest`. Enforces split privacy lanes, pre-upload secret/Tier-1 leak blocks, zero-trust `R0` intake vetting (`vetted_clean | needs_stamp | quarantined`), native Google Docs Markdown export, idempotent local staging to `<workspace>/staging/inbox/ai-bus/`, and zero autonomous writes to `profile/`, `continuity/`, or `governance/`.
    - `scripts/test_move_ai_bus.py`: Full `unittest` suite using `LocalTransport` (`tempfile`) and mocked `GDriveTransport` subprocesses (zero live Drive API calls; synthetic secret fixtures generated dynamically via string concatenation to keep Check 5 clean).
    - Extend `scripts/verify_move_contracts.py` with Check 11 (`check_ai_bus_contracts`) validating `ai-bus-envelope.schema.json`, `ai-bus-stamp.schema.json`, and `docs/ai-bus/BUS_AGENTS.md` hygiene.
 4. **Workspace Descriptors, Harness Wake-Up Hooks & System Manual (Zero New Skills):**
@@ -66,8 +66,8 @@ corestream_state:
 | `[CREATE]` | `C:\src\move\scripts\move_ai_bus.py` | Deterministic `R0` CLI with `BusTransport` (`GDriveTransport` + `LocalTransport`), projection, dispatch, claim, `intake-check`, and zero-trust `ingest` vetting. |
 | `[CREATE]` | `C:\src\move\scripts\test_move_ai_bus.py` | Isolated `unittest` suite (`LocalTransport` + mocked `GDriveTransport`, zero live Drive calls, dynamic secret fixtures). |
 | `[EDIT]` | `C:\src\move\scripts\verify_move_contracts.py` | Add Check 11 (`check_ai_bus_contracts`): validate AI Bus schemas and `docs/ai-bus/BUS_AGENTS.md` presence & `tier-0-public` hygiene. |
-| `[EDIT]` | `C:\src\move\workspaces\_template\workspace.yaml` | Add optional `ai_bus` block using `${MOVE_AI_BUS_TIER0_FOLDER_ID}`, `${MOVE_GDRIVE_TIER1_INTAKE_FOLDER_ID}`, and `staging_inbox_path: "workbench/inbox/ai-bus/"`. |
-| `[EDIT]` | `C:\src\move\workspaces\descriptors\ivan-bezich.yaml` | Add `ai_bus` block using `${MOVE_AI_BUS_TIER0_FOLDER_ID}`, `${MOVE_PERSONAL_GDRIVE_TIER1_INTAKE_FOLDER_ID}`, and `staging_inbox_path: "workbench/inbox/ai-bus/"`. |
+| `[EDIT]` | `C:\src\move\workspaces\_template\workspace.yaml` | Add optional `ai_bus` block using `${MOVE_AI_BUS_TIER0_FOLDER_ID}`, `${MOVE_GDRIVE_TIER1_INTAKE_FOLDER_ID}`, and `staging_inbox_path: "staging/inbox/ai-bus/"`. |
+| `[EDIT]` | `C:\src\move\workspaces\descriptors\ivan-bezich.yaml` | Add `ai_bus` block using `${MOVE_AI_BUS_TIER0_FOLDER_ID}`, `${MOVE_PERSONAL_GDRIVE_TIER1_INTAKE_FOLDER_ID}`, and `staging_inbox_path: "staging/inbox/ai-bus/"`. |
 | `[EDIT]` | `C:\src\move\capabilities\skills\davinci\SKILL.md` | Add `scripts/move_ai_bus.py intake-check` to `Session-Bound Captain (1A)` & `R0 Bindings` (Antigravity / DAVINCI wake-up hook). |
 | `[EDIT]` | `C:\src\move\capabilities\skills\hermes-reconcile-sync\SKILL.md` | Add `scripts/move_ai_bus.py intake-check` to Step 2 Ground Truth and pending intake summary to Step 4 Delta Brief. |
 | `[EDIT]` | `C:\src\move\capabilities\skills\session-closeout-sync\SKILL.md` | Add read-only `scripts/move_ai_bus.py intake-check --allow-unconfigured` visibility check to §1 Pre-Flight. |
@@ -154,7 +154,7 @@ Use `oneOf` discriminating on `kind`:
 Evaluated in strict order for every remote drop:
 1. **Extension Guard:** Reject `.exe`, `.dll`, `.bat`, `.cmd`, `.ps1`, `.vbs`, `.msi`, `.scr`, `.com`, `.sh` → `quarantined` (`BLOCKED_EXTENSION`, do not download).
 2. **Size Cap Guard:** Reject if remote or downloaded byte count `> max_bytes` (default `5,242,880` bytes = `5 MB`) → `quarantined` (`SIZE_CAP_EXCEEDED`).
-3. **Secret Scan (`tier-2-secrets` Ban):** Import `SECRET_PATTERNS` from `scripts/verify_move_contracts.py` plus extended cloud-secret patterns (GCP billing account `\b[0-9A-F]{6}-[0-9A-F]{6}-[0-9A-F]{6}\b`, generic `bearer`/`api_key`/`secret_key`/`access_token` assignments `>=16` chars, `cloudflared` tunnel tokens). On match → `quarantined` (`SECRET_DETECTED:<pattern_name>`), **delete temp payload immediately** (never persist raw secret payload into local workbench, never echo matched secret value to stdout/receipt).
+3. **Secret Scan (`tier-2-secrets` Ban):** Import `SECRET_PATTERNS` from `scripts/verify_move_contracts.py` plus extended cloud-secret patterns (GCP billing account `\b[0-9A-F]{6}-[0-9A-F]{6}-[0-9A-F]{6}\b`, generic `bearer`/`api_key`/`secret_key`/`access_token` assignments `>=16` chars, `cloudflared` tunnel tokens). On match → `quarantined` (`SECRET_DETECTED:<pattern_name>`), **delete temp payload immediately** (never persist raw secret payload into local staging, never echo matched secret value to stdout/receipt).
 4. **Stamp Extraction & Schema Check:** Check sibling `<filename>.stamp.yaml` first, then YAML frontmatter `ai_bus_stamp:` inside `.md`/`.yaml` drops.
    - Present & invalid against `ai-bus-stamp.schema.json` → `quarantined` (`INVALID_STAMP`).
    - Present & valid, but lane is `tier0` and `stamp.privacy_tier != "tier-0-public"` → `quarantined` (`TIER_MISMATCH`).

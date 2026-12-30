@@ -23,7 +23,7 @@
     "scripts/night_crew_scheduler.py",
     "scripts/test_night_crew_runner.py",
     "scripts/test_night_crew_scheduler.py",
-    "workbench/active/CONCEPT_OI-night-crew-v2-scheduler.md"
+    "staging/active/CONCEPT_OI-night-crew-v2-scheduler.md"
   ],
   "execution_mode": "governed",
   "harvest_status": "harvested",

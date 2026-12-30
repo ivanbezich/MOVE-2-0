@@ -26,4 +26,4 @@ findings_vs_decisions:
 # Increment 2 | Gate 1
 
 Ivan wrote “yes, approve Gate 1 and go ahead with the Increment 2 blueprint.”
-This approves the [concept](../../workbench/active/CONCEPT_OI-topic-handoff-pilot.md) and ORGANIZE. No implementation, participant dispatch or release.
+This approves the [concept](../../staging/active/CONCEPT_OI-topic-handoff-pilot.md) and ORGANIZE. No implementation, participant dispatch or release.

@@ -48,7 +48,7 @@ Select the mode from the surface being built before writing code:
 
 ## 2-Layer Learning & Memory
 - **Layer A — Per-Workspace Memory (Human Gate Approval Authority / Data Classification & Per-Plane Isolation isolated):** `PRODUCT.md`, `DESIGN.md`, and optional `tokens.json` live inside each app/workspace. Never share or leak private workspace designs across holons.
-- **Layer B — Shared Craft Memory (`tier-0-public`, MOVE Common):** Reusable heuristics and checklists live in `references/`. Stage newly discovered UX/craft lessons in `workbench/inbox/` and promote **only** via `harvest` with Principal approval (`profile_write: approval_required`, GALILEO Research Authority Boundary).
+- **Layer B — Shared Craft Memory (`tier-0-public`, MOVE Common):** Reusable heuristics and checklists live in `references/`. Stage newly discovered UX/craft lessons in `staging/inbox/` and promote **only** via `harvest` with Principal approval (`profile_write: approval_required`, GALILEO Research Authority Boundary).
 
 ## 5 Red Lines & Anti-Rework Escalation Rule
 - **No silent durable memory edits** (`profile/` or shared `references/` require approval).

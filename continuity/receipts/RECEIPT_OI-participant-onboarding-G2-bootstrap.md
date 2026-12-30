@@ -23,7 +23,7 @@ findings_vs_decisions:
 
 # Gate 2 scope amendment
 
-Ivan approved the [ORGANIZE proposal](../../workbench/outputs/OI-participant-onboarding.md) in the continuation at 1528408. The digest covers that proposal file. The builder field identifies the original implementation. DAVINCI remains coordinator only. The [prior receipt](RECEIPT_OI-participant-onboarding-G2.md) and blueprint otherwise stand. No new sandbox, pilot, independent review or gate advancement.
+Ivan approved the [ORGANIZE proposal](../../staging/outputs/OI-participant-onboarding.md) in the continuation at 1528408. The digest covers that proposal file. The builder field identifies the original implementation. DAVINCI remains coordinator only. The [prior receipt](RECEIPT_OI-participant-onboarding-G2.md) and blueprint otherwise stand. No new sandbox, pilot, independent review or gate advancement.
 
 ## Existing route assessment
 
