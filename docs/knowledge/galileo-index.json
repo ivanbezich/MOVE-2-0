@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "workspace_id": "move-common",
   "index_privacy_tier": "tier-0-public",
-  "updated_at": "2026-12-30T04:27:50Z",
+  "updated_at": "2026-12-30T05:07:25Z",
   "entries": [
     {
       "entry_id": "gdrive-ref-001",
@@ -732,7 +732,55 @@
       ],
       "conflict_notes": "Landing page only; detailed ASI06 PDF text not yet extracted.",
       "system_revision": "20d920e"
+    },
+    {
+      "entry_id": "web-affaan-m-ecc-2026",
+      "source_type": "web_reference",
+      "privacy_tier": "tier-0-public",
+      "status": "verified",
+      "title": "affaan-m/ECC (agent harness toolkit) + AgentShield security scanner",
+      "accessed_date": "2026-12-29",
+      "verified_excerpt": "Open-source MIT agent harness toolkit with AgentShield (affaan-m/agentshield) scanning agent configs for hardcoded secrets, dangerous permissions, hook injections, MCP server risks, and prompt-injection vectors. Optional paid ECC Pro GitHub App (/seat/mo) for private repo scanning. MOVE verdict: deconstruct patterns only, do not install.",
+      "added_by_permission": "return_report",
+      "url": "https://github.com/affaan-m/ECC",
+      "claims": [
+        "Do not install ECC wholesale; reference AgentShield config-security checklist when hardening cap-security-audit or implementation-guard."
+      ],
+      "tags": [
+        "galileo",
+        "evaluation",
+        "security",
+        "agentshield",
+        "harness",
+        "tier-0-public"
+      ],
+      "authority_tier": "A2",
+      "system_revision": "28673d6"
+    },
+    {
+      "entry_id": "web-stablyai-orca-2026",
+      "source_type": "web_reference",
+      "privacy_tier": "tier-0-public",
+      "status": "verified",
+      "title": "stablyai/orca (multi-bot Agent IDE with Git worktree isolation)",
+      "accessed_date": "2026-12-29",
+      "verified_excerpt": "MIT desktop/mobile/BYOS multi-bot Agent IDE with Git worktree isolation per worker, worker queue state machine (pending -> ready -> dispatched -> completed -> failed), and chat-vs-raw-CLI sync toggle. MOVE verdict: park as UX reference only, do not install or split control plane.",
+      "added_by_permission": "return_report",
+      "url": "https://github.com/stablyai/orca",
+      "claims": [
+        "Reference worker queue state machine and chat-vs-raw-CLI toggle if Sync-Tower live-runtime view expands."
+      ],
+      "tags": [
+        "galileo",
+        "evaluation",
+        "ux-reference",
+        "worktrees",
+        "queue-state",
+        "tier-0-public"
+      ],
+      "authority_tier": "A2",
+      "system_revision": "28673d6"
     }
   ],
-  "system_revision": "20d920e"
+  "system_revision": "28673d6"
 }

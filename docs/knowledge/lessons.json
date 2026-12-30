@@ -230,6 +230,28 @@
       "privacy_tier": "tier-0-public",
       "created_at": "2026-12-30T04:02:27Z",
       "updated_at": "2026-12-30T04:02:27Z"
+    },
+    {
+      "lesson_id": "L-012",
+      "rule": "Never park found external repos or tools in S.E.E.D.; route adoptable upstream repos to config/vendor-repos.yaml (or sibling workspace resources.json with status staged|paused for compute/cloud/SaaS/model resources), citable references to docs/knowledge/galileo-index.json (web_reference), and repos to explore soon to the Mission Control backlog (OI-*). S.E.E.D. is strictly for Principal-originated ideas/concepts.",
+      "why": "Prevents polluting seed-vault with external tools/repos that are resources or references rather than ideas.",
+      "scope_tags": [
+        "seed",
+        "resources",
+        "galileo",
+        "intake",
+        "routing"
+      ],
+      "source_session": "S-161",
+      "source_type": "correction",
+      "evidence_ref": "S-161 Principal clarification",
+      "status": "active",
+      "supersedes": [],
+      "helpful_count": 0,
+      "harmful_count": 0,
+      "privacy_tier": "tier-0-public",
+      "created_at": "2026-12-30T05:01:17Z",
+      "updated_at": "2026-12-30T05:01:17Z"
     }
   ]
 }
