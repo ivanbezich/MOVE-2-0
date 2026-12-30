@@ -41,3 +41,16 @@ Tested `gpt-researcher` (`conduct_research()` + `get_source_urls()`, no `write_r
 2. Pass candidate URLs to `cap-web-extract` to write clean Markdown (or `verbatim-text`) extracts.
 3. Run `scripts/galileo_index.py add-entry` with `verified_excerpt` and complete **True Seeker** contradiction checks before emitting `citation-packet` or `continuation-receipt`.
 4. Record any blocked, rate-limited, or failed discovery calls in `citation-packet.gaps[]`.
+
+## 5. Weekly Trend Reporter (`move:job:trend-reporter`, Optional)
+
+Functional name for MOVE's scheduled, report-only ecosystem digest (**Display label:** *Trend Reporter*), backed optionally by **`mvanhorn/last30days-skill`** (`last30days.py`, MIT, v`5.1.2`, registered in [vendor-repos.yaml](../../../../config/vendor-repos.yaml) and cloned **outside** `C:\src\move\` at `${MOVE_VENDOR_DIR:-C:\src\vendor}\last30days-skill` — zero nested `.git` directories).
+
+- **Role & Authority:** Discovery-only `tier-0-public` job called *through* `cap-galileo` (never standalone over `tier-1-*` queries; never auto-installs, auto-edits, or auto-promotes). Writes a short `<= 5`-item digest to `staging/outputs/` (per `docs/operational/off-hours-maintenance.md`), treating social comments as untrusted leads (`OWASP ASI01`).
+- **Cadence & Signal Rule:** Run weekly with **`--days=7`** (not 30, to avoid ~75% overlap) and **pass an explicit `--plan` JSON** (or filter via cheap local Ollama) — raw deterministic fallback pulled off-topic results in our spike.
+- **Empirical Spike Baseline (2026-12-29, Windows Python 3.14.5, isolated scratch clone):**
+  - Zero runtime Python dependencies (`dependencies = []`); `--diagnose` reported `safe: true`, `browser_cookies: off` (`plan_only`, `reads_values: false`), `local_writes: []`.
+  - **Hacker News (Algolia):** PASS (`5.0s`, `60` scanned → `24` filtered → `12` ranked + top-5 comment enrichment).
+  - **Reddit:** `HTTP 403: Blocked` on this network (auto-backed off 6h; Brave/DDG/Startpage fallbacks throttled).
+  - **Polymarket:** PASS (`0` events for niche dev query; topic-dependent).
+  - **`gh` & `yt-dlp`:** Not installed on host PATH — install `gh` first before enabling scheduled runs if GitHub repo discovery is desired without paid keys or browser cookies.

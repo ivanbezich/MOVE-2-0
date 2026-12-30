@@ -1,0 +1,44 @@
+schema_version: "1.0"
+# Portable upstream vendor manifest for unmodified third-party repos cloned OUTSIDE C:\src\move\.
+# Default local root: ${MOVE_VENDOR_DIR} (convention: <SRC_ROOT>/vendor/<slug>, e.g. C:\src\vendor\<slug>).
+# Zero nested .git directories inside MOVE Common. Never fork unless carrying custom patches.
+
+vendor_root_env: "MOVE_VENDOR_DIR"
+default_relative_root: "../vendor"
+
+repos:
+  - id: last30days-skill
+    display_name: "last30days-skill"
+    repo_url: "https://github.com/mvanhorn/last30days-skill.git"
+    default_branch: "main"
+    pinned_sha: "9e8da8e"
+    version: "5.1.2"
+    license: "MIT"
+    local_dir: "last30days-skill"
+    entrypoint: "skills/last30days/scripts/last30days.py"
+    privacy_tier: "tier-0-public"
+    used_by:
+      - "move:job:trend-reporter"
+      - "cap-galileo"
+    update_policy: "upstream-git-pull"
+    requires:
+      python: ">=3.12"
+      optional_cli: ["gh", "yt-dlp"]
+    notes: "Discovery-only (tier-0-public). Run with --days=7 and explicit --plan; never enable browser-cookie scraping or auto-setup in headless/cron runs. Verified 2026-12-29: HN PASS, Reddit HTTP 403 on host network."
+
+  - id: graphify
+    display_name: "Graphify (graphifyy)"
+    repo_url: "https://github.com/Graphify-Labs/graphify.git"
+    default_branch: "v8"
+    pypi_package: "graphifyy"
+    version: "0.9.138"
+    license: "Apache-2.0"
+    local_dir: "graphify"
+    entrypoint: "graphify"
+    privacy_tier: "tier-0-public"
+    used_by:
+      - "cap-galileo"
+    update_policy: "pypi-pinned-venv"
+    requires:
+      python: ">=3.11.5,<3.15"
+    notes: "Optional local AST-only knowledge graph CLI (graphify update/explain/path). Verified 2026-12-29 in scratch venv: 10.7s cold pass on 94 scripts/*.py -> 1,759 nodes, 5,118 edges, zero LLM calls. Keep graphify-out/ out of Git; do NOT run 'graphify antigravity install' or 'graphify hook install' without approval."
