@@ -267,6 +267,8 @@ def cmd_set_status(args: argparse.Namespace) -> int:
         target["superseded_by"] = args.superseded_by
     if args.conflict_notes is not None:
         target["conflict_notes"] = args.conflict_notes
+    if getattr(args, "authority_tier", None) is not None:
+        target["authority_tier"] = args.authority_tier
 
     if args.status == "contradicted" and not target.get("contradicts"):
         print(
@@ -499,6 +501,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_set.add_argument("--contradicts")
     p_set.add_argument("--superseded-by")
     p_set.add_argument("--conflict-notes")
+    p_set.add_argument("--authority-tier", choices=AUTHORITY_TIERS, help="Optional source authority tier (A1-A4)")
     p_set.add_argument("--scan-root", help="Optional root dir for read-only backlink scan (defaults to repo root)")
     p_set.add_argument("--system-revision", help="Optional git short SHA revision tag (auto-detected if omitted)")
     p_set.set_defaults(func=cmd_set_status)

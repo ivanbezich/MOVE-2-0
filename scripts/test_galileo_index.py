@@ -516,6 +516,8 @@ class TestGalileoIndex(unittest.TestCase):
                 "spec-a1-01",
                 "--status",
                 "stale",
+                "--authority-tier",
+                "A2",
                 "--scan-root",
                 str(self.tmp_dir),
             ]
@@ -523,6 +525,23 @@ class TestGalileoIndex(unittest.TestCase):
         self.assertEqual(rc, 0, msg=err)
         self.assertIn("BACKLINKS (1): docs/note.md", out)
         self.assertEqual(ref_doc.read_text(encoding="utf-8"), orig_text)
+        loaded_after = json.loads(self.index_path.read_text(encoding="utf-8"))
+        self.assertEqual(loaded_after["entries"][0]["authority_tier"], "A2")
+
+        with self.assertRaises(SystemExit):
+            self._run_cli(
+                [
+                    "set-status",
+                    "--index",
+                    str(self.index_path),
+                    "--entry-id",
+                    "spec-a1-01",
+                    "--status",
+                    "verified",
+                    "--authority-tier",
+                    "A9",
+                ]
+            )
 
     def test_query_include_common_federation(self) -> None:
         common_path = self.tmp_dir / "common-index.json"
