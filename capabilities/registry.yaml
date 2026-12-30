@@ -284,3 +284,8 @@ capabilities:
     status: "active"
     path: "capabilities/skills/aside/SKILL.md"
     privacy_tier: "tier-0-public"
+  - id: "cap-meet-me"
+    name: "meet-me"
+    status: "active"
+    path: "capabilities/skills/meet-me/SKILL.md"
+    privacy_tier: "tier-0-public"
