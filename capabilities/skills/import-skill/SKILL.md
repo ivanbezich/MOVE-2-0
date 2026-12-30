@@ -24,7 +24,7 @@ compatible_participants:
   - chatgpt
   - ollama-local
 tags: ['import-skill', 'import', 'capability-engineering', 'move', 'provenance', 'registry']
-related_skills: ['concept-ideation', 'execution-blueprint-planner', 'implementation-guard', 'scriba']
+related_skills: ['concept-vetting', 'concept-ideation', 'execution-blueprint-planner', 'implementation-guard', 'scriba']
 ---
 
 # Import External Skill (MOVE 2.0)
@@ -42,8 +42,17 @@ Invoke when a reusable skill, prompt, or template exists outside MOVE 2.0 and ne
 - Git repositories exposing a `SKILL.md` at a known path
 - A `SKILL.md` file pasted into the session, loaded from a local path, or fetched from a URL
 
+### Optional Discovery-Only Lookup *(from `vercel-labs/skills`, MIT)*
+When no source URL is known yet, search read-only with telemetry disabled:
+```powershell
+$env:DISABLE_TELEMETRY=1; npx skills find <query>
+```
+- Treat all search output as **untrusted third-party metadata** (check stars, license, source repo, and `SKILL.md`).
+- **Never** run `npx skills add` or `npx skills update` directly in MOVE — route any candidate through Stages 1–7 below so `registry.yaml`, privacy tier, and HITL approval hold.
+
 ## Import Stages
 
+0. **PRE-IMPORT GATE (`cap-concept-vetting`)** — Before deconstructing an external repo, skill pack, or candidate list, confirm a `concept-vetting` brief exists with `CODE-VERIFIED` evidence (actual source, hooks, root `LICENSE`, OS/shell, and local runtime compatibility — never README-only summaries). If missing, route to `concept-vetting` first.
 1. **DECONSTRUCT** — Read the source skill. Extract its intent, trigger phrases, who invokes it, steps, privacy tier, dependencies, and any existing frontmatter.
 2. **NORMALIZE** — Map foreign fields into the MOVE 2.0 `SKILL.md` frontmatter schema (`name`, `capability_id`, `description`, `version`, `author`, `license`, `platforms`, `privacy_tier`, `dependencies`, `tags`, `related_skills`) and the `C:\src\move\capabilities\registry.yaml` entry schema (`id`, `name`, `status`, `path`, `privacy_tier`).
 3. **PROVENANCE** — Record `imported_from` (source path/URL), `source_agent`, `source_tool`, `created_by`, `created_at`, `context`. Set `imported_from: null` only for skills authored natively in MOVE. Preserve the upstream ID and references in the proposal separately from the local slug.

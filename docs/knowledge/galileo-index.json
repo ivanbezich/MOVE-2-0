@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "workspace_id": "move-common",
   "index_privacy_tier": "tier-0-public",
-  "updated_at": "2026-12-30T12:03:43Z",
+  "updated_at": "2026-12-30T12:23:11Z",
   "entries": [
     {
       "entry_id": "gdrive-ref-001",
@@ -838,7 +838,26 @@
       ],
       "authority_tier": "A2",
       "system_revision": "b2c9a36"
+    },
+    {
+      "entry_id": "web-vercel-skills-2026-12-30",
+      "source_type": "web_reference",
+      "privacy_tier": "tier-0-public",
+      "status": "verified",
+      "title": "vercel-labs/skills find-skills (MIT, discovery CLI; supports hermes-agent and antigravity)",
+      "accessed_date": "2026-12-30",
+      "verified_excerpt": "skills sends anonymous usage telemetry. Set DISABLE_TELEMETRY=1 or DO_NOT_TRACK=1 to disable telemetry and security-audit requests.",
+      "added_by_permission": "return_report",
+      "url": "https://github.com/vercel-labs/skills",
+      "tags": [
+        "skills",
+        "discovery",
+        "import-skill",
+        "skill-eval"
+      ],
+      "authority_tier": "A2",
+      "system_revision": "40bd819"
     }
   ],
-  "system_revision": "b2c9a36"
+  "system_revision": "40bd819"
 }
