@@ -68,7 +68,10 @@
           "drive_file_id": { "type": "string", "minLength": 1 },
           "drive_folder_tier": { "type": "string", "enum": ["tier-0-public", "tier-1-personal-private"] },
           "url": { "type": "string", "pattern": "^https://.+" },
-          "repo_path": { "type": "string", "minLength": 1 }
+          "repo_path": { "type": "string", "minLength": 1 },
+          "authority_tier": { "type": "string", "enum": ["A1", "A2", "A3", "A4"] },
+          "certainty": { "type": "string", "enum": ["high", "moderate", "low"] },
+          "excerpt_kind": { "type": "string", "enum": ["verbatim", "asset_descriptor", "lead_only"] }
         }
       }
     },

@@ -20,7 +20,8 @@
         "agents",
         "architecture",
         "2026"
-      ]
+      ],
+      "excerpt_kind": "asset_descriptor"
     },
     {
       "entry_id": "gdrive-ref-002",
@@ -37,7 +38,8 @@
         "reference",
         "prompt-engineering",
         "skills"
-      ]
+      ],
+      "excerpt_kind": "asset_descriptor"
     },
     {
       "entry_id": "gdrive-ref-003",
@@ -55,7 +57,8 @@
         "ai-agents",
         "snowflake",
         "2026"
-      ]
+      ],
+      "excerpt_kind": "asset_descriptor"
     },
     {
       "entry_id": "gdrive-ref-004",
@@ -74,7 +77,8 @@
         "revops",
         "ai-agents",
         "2026"
-      ]
+      ],
+      "excerpt_kind": "asset_descriptor"
     },
     {
       "entry_id": "gal-delegation-a2a-v1",
@@ -338,10 +342,10 @@
         "6 hr/day on Workspace; 6 min per execution; 20 triggers per user per script']"
       ],
       "tags": [
-        "['drive'",
-        "'scheduling'",
-        "'apps-script'",
-        "'quotas']"
+        "drive",
+        "scheduling",
+        "apps-script",
+        "quotas"
       ]
     },
     {
@@ -358,9 +362,9 @@
         "['Apps Script supports cron-like time-driven triggers as often as every minute; they run under the creator account and consume Apps Script quotas']"
       ],
       "tags": [
-        "['drive'",
-        "'scheduling'",
-        "'apps-script']"
+        "drive",
+        "scheduling",
+        "apps-script"
       ]
     },
     {
@@ -380,9 +384,9 @@
         "'Quota is per project; using a different quota project moves consumption to that project']"
       ],
       "tags": [
-        "['drive'",
-        "'api'",
-        "'quotas']"
+        "drive",
+        "api",
+        "quotas"
       ]
     },
     {
@@ -401,10 +405,10 @@
         "enforcement from 2027-04-01']"
       ],
       "tags": [
-        "['drive'",
-        "'api'",
-        "'quotas'",
-        "'policy']"
+        "drive",
+        "api",
+        "quotas",
+        "policy"
       ]
     },
     {
@@ -421,9 +425,9 @@
         "['Writing files to the Drive for desktop mount (G:\\My Drive) syncs them to Google Drive without the script calling the Drive API']"
       ],
       "tags": [
-        "['drive'",
-        "'desktop'",
-        "'sync']"
+        "drive",
+        "desktop",
+        "sync"
       ]
     },
     {
@@ -441,10 +445,10 @@
         "billed/quothered to your own Google Cloud project and independent of the local machine']"
       ],
       "tags": [
-        "['drive'",
-        "'scheduling'",
-        "'gcp'",
-        "'cloud-run']"
+        "drive",
+        "scheduling",
+        "gcp",
+        "cloud-run"
       ]
     },
     {
@@ -535,7 +539,8 @@
         "dark",
         "home"
       ],
-      "system_revision": "6cd0201"
+      "system_revision": "6cd0201",
+      "excerpt_kind": "asset_descriptor"
     },
     {
       "entry_id": "gdrive-brand-move-logo-home-light",
@@ -557,7 +562,8 @@
         "light",
         "home"
       ],
-      "system_revision": "6cd0201"
+      "system_revision": "6cd0201",
+      "excerpt_kind": "asset_descriptor"
     },
     {
       "entry_id": "gdrive-brand-move-logo-chat-dark",
@@ -579,7 +585,8 @@
         "dark",
         "chat"
       ],
-      "system_revision": "6cd0201"
+      "system_revision": "6cd0201",
+      "excerpt_kind": "asset_descriptor"
     },
     {
       "entry_id": "gdrive-brand-move-logo-chat-light",
@@ -601,7 +608,8 @@
         "light",
         "chat"
       ],
-      "system_revision": "6cd0201"
+      "system_revision": "6cd0201",
+      "excerpt_kind": "asset_descriptor"
     },
     {
       "entry_id": "gdrive-brand-move-model-logo",
@@ -621,7 +629,8 @@
         "jpeg",
         "move"
       ],
-      "system_revision": "6cd0201"
+      "system_revision": "6cd0201",
+      "excerpt_kind": "asset_descriptor"
     },
     {
       "entry_id": "gdrive-brand-move-ai-whatsapp-avatar",
@@ -643,7 +652,8 @@
         "jpg",
         "move"
       ],
-      "system_revision": "6cd0201"
+      "system_revision": "6cd0201",
+      "excerpt_kind": "asset_descriptor"
     },
     {
       "entry_id": "gdrive-brand-opus-morph-logo",
@@ -663,7 +673,8 @@
         "jpeg",
         "opusmorph"
       ],
-      "system_revision": "6cd0201"
+      "system_revision": "6cd0201",
+      "excerpt_kind": "asset_descriptor"
     },
     {
       "entry_id": "web-karpathy-llm-wiki-2026",

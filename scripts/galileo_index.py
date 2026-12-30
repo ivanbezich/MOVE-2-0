@@ -25,6 +25,11 @@ STATUSES = ("verified", "stale", "contradicted")
 PERMISSIONS = ("return_report", "file_approved_finding", "adopt_as_authoritative")
 TARGET_ROLES = ("technical-writer", "folio", "scriba")
 AUTHORITY_TIERS = ("A1", "A2", "A3", "A4")
+CERTAINTY_LEVELS = ("high", "moderate", "low")
+EXCERPT_KINDS = ("verbatim", "asset_descriptor", "lead_only")
+TAG_RE = re.compile(r"^[a-z0-9][a-z0-9._/-]{0,63}$")
+ISO_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}")
+MAX_EXCERPT_WARN_CHARS = 400
 BACKLINK_SCAN_DIRS = ("docs", "capabilities", "continuity", "governance", "staging/active")
 BACKLINK_EXTS = {".md", ".json", ".yaml", ".yml"}
 
@@ -128,6 +133,89 @@ def validate_index_data(
     return errors
 
 
+def collect_index_warnings(data: dict[str, Any]) -> tuple[list[str], dict[str, Any]]:
+    """Collect non-blocking quality warnings and KPI stats for a knowledge index."""
+    warnings: list[str] = []
+    seen_urls: dict[str, str] = {}
+    seen_drive_ids: dict[str, str] = {}
+    seen_repo_paths: dict[str, str] = {}
+    malformed_tags = 0
+    duplicate_refs = 0
+    long_excerpts = 0
+    bad_dates = 0
+    auth_present = 0
+    status_counts: dict[str, int] = {}
+    excerpt_kind_counts: dict[str, int] = {}
+
+    for entry in data.get("entries", []):
+        eid = entry.get("entry_id", "<unknown>")
+        st = entry.get("status", "unknown")
+        status_counts[st] = status_counts.get(st, 0) + 1
+        ek = entry.get("excerpt_kind", "unspecified")
+        excerpt_kind_counts[ek] = excerpt_kind_counts.get(ek, 0) + 1
+
+        if entry.get("authority_tier"):
+            auth_present += 1
+
+        for tag in entry.get("tags", []):
+            if not isinstance(tag, str) or not TAG_RE.match(tag):
+                malformed_tags += 1
+                warnings.append(f"Malformed tag on '{eid}': {tag!r}")
+
+        excerpt = str(entry.get("verified_excerpt", ""))
+        if len(excerpt) > MAX_EXCERPT_WARN_CHARS:
+            long_excerpts += 1
+            warnings.append(
+                f"Long verified_excerpt on '{eid}': {len(excerpt)} chars (target <= {MAX_EXCERPT_WARN_CHARS})"
+            )
+
+        adate = str(entry.get("accessed_date", ""))
+        if not ISO_DATE_RE.match(adate):
+            bad_dates += 1
+            warnings.append(f"Non-ISO accessed_date on '{eid}': {adate!r}")
+
+        stype = entry.get("source_type")
+        if stype == "web_reference" and entry.get("url"):
+            norm_url = str(entry["url"]).strip().rstrip("/").lower()
+            if norm_url in seen_urls:
+                duplicate_refs += 1
+                warnings.append(f"Duplicate url on '{eid}' (matches '{seen_urls[norm_url]}'): {entry['url']}")
+            else:
+                seen_urls[norm_url] = eid
+        elif stype == "gdrive_file" and entry.get("drive_file_id"):
+            did = str(entry["drive_file_id"]).strip()
+            if did in seen_drive_ids:
+                duplicate_refs += 1
+                warnings.append(
+                    f"Duplicate drive_file_id on '{eid}' (matches '{seen_drive_ids[did]}'): {did}"
+                )
+            else:
+                seen_drive_ids[did] = eid
+        elif stype == "repo_doc" and entry.get("repo_path"):
+            rpath = str(entry["repo_path"]).strip().replace("\\", "/").lower()
+            if rpath in seen_repo_paths:
+                duplicate_refs += 1
+                warnings.append(
+                    f"Duplicate repo_path on '{eid}' (matches '{seen_repo_paths[rpath]}'): {entry['repo_path']}"
+                )
+            else:
+                seen_repo_paths[rpath] = eid
+
+    total = len(data.get("entries", []))
+    stats = {
+        "entries": total,
+        "status": status_counts,
+        "authority_tier_present": auth_present,
+        "authority_tier_pct": round((auth_present / total) * 100, 1) if total else 0.0,
+        "malformed_tags": malformed_tags,
+        "duplicate_refs": duplicate_refs,
+        "long_excerpts": long_excerpts,
+        "bad_dates": bad_dates,
+        "excerpt_kind": excerpt_kind_counts,
+    }
+    return warnings, stats
+
+
 def cmd_validate(args: argparse.Namespace) -> int:
     index_path = Path(args.index)
     if not index_path.is_file():
@@ -145,9 +233,14 @@ def cmd_validate(args: argparse.Namespace) -> int:
             print(f"ERROR: {err}", file=sys.stderr)
         return 1
 
+    warnings, stats = collect_index_warnings(data)
     print(
-        f"VALID: {index_path} (entries={len(data.get('entries', []))}, tier={data.get('index_privacy_tier')})"
+        f"VALID: {index_path} (entries={stats['entries']}, tier={data.get('index_privacy_tier')}, warnings={len(warnings)})"
     )
+    for warn in warnings:
+        print(f"WARNING: {warn}", file=sys.stderr)
+    if getattr(args, "stats", False):
+        print(json.dumps(stats, indent=2))
     return 0
 
 
@@ -213,6 +306,13 @@ def cmd_add_entry(args: argparse.Namespace) -> int:
         entry["claims"] = claims
     tags = split_csv(args.tags)
     if tags:
+        bad_tags = [t for t in tags if not TAG_RE.match(t)]
+        if bad_tags:
+            print(
+                f"ERROR: Invalid tag format (expected ^[a-z0-9][a-z0-9._/-]{{0,63}}$): {', '.join(repr(t) for t in bad_tags)}",
+                file=sys.stderr,
+            )
+            return 1
         entry["tags"] = tags
     contradicts = split_csv(args.contradicts)
     if contradicts:
@@ -223,6 +323,21 @@ def cmd_add_entry(args: argparse.Namespace) -> int:
         entry["conflict_notes"] = args.conflict_notes
     if getattr(args, "authority_tier", None) is not None:
         entry["authority_tier"] = args.authority_tier
+    if getattr(args, "certainty", None) is not None:
+        entry["certainty"] = args.certainty
+    if getattr(args, "excerpt_kind", None) is not None:
+        entry["excerpt_kind"] = args.excerpt_kind
+
+    if not entry.get("authority_tier"):
+        print(
+            f"WARNING: Entry '{args.entry_id}' added without --authority-tier (A1-A4)",
+            file=sys.stderr,
+        )
+    if len(str(entry.get("verified_excerpt", ""))) > MAX_EXCERPT_WARN_CHARS:
+        print(
+            f"WARNING: Entry '{args.entry_id}' verified_excerpt exceeds {MAX_EXCERPT_WARN_CHARS} chars",
+            file=sys.stderr,
+        )
 
     sys_rev = getattr(args, "system_revision", None) or _git_short_sha(index_path.parent)
     if sys_rev:
@@ -269,6 +384,10 @@ def cmd_set_status(args: argparse.Namespace) -> int:
         target["conflict_notes"] = args.conflict_notes
     if getattr(args, "authority_tier", None) is not None:
         target["authority_tier"] = args.authority_tier
+    if getattr(args, "certainty", None) is not None:
+        target["certainty"] = args.certainty
+    if getattr(args, "excerpt_kind", None) is not None:
+        target["excerpt_kind"] = args.excerpt_kind
 
     if args.status == "contradicted" and not target.get("contradicts"):
         print(
@@ -359,7 +478,7 @@ def build_citation_snapshot(entry: dict[str, Any]) -> dict[str, Any]:
         "accessed_date": entry["accessed_date"],
         "verified_excerpt": entry["verified_excerpt"],
     }
-    for opt in ("drive_file_id", "drive_folder_tier", "url", "repo_path"):
+    for opt in ("drive_file_id", "drive_folder_tier", "url", "repo_path", "authority_tier", "certainty", "excerpt_kind"):
         if opt in entry:
             snap[opt] = entry[opt]
     return snap
@@ -467,6 +586,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_val = sub.add_parser("validate", help="Validate a knowledge index JSON file")
     p_val.add_argument("--index", required=True, help="Path to galileo-index.json")
     p_val.add_argument("--schema", default=str(DEFAULT_INDEX_SCHEMA), help="Path to knowledge-index.schema.json")
+    p_val.add_argument("--stats", action="store_true", help="Print JSON KPI summary of index quality")
     p_val.set_defaults(func=cmd_validate)
 
     p_add = sub.add_parser("add-entry", help="Add an entry to a knowledge index")
@@ -490,6 +610,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_add.add_argument("--superseded-by")
     p_add.add_argument("--conflict-notes")
     p_add.add_argument("--authority-tier", choices=AUTHORITY_TIERS, help="Optional source authority tier (A1-A4)")
+    p_add.add_argument("--certainty", choices=CERTAINTY_LEVELS, help="Optional GRADE certainty (high|moderate|low)")
+    p_add.add_argument("--excerpt-kind", choices=EXCERPT_KINDS, help="Optional excerpt kind (verbatim|asset_descriptor|lead_only)")
     p_add.add_argument("--system-revision", help="Optional git short SHA revision tag (auto-detected if omitted)")
     p_add.set_defaults(func=cmd_add_entry)
 
@@ -502,6 +624,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_set.add_argument("--superseded-by")
     p_set.add_argument("--conflict-notes")
     p_set.add_argument("--authority-tier", choices=AUTHORITY_TIERS, help="Optional source authority tier (A1-A4)")
+    p_set.add_argument("--certainty", choices=CERTAINTY_LEVELS, help="Optional GRADE certainty (high|moderate|low)")
+    p_set.add_argument("--excerpt-kind", choices=EXCERPT_KINDS, help="Optional excerpt kind (verbatim|asset_descriptor|lead_only)")
     p_set.add_argument("--scan-root", help="Optional root dir for read-only backlink scan (defaults to repo root)")
     p_set.add_argument("--system-revision", help="Optional git short SHA revision tag (auto-detected if omitted)")
     p_set.set_defaults(func=cmd_set_status)
